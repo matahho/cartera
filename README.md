@@ -1,0 +1,3 @@
+# Cartera Core
+
+Will manage all of your portfolios in a friendly manner...
