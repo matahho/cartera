@@ -1,48 +1,24 @@
 # django
-Django~=3.2.18
+Django~=4.2.1
 
 # django tools
-django-redis~=5.2.0
-django-phonenumber-field~=7.0.2
-phonenumbers~=8.13.6
-django-cors-headers~=3.13.0
-django-jalali-date~=1.0.1
+django-cors-headers~=4.0.0
+django-jalali-date~=1.0.2
 django-model-utils~=4.3.1
-django-cacheops~=6.0.0
-django-postgrespool2~=2.0.1
-django-extensions~=2.2.0
-django-solo~=1.1.0
-django-admin-json-editor==0.2.2
-django-admin-autocomplete-list-filter==1.0.1
-django-storages~=1.10
-django-recaptcha==2.0.6
-django-logentry-admin~=1.0
-django-dotenv~=1.4
+django-cacheops~=7.0.1
+django-postgrespool2~=2.0.5
+django-extensions~=3.2.1
+django-logentry-admin~=1.1.0
+django-dotenv~=1.4.2
+git+https://github.com/NathanQ/django-composite-foreignkey.git
 # django rest framework
 djangorestframework~=3.14.0
+djangorestframework-simplejwt~=5.2.2
 
 # celery
 celery~=5.2.7
-django-celery-beat~=2.4.0
-
-# to reverse proxy from django to the flower service
-django-revproxy~=0.10.0
-
-# tools
-uWSGI~=2.0.0
-
-# other
-sentry-sdk~=0.14
+django-celery-beat~=2.5.0
 
 # to prevent from installing python-dotenv which leads to AttributeError
 # that made by conflit between django-dotenv and python-dotenv import
-webdriver-manager==3.5.2
-
-# swagger doc
-drf-yasg~=1.20.0
-
-loguru==0.6.0
-
-
-# develop branch of flower to support celery 5 it should be changed to latest release
-https://github.com/mher/flower/zipball/master#egg=flower
+webdriver-manager~=3.5.2
