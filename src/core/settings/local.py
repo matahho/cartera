@@ -5,6 +5,9 @@ if DEBUG:
     INSTALLED_APPS += [
         # Dev extensions
         'django_extensions',
+        'debug_toolbar',
     ]
 
-ALLOWED_HOSTS = ['localhost']
+    MIDDLEWARE += [
+        'debug_toolbar.middleware.DebugToolbarMiddleware',
+    ]

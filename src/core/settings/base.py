@@ -10,15 +10,21 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.1/ref/settings/
 """
 
-from pathlib import Path
+from os import environ, path
 
-from os import environ
+BASE_DIR = path.dirname(path.dirname(path.dirname(path.abspath(__file__))))
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
+LOG_DIR = path.join(path.dirname(BASE_DIR), 'logs')
 
 SECRET_KEY = environ.get('SECRET_KEY')
-ALLOWED_HOSTS = environ.get('ALLOWED_HOSTS')
+# ALLOWED_HOSTS must be a list or tuple after django 4
+ALLOWED_HOSTS = environ.get('ALLOWED_HOSTS').split(',')
+INTERNAL_IPS = environ.get('INTERNAL_IPS').split(',')
+
 CORS_ORIGIN_ALLOW_ALL = True
+
+# determines if server is the test environment or not
+IS_TEST_ENVIRONMENT = False
 
 # Application definition
 
@@ -41,7 +47,11 @@ THIRD_PARTIES = [
 
 APPS = [
     'core',
+    'accounts',
+    'meetings',
+    'securities'
 ]
+
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS
 
 MIDDLEWARE = [
@@ -78,16 +88,39 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
+DEFAULT_DB = 'default'
+BOURSE_CORE_DB = 'bourse_core'
+
 DATABASES = {
-    'default': {
-        'ENGINE': environ.get('DB_ENGINE'),
-        'NAME': environ.get('DB_NAME'),
-        'USER': environ.get('DB_USER'),
-        'PASSWORD': environ.get('DB_PASSWORD'),
-        'HOST': environ.get('DB_HOST'),
-        'PORT': environ.get('DB_PORT'),
+    DEFAULT_DB: {
+        'ENGINE': environ['DEFAULT_DB_ENGINE'],
+        'NAME': environ['DEFAULT_DB_NAME'],
+        'USER': environ['DEFAULT_DB_USER'],
+        'PASSWORD': environ['DEFAULT_DB_PASSWORD'],
+        'HOST': environ['DEFAULT_DB_HOST'],
+        'PORT': environ['DEFAULT_DB_PORT'],
+        'CONN_MAX_AGE': 0
     },
+    BOURSE_CORE_DB: {
+        'ENGINE': environ['BOURSE_CORE_DB_ENGINE'],
+        'NAME': environ['BOURSE_CORE_DB_NAME'],
+        'USER': environ['BOURSE_CORE_DB_USER'],
+        'PASSWORD': environ['BOURSE_CORE_DB_PASSWORD'],
+        'HOST': environ['BOURSE_CORE_DB_HOST'],
+        'PORT': environ['BOURSE_CORE_DB_PORT'],
+        'CONN_MAX_AGE': 0
+    }
 }
+
+COMPOSITE_MODELS = {
+    'logentry',
+    'user',
+    'security',
+    'marketdatahistory'
+}
+
+DATABASE_ROUTERS = ['core.db_router.DatabaseRouter']
+
 # Password validation
 # https://docs.djangoproject.com/en/4.1/ref/settings/#auth-password-validators
 
@@ -105,6 +138,64 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+AUTHENTICATION_BACKENDS = (
+    'django.contrib.auth.backends.ModelBackend',
+)
+AUTH_USER_MODEL = 'accounts.User'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
+    'filters': {
+        'require_debug_true': {
+            '()': 'django.utils.log.RequireDebugTrue',
+        },
+        'require_debug_false': {
+            '()': 'django.utils.log.RequireDebugFalse',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+        'mail_admins': {
+            'level': 'ERROR',
+            'class': 'django.utils.log.AdminEmailHandler',
+            'filters': ['require_debug_false']
+        },
+        'file': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': path.join(LOG_DIR, 'djnago_log.log'),
+            'filters': ['require_debug_false'],
+            'formatter': 'verbose',
+        }
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console', 'file'],
+            'propagate': True,
+        },
+        'django.request': {
+            'handlers': ['mail_admins', 'file'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+    }
+}
 
 # Internationalization
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
@@ -140,7 +231,7 @@ REST_FRAMEWORK = {
 # CELERY
 CELERY_BROKER_URL = environ.get('CELERY_BROKER_URL')
 CELERY_RESULT_BACKEND = environ.get('CELERY_RESULT_BACKEND')
-CELERY_ACCEPT_CONTENT = environ.get('application/json')
+CELERY_ACCEPT_CONTENT = 'application/json'
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
