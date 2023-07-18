@@ -49,7 +49,8 @@ APPS = [
     'core',
     'accounts',
     'meetings',
-    'securities'
+    'securities',
+    'portfolio'
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS

@@ -1,3 +1,6 @@
 from django.contrib import admin
 
-# Register your models here.
+from securities.models import Security
+
+
+admin.site.register(Security)
