@@ -17,7 +17,13 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import path, include
 
+
+api_v1_urlpatterns = [
+    path('portfolio/', include('portfolio.api.v1.urls', namespace='portfolio'))
+]
+
 urlpatterns = [
+    path('api/v1/', include(api_v1_urlpatterns)),
     path('admin/', admin.site.urls),
 ]
 
