@@ -50,6 +50,7 @@ APPS = [
     'accounts',
     'meetings',
     'securities',
+    'transactions',
     'portfolio'
 ]
 

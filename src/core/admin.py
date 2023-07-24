@@ -79,6 +79,8 @@ class CarteraAdmin(ModelAdmin):
     creating any logs. See `DatabaseRouter` for more information.
     """
 
+    readonly_fields = ['created', 'modified']
+
     def log_addition(self, request, object, message):
         return None
 

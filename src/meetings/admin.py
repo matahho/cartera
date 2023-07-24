@@ -12,7 +12,7 @@ class RaiseInCapitalDecisionAdmin(CarteraAdmin):
     ]
     readonly_fields = ['created', 'modified']
     ordering = ['-decision_date', '-published_datetime']
-    search_fields = ['security__symbol', 'last_capital']
+    search_fields = ['security__symbol']
 
     def raise_in_capital_amount(self, obj):
         return obj.raise_in_capital_amount
