@@ -1,20 +1,74 @@
-from django.db import models
+import operator
+
+from django.db import models, transaction
+from django.utils.translation import gettext_lazy as _
+from django.core.validators import MinValueValidator
 
 from transactions.models import Transaction
 
 
-class Cash(Transaction):
-    DEPOSIT = 'D'
-    WITHDRAW = 'W'
-    transactions_choice = (
-        (DEPOSIT, 'Deposit'),
-        (WITHDRAW, 'Withdraw')
-    )
-    transaction_type = models.CharField(max_length=1, choices=transactions_choice)
+class CashQuerySet(models.QuerySet):
+    def deposit_exists_earlier(self, date):
+        return self.filter(
+            transaction_type=Cash.CashChoices.DEPOSIT, date__lte=date
+        ).exists()
 
-    amount = models.FloatField(default=0)
-    nav = models.FloatField()
+
+class Cash(Transaction):
+    class CashChoices(models.TextChoices):
+        DEPOSIT = 'D', _('Deposit')
+        WITHDRAW = 'W', _('Withdraw')
+
+        def operator(self):
+            if self.name == 'DEPOSIT':
+                return operator.pos
+            elif self.name == 'WITHDRAW':
+                return operator.neg
+
+    transaction_type = models.CharField(max_length=1, choices=CashChoices.choices)
+
+    nav = models.FloatField(validators=[MinValueValidator(0)])
     unit = models.FloatField()
 
+    objects = CashQuerySet.as_manager()
+
+    @property
+    def operator(self):
+        return self.CashChoices(self.transaction_type).operator()
+
+    @property
+    def amount(self):
+        return self.unit * self.nav
+
+    @property
+    def _old_amount(self):
+        if getattr(self, '_old_values'):
+            return self._old_values['unit'] * self._old_values['nav']
+
     def __str__(self):
-        return f'{self.get_transaction_type_display}_{self.amount}'
+        return f'{self.get_transaction_type_display()}_{self.amount}'
+
+    def _update_portfolio(self, amount, unit):
+        self.portfolio.change_balance(amount)
+        self.portfolio.issuance_redemption_unit(unit)
+        self.portfolio.save()
+
+    def save(self, *args, **kwargs):
+        self.unit = self.operator(abs(self.unit))
+        with transaction.atomic():
+            old_amount = 0
+            old_units = 0
+
+            if self.pk:
+                old_amount = self._old_amount
+                old_units = self._old_values['unit']
+
+            self._update_portfolio(self.amount - old_amount, self.unit - old_units)
+
+            super().save(*args, **kwargs)
+
+    def delete(self, using=None, keep_parents=False):
+        with transaction.atomic():
+            self._update_portfolio(-self.amount, -self.unit)
+
+            super().delete(using, keep_parents)

@@ -36,15 +36,19 @@ def portfolios(user):
     portfolios = []
     for i in range(10):
         portfolios.append(
-            baker.make('portfolio.Portfolio', name='porfto' + str(i), balance=100 * random.random(),
-                       user=user, user_id=user.id)
+            baker.make(
+                'portfolio.Portfolio',
+                name='porfto' + str(i),
+                balance=100 * random.random(),
+                user=user,
+                user_id=user.id,
+            )
         )
 
     return portfolios
 
 
 class TestPortfolio:
-
     @pytest.mark.django_db()
     def test_getPortfolioList_noCondition_shouldPass(self, api_client, portfolios):
         response = api_client.get('/api/v1/portfolio/')
@@ -53,14 +57,18 @@ class TestPortfolio:
         assert len(response.data) == 10
 
     @pytest.mark.django_db()
-    def test_getPortfolioList_noAuthentication_shouldFail(self, not_permitted_api_client, portfolios):
+    def test_getPortfolioList_noAuthentication_shouldFail(
+        self, not_permitted_api_client, portfolios
+    ):
         response = not_permitted_api_client.get('/api/v1/portfolio/')
 
         assert response.status_code == 403
 
     @pytest.mark.django_db()
     def test_postPortfolio_creatWithName_shouldPass(self, api_client, portfolios):
-        response = api_client.post('/api/v1/portfolio/', data={'name': 'created_portfolio'})
+        response = api_client.post(
+            '/api/v1/portfolio/', data={'name': 'created_portfolio'}
+        )
 
         assert response.status_code == 201
 
@@ -71,14 +79,15 @@ class TestPortfolio:
         assert response.data[-1]['name'] == 'created_portfolio'
 
     @pytest.mark.django_db()
-    def test_postPortfolio_createWithNameAndBalance_shouldPass(self, api_client, portfolios):
+    def test_postPortfolio_createWithNameAndBalance_shouldPass(
+        self, api_client, portfolios
+    ):
         # we send balance too but API should ignore everything except name,
         # so in the end we must have portfolio with 0 balance
-        response = api_client.post('/api/v1/portfolio/', data={
-            'name': 'created_portfolio',
-            'balance': 4,
-            'user_id': 10
-        })
+        response = api_client.post(
+            '/api/v1/portfolio/',
+            data={'name': 'created_portfolio', 'balance': 4, 'user_id': 10},
+        )
 
         assert response.status_code == 201
 
@@ -95,10 +104,7 @@ class TestPortfolio:
         # we also check ignoring of balance in put requests
         response = api_client.put(
             f'/api/v1/portfolio/{portfolio_id}/',
-            data={
-                'name': 'updated_portfolio',
-                'units': 10
-            }
+            data={'name': 'updated_portfolio', 'units': 10},
         )
 
         assert response.status_code == 200
@@ -118,9 +124,6 @@ class TestPortfolio:
         # we also check ignoring of balance in put requests
         response = api_client.delete(
             f'/api/v1/portfolio/{portfolio_id}/',
-            data={
-                'name': 'portfo0',
-            }
         )
 
         assert response.status_code == 204
