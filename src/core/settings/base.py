@@ -45,14 +45,7 @@ THIRD_PARTIES = [
     'django_celery_beat',
 ]
 
-APPS = [
-    'core',
-    'accounts',
-    'meetings',
-    'securities',
-    'transactions',
-    'portfolio'
-]
+APPS = ['core', 'accounts', 'meetings', 'securities', 'transactions', 'portfolio']
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS
 
@@ -66,6 +59,12 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ]
+}
 
 ROOT_URLCONF = 'core.urls'
 
@@ -101,7 +100,7 @@ DATABASES = {
         'PASSWORD': environ['DEFAULT_DB_PASSWORD'],
         'HOST': environ['DEFAULT_DB_HOST'],
         'PORT': environ['DEFAULT_DB_PORT'],
-        'CONN_MAX_AGE': 0
+        'CONN_MAX_AGE': 0,
     },
     BOURSE_CORE_DB: {
         'ENGINE': environ['BOURSE_CORE_DB_ENGINE'],
@@ -110,16 +109,11 @@ DATABASES = {
         'PASSWORD': environ['BOURSE_CORE_DB_PASSWORD'],
         'HOST': environ['BOURSE_CORE_DB_HOST'],
         'PORT': environ['BOURSE_CORE_DB_PORT'],
-        'CONN_MAX_AGE': 0
-    }
+        'CONN_MAX_AGE': 0,
+    },
 }
 
-COMPOSITE_MODELS = {
-    'logentry',
-    'user',
-    'security',
-    'marketdatahistory'
-}
+COMPOSITE_MODELS = {'logentry', 'user', 'security', 'marketdatahistory'}
 
 DATABASE_ROUTERS = ['core.db_router.DatabaseRouter']
 
@@ -141,9 +135,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-AUTHENTICATION_BACKENDS = (
-    'django.contrib.auth.backends.ModelBackend',
-)
+AUTHENTICATION_BACKENDS = ('django.contrib.auth.backends.ModelBackend',)
 AUTH_USER_MODEL = 'accounts.User'
 
 LOGGING = {
@@ -176,7 +168,7 @@ LOGGING = {
         'mail_admins': {
             'level': 'ERROR',
             'class': 'django.utils.log.AdminEmailHandler',
-            'filters': ['require_debug_false']
+            'filters': ['require_debug_false'],
         },
         'file': {
             'level': 'INFO',
@@ -184,7 +176,7 @@ LOGGING = {
             'filename': path.join(LOG_DIR, 'djnago_log.log'),
             'filters': ['require_debug_false'],
             'formatter': 'verbose',
-        }
+        },
     },
     'loggers': {
         'django': {
@@ -196,7 +188,7 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
-    }
+    },
 }
 
 # Internationalization

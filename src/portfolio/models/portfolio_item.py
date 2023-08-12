@@ -8,6 +8,15 @@ from portfolio.models import Portfolio
 from securities.models import Security
 
 
+class PortfolioItemManager(models.Manager):
+    def not_sold(self, security=None):
+        queryset = self.filter(is_sold=False)
+        if security:
+            return queryset.filter(security_id=security.id)
+
+        return queryset
+
+
 class PortfolioItem(TimeStampedModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     security_id = models.IntegerField()
@@ -30,5 +39,18 @@ class PortfolioItem(TimeStampedModel):
     dividend = models.IntegerField(default=0)
     is_dividend_paid = models.BooleanField(default=False)
 
+    objects = PortfolioItemManager()
+
     def __str__(self):
         return f'{self.portfolio} - {self.security}'
+
+    def change_volume(self, volume_to_change):
+        self.volume += volume_to_change
+
+        return self.volume
+
+    def activate_is_sold(self):
+        self.is_sold = True
+
+    def deactivate_is_sold(self):
+        self.is_sold = False
