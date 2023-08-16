@@ -34,16 +34,4 @@ class Migration(migrations.Migration):
                 validators=[django.core.validators.MinValueValidator(0)]
             ),
         ),
-        migrations.AddField(
-            model_name="transaction",
-            name="date",
-            field=models.DateField(),
-        ),
-        migrations.AddField(
-            model_name="transaction",
-            name="portfolio",
-            field=models.ForeignKey(
-                on_delete=django.db.models.deletion.CASCADE, to="portfolio.portfolio"
-            ),
-        ),
     ]

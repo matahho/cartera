@@ -115,6 +115,9 @@ DATABASES = {
 
 COMPOSITE_MODELS = {'logentry', 'user', 'security', 'marketdatahistory'}
 
+PRICE_REDIS_KEY = 'security_price'
+PRICE_HOST_ADDRESS = environ.get('PRICE_HOST_ADDRESS')
+
 DATABASE_ROUTERS = ['core.db_router.DatabaseRouter']
 
 # Password validation
