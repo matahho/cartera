@@ -1,69 +1,21 @@
-import datetime
 import pytest
-from model_bakery import baker
 
+from accounts.tests.fixtures import user
+from securities.tests.fixtures import securities
+from portfolio.tests.fixtures import (
+    portfolio_items,
+    portfolios
+)
 
-@pytest.fixture
-def user():
-    user = baker.make('accounts.User')
-
-    return user
-
-
-@pytest.fixture
-def securities():
-    securities = []
-    for i in range(10):
-        security = baker.make('securities.Security', name=f'xxx{str(i)}')
-        for j in range(1, 7):
-            report_date = datetime.date(2023, 7, j)
-            baker.make(
-                'securities.MarketDataHistory',
-                security=security,
-                report_date=report_date,
-                close_price=15000,
-                last_price=20000,
-                high_price=20000,
-                low_price=10000,
-                open_price=10000
-            )
-        securities.append(security)
-
-    return securities
-
-
-@pytest.fixture
-def portfolios(user, securities):
-    portfolios = []
-    for i in range(5):
-        portfolios.append(
-            baker.make(
-                'portfolio.Portfolio',
-                name='porfto' + str(i),
-                balance=1000000 * (i + 1),
-                user=user,
-                user_id=user.id,
-                units=100 * (i + 1)
-            )
-        )
-        for j in range(5):
-            security = securities[j + (i % 2) * 5]
-            baker.make(
-                'portfolio.PortfolioItem',
-                security=security,
-                security_id=security.id,
-                portfolio=portfolios[-1],
-                volume=100,
-                is_sold=False
-            )
-
-    return portfolios
+"""
+    Unit test for calculate nav method in portfolio model
+"""
 
 
 class TestCalculateNAV:
 
     @pytest.mark.django_db()
-    def test_calculateNAV_noCondition_shouldPass(self, portfolios):
+    def test_calculateNAV_noCondition_shouldPass(self, portfolios, portfolio_items):
         for index, portfolio in enumerate(portfolios):
             # nav  = balance / units + each security price * volume / units
             # balance / units is always 10000
@@ -78,12 +30,12 @@ class TestCalculateNAV:
             assert portfolio.calculate_nav() == 10000 + (15000 * 5) / (index + 1)
 
     @pytest.mark.django_db()
-    def test_calculateNAV_withLastPrice_shouldPass(self, portfolios):
+    def test_calculateNAV_withLastPrice_shouldPass(self, portfolios, portfolio_items):
         for index, portfolio in enumerate(portfolios):
             assert portfolio.calculate_nav(with_close_price=False) == 10000 + (20000 * 5) / (index + 1)
 
     @pytest.mark.django_db()
-    def test_calculateNAV_increaseClosePrice_shouldPass(self, portfolios):
+    def test_calculateNAV_increaseClosePrice_shouldPass(self, portfolios, portfolio_items):
         # even portfolios have 0 to 4 securities and odd portfolios have 5 to 9 securities
         # we change close price of first security of an even and an odd portfolio
         # so each portfolio will have a changed security
