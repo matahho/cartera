@@ -25,7 +25,7 @@ class Portfolio(TimeStampedModel):
         related_name='portfolios',
         to_fields={'id': 'user_id'},
     )
-    units = models.FloatField(default=0)
+    units = models.DecimalField(max_digits=15, decimal_places=3, default=0)
 
     def __str__(self):
         return self.name
@@ -35,7 +35,7 @@ class Portfolio(TimeStampedModel):
 
         return self.balance
 
-    def issuance_redemption_unit(self, units_to_change):
+    def issuance_redemption_units(self, units_to_change):
         self.units += units_to_change
         if self.units < 0:
             raise ValidationError(
@@ -57,14 +57,18 @@ class Portfolio(TimeStampedModel):
         nav = 0
         current_securities = defaultdict(int)
 
-        transactions = self.transaction_set.select_related('cash', 'trade').order_by('date')
+        transactions = self.transaction_set.select_related('cash', 'trade').order_by(
+            'date'
+        )
         for transaction in transactions:
             if getattr(transaction, 'cash', None):
                 units += transaction.cash.unit
                 balance += transaction.cash.amount
             else:
                 balance -= transaction.trade.value
-                current_securities[transaction.trade.security] += transaction.trade.volume
+                current_securities[
+                    transaction.trade.security
+                ] += transaction.trade.volume
                 if current_securities[transaction.trade.security] == 0:
                     del current_securities[transaction.trade.security]
         nav += balance / units
@@ -85,13 +89,13 @@ class Portfolio(TimeStampedModel):
         :return: calculated nav from calculating portfolio items value and remaining balance
         """
 
-        portfolio_items = self.portfolio_items.filter(
-            is_sold=False
-        )
+        portfolio_items = self.portfolio_items.filter(is_sold=False)
         nav = self.balance / self.units
         for portfolio_item in portfolio_items:
             # TODO: dividend
-            price = Security.get_price(portfolio_item.security, with_close_price=with_close_price)
+            price = Security.get_price(
+                portfolio_item.security, with_close_price=with_close_price
+            )
             value = price * portfolio_item.volume
             nav += value / self.units
 

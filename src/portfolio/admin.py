@@ -21,7 +21,6 @@ class PortfolioItemAdmin(CarteraAdmin):
         'security',
         'volume',
         'untradeable_volume',
-        'is_sold',
         'dividend',
         'is_dividend_paid',
     ]
