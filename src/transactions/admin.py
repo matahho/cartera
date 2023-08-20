@@ -6,9 +6,7 @@ from transactions.models import Trade, Cash
 
 @register(Trade)
 class TradeAdmin(CarteraAdmin):
-    list_display = [
-        'security', 'price', 'volume', 'transaction_type'
-    ]
+    list_display = ['security', 'price', 'volume', 'transaction_type']
 
     ordering = ['-created']
     search_fields = ['security__symbol']
@@ -16,8 +14,6 @@ class TradeAdmin(CarteraAdmin):
 
 @register(Cash)
 class CashAdmin(CarteraAdmin):
-    list_display = [
-        'amount', 'nav', 'unit', 'transaction_type'
-    ]
+    list_display = ['amount', 'nav', 'units', 'transaction_type']
     ordering = ['-created']
     search_fields = ['amount']

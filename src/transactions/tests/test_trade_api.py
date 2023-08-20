@@ -5,11 +5,7 @@ from model_bakery import baker
 from django.core.exceptions import ValidationError
 
 from transactions.models import Trade
-from accounts.tests.fixtures import (
-    user,
-    api_client,
-    not_permitted_api_client
-)
+from accounts.tests.fixtures import user, api_client, not_permitted_api_client
 from portfolio.tests.fixtures import single_portfolio
 from securities.tests.fixtures import securities
 from transactions.tests.fixtures import deposit
@@ -74,17 +70,21 @@ class TestTradeAPI:
 
         old_balance = single_portfolio.balance
 
-        portfolio_item = single_portfolio.portfolio_items.not_sold(security=securities[0]).first()
+        portfolio_item = single_portfolio.portfolio_items.not_sold(
+            security=securities[0]
+        ).first()
         old_volume = 0
         if portfolio_item:
             old_volume = portfolio_item.volume
 
         response = api_client.post(self.path, data=payload)
 
-        portfolio_item = single_portfolio.portfolio_items.not_sold(security=securities[0]).first()
-        new_volume = portfolio_item.volume
-
+        portfolio_item = single_portfolio.portfolio_items.not_sold(
+            security=securities[0]
+        ).first()
         single_portfolio.refresh_from_db()
+
+        new_volume = portfolio_item.volume
         new_balance = single_portfolio.balance
 
         assert new_balance == old_balance - (volume * price)
@@ -168,7 +168,7 @@ class TestTradeAPI:
         for trades in valid_trades:
             trade = trades[0]
             volume = random.randint(500, 1000000)
-            price = random.uniform(500, 1000000)
+            price = random.randint(500, 1000000)
 
             payload = {
                 'transaction_type': Trade.TradeChoices.BUY,

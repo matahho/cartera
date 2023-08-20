@@ -24,7 +24,7 @@ class Trade(Transaction):
 
     transaction_type = models.CharField(max_length=1, choices=TradeChoices.choices)
 
-    price = models.FloatField(validators=[MinValueValidator(0)])
+    price = models.IntegerField(validators=[MinValueValidator(0)])
     volume = models.IntegerField()
 
     security_id = models.IntegerField()
@@ -57,7 +57,7 @@ class Trade(Transaction):
 
     def _update_portfolio_item_on_save(self):
         """Update portfolio object's volume and is_sold switch or create the object after a trade transaction saved"""
-        portfolio_item = self.portfolio.portfolio_items.not_sold(
+        portfolio_item = self.portfolio.portfolio_items.filter(
             security=self.security
         ).first()
         if not portfolio_item:
@@ -72,8 +72,6 @@ class Trade(Transaction):
                 raise ValidationError(_('You cannot sell a not owned security'))
         else:
             changed_volume = portfolio_item.change_volume(self.volume)
-            if changed_volume == 0:
-                portfolio_item.activate_is_sold()
 
             portfolio_item.save()
 
@@ -83,47 +81,31 @@ class Trade(Transaction):
 
     def _update_portfolio_item_on_delete(self, update=False):
         """Update portfolio object's volume and is_sold switch or delete the object after a trade transaction deleted"""
+        delete = -1
         value = self.value
         volume = self.volume
         if update:
             value = self._old_value
             volume = self._old_values['volume']
 
-        portfolio_item = self.portfolio.portfolio_items.not_sold(
+        portfolio_item = self.portfolio.portfolio_items.filter(
             security=self.security
         ).first()
         if not portfolio_item:
-            if self.transaction_type == Trade.TradeChoices.BUY:
-                raise ValidationError(_('No active item exist'))
-            else:
-                sold_portfolio_item = self.portfolio.portfolio_items.filter(
-                    security_id=self.security_id, is_sold=True
-                ).first()
-                if not sold_portfolio_item:
-                    raise ValidationError(_('No sold item exists'))
-                changed_volume = sold_portfolio_item.change_volume(volume)
-                sold_portfolio_item.deactivate_is_sold()
-                sold_portfolio_item.save()
-        else:
-            changed_volume = portfolio_item.change_volume(-1 * volume)
+            raise ValidationError(_('No item exists'))
 
-            if changed_volume == 0:
-                portfolio_item.delete()
-            elif changed_volume < 0:
-                raise ValidationError(
-                    _(
-                        'You cannot delete this buy transaction, hint: delete sells first'
-                    )
-                )
-            else:
-                portfolio_item.save()
+        changed_volume = portfolio_item.change_volume(delete * volume)
 
-        value = -1 * value
+        portfolio_item.save()
+
+        value = delete * value
 
         return changed_volume, value
 
     def save(self, *args, **kwargs):
         with transaction.atomic():
+            self.full_clean()
+
             volume_delete, value_delete = 0, 0
             self.volume = self.operator(abs(self.volume))
             if self.pk:
@@ -144,5 +126,12 @@ class Trade(Transaction):
         with transaction.atomic():
             volume, value = self._update_portfolio_item_on_delete()
             self._update_portfolio(value)
+
+            if volume < 0:
+                raise ValidationError(
+                    _(
+                        'You cannot delete this buy transaction, hint: delete sells first'
+                    )
+                )
 
             super().delete(using, keep_parents)
