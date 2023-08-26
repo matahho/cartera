@@ -27,3 +27,18 @@ class TradeSerializer(serializers.ModelSerializer):
             )
 
         return super().validate(attrs)
+
+
+class UpdateTradeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Trade
+        fields = (
+            'id',
+            'date',
+            'portfolio',
+            'transaction_type',
+            'price',
+            'volume',
+            'security_id',
+        )
+        read_only_fields = ('id', 'portfolio', 'transaction_type')

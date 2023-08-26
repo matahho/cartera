@@ -1,7 +1,11 @@
 from django.contrib.admin.decorators import register
 
 from core.admin import CarteraAdmin
-from transactions.models import Trade, Cash
+from transactions.models import (
+    Trade,
+    Cash,
+    InterestWage
+)
 
 
 @register(Trade)
@@ -17,3 +21,13 @@ class CashAdmin(CarteraAdmin):
     list_display = ['amount', 'nav', 'units', 'transaction_type']
     ordering = ['-created']
     search_fields = ['amount']
+
+
+@register(InterestWage)
+class InterestWageAdmin(CarteraAdmin):
+    list_display = [
+        'value', 'transaction_type'
+    ]
+
+    ordering = ['-created']
+    search_fields = ['value']

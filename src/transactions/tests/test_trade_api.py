@@ -2,10 +2,16 @@ import datetime
 import random
 import pytest
 from model_bakery import baker
+
 from django.core.exceptions import ValidationError
+from django.urls import reverse
 
 from transactions.models import Trade
-from accounts.tests.fixtures import user, api_client, not_permitted_api_client
+from accounts.tests.fixtures import (
+    user,
+    api_client,
+    not_permitted_api_client
+)
 from portfolio.tests.fixtures import single_portfolio
 from securities.tests.fixtures import securities
 from transactions.tests.fixtures import deposit
@@ -50,7 +56,6 @@ def valid_trades(securities, single_portfolio):
 
 
 class TestTradeAPI:
-    path = '/api/v1/transactions/trades/'
 
     @pytest.mark.django_db()
     def test_postTrade_createBuyAfterDeposit_shouldPass(
@@ -77,7 +82,7 @@ class TestTradeAPI:
         if portfolio_item:
             old_volume = portfolio_item.volume
 
-        response = api_client.post(self.path, data=payload)
+        response = api_client.post(reverse('transactions:trades-list'), data=payload)
 
         portfolio_item = single_portfolio.portfolio_items.not_sold(
             security=securities[0]
@@ -105,7 +110,7 @@ class TestTradeAPI:
             'price': price,
             'volume': volume,
         }
-        response = api_client.post(self.path, data=payload)
+        response = api_client.post(reverse('transactions:trades-list'), data=payload)
 
         assert response.status_code == 400
 
@@ -124,7 +129,7 @@ class TestTradeAPI:
             'volume': volume,
             'value': volume * price,
         }
-        response = api_client.post(self.path, data=payload)
+        response = api_client.post(reverse('transactions:trades-list'), data=payload)
         assert response.status_code == 201
 
         volume += random.randint(10, 100)
@@ -138,7 +143,7 @@ class TestTradeAPI:
         }
 
         with pytest.raises(ValidationError):
-            api_client.post(self.path, data=payload)
+            api_client.post(reverse('transactions:trades-list'), data=payload)
 
     @pytest.mark.django_db()
     def test_postTrade_noAuthentication_shouldFail(
@@ -156,7 +161,7 @@ class TestTradeAPI:
             'price': price,
             'volume': volume,
         }
-        response = not_permitted_api_client.post(self.path, data=payload)
+        response = not_permitted_api_client.post(reverse('transactions:trades-list'), data=payload)
 
         assert response.status_code == 403
 
@@ -171,9 +176,7 @@ class TestTradeAPI:
             price = random.randint(500, 1000000)
 
             payload = {
-                'transaction_type': Trade.TradeChoices.BUY,
                 'date': datetime.date.today(),
-                'portfolio': trade.portfolio.id,
                 'security_id': trade.security.id,
                 'price': price,
                 'volume': volume,
@@ -188,7 +191,7 @@ class TestTradeAPI:
             old_trade_value = trade.value
             old_trade_volume = trade.volume
 
-            response = api_client.put(f'{self.path}{trade.id}/', data=payload)
+            response = api_client.put(f'{reverse("transactions:trades-list")}{trade.id}/', data=payload)
 
             trade.refresh_from_db()
             portfolio_item = trade.portfolio.portfolio_items.not_sold(
@@ -200,7 +203,7 @@ class TestTradeAPI:
             new_trade_volume = trade.volume
 
             assert response.status_code == 200
-            assert trade.volume == volume
+            assert abs(trade.volume) == volume
             assert trade.price == price
             assert (
                 new_item_volume == old_item_volume - old_trade_volume + new_trade_volume
@@ -211,7 +214,7 @@ class TestTradeAPI:
     def test_deleteTrade_shouldPass(self, api_client, valid_trades):
         trade_id = valid_trades[0][0].id
         response = api_client.delete(
-            f'{self.path}{trade_id}/',
+            f'{reverse("transactions:trades-list")}{trade_id}/',
         )
 
         assert response.status_code == 204

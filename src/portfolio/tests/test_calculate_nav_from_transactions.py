@@ -59,7 +59,7 @@ def multiple_sell_buy_deposit_withdraw(portfolios, securities):
             'transactions.Cash',
             transaction_type=Cash.CashChoices.DEPOSIT,
             nav=10000 * (i + 1),
-            unit=100,
+            units=100,
             portfolio=portfolio,
             date=datetime.date(2023, 1, 1)
         ))
@@ -89,7 +89,7 @@ def multiple_sell_buy_deposit_withdraw(portfolios, securities):
             'transactions.Cash',
             transaction_type=Cash.CashChoices.WITHDRAW,
             nav=15000 * (i + 1),
-            unit=50,
+            units=50,
             portfolio=portfolio,
             date=datetime.date(2023, 4, 1)
         ))
