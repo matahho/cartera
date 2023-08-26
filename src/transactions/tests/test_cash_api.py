@@ -1,13 +1,25 @@
 import datetime
 import random
 import pytest
+
 from django.core.exceptions import ValidationError
+from rest_framework.reverse import reverse
 
 from portfolio.models import Portfolio
 from transactions.models import Cash
-from accounts.tests.fixtures import user, api_client, not_permitted_api_client
-from portfolio.tests.fixtures import single_portfolio, portfolios
-from transactions.tests.fixtures import cash_transactions, deposit
+from accounts.tests.fixtures import (
+    user,
+    api_client,
+    not_permitted_api_client
+)
+from portfolio.tests.fixtures import (
+    single_portfolio,
+    portfolios
+)
+from transactions.tests.fixtures import (
+    cash_transactions,
+    deposit
+)
 
 """
     Cash API test
@@ -15,10 +27,8 @@ from transactions.tests.fixtures import cash_transactions, deposit
 
 
 class TestCashAPI:
-    path = '/api/v1/transactions/cashes/'
-
     @pytest.mark.django_db()
-    def test_postCash_createDeposit_shouldPass(self, api_client, portfolio):
+    def test_postCash_createDeposit_shouldPass(self, api_client, single_portfolio):
         units = random.randint(500, 1000000)
         nav = random.randint(500, 1000000)
         payload = {
@@ -30,7 +40,7 @@ class TestCashAPI:
         }
 
         old_balance = single_portfolio.balance
-        response = api_client.post(self.path, data=payload)
+        response = api_client.post(reverse('transactions:cashes-list'), data=payload)
         new_balance = Portfolio.objects.get(id=single_portfolio.id).balance
 
         assert new_balance == old_balance + (nav * units)
@@ -50,7 +60,7 @@ class TestCashAPI:
             'nav': nav,
             'units': units,
         }
-        response = api_client.post(self.path, data=payload)
+        response = api_client.post(reverse('transactions:cashes-list'), data=payload)
         new_balance = Portfolio.objects.get(id=single_portfolio.id).balance
 
         assert new_balance == old_balance - (nav * units)
@@ -70,7 +80,7 @@ class TestCashAPI:
             'units': units,
         }
         with pytest.raises(ValidationError):
-            api_client.post(self.path, data=payload)
+            api_client.post(reverse('transactions:cashes-list'), data=payload)
 
     @pytest.mark.django_db()
     def test_postCash_noAuthentication_shouldFail(
@@ -87,19 +97,17 @@ class TestCashAPI:
             'nav': nav,
             'units': units,
         }
-        response = not_permitted_api_client.post(self.path, data=payload)
+        response = not_permitted_api_client.post(reverse('transactions:cashes-list'), data=payload)
 
         assert response.status_code == 403
 
     @pytest.mark.django_db()
     def test_putCash_update_shouldPass(self, api_client, cash_transactions, deposit):
         for cash in cash_transactions:
-            units = int(deposit.unit * random.random())
+            units = int(deposit.units * random.random())
             nav = random.randint(500, 1000000)
             payload = {
-                'transaction_type': cash.transaction_type,
                 'date': datetime.date.today(),
-                'portfolio': cash.portfolio.id,
                 'nav': nav,
                 'units': units,
             }
@@ -108,7 +116,7 @@ class TestCashAPI:
             old_balance = cash.portfolio.balance
             old_amount = cash.amount
 
-            response = api_client.put(f'{self.path}{cash.id}/', data=payload)
+            response = api_client.put(f'{reverse("transactions:cashes-list")}{cash.id}/', data=payload)
 
             cash.refresh_from_db()
             new_balance = cash.portfolio.balance
@@ -121,7 +129,7 @@ class TestCashAPI:
     def test_deleteCash_shouldPass(self, api_client, cash_transactions, deposit):
         for cash in cash_transactions:
             response = api_client.delete(
-                f'{self.path}{cash.id}/',
+                f'{reverse("transactions:cashes-list")}{cash.id}/',
             )
             assert response.status_code == 204
 

@@ -1,6 +1,9 @@
 import operator
 
-from django.db import models, transaction
+from django.db import (
+    models,
+    transaction
+)
 from django.utils.translation import gettext_lazy as _
 from django.core.validators import MinValueValidator
 
@@ -27,10 +30,8 @@ class Cash(Transaction):
 
     transaction_type = models.CharField(max_length=1, choices=CashChoices.choices)
 
-    nav = models.DecimalField(
-        max_digits=15, decimal_places=3, validators=[MinValueValidator(0)]
-    )
-    units = models.DecimalField(max_digits=15, decimal_places=3)
+    nav = models.FloatField(validators=[MinValueValidator(0)])
+    units = models.FloatField()
 
     objects = CashQuerySet.as_manager()
 

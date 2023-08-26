@@ -7,3 +7,10 @@ class CashSerializer(serializers.ModelSerializer):
         model = Cash
         fields = ('id', 'date', 'portfolio', 'transaction_type', 'nav', 'units')
         read_only_fields = ('id',)
+
+
+class UpdateCashSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Cash
+        fields = ('id', 'date', 'portfolio', 'transaction_type', 'nav', 'units')
+        read_only_fields = ('id', 'portfolio', 'transaction_type')

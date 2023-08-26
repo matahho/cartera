@@ -46,8 +46,7 @@ def portfolio_items(user, portfolios, securities):
                 security=security,
                 security_id=security.id,
                 portfolio=portfolio,
-                volume=100,
-                is_sold=False
+                volume=100
             )
 
     return portfolio_items

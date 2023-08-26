@@ -3,6 +3,7 @@ from collections import defaultdict
 
 from compositefk.fields import CompositeForeignKey
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.utils.translation import gettext_lazy as _
 
 from django.db import models
@@ -25,7 +26,7 @@ class Portfolio(TimeStampedModel):
         related_name='portfolios',
         to_fields={'id': 'user_id'},
     )
-    units = models.DecimalField(max_digits=15, decimal_places=3, default=0)
+    units = models.FloatField(default=0)
 
     def __str__(self):
         return self.name
@@ -62,7 +63,7 @@ class Portfolio(TimeStampedModel):
         )
         for transaction in transactions:
             if getattr(transaction, 'cash', None):
-                units += transaction.cash.unit
+                units += transaction.cash.units
                 balance += transaction.cash.amount
             else:
                 balance -= transaction.trade.value
@@ -89,7 +90,7 @@ class Portfolio(TimeStampedModel):
         :return: calculated nav from calculating portfolio items value and remaining balance
         """
 
-        portfolio_items = self.portfolio_items.filter(is_sold=False)
+        portfolio_items = self.portfolio_items.not_sold()
         nav = self.balance / self.units
         for portfolio_item in portfolio_items:
             # TODO: dividend

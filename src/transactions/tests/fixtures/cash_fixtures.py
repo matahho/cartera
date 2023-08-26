@@ -13,7 +13,7 @@ def cash_transactions(portfolios):
             'transactions.Cash',
             transaction_type=Cash.CashChoices.DEPOSIT,
             nav=10000,
-            unit=100,
+            units=100,
             portfolio=portfolio,
             created=datetime.date(2023, 1, 1)
         ))
@@ -21,7 +21,7 @@ def cash_transactions(portfolios):
             'transactions.Cash',
             transaction_type=Cash.CashChoices.WITHDRAW,
             nav=10000,
-            unit=50,
+            units=50,
             portfolio=portfolio,
             created=datetime.date(2023, 4, 1)
         ))
@@ -37,7 +37,7 @@ def deposit(single_portfolio):
         date=datetime.date.today(),
         portfolio=single_portfolio,
         nav=10000,
-        unit=100,
+        units=100,
     )
 
     return deposit
