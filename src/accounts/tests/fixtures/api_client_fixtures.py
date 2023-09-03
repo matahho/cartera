@@ -3,9 +3,9 @@ from rest_framework.test import APIClient
 
 
 @pytest.fixture
-def api_client(user):
+def api_client(portfolio_manager):
     api_client = APIClient()
-    api_client.force_authenticate(user=user)
+    api_client.force_authenticate(user=portfolio_manager)
 
     return api_client
 

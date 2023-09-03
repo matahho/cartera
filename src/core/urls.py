@@ -20,9 +20,6 @@ from django.urls import path, include
 
 api_v1_urlpatterns = [
     path('portfolio/', include('portfolio.api.v1.urls', namespace='portfolio')),
-    path(
-        'transactions/', include('transactions.api.v1.urls', namespace='transactions')
-    ),
 ]
 
 urlpatterns = [

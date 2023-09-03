@@ -101,16 +101,7 @@ DATABASES = {
         'HOST': environ['DEFAULT_DB_HOST'],
         'PORT': environ['DEFAULT_DB_PORT'],
         'CONN_MAX_AGE': 0,
-    },
-    BOURSE_CORE_DB: {
-        'ENGINE': environ['BOURSE_CORE_DB_ENGINE'],
-        'NAME': environ['BOURSE_CORE_DB_NAME'],
-        'USER': environ['BOURSE_CORE_DB_USER'],
-        'PASSWORD': environ['BOURSE_CORE_DB_PASSWORD'],
-        'HOST': environ['BOURSE_CORE_DB_HOST'],
-        'PORT': environ['BOURSE_CORE_DB_PORT'],
-        'CONN_MAX_AGE': 0,
-    },
+    }
 }
 
 PRICE_REDIS_KEY = 'security_price'

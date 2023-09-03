@@ -1,28 +1,13 @@
+from django.contrib.admin import ModelAdmin
 from django.contrib.admin.decorators import register
-
-from core.admin import CarteraAdmin
 
 from portfolio.models import (
     Portfolio,
-    PortfolioItem,
 )
 
 
 @register(Portfolio)
-class PortfolioAdmin(CarteraAdmin):
-    list_display = ['name', 'balance', 'units', 'user']
+class PortfolioAdmin(ModelAdmin):
+    list_display = ['name', 'portfolio_manager']
     ordering = ['-created']
-    search_fields = ['name', 'user']
-
-
-@register(PortfolioItem)
-class PortfolioItemAdmin(CarteraAdmin):
-    list_display = [
-        'security',
-        'volume',
-        'untradeable_volume',
-        'dividend',
-        'is_dividend_paid',
-    ]
-    ordering = ['-created']
-    search_fields = ['portfolio']
+    search_fields = ['name', 'portfolio_manager']
