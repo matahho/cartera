@@ -45,7 +45,7 @@ THIRD_PARTIES = [
     'django_celery_beat',
 ]
 
-APPS = ['core', 'accounts', 'meetings', 'securities', 'transactions', 'portfolio']
+APPS = ['core', 'accounts', 'securities', 'portfolio']
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS
 
@@ -113,12 +113,8 @@ DATABASES = {
     },
 }
 
-COMPOSITE_MODELS = {'logentry', 'user', 'security', 'marketdatahistory'}
-
 PRICE_REDIS_KEY = 'security_price'
 PRICE_HOST_ADDRESS = environ.get('PRICE_HOST_ADDRESS')
-
-DATABASE_ROUTERS = ['core.db_router.DatabaseRouter']
 
 # Password validation
 # https://docs.djangoproject.com/en/4.1/ref/settings/#auth-password-validators

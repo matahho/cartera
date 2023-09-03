@@ -10,7 +10,6 @@ django-postgrespool2~=2.0.5
 django-extensions~=3.2.1
 django-logentry-admin~=1.1.0
 django-dotenv~=1.4.2
-git+https://github.com/NathanQ/django-composite-foreignkey.git
 # django rest framework
 djangorestframework~=3.14.0
 djangorestframework-simplejwt~=5.2.2
