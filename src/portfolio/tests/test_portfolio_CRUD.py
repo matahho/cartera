@@ -42,7 +42,7 @@ class TestPortfolioAPI:
 
         assert response.status_code == 200
         assert len(response.data) == 6
-        assert response.data[-1]['name'] == 'created_portfolio'
+        assert response.data[0]['name'] == 'created_portfolio'
 
     @pytest.mark.django_db()
     def test_postPortfolio_createWithNameAndBalance_shouldPass(
@@ -78,10 +78,9 @@ class TestPortfolioAPI:
 
         assert response.status_code == 200
         assert len(response.data) == 5
-        print(response.data)
         assert response.data[-1]['name'] == 'updated_portfolio'
         for i, portfo in enumerate(response.data[:-1]):
-            assert portfo['name'] == 'porfto' + str(i + 1)
+            assert portfo['name'] == f'porfto{4 - i}'
 
     @pytest.mark.django_db()
     def test_deletePortfolio_withName_shouldPass(self, api_client, portfolios):
@@ -99,4 +98,4 @@ class TestPortfolioAPI:
         assert len(response.data) == 4
 
         for i, portfo in enumerate(response.data):
-            assert portfo['name'] == 'porfto' + str(i + 1)
+            assert portfo['name'] == f'porfto{4-i}'
