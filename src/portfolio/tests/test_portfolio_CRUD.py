@@ -5,7 +5,7 @@ from rest_framework.reverse import reverse
 from accounts.tests.fixtures import (
     portfolio_manager,
     api_client,
-    not_permitted_api_client
+    not_permitted_api_client,
 )
 from portfolio.tests.fixtures import portfolios
 
@@ -24,7 +24,7 @@ class TestPortfolioAPI:
 
     @pytest.mark.django_db()
     def test_getPortfolioList_noAuthentication_shouldFail(
-            self, not_permitted_api_client, portfolios
+        self, not_permitted_api_client, portfolios
     ):
         response = not_permitted_api_client.get(reverse('portfolio:portfolio-list'))
 
@@ -39,14 +39,13 @@ class TestPortfolioAPI:
         assert response.status_code == 201
 
         response = api_client.get(reverse('portfolio:portfolio-list'))
-
         assert response.status_code == 200
         assert len(response.data) == 6
         assert response.data[0]['name'] == 'created_portfolio'
 
     @pytest.mark.django_db()
     def test_postPortfolio_createWithNameAndBalance_shouldPass(
-            self, api_client, portfolios
+        self, api_client, portfolios
     ):
         # we send balance too but API should ignore everything except name,
         # so in the end we must have portfolio with 0 balance
@@ -58,7 +57,9 @@ class TestPortfolioAPI:
         assert response.status_code == 201
 
         portfolio_id = response.data['id']
-        response = api_client.get(f'{reverse("portfolio:portfolio-list")}{portfolio_id}/')
+        response = api_client.get(
+            f'{reverse("portfolio:portfolio-list")}{portfolio_id}/'
+        )
 
         assert response.status_code == 200
         assert response.data['name'] == 'created_portfolio'
