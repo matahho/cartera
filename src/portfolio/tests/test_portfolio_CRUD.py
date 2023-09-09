@@ -2,12 +2,12 @@ import pytest
 
 from rest_framework.reverse import reverse
 
-from accounts.tests.fixtures import (
-    portfolio_manager,
-    api_client,
-    not_permitted_api_client,
-)
-from portfolio.tests.fixtures import portfolios
+pytest_plugins = [
+    'portfolio.tests.fixtures.portfolio_fixtures',
+    'accounts.tests.fixtures.api_client_fixtures',
+    'accounts.tests.fixtures.user_fixtures',
+]
+
 
 """
     Portfolio CRUD test
