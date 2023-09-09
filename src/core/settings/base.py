@@ -45,7 +45,7 @@ THIRD_PARTIES = [
     'django_celery_beat',
 ]
 
-APPS = ['core', 'accounts', 'securities', 'portfolio']
+APPS = ['core', 'accounts', 'securities', 'portfolio', 'balance', 'receivables', 'units',]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS
 
