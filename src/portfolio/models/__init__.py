@@ -1,1 +1,2 @@
 from portfolio.models.portfolio import Portfolio
+from portfolio.models.portfolio_statistics import PortfolioStatistics

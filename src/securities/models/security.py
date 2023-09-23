@@ -15,3 +15,8 @@ class Security(TimeStampedModel):
         verbose_name = 'securities'
         verbose_name_plural = 'securities'
         ordering = ['id']
+
+    @property
+    def live_price(self):
+        # TODO implement this
+        return 100

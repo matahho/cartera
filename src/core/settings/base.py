@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/4.1/ref/settings/
 
 from os import environ, path
 
+from kombu import Queue
+
 BASE_DIR = path.dirname(path.dirname(path.dirname(path.abspath(__file__))))
 
 LOG_DIR = path.join(path.dirname(BASE_DIR), 'logs')
@@ -45,7 +47,15 @@ THIRD_PARTIES = [
     'django_celery_beat',
 ]
 
-APPS = ['core', 'accounts', 'securities', 'portfolio', 'balance', 'receivables', 'units',]
+APPS = [
+    'core',
+    'accounts',
+    'securities',
+    'portfolio',
+    'balance',
+    'receivables',
+    'units',
+]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS
 
@@ -205,8 +215,20 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # CELERY
 CELERY_BROKER_URL = environ.get('CELERY_BROKER_URL')
 CELERY_RESULT_BACKEND = environ.get('CELERY_RESULT_BACKEND')
-CELERY_ACCEPT_CONTENT = 'application/json'
+CELERY_ACCEPT_CONTENT = ['application/json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
 CELERYD_TASK_SOFT_TIME_LIMIT = 5 * 60
+
+DEFAULT_ROUTING_KEY = 'cartera.default'
+CELERY_TASK_DEFAULT_QUEUE = 'cartera_default'
+
+SECURITY_AGGREGATION_ROUTING_KEY = 'security_aggregation'
+PORTFOLIO_ROUTING_KEY = 'portfolio'
+
+CELERY_TASK_QUEUES = (
+    Queue('cartera_default', routing_key=DEFAULT_ROUTING_KEY),
+    Queue('security_aggregation', routing_key=SECURITY_AGGREGATION_ROUTING_KEY),
+    Queue('portfolio', routing_key=PORTFOLIO_ROUTING_KEY),
+)

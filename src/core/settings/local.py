@@ -17,6 +17,7 @@ if DEBUG:
 
 if '--notebook' in sys.argv:
     import os
+
     # When code is in running under the Jupyter environment ignore the database sync to async requirement
     os.environ['DJANGO_ALLOW_ASYNC_UNSAFE'] = 'true'
 
@@ -39,7 +40,6 @@ LOGGING = {
             'class': 'logging.StreamHandler',
             'formatter': 'verbose',
         },
-
     },
     'loggers': {
         'django': {

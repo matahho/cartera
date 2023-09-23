@@ -19,4 +19,6 @@ class Portfolio(TimeStampedModel):
         return self.name
 
     class Meta:
-        ordering = ['-created', ]
+        ordering = [
+            '-created',
+        ]

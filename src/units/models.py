@@ -13,3 +13,6 @@ class UnitChange(TimeStampedModel):
     volume_change = models.IntegerField(
         _('Volume Change'),
     )
+    time_of_change = models.DateTimeField(
+        _('Time of Change'),
+    )
