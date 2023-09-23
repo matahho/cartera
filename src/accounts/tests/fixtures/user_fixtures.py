@@ -7,4 +7,3 @@ def portfolio_manager():
     user = baker.make('accounts.User')
 
     return user
-

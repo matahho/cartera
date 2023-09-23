@@ -35,7 +35,7 @@ def str_permutations(word):
         ['ش' ,'ا', 'ر' ,'آ' ,'ك']
 
      then ''.join gives us the word to look for later in database query
-     """
+    """
     lu_sequence = (replace_terms(letter) for letter in word)
     return [''.join(x) for x in it.product(*lu_sequence)]
 

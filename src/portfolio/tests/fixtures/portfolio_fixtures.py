@@ -1,5 +1,12 @@
+import datetime
+
 import pytest
 from model_bakery import baker
+
+from balance.models import BalanceChange
+from portfolio.models import PortfolioStatistics
+from securities.models import SecurityChange
+from units.models import UnitChange
 
 
 @pytest.fixture
@@ -23,6 +30,55 @@ def single_portfolio(portfolio_manager):
         'portfolio.Portfolio',
         name='porfto',
         portfolio_manager=portfolio_manager,
+        id='f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
     )
 
     return portfolio
+
+
+@pytest.fixture
+def portfolio_with_change_data(single_portfolio, securities):
+    BalanceChange.objects.create(
+        portfolio=single_portfolio,
+        time_of_change=datetime.datetime(2023, 1, 1, 12, 00, 00),
+        change_amount=100_000,
+    )
+    UnitChange.objects.create(
+        portfolio=single_portfolio,
+        time_of_change=datetime.datetime(2023, 1, 1, 12, 00, 1),
+        volume_change=1000,
+    )
+    BalanceChange.objects.create(
+        portfolio=single_portfolio,
+        time_of_change=datetime.datetime(2023, 1, 1, 13, 00, 00),
+        change_amount=-50_000,
+    )
+    SecurityChange.objects.create(
+        portfolio=single_portfolio,
+        time_of_change=datetime.datetime(2023, 1, 1, 13, 00, 00),
+        volume_change=500,
+        is_tradable=True,
+        security=securities[0],
+    )
+    return single_portfolio
+
+
+@pytest.fixture
+def portfolio_with_statistics_data(single_portfolio):
+    PortfolioStatistics.objects.create(
+        portfolio=single_portfolio,
+        date=datetime.date(2023, 1, 1),
+        units=100,
+        nav_per_unit=1000,
+        aum=1000,
+        return_rate=0.1,
+    )
+    PortfolioStatistics.objects.create(
+        portfolio=single_portfolio,
+        date=datetime.date(2023, 1, 2),
+        units=100,
+        nav_per_unit=1050,
+        aum=1050,
+        return_rate=0.15,
+    )
+    return single_portfolio

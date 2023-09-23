@@ -1,0 +1,67 @@
+from unittest import mock
+
+import pytest
+from django.utils import timezone
+
+from securities.models import SecurityChange, SecurityAggregation
+
+pytest_plugins = [
+    'portfolio.tests.fixtures.portfolio_fixtures',
+    'securities.tests.fixtures.security_fixtures',
+]
+
+
+class TestSecurityAggregationTask:
+    @pytest.mark.django_db()
+    @mock.patch(
+        'securities.tasks.security_aggregation_tasks.UpdateSecurityAggregationTask.delay'
+    )
+    def test_emptyPortfolio_securityChangeCreated_securityAggregationTaskCalled(
+        self, mocked_task, single_portfolio, securities
+    ):
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            volume_change=10,
+            security=securities[0],
+            time_of_change=timezone.now(),
+        )
+
+        mocked_task.assert_called()
+
+    @pytest.mark.django_db()
+    def test_emptyPortfolio_securityChangeCreated_securityAggregationCalculatedCorrectly(
+        self, single_portfolio, securities
+    ):
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            volume_change=10,
+            security=securities[0],
+            time_of_change=timezone.now(),
+        )
+
+        aggregation = SecurityAggregation.objects.get(
+            portfolio=single_portfolio, security=securities[0]
+        )
+        assert aggregation.total_tradable_volume == 10
+
+    @pytest.mark.django_db()
+    def test_emptyPortfolio_multipleSecurityChangeCreated_securityAggregationCalculatedCorrectly(
+        self, single_portfolio, securities
+    ):
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            volume_change=10,
+            security=securities[0],
+            time_of_change=timezone.now(),
+        )
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            volume_change=-5,
+            security=securities[0],
+            time_of_change=timezone.now(),
+        )
+
+        aggregation = SecurityAggregation.objects.get(
+            portfolio=single_portfolio, security=securities[0]
+        )
+        assert aggregation.total_tradable_volume == 5
