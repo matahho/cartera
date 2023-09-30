@@ -1,7 +1,7 @@
 import pytest
 
 from portfolio.models import PortfolioStatistics
-from portfolio.tasks import CalculatePortfolioStatisticsTask
+from portfolio.tasks import calculate_portfolio_statistics_task
 
 
 class TestPortfolioStatisticsTasks:
@@ -9,7 +9,7 @@ class TestPortfolioStatisticsTasks:
     def test_portfolioWithSecurities_portfolioStatisticsTaskRan_statisticsCalcualtedCorrectly(
         self, portfolio_with_change_data
     ):
-        CalculatePortfolioStatisticsTask().run(portfolio_with_change_data)
+        calculate_portfolio_statistics_task.run(portfolio_with_change_data.id)
         statistics = PortfolioStatistics.objects.first()
         assert statistics.nav_per_unit == 100
         assert statistics.aum == 500 * 100

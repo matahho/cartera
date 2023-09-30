@@ -2,7 +2,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
-from securities.tasks.security_aggregation_tasks import UpdateSecurityAggregationTask
+from securities.tasks import update_security_aggregation_task
 
 
 class SecurityChange(TimeStampedModel):
@@ -31,4 +31,4 @@ class SecurityChange(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        UpdateSecurityAggregationTask().delay(self.portfolio.id, self.security.id)
+        update_security_aggregation_task.delay(self.portfolio.id, self.security.id)
