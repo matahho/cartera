@@ -30,7 +30,7 @@ def single_portfolio(portfolio_manager):
         'portfolio.Portfolio',
         name='porfto',
         portfolio_manager=portfolio_manager,
-        id='f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
+        uuid='f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
     )
 
     return portfolio
