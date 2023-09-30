@@ -13,7 +13,7 @@ exclude =
     dist,
     __init__.py,
     manage.py,
-    migrations,
+    */migrations/*,
     */settings/*,
     */snapshots/*
 max-complexity = 10
