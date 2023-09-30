@@ -14,7 +14,7 @@ pytest_plugins = [
 class TestSecurityAggregationTask:
     @pytest.mark.django_db()
     @mock.patch(
-        'securities.tasks.security_aggregation_tasks.UpdateSecurityAggregationTask.delay'
+        'securities.tasks.security_aggregation_tasks.update_security_aggregation_task.delay'
     )
     def test_emptyPortfolio_securityChangeCreated_securityAggregationTaskCalled(
         self, mocked_task, single_portfolio, securities

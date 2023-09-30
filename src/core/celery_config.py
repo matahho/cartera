@@ -8,7 +8,7 @@ from django.conf import settings
 
 dotenv.read_dotenv(Path(__file__).resolve().parent.parent.parent)
 
-app = Celery('cartera')
+app = Celery('core')
 
 
 class CarteraCeleryRouter:

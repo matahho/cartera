@@ -45,6 +45,7 @@ THIRD_PARTIES = [
     'jalali_date',
     'cacheops',
     'django_celery_beat',
+    'drf_spectacular',
 ]
 
 APPS = [
@@ -73,7 +74,8 @@ MIDDLEWARE = [
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
-    ]
+    ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 ROOT_URLCONF = 'core.urls'

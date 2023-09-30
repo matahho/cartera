@@ -27,6 +27,7 @@ black = "~=23.3.0"
 pre-commit = "~=3.3.1"
 pylint = "~=2.17.4"
 snapshottest = "~=0.6.0"
+drf-spectacular = "*"
 
 [dev-packages]
 
