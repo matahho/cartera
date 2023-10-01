@@ -56,9 +56,9 @@ class TestPortfolioAPI:
 
         assert response.status_code == 201
 
-        portfolio_id = response.data['id']
+        portfolio_uuid = response.data['uuid']
         response = api_client.get(
-            f'{reverse("portfolio:portfolio-list")}{portfolio_id}/'
+            f'{reverse("portfolio:portfolio-list")}{portfolio_uuid}/'
         )
 
         assert response.status_code == 200
@@ -66,10 +66,10 @@ class TestPortfolioAPI:
 
     @pytest.mark.django_db()
     def test_putPortfolio_updateWithName_shouldPass(self, api_client, portfolios):
-        portfolio_id = portfolios[0].id
+        portfolio_uuid = portfolios[0].uuid
         # we also check ignoring of balance in put requests
         response = api_client.put(
-            f'{reverse("portfolio:portfolio-list")}{portfolio_id}/',
+            f'{reverse("portfolio:portfolio-list")}{portfolio_uuid}/',
             data={'name': 'updated_portfolio', 'units': 10},
         )
 
@@ -85,10 +85,10 @@ class TestPortfolioAPI:
 
     @pytest.mark.django_db()
     def test_deletePortfolio_withName_shouldPass(self, api_client, portfolios):
-        portfolio_id = portfolios[0].id
+        portfolio_uuid = portfolios[0].uuid
         # we also check ignoring of balance in put requests
         response = api_client.delete(
-            f'{reverse("portfolio:portfolio-list")}{portfolio_id}/',
+            f'{reverse("portfolio:portfolio-list")}{portfolio_uuid}/',
         )
 
         assert response.status_code == 204
