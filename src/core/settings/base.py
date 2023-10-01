@@ -21,7 +21,6 @@ LOG_DIR = path.join(path.dirname(BASE_DIR), 'logs')
 SECRET_KEY = environ.get('SECRET_KEY')
 # ALLOWED_HOSTS must be a list or tuple after django 4
 ALLOWED_HOSTS = environ.get('ALLOWED_HOSTS').split(',')
-INTERNAL_IPS = environ.get('INTERNAL_IPS').split(',')
 
 CORS_ORIGIN_ALLOW_ALL = True
 

@@ -12,7 +12,7 @@ class TestPortfolioStatisticsAPI:
     ):
         statistics_url = reverse(
             'portfolio:statistics',
-            kwargs={'portfolio_id': portfolio_with_statistics_data.id},
+            kwargs={'portfolio_uuid': portfolio_with_statistics_data.uuid},
         )
         response = api_client.get(statistics_url)
         snapshot.assert_match(response.content)
@@ -23,7 +23,7 @@ class TestPortfolioStatisticsAPI:
         self, snapshot, single_portfolio, api_client
     ):
         statistics_url = reverse(
-            'portfolio:statistics', kwargs={'portfolio_id': single_portfolio.id}
+            'portfolio:statistics', kwargs={'portfolio_uuid': single_portfolio.uuid}
         )
         response = api_client.get(statistics_url)
         snapshot.assert_match(response.content)
@@ -38,7 +38,7 @@ class TestPortfolioStatisticsAPI:
         api_client.force_authenticate(user=new_user)
         statistics_url = reverse(
             'portfolio:statistics',
-            kwargs={'portfolio_id': portfolio_with_statistics_data.id},
+            kwargs={'portfolio_uuid': portfolio_with_statistics_data.uuid},
         )
         response = api_client.get(statistics_url)
         snapshot.assert_match(response.content)
