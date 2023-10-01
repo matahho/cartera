@@ -6,9 +6,9 @@ from portfolio.models import Portfolio
 class PortfolioSerializer(serializers.ModelSerializer):
     class Meta:
         model = Portfolio
-        fields = ['id', 'name', 'created']
+        fields = ['uuid', 'name', 'created']
         read_only_fields = [
-            'id',
+            'uuid',
         ]
 
     def save(self, **kwargs):

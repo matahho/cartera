@@ -28,6 +28,11 @@ pre-commit = "~=3.3.1"
 pylint = "~=2.17.4"
 snapshottest = "~=0.6.0"
 drf-spectacular = "*"
+pytest = "==7.2.0"
+pytest-cov = "==4.0.0"
+pytest-django = "==4.2.0"
+pytest-mock = "==3.10.0"
+model-bakery = "==1.5.0"
 
 [dev-packages]
 

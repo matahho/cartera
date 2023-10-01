@@ -12,7 +12,7 @@ router.register('', PortfolioViewSet, 'portfolio')
 
 urlpatterns = [
     path(
-        '<portfolio_id>/statistics/',
+        '<portfolio_uuid>/statistics/',
         PortfolioStatisticsListAPIView.as_view(),
         name='statistics',
     ),
