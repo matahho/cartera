@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, include
 from rest_framework.routers import SimpleRouter
 
 from portfolio.api.v1.views import PortfolioViewSet
@@ -12,8 +12,16 @@ router.register('', PortfolioViewSet, 'portfolio')
 
 urlpatterns = [
     path(
-        '<portfolio_uuid>/statistics/',
+        '<uuid:portfolio_uuid>/statistics/',
         PortfolioStatisticsListAPIView.as_view(),
         name='statistics',
+    ),
+    path(
+        '<uuid:portfolio_uuid>/deposit/',
+        include('actions.deposits.api.v1.urls', namespace='deposit'),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/withdrawal/',
+        include('actions.withdrawals.api.v1.urls', namespace='withdrawal'),
     ),
 ] + router.urls

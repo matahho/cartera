@@ -1,6 +1,8 @@
 from django.conf import settings
+from django.utils import timezone
 
 from core.celery_config import app
+from portfolio.models import PortfolioStatistics
 from portfolio.portfolio_analyzer import PortfolioAnalyzer
 
 
@@ -14,4 +16,11 @@ def calculate_portfolio_statistics_task(portfolio_id):
 
     portfolio = Portfolio.objects.get(id=portfolio_id)
     analyzer = PortfolioAnalyzer(portfolio)
-    analyzer.persist_data()
+    PortfolioStatistics.objects.create(
+        portfolio=analyzer.portfolio,
+        date=timezone.now().date(),
+        units=analyzer.units,
+        nav_per_unit=analyzer.nav_per_unit,
+        aum=analyzer.aum,
+        return_rate=analyzer.return_rate,
+    )

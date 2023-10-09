@@ -1,11 +1,10 @@
 from django.db.models import Sum
-from django.utils import timezone
 
 from balance.models import BalanceChange
 from portfolio.models.portfolio_statistics import PortfolioStatistics
 from receivables.models import ReceivableChange
 from securities.models import SecurityAggregation
-from units.models import UnitChange
+from units.models import UnitsChange
 
 
 class PortfolioAnalyzer:
@@ -25,7 +24,7 @@ class PortfolioAnalyzer:
 
     def _get_units(self):
         return (
-            UnitChange.objects.filter(
+            UnitsChange.objects.filter(
                 portfolio=self.portfolio,
             ).aggregate(
                 Sum('volume_change')
@@ -62,16 +61,6 @@ class PortfolioAnalyzer:
             for security_aggregation in portfolio_security_aggregations
         ]
         return sum(security_values)
-
-    def persist_data(self):
-        PortfolioStatistics.objects.create(
-            portfolio=self.portfolio,
-            date=timezone.now().date(),
-            units=self.units,
-            nav_per_unit=self.nav_per_unit,
-            aum=self.aum,
-            return_rate=self.return_rate,
-        )
 
     def _get_start_nav_per_unit(self):
         first_statistics = PortfolioStatistics.objects.filter(

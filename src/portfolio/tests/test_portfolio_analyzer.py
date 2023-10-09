@@ -3,13 +3,9 @@ import datetime
 import pytest
 from model_bakery import baker
 
+from actions.deposits.models import Deposit
+from actions.withdrawals.models import Withdrawal
 from portfolio.portfolio_analyzer import PortfolioAnalyzer
-
-pytest_plugins = [
-    'portfolio.tests.fixtures.portfolio_fixtures',
-    'accounts.tests.fixtures.user_fixtures',
-    'securities.tests.fixtures.security_fixtures',
-]
 
 
 class TestPortfolioAnalyzer:
@@ -21,20 +17,20 @@ class TestPortfolioAnalyzer:
             'balance.BalanceChange',
             change_amount=10_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
         baker.make(
             'balance.BalanceChange',
             change_amount=-5_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 30, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
             'balance.BalanceChange',
             change_amount=-1_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 50, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
         assert analyzer.balance == 4_000_000
@@ -47,72 +43,72 @@ class TestPortfolioAnalyzer:
             'balance.BalanceChange',
             change_amount=10_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
         baker.make(
             'balance.BalanceChange',
             change_amount=-5_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 30, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
             'balance.BalanceChange',
             change_amount=-15_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 50, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
         assert analyzer.balance == -10_000_000
 
     @pytest.mark.django_db()
-    def test_portfolioWithUnitChanges_checkIfUnitsAreCalculatedCorrectly_allOK(
+    def test_portfolioWithUnitsChanges_checkIfUnitsAreCalculatedCorrectly_allOK(
         self, single_portfolio
     ):
         baker.make(
-            'units.UnitChange',
+            'units.UnitsChange',
             volume_change=10,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
         baker.make(
-            'units.UnitChange',
+            'units.UnitsChange',
             volume_change=-5,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 30, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
-            'units.UnitChange',
+            'units.UnitsChange',
             volume_change=-1,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 50, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
         assert analyzer.units == 4
 
     @pytest.mark.django_db()
-    def test_portfolioWithTotalNegativeUnitChanges_checkIfUnitsAreCalculatedCorrectly_allOK(
+    def test_portfolioWithTotalNegativeUnitsChanges_checkIfUnitsAreCalculatedCorrectly_allOK(
         self, single_portfolio
     ):
         baker.make(
-            'units.UnitChange',
+            'units.UnitsChange',
             volume_change=10,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
         baker.make(
-            'units.UnitChange',
+            'units.UnitsChange',
             volume_change=-5,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 30, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
-            'units.UnitChange',
+            'units.UnitsChange',
             volume_change=-10,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 50, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
         assert analyzer.units == -5
@@ -125,20 +121,20 @@ class TestPortfolioAnalyzer:
             'receivables.ReceivableChange',
             total_value_change=10_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
         baker.make(
             'receivables.ReceivableChange',
             total_value_change=-5_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 30, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
             'receivables.ReceivableChange',
             total_value_change=1_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 50, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
         assert analyzer.receivables_total_value == 6_000_000
@@ -151,20 +147,20 @@ class TestPortfolioAnalyzer:
             'receivables.ReceivableChange',
             total_value_change=10_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
         baker.make(
             'receivables.ReceivableChange',
             total_value_change=-15_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 30, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
             'receivables.ReceivableChange',
             total_value_change=1_000_000,
             portfolio=single_portfolio,
-            time_of_change=datetime.datetime(2023, 1, 1, 10, 50, 0),
+            datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
         assert analyzer.receivables_total_value == -4_000_000
@@ -197,7 +193,7 @@ class TestPortfolioAnalyzer:
         baker.make(
             'balance.BalanceChange', change_amount=100_000, portfolio=single_portfolio
         )
-        baker.make('units.UnitChange', volume_change=1000, portfolio=single_portfolio)
+        baker.make('units.UnitsChange', volume_change=1000, portfolio=single_portfolio)
         analyzer = PortfolioAnalyzer(single_portfolio)
         assert analyzer.nav_per_unit == 100
         assert analyzer.total_nav == 100_000
@@ -229,3 +225,41 @@ class TestPortfolioAnalyzer:
         assert analyzer.nav_per_unit == 100
         assert analyzer.total_nav == 100_000
         assert analyzer.aum == 100_000
+
+    @pytest.mark.django_db()
+    def test_portfolioWithWithdrawalAndDepositActions_checkUnitsAndNAVCalculatedCorrectly_allOK(
+        self, single_portfolio, securities
+    ):
+        deposit = baker.make(
+            Deposit,
+            datetime=datetime.datetime.now(),
+            issuance_nav_per_unit=150_000,
+            issued_units=300,
+            portfolio=single_portfolio,
+        )
+        analyzer = PortfolioAnalyzer(single_portfolio)
+        assert analyzer.units == deposit.issued_units
+        assert (
+            analyzer.total_nav == deposit.issued_units * deposit.issuance_nav_per_unit
+        )
+        assert analyzer.nav_per_unit == analyzer.total_nav / deposit.issued_units
+        assert analyzer.aum == 0
+
+        withdrawal = baker.make(
+            Withdrawal,
+            datetime=datetime.datetime.now(),
+            redemption_nav_per_unit=100_000,
+            redeemed_units=200,
+            portfolio=single_portfolio,
+        )
+        analyzer = PortfolioAnalyzer(single_portfolio)
+        assert analyzer.units == deposit.issued_units - withdrawal.redeemed_units
+        assert (
+            analyzer.total_nav
+            == deposit.issued_units * deposit.issuance_nav_per_unit
+            - withdrawal.redeemed_units * withdrawal.redemption_nav_per_unit
+        )
+        assert analyzer.nav_per_unit == analyzer.total_nav / (
+            deposit.issued_units - withdrawal.redeemed_units
+        )
+        assert analyzer.aum == 0

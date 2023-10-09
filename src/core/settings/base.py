@@ -55,6 +55,9 @@ APPS = [
     'balance',
     'receivables',
     'units',
+    'actions',
+    'actions.deposits',
+    'actions.withdrawals',
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS

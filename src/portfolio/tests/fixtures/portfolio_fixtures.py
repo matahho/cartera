@@ -6,7 +6,7 @@ from model_bakery import baker
 from balance.models import BalanceChange
 from portfolio.models import PortfolioStatistics
 from securities.models import SecurityChange
-from units.models import UnitChange
+from units.models import UnitsChange
 
 
 @pytest.fixture
@@ -18,6 +18,7 @@ def portfolios(portfolio_manager):
                 'portfolio.Portfolio',
                 name='porfto' + str(i),
                 portfolio_manager=portfolio_manager,
+                uuid=f'f9a81ad9-3a66-4a30-879d-d2aaa58bd40{i}',
             )
         )
 
@@ -40,22 +41,22 @@ def single_portfolio(portfolio_manager):
 def portfolio_with_change_data(single_portfolio, securities):
     BalanceChange.objects.create(
         portfolio=single_portfolio,
-        time_of_change=datetime.datetime(2023, 1, 1, 12, 00, 00),
+        datetime=datetime.datetime(2023, 1, 1, 12, 00, 00),
         change_amount=100_000,
     )
-    UnitChange.objects.create(
+    UnitsChange.objects.create(
         portfolio=single_portfolio,
-        time_of_change=datetime.datetime(2023, 1, 1, 12, 00, 1),
+        datetime=datetime.datetime(2023, 1, 1, 12, 00, 1),
         volume_change=1000,
     )
     BalanceChange.objects.create(
         portfolio=single_portfolio,
-        time_of_change=datetime.datetime(2023, 1, 1, 13, 00, 00),
+        datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
         change_amount=-50_000,
     )
     SecurityChange.objects.create(
         portfolio=single_portfolio,
-        time_of_change=datetime.datetime(2023, 1, 1, 13, 00, 00),
+        datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
         volume_change=500,
         is_tradable=True,
         security=securities[0],

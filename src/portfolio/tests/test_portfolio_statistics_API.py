@@ -30,7 +30,7 @@ class TestPortfolioStatisticsAPI:
         assert response.status_code == status.HTTP_200_OK
 
     @pytest.mark.django_db()
-    def test_userIsNotMangerOfPortfolio_listAPICalled_permissionErrorReturned(
+    def test_userIsNotManagerOfPortfolio_listAPICalled_permissionErrorReturned(
         self, snapshot, portfolio_with_statistics_data
     ):
         new_user = baker.make('accounts.User')

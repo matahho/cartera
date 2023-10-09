@@ -2,12 +2,6 @@ import pytest
 
 from rest_framework.reverse import reverse
 
-pytest_plugins = [
-    'portfolio.tests.fixtures.portfolio_fixtures',
-    'accounts.tests.fixtures.api_client_fixtures',
-    'accounts.tests.fixtures.user_fixtures',
-]
-
 
 """
     Portfolio CRUD test

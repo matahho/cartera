@@ -23,7 +23,7 @@ class TestSecurityAggregationTask:
             portfolio=single_portfolio,
             volume_change=10,
             security=securities[0],
-            time_of_change=timezone.now(),
+            datetime=timezone.now(),
         )
 
         mocked_task.assert_called()
@@ -36,7 +36,7 @@ class TestSecurityAggregationTask:
             portfolio=single_portfolio,
             volume_change=10,
             security=securities[0],
-            time_of_change=timezone.now(),
+            datetime=timezone.now(),
         )
 
         aggregation = SecurityAggregation.objects.get(
@@ -52,13 +52,13 @@ class TestSecurityAggregationTask:
             portfolio=single_portfolio,
             volume_change=10,
             security=securities[0],
-            time_of_change=timezone.now(),
+            datetime=timezone.now(),
         )
         SecurityChange.objects.create(
             portfolio=single_portfolio,
             volume_change=-5,
             security=securities[0],
-            time_of_change=timezone.now(),
+            datetime=timezone.now(),
         )
 
         aggregation = SecurityAggregation.objects.get(
