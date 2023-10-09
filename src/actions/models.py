@@ -1,0 +1,46 @@
+import uuid
+from django.db import models, transaction
+from model_utils.models import TimeStampedModel
+from django.utils.translation import gettext_lazy as _
+
+
+class ActionTypeChoice(models.TextChoices):
+    DEPOSIT = 'deposit', _('Deposit')
+    WITHDRAWAL = 'withdrawal', _('Withdrawal')
+
+
+class BaseAction(TimeStampedModel):
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
+    action_type = models.CharField(
+        max_length=15,
+        choices=ActionTypeChoice.choices,
+    )
+    datetime = models.DateTimeField()
+    portfolio = models.ForeignKey(
+        to='portfolio.Portfolio',
+        verbose_name=_('Portfolio'),
+        on_delete=models.CASCADE,
+        related_name='actions',
+    )
+
+    def save(self, *args, **kwargs):
+        """
+        Update is mapped to delete and create to simplify logic.
+        we set type when method is not update to set it only once.
+        full_clean called after we set type to prevent from validation error because of not set type.
+        """
+        with transaction.atomic():
+            if self.pk:
+                self.delete()
+            else:
+                self._set_type()
+
+            self.full_clean()
+            super().save(*args, **kwargs)
+            self._apply_changes()
+
+    def _apply_changes(self):
+        raise NotImplementedError
+
+    def _set_type(self):
+        raise NotImplementedError

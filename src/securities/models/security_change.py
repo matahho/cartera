@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
 from securities.tasks import update_security_aggregation_task
+from actions.models import BaseAction
 
 
 class SecurityChange(TimeStampedModel):
@@ -18,11 +19,19 @@ class SecurityChange(TimeStampedModel):
         related_name='security_changes',
         on_delete=models.PROTECT,
     )
+    action = models.ForeignKey(
+        to=BaseAction,
+        verbose_name=_('Action'),
+        on_delete=models.CASCADE,
+        related_name='security_changes',
+        editable=False,
+        null=True,
+    )
     volume_change = models.IntegerField(
         _('Volume Change'),
     )
     is_tradable = models.BooleanField(_('Is Tradable'), default=True)
-    time_of_change = models.DateTimeField(
+    datetime = models.DateTimeField(
         _('Time of Change'),
     )
 
