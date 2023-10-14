@@ -1,0 +1,19 @@
+from datetime import datetime
+
+import pytest
+from model_bakery import baker
+
+from actions.sales.models import Sale
+
+
+@pytest.fixture
+def sale(single_portfolio, determined_security):
+    return baker.make(
+        Sale,
+        datetime=datetime.now(),
+        volume=100,
+        price=200,
+        security=determined_security,
+        portfolio=single_portfolio,
+        uuid='29a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
+    )

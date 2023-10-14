@@ -38,9 +38,7 @@ class TestPortfolioAPI:
         assert response.data[0]['name'] == 'created_portfolio'
 
     @pytest.mark.django_db()
-    def test_postPortfolio_createWithNameAndBalance_shouldPass(
-        self, api_client, portfolios
-    ):
+    def test_postPortfolio_createWithNameAndBalance_shouldPass(self, api_client):
         # we send balance too but API should ignore everything except name,
         # so in the end we must have portfolio with 0 balance
         response = api_client.post(

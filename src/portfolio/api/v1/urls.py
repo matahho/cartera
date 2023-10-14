@@ -24,4 +24,12 @@ urlpatterns = [
         '<uuid:portfolio_uuid>/withdrawal/',
         include('actions.withdrawals.api.v1.urls', namespace='withdrawal'),
     ),
+    path(
+        '<uuid:portfolio_uuid>/buy/',
+        include('actions.buys.api.v1.urls', namespace='buy'),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/sale/',
+        include('actions.sales.api.v1.urls', namespace='sale'),
+    ),
 ] + router.urls

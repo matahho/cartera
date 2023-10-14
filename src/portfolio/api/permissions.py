@@ -11,6 +11,8 @@ class IsManagerOfThePortfolio(IsAuthenticated):
                 'portfolio_uuid does not exist in view kwargs, probably used unsuitable permission in view'
             )
         queryset = Portfolio.objects.select_related('portfolio_manager')
-        request.portfolio = get_object_or_404(queryset, uuid=view.kwargs.get('portfolio_uuid'))
+        request.portfolio = get_object_or_404(
+            queryset, uuid=view.kwargs.get('portfolio_uuid')
+        )
 
         return request.portfolio.portfolio_manager == request.user
