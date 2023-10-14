@@ -7,6 +7,8 @@ from django.utils.translation import gettext_lazy as _
 class ActionTypeChoice(models.TextChoices):
     DEPOSIT = 'deposit', _('Deposit')
     WITHDRAWAL = 'withdrawal', _('Withdrawal')
+    BUY = 'buy', _('Buy')
+    SALE = 'sale', _('Sale')
 
 
 class BaseAction(TimeStampedModel):

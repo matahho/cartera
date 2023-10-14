@@ -58,6 +58,8 @@ APPS = [
     'actions',
     'actions.deposits',
     'actions.withdrawals',
+    'actions.buys',
+    'actions.sales',
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS
@@ -103,17 +105,14 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
-DEFAULT_DB = 'default'
-BOURSE_CORE_DB = 'bourse_core'
-
 DATABASES = {
-    DEFAULT_DB: {
-        'ENGINE': environ['DEFAULT_DB_ENGINE'],
-        'NAME': environ['DEFAULT_DB_NAME'],
-        'USER': environ['DEFAULT_DB_USER'],
-        'PASSWORD': environ['DEFAULT_DB_PASSWORD'],
-        'HOST': environ['DEFAULT_DB_HOST'],
-        'PORT': environ['DEFAULT_DB_PORT'],
+    'default': {
+        'ENGINE': environ['DB_ENGINE'],
+        'NAME': environ['DB_NAME'],
+        'USER': environ['DB_USER'],
+        'PASSWORD': environ['DB_PASSWORD'],
+        'HOST': environ['DB_HOST'],
+        'PORT': environ['DB_PORT'],
         'CONN_MAX_AGE': 0,
     }
 }
