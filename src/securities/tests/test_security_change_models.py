@@ -5,7 +5,7 @@ from model_bakery import baker
 
 @pytest.fixture
 def security():
-    return baker.make('securities.Security')
+    return baker.make('securities.Security', enigma_id='6985')
 
 
 class TestSecurityAggregation:

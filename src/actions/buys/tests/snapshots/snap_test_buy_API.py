@@ -11,11 +11,15 @@ snapshots[
     'TestBuyActionAPI.test_createBuy_managerNotOwnerOfPortfolio_permissionErrorReturned 1'
 ] = b'{"detail":"You do not have permission to perform this action."}'
 
+snapshots[
+    'TestBuyActionAPI.test_createBuy_securityNotValid_400 1'
+] = b'{"security_id":["Security does not exist"]}'
+
 snapshots['TestBuyActionAPI.test_deleteBuy_checkIfDeleted_allOK 1'] = b''
 
 snapshots[
     'TestBuyActionAPI.test_updateBuy_checkIfUpdated_allOK 1'
-] = b'{"uuid":"19a81ad9-3a66-4a30-879d-d2aaa58bd3ff","price":100,"volume":200,"security":69,"datetime":"2023-01-05T12:00:00Z"}'
+] = b'{"uuid":"19a81ad9-3a66-4a30-879d-d2aaa58bd3ff","price":100,"volume":200,"security_id":"an_id_is_here","datetime":"2023-01-05T12:00:00Z"}'
 
 snapshots[
     'TestBuyActionAPI.test_updateBuy_portfolioIDIncorrectButBelongToManager_NotFound 1'

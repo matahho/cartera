@@ -14,4 +14,4 @@ class BuyViewSet(
     DestroyModelMixin,
 ):
     serializer_class = BuySerializer
-    queryset = Buy.objects.all()
+    queryset = Buy.objects.all().select_related('security')

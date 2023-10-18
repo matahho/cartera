@@ -14,4 +14,4 @@ class SaleViewSet(
     DestroyModelMixin,
 ):
     serializer_class = SaleSerializer
-    queryset = Sale.objects.all()
+    queryset = Sale.objects.all().select_related('security')

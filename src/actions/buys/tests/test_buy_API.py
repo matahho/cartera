@@ -27,7 +27,7 @@ class TestBuyActionAPI:
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
                 price=100,
                 volume=200,
-                security=determined_security.id,
+                security_id=determined_security.enigma_id,
             ),
         )
 
@@ -54,7 +54,7 @@ class TestBuyActionAPI:
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
                 price=100,
                 volume=200,
-                security=determined_security.id,
+                security_id=determined_security.enigma_id,
             ),
         )
 
@@ -109,6 +109,33 @@ class TestBuyActionAPI:
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
     @pytest.mark.django_db()
+    def test_createBuy_securityNotValid_400(
+        self, api_client, portfolio_with_change_data, snapshot
+    ):
+        before_create_count = Buy.objects.all().count()
+
+        response = api_client.post(
+            reverse(
+                'portfolio:sale:sale-list',
+                kwargs={
+                    'portfolio_uuid': portfolio_with_change_data.uuid,
+                },
+            ),
+            data=dict(
+                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                price=100,
+                volume=200,
+                security_id='invalid_enigma_id',
+            ),
+        )
+
+        after_create_count = Buy.objects.all().count()
+
+        snapshot.assert_match(response.content)
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert after_create_count - before_create_count == 0
+
+    @pytest.mark.django_db()
     def test_updateBuy_portfolioNotBelongToManager_permissionErrorReturned(
         self, buy, api_client, snapshot, portfolio_with_statistics_data
     ):
@@ -136,7 +163,6 @@ class TestBuyActionAPI:
         buy,
         api_client,
         snapshot,
-        portfolio_with_statistics_data,
         portfolio_manager,
     ):
         new_portfolio = baker.make(

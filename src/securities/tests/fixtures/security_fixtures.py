@@ -6,7 +6,10 @@ from model_bakery import baker
 def securities():
     return [
         baker.make(
-            'securities.Security', name=f'security No.{index}', symbol=f'sec-{index}'
+            'securities.Security',
+            name=f'security No.{index}',
+            symbol=f'sec-{index}',
+            enigma_id=f'I_have_{index}_dogs',
         )
         for index in range(5)
     ]
@@ -18,6 +21,5 @@ def determined_security():
         'securities.Security',
         name='foo',
         symbol='bar',
-        enigma_uuid='19181ad9-3a66-4a30-879d-d2aaa58bd3ff',
-        id=69,
+        enigma_id='an_id_is_here',
     )
