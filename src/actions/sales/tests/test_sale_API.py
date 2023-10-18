@@ -27,7 +27,7 @@ class TestSaleActionAPI:
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
                 price=100,
                 volume=200,
-                security=determined_security.id,
+                security_id=determined_security.enigma_id,
             ),
         )
 
@@ -59,12 +59,12 @@ class TestSaleActionAPI:
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
                 price=100,
                 volume=200,
-                security=determined_security.id,
+                security_id=determined_security.enigma_id,
             ),
         )
 
         after_update_count = Sale.objects.all().count()
-
+        print(response.content)
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK
         assert after_update_count - before_update_count == 0
@@ -112,6 +112,33 @@ class TestSaleActionAPI:
         )
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    @pytest.mark.django_db()
+    def test_createSale_securityNotValid_400(
+        self, api_client, determined_security, portfolio_with_change_data, snapshot
+    ):
+        before_create_count = Sale.objects.all().count()
+
+        response = api_client.post(
+            reverse(
+                'portfolio:sale:sale-list',
+                kwargs={
+                    'portfolio_uuid': portfolio_with_change_data.uuid,
+                },
+            ),
+            data=dict(
+                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                price=100,
+                volume=200,
+                security_id='invalid_enigma_id',
+            ),
+        )
+
+        after_create_count = Sale.objects.all().count()
+
+        snapshot.assert_match(response.content)
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert after_create_count - before_create_count == 0
 
     @pytest.mark.django_db()
     def test_updateSale_portfolioNotBelongToManager_permissionErrorReturned(

@@ -5,7 +5,7 @@ from model_utils.models import TimeStampedModel
 class Security(TimeStampedModel):
     name = models.CharField(max_length=256)
     symbol = models.CharField(max_length=256)
-    enigma_uuid = models.UUIDField(unique=True)
+    enigma_id = models.CharField(unique=True)
     objects = models.Manager()
 
     def __str__(self):
