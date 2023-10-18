@@ -1,0 +1,2 @@
+class InvalidIndustryException(Exception):
+    pass
