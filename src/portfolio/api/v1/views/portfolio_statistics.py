@@ -1,18 +1,20 @@
 from rest_framework.generics import ListAPIView
 
-from portfolio.api.permissions import IsManagerOfThePortfolio
+from portfolio.api.v1.serializers.portfolio_performance import (
+    PortfolioPerformanceSerializer,
+)
 from portfolio.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsSerializer,
 )
-from portfolio.models import PortfolioStatistics, Portfolio
+from portfolio.models import PortfolioStatistics
+from portfolio.view_mixins import BasePortfolioViewMixin
 
 
-class PortfolioStatisticsListAPIView(ListAPIView):
+class PortfolioStatisticsListAPIView(BasePortfolioViewMixin, ListAPIView):
     serializer_class = PortfolioStatisticsSerializer
-    permission_classes = [IsManagerOfThePortfolio]
-    lookup_url_kwarg = 'portfolio_uuid'
+    queryset = PortfolioStatistics.objects.all()
 
-    def get_queryset(self):
-        portfolio = Portfolio.objects.get(uuid=self.kwargs[self.lookup_url_kwarg])
-        self.check_object_permissions(request=self.request, obj=portfolio)
-        return PortfolioStatistics.objects.filter(portfolio=portfolio)
+
+class PerformanceChartListAPIView(BasePortfolioViewMixin, ListAPIView):
+    serializer_class = PortfolioPerformanceSerializer
+    queryset = PortfolioStatistics.objects.all()

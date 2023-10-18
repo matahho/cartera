@@ -83,3 +83,17 @@ def portfolio_with_statistics_data(single_portfolio):
         return_rate=0.15,
     )
     return single_portfolio
+
+
+@pytest.fixture
+def portfolio_with_a_lot_of_statistics_data(single_portfolio):
+    for i in range(100):
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=datetime.date(2022, 1, 1) + datetime.timedelta(days=i),
+            units=100,
+            nav_per_unit=1000 * (1 + i * 0.01),
+            aum=1000 * (1 + i * 0.01),
+            return_rate=0 + (i * 0.01),
+        )
+    return single_portfolio

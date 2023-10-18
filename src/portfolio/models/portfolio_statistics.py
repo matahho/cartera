@@ -21,7 +21,7 @@ class PortfolioStatistics(TimeStampedModel):
     aum = models.PositiveIntegerField(
         verbose_name=_('Asset Under Management'),
     )
-    return_rate = models.IntegerField(
+    return_rate = models.FloatField(
         verbose_name=_('Return Rate (percentage)'),
     )
 

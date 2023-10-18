@@ -1,5 +1,0 @@
--r base.txt
-
-# tools
-# not compatible with windows
-uWSGI~=2.0
