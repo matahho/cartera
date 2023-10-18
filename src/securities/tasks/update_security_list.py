@@ -10,7 +10,6 @@ from securities.models.industry_choices import INDUSTRY_CHOICE
 @app.task(
     name='update_security_list_task',
     routing_key=settings.SECURITIES_ROUTING_KEY,
-    soft_time_limit=5 * 60,
 )
 def update_security_list_task():
     def _extract_security_data(security_from_response):
@@ -27,7 +26,7 @@ def update_security_list_task():
             industry_id = None
 
         return {
-            'enigma_uuid': security_from_response.get('id'),
+            'enigma_id': security_from_response.get('id'),
             'name': security_from_response.get('name'),
             'symbol': security_from_response.get('symbol'),
             'industry_id': industry_id,
@@ -41,7 +40,7 @@ def update_security_list_task():
         ],
         update_conflicts=True,
         unique_fields=[
-            'enigma_uuid',
+            'enigma_id',
         ],
         update_fields=['name', 'symbol', 'industry_id'],
     )
