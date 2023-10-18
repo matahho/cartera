@@ -5,7 +5,7 @@ from model_bakery import baker
 
 from securities.exceptions import InvalidIndustryException
 from securities.models import Security
-from securities.tasks.update_security_list_task import update_security_list_task
+from securities.tasks.update_security_list import update_security_list_task
 
 core_security_data = []
 invalid_code_security_data = []
@@ -21,7 +21,7 @@ def mocked_fetch_security_from_core():
     )
     core_security_data = [
         {
-            'id': security.enigma_uuid,
+            'id': security.enigma_id,
             'name': security.name,
             'symbol': security.symbol,
             'security_type': 1,
@@ -47,7 +47,7 @@ def mocked_fetch_security_from_core_with_invalid_industry_code():
     )
     invalid_code_security_data = [
         {
-            'id': security.enigma_uuid,
+            'id': security.enigma_id,
             'name': security.name,
             'symbol': security.symbol,
             'security_type': 1,
@@ -65,7 +65,7 @@ def mocked_fetch_security_from_core_with_invalid_industry_code():
 
 class TestUpdateSecurityListTask:
     @mock.patch(
-        'securities.tasks.update_security_list_task.fetch_security_list_from_core',
+        'securities.tasks.update_security_list.fetch_security_list_from_core',
         mocked_fetch_security_from_core,
     )
     @pytest.mark.django_db()
@@ -74,7 +74,7 @@ class TestUpdateSecurityListTask:
         assert Security.objects.all().count() == 100
 
     @mock.patch(
-        'securities.tasks.update_security_list_task.fetch_security_list_from_core',
+        'securities.tasks.update_security_list.fetch_security_list_from_core',
         mocked_fetch_security_from_core,
     )
     @pytest.mark.django_db()
@@ -85,7 +85,7 @@ class TestUpdateSecurityListTask:
         assert Security.objects.all().count() == 100
 
     @mock.patch(
-        'securities.tasks.update_security_list_task.fetch_security_list_from_core',
+        'securities.tasks.update_security_list.fetch_security_list_from_core',
         mocked_fetch_security_from_core_with_invalid_industry_code,
     )
     @pytest.mark.django_db()
