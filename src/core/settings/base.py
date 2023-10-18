@@ -117,9 +117,6 @@ DATABASES = {
     }
 }
 
-PRICE_REDIS_KEY = 'security_price'
-PRICE_HOST_ADDRESS = environ.get('PRICE_HOST_ADDRESS')
-
 # Password validation
 # https://docs.djangoproject.com/en/4.1/ref/settings/#auth-password-validators
 
@@ -222,16 +219,24 @@ CELERY_ACCEPT_CONTENT = ['application/json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
-CELERYD_TASK_SOFT_TIME_LIMIT = 5 * 60
+CELERY_TASK_SOFT_TIME_LIMIT = 5 * 60
 
 DEFAULT_ROUTING_KEY = 'cartera.default'
 CELERY_TASK_DEFAULT_QUEUE = 'cartera_default'
 
 SECURITY_AGGREGATION_ROUTING_KEY = 'security_aggregation'
+SECURITIES_ROUTING_KEY = 'securities'
 PORTFOLIO_ROUTING_KEY = 'portfolio'
 
 CELERY_TASK_QUEUES = (
     Queue('cartera_default', routing_key=DEFAULT_ROUTING_KEY),
     Queue('security_aggregation', routing_key=SECURITY_AGGREGATION_ROUTING_KEY),
+    Queue('securities', routing_key=SECURITIES_ROUTING_KEY),
     Queue('portfolio', routing_key=PORTFOLIO_ROUTING_KEY),
 )
+
+ENIGMA_CORE_BASE_URL = environ.get('ENIGMA_CORE_BASE_URL')
+ENIGMA_CORE_SECURITY_LIST_PATH = environ.get(
+    'ENIGMA_CORE_SECURITY_LIST_URL', 'securities/internal-list'
+)
+ENIGMA_API_KEY = environ.get('ENIGMA_API_KEY')

@@ -3,12 +3,14 @@ __pycache__/
 */__pycache__
 *.py[cod]
 *$py.class
-
+*.vscode/
+*.history/
+launch.json
 # C extensions
 *.so
 
 # Distribution / packaging
-.Python
+.Pythons
 build/
 develop-eggs/
 dist/
