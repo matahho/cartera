@@ -2,7 +2,10 @@ from django.urls import path, include
 from rest_framework.routers import SimpleRouter
 
 from portfolio.api.v1.views import PortfolioViewSet
-from portfolio.api.v1.views.portfolio_statistics import PortfolioStatisticsListAPIView
+from portfolio.api.v1.views.portfolio_statistics import (
+    PortfolioStatisticsListAPIView,
+    PerformanceChartListAPIView,
+)
 
 app_name = 'v1.portfolio'
 
@@ -31,5 +34,10 @@ urlpatterns = [
     path(
         '<uuid:portfolio_uuid>/sale/',
         include('actions.sales.api.v1.urls', namespace='sale'),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/performance-chart/',
+        PerformanceChartListAPIView.as_view(),
+        name='performance',
     ),
 ] + router.urls

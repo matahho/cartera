@@ -1,11 +1,8 @@
 from portfolio.api.permissions import IsManagerOfThePortfolio
 
 
-class ActionBaseViewMixin:
+class BasePortfolioViewMixin:
     permission_classes = [IsManagerOfThePortfolio]
-
-    lookup_field = 'uuid'
-    lookup_url_kwarg = 'uuid'
 
     def get_queryset(self):
         return (
