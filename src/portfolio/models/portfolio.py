@@ -22,3 +22,9 @@ class Portfolio(TimeStampedModel):
         ordering = [
             '-created',
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=['name', 'portfolio_manager'],
+                name='portfolio_manager_name_unique_together',
+            )
+        ]

@@ -23,3 +23,17 @@ def determined_security():
         symbol='bar',
         enigma_id='an_id_is_here',
     )
+
+
+@pytest.fixture()
+def industry_one_security():
+    return baker.make(
+        'securities.Security', enigma_id='6985', symbol='das', industry_code=1
+    )
+
+
+@pytest.fixture()
+def industry_two_security():
+    return baker.make(
+        'securities.Security', enigma_id='6986', symbol='dast', industry_code=14
+    )

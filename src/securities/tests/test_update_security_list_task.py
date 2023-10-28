@@ -15,10 +15,7 @@ def mocked_fetch_security_from_core():
     global core_security_data
     if core_security_data:
         return core_security_data
-    securities = baker.prepare(
-        Security,
-        _quantity=100,
-    )
+    securities = baker.prepare(Security, _quantity=100, industry_code=1)
     core_security_data = [
         {
             'id': security.enigma_id,
@@ -26,9 +23,9 @@ def mocked_fetch_security_from_core():
             'symbol': security.symbol,
             'security_type': 1,
             'industry': {
-                'id': security.industry_id,
+                'id': security.industry_code,
                 'name': 'does not matter',
-                'industry_code': 1,
+                'industry_code': '1',
             },
             'symbol_12chars': 'null',
         }
@@ -41,10 +38,7 @@ def mocked_fetch_security_from_core_with_invalid_industry_code():
     global invalid_code_security_data
     if invalid_code_security_data:
         return invalid_code_security_data
-    securities = baker.prepare(
-        Security,
-        _quantity=100,
-    )
+    securities = baker.prepare(Security, _quantity=100, industry_code=1)
     invalid_code_security_data = [
         {
             'id': security.enigma_id,
@@ -52,7 +46,7 @@ def mocked_fetch_security_from_core_with_invalid_industry_code():
             'symbol': security.symbol,
             'security_type': 1,
             'industry': {
-                'id': security.industry_id,
+                'id': security.industry_code,
                 'name': 'does not matter',
                 'industry_code': 'invalid_industry_code',
             },
