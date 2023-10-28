@@ -1,0 +1,132 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2023-10-25 09:26+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+#: actions/buys/api/v1/serializers/buy.py:28
+#: actions/sales/api/v1/serializers/sale.py:28
+msgid "Security does not exist"
+msgstr ""
+
+#: actions/buys/models.py:10 actions/sales/models.py:10
+msgid "Volume"
+msgstr ""
+
+#: actions/buys/models.py:11 actions/sales/models.py:11
+msgid "Price"
+msgstr ""
+
+#: actions/deposits/models.py:10
+msgid "Issuance NAV per unit"
+msgstr ""
+
+#: actions/models.py:8
+msgid "Deposit"
+msgstr ""
+
+#: actions/models.py:9
+msgid "Withdrawal"
+msgstr ""
+
+#: actions/models.py:10
+msgid "Buy"
+msgstr ""
+
+#: actions/models.py:11
+msgid "Sale"
+msgstr ""
+
+#: actions/models.py:23 balance/models.py:11
+#: portfolio/models/portfolio_statistics.py:9 receivables/models.py:11
+#: securities/models/security_aggregation.py:9
+#: securities/models/security_change.py:12 units/models.py:11
+msgid "Portfolio"
+msgstr ""
+
+#: actions/withdrawals/models.py:11
+msgid "Redemption NAV per unit"
+msgstr ""
+
+#: balance/models.py:17 receivables/models.py:17
+#: securities/models/security_change.py:24 units/models.py:17
+msgid "Action"
+msgstr ""
+
+#: balance/models.py:24
+msgid "Amount"
+msgstr ""
+
+#: balance/models.py:27 units/models.py:27
+msgid "Datetime"
+msgstr ""
+
+#: portfolio/models/portfolio_statistics.py:13
+msgid "Date"
+msgstr ""
+
+#: portfolio/models/portfolio_statistics.py:16
+msgid "Units"
+msgstr ""
+
+#: portfolio/models/portfolio_statistics.py:19
+msgid "NAV Per Unit"
+msgstr ""
+
+#: portfolio/models/portfolio_statistics.py:22
+msgid "Asset Under Management"
+msgstr ""
+
+#: portfolio/models/portfolio_statistics.py:25
+msgid "Return Rate (percentage)"
+msgstr ""
+
+#: receivables/models.py:24
+msgid "Total Value"
+msgstr ""
+
+#: receivables/models.py:27 securities/models/security_change.py:35
+msgid "Time of Change"
+msgstr ""
+
+#: securities/models/security_aggregation.py:15
+#: securities/models/security_change.py:18
+msgid "Security"
+msgstr ""
+
+#: securities/models/security_aggregation.py:19
+msgid "Total Tradable Volume"
+msgstr ""
+
+#: securities/models/security_aggregation.py:20
+msgid "Total non Tradable Volume"
+msgstr ""
+
+#: securities/models/security_change.py:31 units/models.py:24
+msgid "Volume Change"
+msgstr ""
+
+#: securities/models/security_change.py:33
+msgid "Is Tradable"
+msgstr ""
+
+#: xtra/market_data.py:39
+msgid "Wrong start date for market index return"
+msgstr ""
+
+#: xtra/market_data.py:45
+msgid "Wrong target date for market index return"
+msgstr ""

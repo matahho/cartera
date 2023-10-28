@@ -1,0 +1,16 @@
+DJANGO_SETTINGS_MODULE=core.settings.test
+SECRET_KEY=asjdlaskdjaskjdlakjdlasjakjdlasj
+ALLOWED_HOSTS=127.0.0.1,*
+
+DB_ENGINE=django.db.backends.postgresql_psycopg2
+DB_NAME=cartera
+DB_USER=hamid
+DB_PASSWORD=hamid
+DB_HOST=postgres
+DB_PORT=5432
+
+CELERY_BROKER_URL=redis://localhost:6379/0
+CELERY_RESULT_BACKEND=redis://localhost:6379/2
+
+ENIGMA_API_KEY=an-api-key
+ENIGMA_CORE_BASE_URL=https://core.uat.enigmainvesting.ir

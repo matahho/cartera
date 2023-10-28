@@ -1,0 +1,66 @@
+image: python:3.10.13-slim-bullseye
+
+variables:
+  POSTGRES_PASSWORD: hamid
+  POSTGRES_DB: cartera
+  POSTGRES_USER: hamid
+  PGPASSWORD: hamid
+  DB_HOST: postgres
+  PIP_CACHE_DIR: .pip
+  POSTGRES_HOST_AUTH_METHOD: trust
+
+
+
+cache:
+  key: pip
+  paths:
+    - .pip
+
+stages:
+  - Convention Analysis
+  - Test
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push"
+
+
+Flake8:
+  stage: Convention Analysis
+  before_script:
+    - ln -sf /usr/bin/python3 /usr/bin/python
+    - ln -sf /usr/bin/pip3 /usr/bin/pip
+    - touch /.python_history && \
+    - chgrp -R 0        /.python_history /var/log /var/run /var/tmp && \
+    - chmod -R g=u,a+rx /.python_history /var/log /var/run /var/tmp
+    - pip install flake8
+    - cp ci-env.cienv .env
+    - cd src/
+  script:
+    - flake8 .
+
+DjangoTest:
+  services:
+    - postgres:latest
+    - redis:latest
+  stage: Test
+  before_script:
+    - mkdir -p /data/db
+    - apt-get update -qq && apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
+    - ln -sf /usr/bin/python3 /usr/bin/python
+    - ln -sf /usr/bin/pip3 /usr/bin/pip
+    - touch /.python_history && \
+    - chgrp -R 0        /.python_history /var/log /var/run /var/tmp && \
+    - chmod -R g=u,a+rx /.python_history /var/log /var/run /var/tmp
+    - pip install pipenv
+    - pipenv install --deploy --ignore-pipfile
+    - cp ci-env.cienv .env
+    - cd src/
+  script:
+    - pipenv run python manage.py collectstatic --noinput
+    - pipenv run python manage.py compilemessages
+    - pipenv run python manage.py makemigrations --check
+    - pipenv run python manage.py makemigrations --merge --check
+    - pipenv run coverage run -m pytest --disable-warnings
+    - pipenv run coverage report --fail-under=95
