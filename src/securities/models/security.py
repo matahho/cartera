@@ -7,7 +7,7 @@ from securities.models.industry_choices import INDUSTRY_CHOICE
 class Security(TimeStampedModel):
     name = models.CharField(max_length=256)
     symbol = models.CharField(max_length=256)
-    industry_id = models.CharField(
+    industry_code = models.CharField(
         choices=INDUSTRY_CHOICE, max_length=100, null=True, blank=True, default=None
     )
     enigma_id = models.CharField(max_length=256)

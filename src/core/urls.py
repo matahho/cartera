@@ -32,7 +32,7 @@ if settings.DEBUG:
         import debug_toolbar
 
         urlpatterns.append(path('__debug__/', include(debug_toolbar.urls)))
-        urlpatterns.append(
+        urlpatterns.extend(
             [
                 path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
                 path(

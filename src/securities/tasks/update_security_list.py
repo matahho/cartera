@@ -16,20 +16,20 @@ def update_security_list_task():
         industry = security_from_response.get('industry')
         industry_choices_number = [choice[0] for choice in INDUSTRY_CHOICE]
         if industry:
-            industry_id = industry.get('industry_code')
-            if industry_id not in industry_choices_number:
+            industry_code = industry.get('industry_code')
+            if industry_code not in industry_choices_number:
                 raise InvalidIndustryException(
-                    f'Invalid Industry choice for security: {industry_id} given for '
+                    f'Invalid Industry choice for security: {industry_code} given for '
                     f'security {security_from_response.get("id")}'
                 )
         else:
-            industry_id = None
+            industry_code = None
 
         return {
             'enigma_id': security_from_response.get('id'),
             'name': security_from_response.get('name'),
             'symbol': security_from_response.get('symbol'),
-            'industry_id': industry_id,
+            'industry_code': industry_code,
         }
 
     all_securities = fetch_security_list_from_core()
@@ -42,7 +42,7 @@ def update_security_list_task():
         unique_fields=[
             'enigma_id',
         ],
-        update_fields=['name', 'symbol', 'industry_id'],
+        update_fields=['name', 'symbol', 'industry_code'],
     )
 
 
