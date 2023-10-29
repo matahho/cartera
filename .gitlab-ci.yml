@@ -23,7 +23,6 @@ stages:
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_PIPELINE_SOURCE == "push"
 
 
 Flake8:
@@ -35,7 +34,6 @@ Flake8:
     - chgrp -R 0        /.python_history /var/log /var/run /var/tmp && \
     - chmod -R g=u,a+rx /.python_history /var/log /var/run /var/tmp
     - pip install flake8
-    - cp ci-env.cienv .env
     - cd src/
   script:
     - flake8 .
