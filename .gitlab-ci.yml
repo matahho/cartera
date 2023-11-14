@@ -19,6 +19,7 @@ cache:
 stages:
   - Convention Analysis
   - Test
+  - build
 
 workflow:
   rules:
@@ -62,3 +63,19 @@ DjangoTest:
     - pipenv run python manage.py makemigrations --merge --check
     - pipenv run coverage run -m pytest --disable-warnings
     - pipenv run coverage report --fail-under=95
+
+
+build:
+  image: docker:stable
+  only:
+    refs:
+      - feature/dockerfile
+      - develop
+  stage: build
+  script:
+    - export IMAGE="$CI_REGISTRY/$IMAGE_USER/$IMAGE_REPO"
+    - export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHA:0:8}
+    - docker build -t $IMAGE:$CI_COMMIT_SHORT_SHA --build-arg GIT_ADDRESS=${CI_COMMIT_SHA} .
+    - docker push $IMAGE:$CI_COMMIT_SHORT_SHA
+  tags:
+    - cartera
