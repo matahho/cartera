@@ -34,6 +34,8 @@ Flake8:
     - cd src/
   script:
     - flake8 .
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 DjangoTest:
   services:
@@ -59,6 +61,8 @@ DjangoTest:
     - pipenv run python manage.py makemigrations --merge --check
     - pipenv run coverage run -m pytest --disable-warnings
     - pipenv run coverage report --fail-under=95
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 
 build:
@@ -73,5 +77,3 @@ build:
     - export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHA:0:8}
     - docker build -t $IMAGE:$CI_COMMIT_SHORT_SHA --build-arg GIT_ADDRESS=${CI_COMMIT_SHA} .
     - docker push $IMAGE:$CI_COMMIT_SHORT_SHA
-  tags:
-    - cartera
