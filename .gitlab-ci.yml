@@ -78,4 +78,6 @@ build:
     - export IMAGE="$CI_REGISTRY/$IMAGE_USER/$IMAGE_REPO"
     - export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHA:0:8}
     - docker build -t $IMAGE:$CI_COMMIT_SHORT_SHA --build-arg GIT_ADDRESS=${CI_COMMIT_SHA} .
+    - docker login -u "$REGISTRY_USER" -p "$REGISTRY_PASSWORD" $REGISTRY
     - docker push $IMAGE:$CI_COMMIT_SHORT_SHA
+    
