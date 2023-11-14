@@ -10,6 +10,7 @@ fi
 PROCESS_TYPE=$1
 
 if [[ "$PROCESS_TYPE" = "server" ]]; then
+    cd /app/src
     python manage.py migrate && echo "Starting web" && gunicorn  core.wsgi:application --workers 3 --bind 0.0.0.0:8000 --log-file "-" --access-logfile "-"
 elif [[ "$PROCESS_TYPE" = "beat" ]]; then
     celery \
