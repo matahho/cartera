@@ -8,6 +8,8 @@ variables:
   DB_HOST: postgres
   PIP_CACHE_DIR: .pip
   POSTGRES_HOST_AUTH_METHOD: trust
+  IMAGE_USER: boursetech
+  IMAGE_REPO: cartera-core
 
 
 
