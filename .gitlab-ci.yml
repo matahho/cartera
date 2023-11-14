@@ -67,17 +67,17 @@ DjangoTest:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 
-build:
+build_and_deploy_develop:
   image: docker:stable
   only:
     refs:
-      - feature/dockerfile
       - develop
   stage: build
   script:
-    - export IMAGE="$CI_REGISTRY/$IMAGE_USER/$IMAGE_REPO"
+    - export IMAGE="$CI_REGISTRY/$IMAGE_USER/$IMAGE_REPO/cartera-develop"
     - export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHA:0:8}
-    - docker build -t $IMAGE:$CI_COMMIT_SHORT_SHA --build-arg GIT_ADDRESS=${CI_COMMIT_SHA} .
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password-stdin
-    - docker push $IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker build -t $IMAGE:$CI_COMMIT_SHORT_SHA --build-arg GIT_ADDRESS=${CI_COMMIT_SHA} .
+    - docker tag $IMAGE:$CI_COMMIT_SHORT_SHA $IMAGE:latest
+    - docker push $IMAGE:latest
     
