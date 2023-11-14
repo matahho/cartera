@@ -21,10 +21,6 @@ stages:
   - Test
   - build
 
-workflow:
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-
 
 Flake8:
   stage: Convention Analysis
