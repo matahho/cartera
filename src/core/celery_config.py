@@ -2,6 +2,7 @@ from __future__ import absolute_import, unicode_literals
 
 from celery import Celery
 from django.conf import settings
+import os
 
 app = Celery('core')
 
@@ -34,6 +35,7 @@ class CarteraCeleryRouter:
 # the configuration object to child processes.
 # - namespace='CELERY' means all celery-related configuration keys
 #   should have a `CELERY_` prefix.
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings.base')
 app.config_from_object('django.conf:settings', namespace='CELERY')
 # Load task modules from all registered Django app configs.
 app.autodiscover_tasks(lambda: settings.INSTALLED_APPS)
