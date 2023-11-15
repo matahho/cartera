@@ -170,13 +170,6 @@ LOGGING = {
             'class': 'django.utils.log.AdminEmailHandler',
             'filters': ['require_debug_false'],
         },
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': path.join(LOG_DIR, 'djnago_log.log'),
-            'filters': ['require_debug_false'],
-            'formatter': 'verbose',
-        },
     },
     'loggers': {
         'django': {
