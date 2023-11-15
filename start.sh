@@ -21,6 +21,7 @@ elif [[ "$PROCESS_TYPE" = "beat" ]]; then
         --scheduler django_celery_beat.schedulers:DatabaseScheduler
 elif [[ "$PROCESS_TYPE" = "worker" ]]; then
     cd /app/src
+    echo "starting celery worker"
     celery \
         -A core \
         worker \
