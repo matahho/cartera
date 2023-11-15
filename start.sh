@@ -13,13 +13,14 @@ if [[ "$PROCESS_TYPE" = "server" ]]; then
     cd /app/src
     python manage.py migrate && echo "Starting web" && gunicorn  core.wsgi:application --workers 3 --bind 0.0.0.0:8000 --log-file "-" --access-logfile "-"
 elif [[ "$PROCESS_TYPE" = "beat" ]]; then
+  cd /app/src
     celery \
         -A core \
         beat \
         --loglevel INFO \
         --scheduler django_celery_beat.schedulers:DatabaseScheduler
 elif [[ "$PROCESS_TYPE" = "worker" ]]; then
-    python /app/src/manage.py migrate
+    cd /app/src
     celery \
         -A core \
         worker \
