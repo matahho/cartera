@@ -18,5 +18,5 @@ elif [[ "$PROCESS_TYPE" = "beat" ]]; then
         --loglevel INFO \
         --scheduler django_celery_beat.schedulers:DatabaseScheduler
 elif [[ "$PROCESS_TYPE" = "worker" ]]; then
-    echo "starting celery worker" && echo $SECRET_KEY && celery -A core worker --loglevel INFO
+    celery -A core worker --loglevel INFO
 fi
