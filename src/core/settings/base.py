@@ -240,3 +240,15 @@ ENIGMA_CORE_SECURITY_LIST_PATH = environ.get(
     'ENIGMA_CORE_SECURITY_LIST_URL', 'securities/internal-list'
 )
 ENIGMA_API_KEY = environ.get('ENIGMA_API_KEY')
+
+
+CACHES = {
+    'default': {
+        'BACKEND': environ.get('CACHE_BACKEND', 'django_redis.cache.RedisCache'),
+        'LOCATION': environ.get('CACHE_LOCATION', 'redis://localhost:6379/3'),
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+            'PASSWORD': environ.get('CACHE_PASSWORD', ''),
+        },
+    }
+}

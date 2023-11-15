@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "de0acf81e7cef0669524183a8ac4c3fc2b39af7a4f1f5fe0b9f43bb498508a33"
+            "sha256": "99f5c4c4edb26b9c19e56c075e6b4dcc96924940eb05dd58e3aa9fa8261511c7"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -431,6 +431,14 @@
             ],
             "index": "pypi",
             "version": "==2.0.5"
+        },
+        "django-redis": {
+            "hashes": [
+                "sha256:6a02abaa34b0fea8bf9b707d2c363ab6adc7409950b2db93602e6cb292818c42",
+                "sha256:ebc88df7da810732e2af9987f7f426c96204bf89319df4c6da6ca9a2942edd5b"
+            ],
+            "index": "pypi",
+            "version": "==5.4.0"
         },
         "django-silk": {
             "hashes": [
