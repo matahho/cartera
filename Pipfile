@@ -12,7 +12,6 @@ django-cacheops = "~=7.0.1"
 django-postgrespool2 = "~=2.0.5"
 django-extensions = "~=3.2.1"
 django-logentry-admin = "~=1.1.0"
-django-dotenv = "~=1.4.2"
 djangorestframework = "~=3.14.0"
 djangorestframework-simplejwt = "~=5.2.2"
 django-filter = "~=23.2"
@@ -33,9 +32,9 @@ pytest-cov = "==4.0.0"
 pytest-django = "==4.2.0"
 pytest-mock = "==3.10.0"
 model-bakery = "==1.5.0"
-ipython = "7.16.3"
+ipython = "==7.16.3"
 coverage = "*"
-
+gunicorn = "==21.2.0"
 [dev-packages]
 
 [requires]
