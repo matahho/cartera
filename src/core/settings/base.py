@@ -173,11 +173,15 @@ LOGGING = {
     },
     'loggers': {
         'django': {
-            'handlers': ['console', 'file'],
+            'handlers': [
+                'console',
+            ],
             'propagate': True,
         },
         'django.request': {
-            'handlers': ['mail_admins', 'file'],
+            'handlers': [
+                'mail_admins',
+            ],
             'level': 'INFO',
             'propagate': False,
         },
