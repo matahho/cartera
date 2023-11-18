@@ -14,10 +14,10 @@ from securities.models.industry_choices import INDUSTRY_CHOICE
 def update_security_list_task():
     def _extract_security_data(security_from_response):
         industry = security_from_response.get('industry')
-        industry_choices_number = [choice[0] for choice in INDUSTRY_CHOICE]
+        industry_choices = [choice[0] for choice in INDUSTRY_CHOICE]
         if industry:
-            industry_code = industry.get('industry_code')
-            if industry_code not in industry_choices_number:
+            industry_code = str(industry.get('industry_code'))
+            if industry_code not in industry_choices:
                 raise InvalidIndustryException(
                     f'Invalid Industry choice for security: {industry_code} given for '
                     f'security {security_from_response.get("id")}'

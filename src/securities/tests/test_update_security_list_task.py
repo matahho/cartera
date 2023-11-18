@@ -25,7 +25,7 @@ def mocked_fetch_security_from_core():
             'industry': {
                 'id': security.industry_code,
                 'name': 'does not matter',
-                'industry_code': '1',
+                'industry_code': 1,
             },
             'symbol_12chars': 'null',
         }
