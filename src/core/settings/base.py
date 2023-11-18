@@ -24,6 +24,8 @@ ALLOWED_HOSTS = environ.get('ALLOWED_HOSTS').split(',')
 
 CORS_ALLOW_ALL_ORIGINS = True
 
+CSRF_TRUSTED_ORIGINS = environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
+
 # determines if server is the test environment or not
 IS_TEST_ENVIRONMENT = False
 
