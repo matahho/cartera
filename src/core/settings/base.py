@@ -22,7 +22,7 @@ SECRET_KEY = environ.get('SECRET_KEY')
 # ALLOWED_HOSTS must be a list or tuple after django 4
 ALLOWED_HOSTS = environ.get('ALLOWED_HOSTS').split(',')
 
-CORS_ORIGIN_ALLOW_ALL = True
+CORS_ALLOW_ALL_ORIGINS = True
 
 # determines if server is the test environment or not
 IS_TEST_ENVIRONMENT = False
