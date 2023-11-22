@@ -30,6 +30,8 @@ def update_security_list_task():
             'name': security_from_response.get('name'),
             'symbol': security_from_response.get('symbol'),
             'industry_code': industry_code,
+            'live_last_price': security_from_response.get('latest_last_price'),
+            'live_close_price': security_from_response.get('latest_close_price'),
         }
 
     all_securities = fetch_security_list_from_core()
@@ -42,7 +44,13 @@ def update_security_list_task():
         unique_fields=[
             'enigma_id',
         ],
-        update_fields=['name', 'symbol', 'industry_code'],
+        update_fields=[
+            'name',
+            'symbol',
+            'industry_code',
+            'live_last_price',
+            'live_close_price',
+        ],
     )
 
 

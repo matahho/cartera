@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
 from securities.models.industry_choices import INDUSTRY_CHOICE
@@ -11,6 +12,13 @@ class Security(TimeStampedModel):
         choices=INDUSTRY_CHOICE, max_length=100, null=True, blank=True, default=None
     )
     enigma_id = models.CharField(max_length=256)
+    live_last_price = models.FloatField(
+        _('Live Last Trade Price'), null=True, blank=True, default=None
+    )
+    live_close_price = models.FloatField(
+        _('Live Close Price'), null=True, blank=True, default=None
+    )
+
     objects = models.Manager()
 
     def __str__(self):
@@ -26,11 +34,11 @@ class Security(TimeStampedModel):
             ),
         )
 
-    @property
-    def live_price(self):
-        # TODO implement this
-        return 100
-
     def save(self, *args, **kwargs):
         self.full_clean()
         return super().save(*args, **kwargs)
+
+    @property
+    def live_price(self):
+        # TODO add a strategy to choose between last trade or close price
+        return self.live_last_price or 100

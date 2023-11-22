@@ -28,6 +28,8 @@ def mocked_fetch_security_from_core():
                 'industry_code': 1,
             },
             'symbol_12chars': 'null',
+            'latest_last_price': 200,
+            'latest_close_price': 201,
         }
         for security in securities
     ]
@@ -51,6 +53,8 @@ def mocked_fetch_security_from_core_with_invalid_industry_code():
                 'industry_code': 'invalid_industry_code',
             },
             'symbol_12chars': 'null',
+            'latest_last_price': 202,
+            'latest_close_price': 203,
         }
         for security in securities
     ]
@@ -86,4 +90,18 @@ class TestUpdateSecurityListTask:
     def test_coreReturnSecurities_invalidIndustryCode_exceptionRaised(self):
         with pytest.raises(InvalidIndustryException):
             update_security_list_task()
-            assert Security.objects.all().count() == 100
+        assert Security.objects.all().count() == 0
+
+    @mock.patch(
+        'securities.tasks.update_security_list.fetch_security_list_from_core',
+        mocked_fetch_security_from_core,
+    )
+    @pytest.mark.django_db()
+    def test_coreReturnSecuritiesWithPrices_taskRun_securityListUpdatedWithCorrectPrices(
+        self,
+    ):
+        update_security_list_task()
+        assert (
+            Security.objects.filter(live_last_price=200, live_close_price=201).count()
+            == 100
+        )
