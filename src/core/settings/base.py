@@ -239,7 +239,7 @@ CELERY_TASK_QUEUES = (
 
 ENIGMA_CORE_BASE_URL = environ.get('ENIGMA_CORE_BASE_URL')
 ENIGMA_CORE_SECURITY_LIST_PATH = environ.get(
-    'ENIGMA_CORE_SECURITY_LIST_URL', 'securities/internal-list'
+    'ENIGMA_CORE_SECURITY_LIST_URL', 'securities/internal_list'
 )
 ENIGMA_API_KEY = environ.get('ENIGMA_API_KEY')
 
