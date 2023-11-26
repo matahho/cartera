@@ -1,5 +1,11 @@
 from .base import *  # noqa
 
+REST_FRAMEWORK.update(
+    {
+        'DEFAULT_AUTHENTICATION_CLASSES': ('accounts.auth.CarteraJWTLocalAuth',),
+    }
+)
+
 IS_TEST_ENVIRONMENT = True
 
 DEBUG = True

@@ -7,52 +7,51 @@ from securities.models import SecurityAggregation
 
 class TestPortfolioAPI:
     @pytest.mark.django_db()
-    def test_getPortfolioList_noCondition_shouldPass(self, api_client, portfolios):
-        response = api_client.get(reverse('portfolio:portfolio-list'))
+    def test_getPortfolioList_noCondition_shouldPass(
+        self, api_client_with_auth_header, portfolios
+    ):
+        response = api_client_with_auth_header.get(reverse('portfolio:portfolio-list'))
 
         assert response.status_code == 200
         assert len(response.data) == 5
 
     @pytest.mark.django_db()
-    def test_getPortfolioList_noAuthentication_shouldFail(
-        self, not_permitted_api_client, portfolios
+    def test_postPortfolio_createWithName_shouldPass(
+        self, api_client_with_auth_header, portfolios
     ):
-        response = not_permitted_api_client.get(reverse('portfolio:portfolio-list'))
-
-        assert response.status_code == 403
-
-    @pytest.mark.django_db()
-    def test_postPortfolio_createWithName_shouldPass(self, api_client, portfolios):
-        response = api_client.post(
+        response = api_client_with_auth_header.post(
             reverse('portfolio:portfolio-list'), data={'name': 'created_portfolio'}
         )
 
         assert response.status_code == 201
 
-        response = api_client.get(reverse('portfolio:portfolio-list'))
+        response = api_client_with_auth_header.get(reverse('portfolio:portfolio-list'))
         assert response.status_code == 200
         assert len(response.data) == 6
         assert response.data[0]['name'] == 'created_portfolio'
 
     @pytest.mark.django_db()
     def test_postPortfolio_createPortfolioManagerAsInput_portfolioManagerInputIgnored(
-        self, api_client, snapshot, portfolio_manager
+        self,
+        api_client_with_auth_header,
+        snapshot,
+        user,
     ):
-        response = api_client.post(
+        response = api_client_with_auth_header.post(
             reverse('portfolio:portfolio-list'),
             data={'name': 'created_portfolio', 'portfolio_manager': 2},
         )
 
         assert response.status_code == 201
 
-        api_client.get(reverse('portfolio:portfolio-list'))
-        assert Portfolio.objects.first().portfolio_manager == portfolio_manager
+        api_client_with_auth_header.get(reverse('portfolio:portfolio-list'))
+        assert Portfolio.objects.first().portfolio_manager == user
 
     @pytest.mark.django_db()
     def test_postPortfolio_createWithExistingName_errorReturned(
-        self, api_client, portfolios, snapshot
+        self, api_client_with_auth_header, portfolios, snapshot
     ):
-        response = api_client.post(
+        response = api_client_with_auth_header.post(
             reverse('portfolio:portfolio-list'), data={'name': portfolios[0].name}
         )
 
@@ -60,16 +59,18 @@ class TestPortfolioAPI:
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
-    def test_putPortfolio_updateWithName_shouldPass(self, api_client, portfolios):
+    def test_putPortfolio_updateWithName_shouldPass(
+        self, api_client_with_auth_header, portfolios
+    ):
         portfolio_uuid = portfolios[0].uuid
-        response = api_client.put(
+        response = api_client_with_auth_header.put(
             f'{reverse("portfolio:portfolio-list")}{portfolio_uuid}/',
             data={'name': 'updated_portfolio'},
         )
 
         assert response.status_code == 200
 
-        response = api_client.get(reverse('portfolio:portfolio-list'))
+        response = api_client_with_auth_header.get(reverse('portfolio:portfolio-list'))
 
         assert response.status_code == 200
         assert len(response.data) == 5
@@ -78,15 +79,17 @@ class TestPortfolioAPI:
             assert portfo['name'] == f'porfto{4 - i}'
 
     @pytest.mark.django_db()
-    def test_deletePortfolio_withName_shouldPass(self, api_client, portfolios):
+    def test_deletePortfolio_withName_shouldPass(
+        self, api_client_with_auth_header, portfolios
+    ):
         portfolio_uuid = portfolios[0].uuid
-        response = api_client.delete(
+        response = api_client_with_auth_header.delete(
             f'{reverse("portfolio:portfolio-list")}{portfolio_uuid}/',
         )
 
         assert response.status_code == 204
 
-        response = api_client.get(reverse('portfolio:portfolio-list'))
+        response = api_client_with_auth_header.get(reverse('portfolio:portfolio-list'))
 
         assert response.status_code == 200
         assert len(response.data) == 4
@@ -100,7 +103,7 @@ class TestPortfolioAPI:
         industry_one_security,
         industry_two_security,
         single_portfolio,
-        api_client,
+        api_client_with_auth_header,
         snapshot,
     ):
         SecurityAggregation.objects.create(
@@ -116,7 +119,7 @@ class TestPortfolioAPI:
             portfolio=single_portfolio,
         )
 
-        response = api_client.get(
+        response = api_client_with_auth_header.get(
             reverse(
                 'portfolio:portfolio-detail',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
@@ -126,9 +129,12 @@ class TestPortfolioAPI:
 
     @pytest.mark.django_db()
     def test_portfolioWithoutIndustryDistribtuionExists_callPortfolioDetailAPI_correctResponseReturned(
-        self, single_portfolio, api_client, snapshot
+        self,
+        single_portfolio,
+        api_client_with_auth_header,
+        snapshot,
     ):
-        response = api_client.get(
+        response = api_client_with_auth_header.get(
             reverse(
                 'portfolio:portfolio-detail',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},

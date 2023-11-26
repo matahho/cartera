@@ -6,6 +6,9 @@ from portfolio.models import Portfolio
 
 class IsManagerOfThePortfolio(IsAuthenticated):
     def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+
         if not view.kwargs.get('portfolio_uuid'):
             raise AttributeError(
                 'portfolio_uuid does not exist in view kwargs, probably used unsuitable permission in view'

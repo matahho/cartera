@@ -12,11 +12,13 @@ from actions.withdrawals.models import Withdrawal
 class TestWithdrawalActionAPI:
     @pytest.mark.django_db()
     def test_createWithdrawal_checkIfCreated_allOK(
-        self, api_client, portfolio_with_change_data
+        self,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
     ):
         before_create_count = Withdrawal.objects.all().count()
 
-        response = api_client.post(
+        response = api_client_with_auth_header.post(
             reverse(
                 'portfolio:withdrawal:withdrawal-list',
                 kwargs={
@@ -37,11 +39,15 @@ class TestWithdrawalActionAPI:
 
     @pytest.mark.django_db()
     def test_updateWithdrawal_checkIfUpdated_allOK(
-        self, withdrawal, api_client, portfolio_with_change_data, snapshot
+        self,
+        withdrawal,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
+        snapshot,
     ):
         before_update_count = Withdrawal.objects.all().count()
 
-        response = api_client.put(
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:withdrawal:withdrawal-detail',
                 kwargs={
@@ -64,10 +70,14 @@ class TestWithdrawalActionAPI:
 
     @pytest.mark.django_db()
     def test_deleteWithdrawal_checkIfDeleted_allOK(
-        self, withdrawal, api_client, portfolio_with_change_data, snapshot
+        self,
+        withdrawal,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
+        snapshot,
     ):
         before_delete_count = Withdrawal.objects.all().count()
-        response = api_client.delete(
+        response = api_client_with_auth_header.delete(
             reverse(
                 'portfolio:withdrawal:withdrawal-detail',
                 kwargs={
@@ -107,10 +117,10 @@ class TestWithdrawalActionAPI:
 
     @pytest.mark.django_db()
     def test_updateWithdrawal_portfolioNotBelongToManager_permissionErrorReturned(
-        self, withdrawal, api_client, snapshot
+        self, withdrawal, api_client_with_auth_header, snapshot
     ):
         new_portfolio = baker.make('portfolio.portfolio')
-        response = api_client.put(
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:withdrawal:withdrawal-detail',
                 kwargs={
@@ -131,15 +141,15 @@ class TestWithdrawalActionAPI:
     def test_updateWithdrawal_portfolioIDIncorrectButBelongToManager_NotFound(
         self,
         withdrawal,
-        api_client,
+        api_client_with_auth_header,
         snapshot,
-        portfolio_manager,
+        user,
     ):
         new_portfolio = baker.make(
             'portfolio.portfolio',
-            portfolio_manager=portfolio_manager,
+            portfolio_manager=user,
         )
-        response = api_client.put(
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:withdrawal:withdrawal-detail',
                 kwargs={

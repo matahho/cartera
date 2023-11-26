@@ -10,14 +10,14 @@ from units.models import UnitsChange
 
 
 @pytest.fixture
-def portfolios(portfolio_manager):
+def portfolios(user):
     portfolios = []
     for i in range(5):
         portfolios.append(
             baker.make(
                 'portfolio.Portfolio',
                 name='porfto' + str(i),
-                portfolio_manager=portfolio_manager,
+                portfolio_manager=user,
                 uuid=f'f9a81ad9-3a66-4a30-879d-d2aaa58bd40{i}',
             )
         )
@@ -26,11 +26,11 @@ def portfolios(portfolio_manager):
 
 
 @pytest.fixture
-def single_portfolio(portfolio_manager):
+def single_portfolio(user):
     portfolio = baker.make(
         'portfolio.Portfolio',
         name='porfto',
-        portfolio_manager=portfolio_manager,
+        portfolio_manager=user,
         uuid='f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
     )
 

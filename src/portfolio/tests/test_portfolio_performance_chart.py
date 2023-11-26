@@ -8,13 +8,16 @@ from rest_framework.test import APIClient
 class TestPortfolioPerformanceChart:
     @pytest.mark.django_db()
     def test_portfolioWithStatisticsData_callPortfolioPerformanceChartAPI_correctDataReturned(
-        self, snapshot, portfolio_with_a_lot_of_statistics_data, api_client
+        self,
+        snapshot,
+        portfolio_with_a_lot_of_statistics_data,
+        api_client_with_auth_header,
     ):
         performance_chart_url = reverse(
             'portfolio:performance',
             kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
         )
-        response = api_client.get(performance_chart_url)
+        response = api_client_with_auth_header.get(performance_chart_url)
         response_json = response.json()
         for item in response_json:
             del item['market_index_return']
@@ -22,7 +25,7 @@ class TestPortfolioPerformanceChart:
 
     @pytest.mark.django_db()
     def test_userIsNotManagerOfPortfolio_callPortfolioPerformanceChartAPI_errorReturned(
-        self, snapshot, portfolio_with_a_lot_of_statistics_data, api_client
+        self, snapshot, portfolio_with_a_lot_of_statistics_data
     ):
         new_user = baker.make('accounts.User')
         api_client = APIClient()

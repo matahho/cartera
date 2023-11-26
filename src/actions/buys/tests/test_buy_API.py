@@ -12,11 +12,14 @@ from actions.buys.models import Buy
 class TestBuyActionAPI:
     @pytest.mark.django_db()
     def test_createBuy_checkIfCreated_allOK(
-        self, api_client, determined_security, portfolio_with_change_data, snapshot
+        self,
+        api_client_with_auth_header,
+        determined_security,
+        portfolio_with_change_data,
     ):
         before_create_count = Buy.objects.all().count()
 
-        response = api_client.post(
+        response = api_client_with_auth_header.post(
             reverse(
                 'portfolio:buy:buy-list',
                 kwargs={
@@ -38,11 +41,16 @@ class TestBuyActionAPI:
 
     @pytest.mark.django_db()
     def test_updateBuy_checkIfUpdated_allOK(
-        self, buy, api_client, determined_security, portfolio_with_change_data, snapshot
+        self,
+        buy,
+        api_client_with_auth_header,
+        determined_security,
+        portfolio_with_change_data,
+        snapshot,
     ):
         before_update_count = Buy.objects.all().count()
 
-        response = api_client.put(
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:buy:buy-detail',
                 kwargs={
@@ -66,11 +74,15 @@ class TestBuyActionAPI:
 
     @pytest.mark.django_db()
     def test_deleteBuy_checkIfDeleted_allOK(
-        self, buy, api_client, portfolio_with_change_data, snapshot
+        self,
+        buy,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
+        snapshot,
     ):
         before_delete_count = Buy.objects.all().count()
 
-        response = api_client.delete(
+        response = api_client_with_auth_header.delete(
             reverse(
                 'portfolio:buy:buy-detail',
                 kwargs={
@@ -110,11 +122,14 @@ class TestBuyActionAPI:
 
     @pytest.mark.django_db()
     def test_createBuy_securityNotValid_400(
-        self, api_client, portfolio_with_change_data, snapshot
+        self,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
+        snapshot,
     ):
         before_create_count = Buy.objects.all().count()
 
-        response = api_client.post(
+        response = api_client_with_auth_header.post(
             reverse(
                 'portfolio:sale:sale-list',
                 kwargs={
@@ -137,10 +152,14 @@ class TestBuyActionAPI:
 
     @pytest.mark.django_db()
     def test_updateBuy_portfolioNotBelongToManager_permissionErrorReturned(
-        self, buy, api_client, snapshot, portfolio_with_statistics_data
+        self,
+        buy,
+        api_client_with_auth_header,
+        snapshot,
+        portfolio_with_statistics_data,
     ):
         new_portfolio = baker.make('portfolio.Portfolio')
-        response = api_client.put(
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:buy:buy-detail',
                 kwargs={
@@ -161,14 +180,12 @@ class TestBuyActionAPI:
     def test_updateBuy_portfolioIDIncorrectButBelongToManager_NotFound(
         self,
         buy,
-        api_client,
+        api_client_with_auth_header,
         snapshot,
-        portfolio_manager,
+        user,
     ):
-        new_portfolio = baker.make(
-            'portfolio.Portfolio', portfolio_manager=portfolio_manager
-        )
-        response = api_client.put(
+        new_portfolio = baker.make('portfolio.Portfolio', portfolio_manager=user)
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:buy:buy-detail',
                 kwargs={

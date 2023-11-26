@@ -1,5 +1,11 @@
 from .base import *
 
+REST_FRAMEWORK.update(
+    {
+        'DEFAULT_AUTHENTICATION_CLASSES': ('accounts.auth.CarteraJWTLocalAuth',),
+    }
+)
+
 DEBUG = True
 if DEBUG:
     INSTALLED_APPS += [

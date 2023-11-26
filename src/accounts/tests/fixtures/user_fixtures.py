@@ -3,7 +3,7 @@ from model_bakery import baker
 
 
 @pytest.fixture
-def portfolio_manager():
+def user():
     user = baker.make('accounts.User')
 
     return user
