@@ -7,10 +7,9 @@ from rest_framework.reverse import reverse
 
 
 class TestActionGeneralScenarios:
-
     @pytest.mark.django_db()
-    def test_createAction_portfolioNotValid_notFound(self, api_client):
-        response = api_client.post(
+    def test_createAction_portfolioNotValid_notFound(self, api_client_with_auth_header):
+        response = api_client_with_auth_header.post(
             reverse(
                 'portfolio:deposit:deposit-list',
                 kwargs={

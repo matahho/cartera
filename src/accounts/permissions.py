@@ -1,0 +1,9 @@
+from rest_framework.permissions import IsAuthenticated
+
+
+class HasCarteraAccess(IsAuthenticated):
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+
+        return request.has_cartera_access

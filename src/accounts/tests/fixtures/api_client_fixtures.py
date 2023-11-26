@@ -1,17 +1,14 @@
 import pytest
 from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import RefreshToken
 
 
 @pytest.fixture
-def api_client(portfolio_manager):
+def api_client_with_auth_header(user):
     api_client = APIClient()
-    api_client.force_authenticate(user=portfolio_manager)
-
-    return api_client
-
-
-@pytest.fixture
-def not_permitted_api_client():
-    api_client = APIClient()
+    refresh_token = RefreshToken.for_user(user)
+    api_client.defaults['HTTP_AUTHORIZATION'] = 'Bearer ' + str(
+        refresh_token.access_token
+    )
 
     return api_client

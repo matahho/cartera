@@ -12,11 +12,15 @@ from actions.sales.models import Sale
 class TestSaleActionAPI:
     @pytest.mark.django_db()
     def test_createSale_checkIfCreated_allOK(
-        self, api_client, determined_security, portfolio_with_change_data, snapshot
+        self,
+        api_client_with_auth_header,
+        determined_security,
+        portfolio_with_change_data,
+        snapshot,
     ):
         before_create_count = Sale.objects.all().count()
 
-        response = api_client.post(
+        response = api_client_with_auth_header.post(
             reverse(
                 'portfolio:sale:sale-list',
                 kwargs={
@@ -40,14 +44,14 @@ class TestSaleActionAPI:
     def test_updateSale_checkIfUpdated_allOK(
         self,
         sale,
-        api_client,
+        api_client_with_auth_header,
         determined_security,
         portfolio_with_change_data,
         snapshot,
     ):
         before_update_count = Sale.objects.all().count()
 
-        response = api_client.put(
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:sale:sale-detail',
                 kwargs={
@@ -71,11 +75,15 @@ class TestSaleActionAPI:
 
     @pytest.mark.django_db()
     def test_deleteSale_checkIfDeleted_allOK(
-        self, sale, api_client, portfolio_with_change_data, snapshot
+        self,
+        sale,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
+        snapshot,
     ):
         before_delete_count = Sale.objects.all().count()
 
-        response = api_client.delete(
+        response = api_client_with_auth_header.delete(
             reverse(
                 'portfolio:sale:sale-detail',
                 kwargs={
@@ -115,11 +123,15 @@ class TestSaleActionAPI:
 
     @pytest.mark.django_db()
     def test_createSale_securityNotValid_400(
-        self, api_client, determined_security, portfolio_with_change_data, snapshot
+        self,
+        api_client_with_auth_header,
+        determined_security,
+        portfolio_with_change_data,
+        snapshot,
     ):
         before_create_count = Sale.objects.all().count()
 
-        response = api_client.post(
+        response = api_client_with_auth_header.post(
             reverse(
                 'portfolio:sale:sale-list',
                 kwargs={
@@ -142,10 +154,14 @@ class TestSaleActionAPI:
 
     @pytest.mark.django_db()
     def test_updateSale_portfolioNotBelongToManager_permissionErrorReturned(
-        self, sale, api_client, snapshot, portfolio_with_statistics_data
+        self,
+        sale,
+        api_client_with_auth_header,
+        snapshot,
+        portfolio_with_statistics_data,
     ):
         new_portfolio = baker.make('portfolio.Portfolio')
-        response = api_client.put(
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:sale:sale-detail',
                 kwargs={
@@ -166,15 +182,13 @@ class TestSaleActionAPI:
     def test_updateSale_portfolioIDIncorrectButBelongToManager_NotFound(
         self,
         sale,
-        api_client,
+        api_client_with_auth_header,
         snapshot,
         portfolio_with_statistics_data,
-        portfolio_manager,
+        user,
     ):
-        new_portfolio = baker.make(
-            'portfolio.Portfolio', portfolio_manager=portfolio_manager
-        )
-        response = api_client.put(
+        new_portfolio = baker.make('portfolio.Portfolio', portfolio_manager=user)
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:sale:sale-detail',
                 kwargs={

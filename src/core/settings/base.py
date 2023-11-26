@@ -78,11 +78,15 @@ MIDDLEWARE = [
 ]
 
 REST_FRAMEWORK = {
-    'DEFAULT_PERMISSION_CLASSES': [
+    'DEFAULT_AUTHENTICATION_CLASSES': ('accounts.auth.CarteraJWTAuth',),
+    'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
-    ],
+        'accounts.permissions.HasCarteraAccess',
+    ),
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
+
+SIMPLE_JWT = {'USER_ID_FIELD': 'enigma_id'}
 
 ROOT_URLCONF = 'core.urls'
 
@@ -243,6 +247,9 @@ ENIGMA_CORE_SECURITY_LIST_PATH = environ.get(
 )
 ENIGMA_API_KEY = environ.get('ENIGMA_API_KEY')
 
+ENIGMA_CORE_INTERNAL_AUTH_PATH = environ.get(
+    'ENIGMA_CORE_INTERNAL_AUTH_PATH', 'account/internal_auth'
+)
 
 CACHES = {
     'default': {

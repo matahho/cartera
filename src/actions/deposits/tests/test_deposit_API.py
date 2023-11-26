@@ -12,11 +12,13 @@ from actions.deposits.models import Deposit
 class TestDepositActionAPI:
     @pytest.mark.django_db()
     def test_createDeposit_checkIfCreated_allOK(
-        self, api_client, portfolio_with_change_data
+        self,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
     ):
         before_create_count = Deposit.objects.all().count()
 
-        response = api_client.post(
+        response = api_client_with_auth_header.post(
             reverse(
                 'portfolio:deposit:deposit-list',
                 kwargs={
@@ -37,11 +39,15 @@ class TestDepositActionAPI:
 
     @pytest.mark.django_db()
     def test_updateDeposit_checkIfUpdated_allOK(
-        self, deposit, api_client, portfolio_with_change_data, snapshot
+        self,
+        deposit,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
+        snapshot,
     ):
         before_update_count = Deposit.objects.all().count()
 
-        response = api_client.put(
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:deposit:deposit-detail',
                 kwargs={
@@ -64,11 +70,15 @@ class TestDepositActionAPI:
 
     @pytest.mark.django_db()
     def test_deleteDeposit_checkIfDeleted_allOK(
-        self, deposit, api_client, portfolio_with_change_data, snapshot
+        self,
+        deposit,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
+        snapshot,
     ):
         before_delete_count = Deposit.objects.all().count()
 
-        response = api_client.delete(
+        response = api_client_with_auth_header.delete(
             reverse(
                 'portfolio:deposit:deposit-detail',
                 kwargs={
@@ -108,10 +118,10 @@ class TestDepositActionAPI:
 
     @pytest.mark.django_db()
     def test_updateDeposit_portfolioNotBelongToManager_permissionErrorReturned(
-        self, deposit, api_client, snapshot
+        self, deposit, api_client_with_auth_header, snapshot
     ):
         new_portfolio = baker.make('portfolio.Portfolio')
-        response = api_client.put(
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:deposit:deposit-detail',
                 kwargs={
@@ -132,14 +142,12 @@ class TestDepositActionAPI:
     def test_updateDeposit_portfolioIDIncorrectButBelongToManager_NotFound(
         self,
         deposit,
-        api_client,
+        api_client_with_auth_header,
         snapshot,
-        portfolio_manager,
+        user,
     ):
-        new_portfolio = baker.make(
-            'portfolio.Portfolio', portfolio_manager=portfolio_manager
-        )
-        response = api_client.put(
+        new_portfolio = baker.make('portfolio.Portfolio', portfolio_manager=user)
+        response = api_client_with_auth_header.put(
             reverse(
                 'portfolio:deposit:deposit-detail',
                 kwargs={
