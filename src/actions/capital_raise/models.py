@@ -1,0 +1,108 @@
+from django.db import models
+from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
+
+from actions.models import BaseAction, ActionTypeChoice
+from securities.models import SecurityChange
+
+
+class CapitalRaise(BaseAction):
+    market_cap_before_raise = models.FloatField(
+        _('Market Cap Before Raise'),
+    )
+    owned_share_count_before_raise = models.FloatField(
+        _('Owned Share Count Before Raise'),
+    )
+    outsiders_equity_amount = models.FloatField(_('Outsider\'s Equity'), default=0)
+    share_premium_amount = models.FloatField(_('Share Premium'), default=0)
+    accumulated_profit_amount = models.FloatField(_('Accumulated Profit'), default=0)
+    retained_earnings_amount = models.FloatField(_('Retained Earning'), default=0)
+    revaluation_amount = models.FloatField(_('Revaluation'), default=0)
+    security = models.ForeignKey(
+        to='securities.Security',
+        on_delete=models.PROTECT,
+        verbose_name=_('Security'),
+        related_name='capital_raises',
+    )
+    stock_right_security = models.ForeignKey(
+        to='securities.Security',
+        on_delete=models.PROTECT,
+        verbose_name=_('Security'),
+        related_name='+',
+        null=True,
+        blank=True,
+    )
+
+    def _apply_changes(self):
+        self._issue_stock_rights()
+        self._issue_bonus_shares()
+
+    def _issue_stock_rights(self):
+        issued_stock_right_count = self._get_issued_stocks_right_volume()
+        if issued_stock_right_count > 0:
+            SecurityChange.objects.create(
+                security=self.stock_right_security,
+                portfolio=self.portfolio,
+                volume_change=issued_stock_right_count,
+                datetime=self.datetime,
+                action=self,
+            )
+
+    def _issue_bonus_shares(self):
+        issued_bonus_share_volume = self._get_issued_bonus_share_volume()
+        if issued_bonus_share_volume > 0:
+            SecurityChange.objects.create(
+                security=self.security,
+                portfolio=self.portfolio,
+                volume_change=issued_bonus_share_volume,
+                is_tradable=False,
+                datetime=self.datetime,
+                action=self,
+            )
+
+    def _set_type(self):
+        self.action_type = ActionTypeChoice.CAPITAL_RAISE
+
+    def _get_issued_stocks_right_volume(self):
+        return (
+            self.owned_share_count_before_raise
+            * (self.outsiders_equity_amount)
+            / self.market_cap_before_raise
+        )
+
+    def _get_issued_bonus_share_volume(self):
+        return (
+            self.owned_share_count_before_raise
+            * (
+                self.accumulated_profit_amount
+                + self.retained_earnings_amount
+                + self.revaluation_amount
+                + self.share_premium_amount
+            )
+            / self.market_cap_before_raise
+        )
+
+    class Meta:
+        constraints = (
+            models.CheckConstraint(
+                check=~(
+                    Q(outsiders_equity_amount__gt=0)
+                    & Q(stock_right_security__isnull=True)
+                ),
+                name='stock_right_not_none_constraint',
+            ),
+            models.CheckConstraint(
+                check=Q(market_cap_before_raise__gt=0),
+                name='market_cap_not_zero_constraint',
+            ),
+            models.CheckConstraint(
+                check=~(
+                    Q(outsiders_equity_amount__lt=0)
+                    | Q(share_premium_amount__lt=0)
+                    | Q(accumulated_profit_amount__lt=0)
+                    | Q(retained_earnings_amount__lt=0)
+                    | Q(revaluation_amount__lt=0)
+                ),
+                name='positive_capital_raise_constraint',
+            ),
+        )

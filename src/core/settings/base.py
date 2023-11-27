@@ -62,6 +62,7 @@ APPS = [
     'actions.withdrawals',
     'actions.buys',
     'actions.sales',
+    'actions.capital_raise',
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS

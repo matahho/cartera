@@ -1,7 +1,8 @@
 import uuid
+
 from django.db import models, transaction
-from model_utils.models import TimeStampedModel
 from django.utils.translation import gettext_lazy as _
+from model_utils.models import TimeStampedModel
 
 
 class ActionTypeChoice(models.TextChoices):
@@ -9,6 +10,7 @@ class ActionTypeChoice(models.TextChoices):
     WITHDRAWAL = 'withdrawal', _('Withdrawal')
     BUY = 'buy', _('Buy')
     SALE = 'sale', _('Sale')
+    CAPITAL_RAISE = 'capital_raise', _('Capital Raise')
 
 
 class BaseAction(TimeStampedModel):

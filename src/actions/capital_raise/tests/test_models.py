@@ -1,0 +1,309 @@
+import datetime
+
+import pytest
+from django.core.exceptions import ValidationError
+
+from actions.capital_raise.models import CapitalRaise
+from securities.models import SecurityChange, SecurityAggregation
+
+
+@pytest.fixture
+def security(securities):
+    return securities[0]
+
+
+@pytest.fixture
+def portfolio_with_security(single_portfolio, security):
+    SecurityChange.objects.create(
+        portfolio=single_portfolio,
+        datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+        volume_change=500,
+        is_tradable=True,
+        security=security,
+    )
+    return single_portfolio
+
+
+class TestCapitalRaiseModel:
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_sharePremiumCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
+        self,
+        portfolio_manager,
+        security,
+        portfolio_with_security,
+    ):
+        CapitalRaise.objects.create(
+            security=security,
+            portfolio=portfolio_with_security,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            owned_share_count_before_raise=500,
+            market_cap_before_raise=10_000_000_000,
+            share_premium_amount=5_000_000_000,
+        )
+        security_aggregation = SecurityAggregation.objects.get(
+            portfolio=portfolio_with_security, security=security
+        )
+        assert security_aggregation.total_volume == 750
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_accumulatedProfitCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
+        self,
+        portfolio_manager,
+        security,
+        portfolio_with_security,
+    ):
+        CapitalRaise.objects.create(
+            security=security,
+            portfolio=portfolio_with_security,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            owned_share_count_before_raise=500,
+            market_cap_before_raise=10_000_000_000,
+            accumulated_profit_amount=5_000_000_000,
+        )
+        security_aggregation = SecurityAggregation.objects.get(
+            portfolio=portfolio_with_security, security=security
+        )
+        assert security_aggregation.total_volume == 750
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_retainedEarningsCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
+        self,
+        portfolio_manager,
+        security,
+        portfolio_with_security,
+    ):
+        CapitalRaise.objects.create(
+            security=security,
+            portfolio=portfolio_with_security,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            owned_share_count_before_raise=500,
+            market_cap_before_raise=10_000_000_000,
+            retained_earnings_amount=5_000_000_000,
+        )
+        security_aggregation = SecurityAggregation.objects.get(
+            portfolio=portfolio_with_security, security=security
+        )
+        assert security_aggregation.total_volume == 750
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_revaluationCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
+        self,
+        portfolio_manager,
+        security,
+        portfolio_with_security,
+    ):
+        CapitalRaise.objects.create(
+            security=security,
+            portfolio=portfolio_with_security,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            owned_share_count_before_raise=500,
+            market_cap_before_raise=10_000_000_000,
+            revaluation_amount=5_000_000_000,
+        )
+        security_aggregation = SecurityAggregation.objects.get(
+            portfolio=portfolio_with_security, security=security
+        )
+        assert security_aggregation.total_volume == 750
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_outsiderEquityCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
+        self, portfolio_manager, security, portfolio_with_security, securities
+    ):
+        stock_right_security = securities[1]
+        CapitalRaise.objects.create(
+            security=security,
+            portfolio=portfolio_with_security,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            owned_share_count_before_raise=500,
+            market_cap_before_raise=10_000_000_000,
+            outsiders_equity_amount=5_000_000_000,
+            stock_right_security=stock_right_security,
+        )
+        security_aggregation = SecurityAggregation.objects.get(
+            portfolio=portfolio_with_security, security=security
+        )
+        stock_right_security_aggregation = SecurityAggregation.objects.get(
+            portfolio=portfolio_with_security, security=stock_right_security
+        )
+        assert security_aggregation.total_volume == 500
+        assert stock_right_security_aggregation.total_volume == 250
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_allPossibleCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
+        self,
+        portfolio_manager,
+        securities,
+        security,
+        portfolio_with_security,
+    ):
+        stock_right_security = securities[1]
+        CapitalRaise.objects.create(
+            security=security,
+            portfolio=portfolio_with_security,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            owned_share_count_before_raise=500,
+            market_cap_before_raise=8_000_000_000,
+            outsiders_equity_amount=4_000_000_000,
+            revaluation_amount=1_000_000_000,
+            accumulated_profit_amount=1_000_000_000,
+            retained_earnings_amount=1_000_000_000,
+            share_premium_amount=1_000_000_000,
+            stock_right_security=stock_right_security,
+        )
+        security_aggregation = SecurityAggregation.objects.get(
+            portfolio=portfolio_with_security, security=security
+        )
+        stock_right_security_aggregation = SecurityAggregation.objects.get(
+            portfolio=portfolio_with_security, security=stock_right_security
+        )
+        assert security_aggregation.total_volume == 750
+        assert stock_right_security_aggregation.total_volume == 250
+
+    @pytest.mark.django_db()
+    def test_userDoesNotOwnASecurity_aCapitalRaiseAppliedToSecurity_portfolioUpdatedEvenWithoutHavingTheSecurityBefore(
+        self,
+        portfolio_manager,
+        security,
+        single_portfolio,
+    ):
+        CapitalRaise.objects.create(
+            security=security,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            owned_share_count_before_raise=500,
+            market_cap_before_raise=10_000_000_000,
+            share_premium_amount=5_000_000_000,
+        )
+        security_aggregation = SecurityAggregation.objects.get(
+            portfolio=single_portfolio, security=security
+        )
+        assert security_aggregation.total_volume == 250
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_capitalRaiseWithInvalidMarketCapCreated_errorReturned(
+        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+    ):
+        try:
+            CapitalRaise.objects.create(
+                security=security,
+                portfolio=portfolio_with_security,
+                datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+                owned_share_count_before_raise=500,
+                market_cap_before_raise=0,
+                share_premium_amount=5_000_000_000,
+            )
+        except ValidationError as e:
+            snapshot.assert_match(str(e))
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_capitalRaiseWithInvalidSharePremiumDataCreated_errorReturned(
+        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+    ):
+        try:
+            CapitalRaise.objects.create(
+                security=security,
+                portfolio=portfolio_with_security,
+                datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+                owned_share_count_before_raise=500,
+                market_cap_before_raise=10_000_000_000,
+                share_premium_amount=-10,
+            )
+        except ValidationError as e:
+            snapshot.assert_match(str(e))
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_capitalRaiseWithInvalidRetainedEarningsDataCreated_errorReturned(
+        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+    ):
+        try:
+            CapitalRaise.objects.create(
+                security=security,
+                portfolio=portfolio_with_security,
+                datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+                owned_share_count_before_raise=500,
+                market_cap_before_raise=10_000_000_000,
+                retained_earnings_amount=-10,
+            )
+        except ValidationError as e:
+            snapshot.assert_match(str(e))
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_capitalRaiseWithInvalidAccumulatedProfitDataCreated_errorReturned(
+        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+    ):
+        try:
+            CapitalRaise.objects.create(
+                security=security,
+                portfolio=portfolio_with_security,
+                datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+                owned_share_count_before_raise=500,
+                market_cap_before_raise=10_000_000_000,
+                accumulated_profit_amount=-10,
+            )
+        except ValidationError as e:
+            snapshot.assert_match(str(e))
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_capitalRaiseWithInvalidOutsiderEquityDataCreated_errorReturned(
+        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+    ):
+        try:
+            CapitalRaise.objects.create(
+                security=security,
+                portfolio=portfolio_with_security,
+                datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+                owned_share_count_before_raise=500,
+                market_cap_before_raise=10_000_000_000,
+                outsiders_equity_amount=-10,
+                stock_right_security=securities[1],
+            )
+        except ValidationError as e:
+            snapshot.assert_match(str(e))
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_capitalRaiseWithOusiderEquityAndWithoutStockRightSecurityCreated_errorReturned(
+        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+    ):
+        try:
+            CapitalRaise.objects.create(
+                security=security,
+                portfolio=portfolio_with_security,
+                datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+                owned_share_count_before_raise=500,
+                market_cap_before_raise=10_000_000_000,
+                outsiders_equity_amount=100,
+            )
+        except ValidationError as e:
+            snapshot.assert_match(str(e))
+
+    @pytest.mark.django_db()
+    def test_capitalRaisedAppliedToPortfolio_capitalRaiseDeleted_changesRevertedAccordingly(
+        self, portfolio_manager, securities, security, portfolio_with_security
+    ):
+        stock_right_security = securities[1]
+        capital_raise = CapitalRaise.objects.create(
+            security=security,
+            portfolio=portfolio_with_security,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            owned_share_count_before_raise=500,
+            market_cap_before_raise=8_000_000_000,
+            outsiders_equity_amount=4_000_000_000,
+            revaluation_amount=1_000_000_000,
+            accumulated_profit_amount=1_000_000_000,
+            retained_earnings_amount=1_000_000_000,
+            share_premium_amount=1_000_000_000,
+            stock_right_security=stock_right_security,
+        )
+        security_aggregation = SecurityAggregation.objects.get(
+            portfolio=portfolio_with_security, security=security
+        )
+        stock_right_security_aggregation = SecurityAggregation.objects.get(
+            portfolio=portfolio_with_security, security=stock_right_security
+        )
+        assert security_aggregation.total_volume == 750
+        assert stock_right_security_aggregation.total_volume == 250
+        capital_raise.delete()
+        security_aggregation.refresh_from_db()
+        stock_right_security_aggregation.refresh_from_db()
+        assert security_aggregation.total_volume == 500
+        assert stock_right_security_aggregation.total_volume == 0
