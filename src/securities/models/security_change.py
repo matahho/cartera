@@ -1,9 +1,11 @@
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
-from securities.tasks import update_security_aggregation_task
 from actions.models import BaseAction
+from securities.tasks import update_security_aggregation_task
 
 
 class SecurityChange(TimeStampedModel):
@@ -41,3 +43,15 @@ class SecurityChange(TimeStampedModel):
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
         update_security_aggregation_task.delay(self.portfolio.id, self.security.id)
+
+
+@receiver(post_delete, sender=SecurityChange)
+def update_security_aggregation_after_deletion(sender, instance, **kwargs):
+    """
+    DISCLAIMER :(
+     Unfortunately we have to use this signal in order to update security aggregations if a security is deleted in
+     case of cascade deletion of an action.
+     delete() method is not called in that case, and we use this signal to apply the logic.
+     related issue ticket: https://code.djangoproject.com/ticket/12034
+    """
+    update_security_aggregation_task.delay(instance.portfolio.id, instance.security.id)
