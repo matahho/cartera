@@ -19,13 +19,13 @@ cache:
     - .pip
 
 stages:
-  - Convention Analysis
-  - Test
+  - convention-analysis
+  - test
   - build
 
 
-Flake8:
-  stage: Convention Analysis
+flake8:
+  stage: convention-analysis
   before_script:
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
@@ -39,11 +39,11 @@ Flake8:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-DjangoTest:
+django-tests:
   services:
     - postgres:latest
     - redis:latest
-  stage: Test
+  stage: test
   before_script:
     - mkdir -p /data/db
     - apt-get update -qq && apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
@@ -67,7 +67,7 @@ DjangoTest:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 
-build_and_deploy_develop:
+build:
   image: docker:stable
   only:
     refs:

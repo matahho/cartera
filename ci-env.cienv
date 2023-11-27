@@ -14,3 +14,4 @@ CELERY_RESULT_BACKEND=redis://localhost:6379/2
 
 ENIGMA_API_KEY=an-api-key
 ENIGMA_CORE_BASE_URL=https://core.uat.enigmainvesting.ir
+CSRF_TRUSTED_ORIGINS=http://localhost

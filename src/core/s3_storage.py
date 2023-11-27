@@ -8,3 +8,4 @@ class BaseStorage(S3Boto3Storage):
 
 class StaticStorage(BaseStorage):
     location = settings.STATICFILES_LOCATION
+    querystring_auth = False
