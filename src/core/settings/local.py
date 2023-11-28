@@ -4,7 +4,10 @@ from .base import *
 
 REST_FRAMEWORK.update(
     {
-        'DEFAULT_AUTHENTICATION_CLASSES': ('accounts.auth.CarteraJWTLocalAuth',),
+        'DEFAULT_AUTHENTICATION_CLASSES': (
+            'accounts.auth.CarteraSessionAuthentication',
+            'accounts.auth.CarteraJWTLocalAuth',
+        ),
     }
 )
 

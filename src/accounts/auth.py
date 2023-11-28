@@ -3,19 +3,26 @@ from typing import Optional, Tuple
 import requests
 from django.conf import settings
 from rest_framework import status
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.exceptions import APIException
 from rest_framework.request import Request
 from rest_framework_simplejwt.authentication import JWTAuthentication, AuthUser
 from rest_framework_simplejwt.settings import api_settings
-from rest_framework_simplejwt.tokens import Token
 from rest_framework_simplejwt.tokens import AccessToken
+from rest_framework_simplejwt.tokens import Token
+
+
+class CarteraSessionAuthentication(SessionAuthentication):
+    def authenticate(self, request):
+        request._request.has_cartera_access = True
+        return super().authenticate(request)
 
 
 class CarteraJWTLocalAuth(JWTAuthentication):
     def authenticate(self, request: Request) -> Optional[Tuple[AuthUser, Token]]:
         user, token = super().authenticate(request)
         if user:
-            request.has_cartera_access = True
+            request._request.has_cartera_access = True
 
         return user, token
 
