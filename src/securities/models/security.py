@@ -38,7 +38,6 @@ class Security(TimeStampedModel):
         self.full_clean()
         return super().save(*args, **kwargs)
 
-    @property
-    def live_price(self):
+    def get_live_price(self):
         # TODO add a strategy to choose between last trade or close price
         return self.live_last_price or 100
