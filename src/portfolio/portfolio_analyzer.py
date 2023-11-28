@@ -57,7 +57,8 @@ class PortfolioAnalyzer:
             portfolio=self.portfolio
         )
         security_values = [
-            security_aggregation.total_volume * security_aggregation.security.live_price
+            security_aggregation.total_volume
+            * security_aggregation.security.get_live_price()
             for security_aggregation in portfolio_security_aggregations
         ]
         return sum(security_values)

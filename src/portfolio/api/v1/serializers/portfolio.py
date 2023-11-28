@@ -66,7 +66,7 @@ class PortfolioDetailedSerializer(serializers.ModelSerializer):
         industry_distribution = {}
         for item in security_aggregations:
             industry_code = item.security.industry_code
-            security_value = item.security.live_price * item.total_volume
+            security_value = item.security.get_live_price() * item.total_volume
             if industry_code in industry_distribution:
                 industry_distribution[industry_code] += security_value
             else:
