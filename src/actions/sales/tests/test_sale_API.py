@@ -68,7 +68,6 @@ class TestSaleActionAPI:
         )
 
         after_update_count = Sale.objects.all().count()
-        print(response.content)
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK
         assert after_update_count - before_update_count == 0

@@ -8,7 +8,6 @@ from rest_framework.exceptions import APIException
 from rest_framework.request import Request
 from rest_framework_simplejwt.authentication import JWTAuthentication, AuthUser
 from rest_framework_simplejwt.settings import api_settings
-from rest_framework_simplejwt.tokens import AccessToken
 from rest_framework_simplejwt.tokens import Token
 
 
@@ -28,7 +27,9 @@ class CarteraJWTLocalAuth(JWTAuthentication):
 
 
 class CarteraJWTAuth(JWTAuthentication):
-    def authenticate(self, request: Request) -> Optional[Tuple[AuthUser, Token]]:
+    def authenticate(
+        self, request: Request
+    ) -> Optional[Tuple[AuthUser, Optional[bytes]]]:
         header = self.get_header(request)
         if header is None:
             return None
@@ -38,13 +39,11 @@ class CarteraJWTAuth(JWTAuthentication):
         if raw_token is None:
             return None
 
-        token = AccessToken(token=raw_token, verify=False)
-
-        response_data = self.authenticate_from_core(token)
+        response_data = self.authenticate_from_core(raw_token)
 
         if response_data.get('token_is_valid'):
             request.has_cartera_access = response_data.get('has_cartera_access')
-            return self.get_user(response_data.get('user_id')), token
+            return self.get_user(response_data.get('user_id')), raw_token
 
         return None
 
@@ -74,7 +73,6 @@ def get_authentication_from_core(token):
         headers={'Authorization': f'Bearer {settings.ENIGMA_API_KEY}'},
         params={'token': token},
     )
-
     return response.json(), response.status_code
 
 
