@@ -28,7 +28,7 @@ class TestCapitalRaiseModel:
     @pytest.mark.django_db()
     def test_userOwnASecurity_sharePremiumCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
         self,
-        portfolio_manager,
+        user,
         security,
         portfolio_with_security,
     ):
@@ -48,7 +48,7 @@ class TestCapitalRaiseModel:
     @pytest.mark.django_db()
     def test_userOwnASecurity_accumulatedProfitCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
         self,
-        portfolio_manager,
+        user,
         security,
         portfolio_with_security,
     ):
@@ -68,7 +68,7 @@ class TestCapitalRaiseModel:
     @pytest.mark.django_db()
     def test_userOwnASecurity_retainedEarningsCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
         self,
-        portfolio_manager,
+        user,
         security,
         portfolio_with_security,
     ):
@@ -88,7 +88,7 @@ class TestCapitalRaiseModel:
     @pytest.mark.django_db()
     def test_userOwnASecurity_revaluationCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
         self,
-        portfolio_manager,
+        user,
         security,
         portfolio_with_security,
     ):
@@ -107,7 +107,7 @@ class TestCapitalRaiseModel:
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_outsiderEquityCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
-        self, portfolio_manager, security, portfolio_with_security, securities
+        self, user, security, portfolio_with_security, securities
     ):
         stock_right_security = securities[1]
         CapitalRaise.objects.create(
@@ -131,7 +131,7 @@ class TestCapitalRaiseModel:
     @pytest.mark.django_db()
     def test_userOwnASecurity_allPossibleCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
         self,
-        portfolio_manager,
+        user,
         securities,
         security,
         portfolio_with_security,
@@ -162,7 +162,7 @@ class TestCapitalRaiseModel:
     @pytest.mark.django_db()
     def test_userDoesNotOwnASecurity_aCapitalRaiseAppliedToSecurity_portfolioUpdatedEvenWithoutHavingTheSecurityBefore(
         self,
-        portfolio_manager,
+        user,
         security,
         single_portfolio,
     ):
@@ -181,7 +181,7 @@ class TestCapitalRaiseModel:
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidMarketCapCreated_errorReturned(
-        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
             CapitalRaise.objects.create(
@@ -197,7 +197,7 @@ class TestCapitalRaiseModel:
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidSharePremiumDataCreated_errorReturned(
-        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
             CapitalRaise.objects.create(
@@ -213,7 +213,7 @@ class TestCapitalRaiseModel:
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidRetainedEarningsDataCreated_errorReturned(
-        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
             CapitalRaise.objects.create(
@@ -229,7 +229,7 @@ class TestCapitalRaiseModel:
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidAccumulatedProfitDataCreated_errorReturned(
-        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
             CapitalRaise.objects.create(
@@ -245,7 +245,7 @@ class TestCapitalRaiseModel:
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidOutsiderEquityDataCreated_errorReturned(
-        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
             CapitalRaise.objects.create(
@@ -262,7 +262,7 @@ class TestCapitalRaiseModel:
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithOusiderEquityAndWithoutStockRightSecurityCreated_errorReturned(
-        self, portfolio_manager, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
             CapitalRaise.objects.create(
@@ -278,7 +278,7 @@ class TestCapitalRaiseModel:
 
     @pytest.mark.django_db()
     def test_capitalRaisedAppliedToPortfolio_capitalRaiseDeleted_changesRevertedAccordingly(
-        self, portfolio_manager, securities, security, portfolio_with_security
+        self, user, securities, security, portfolio_with_security
     ):
         stock_right_security = securities[1]
         capital_raise = CapitalRaise.objects.create(
