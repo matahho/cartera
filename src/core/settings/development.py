@@ -2,7 +2,7 @@ from .base import *
 
 REST_FRAMEWORK.update(
     {
-        'DEFAULT_AUTHENTICATION_CLASSES': ('accounts.auth.CarteraLocalAuth',),
+        'DEFAULT_AUTHENTICATION_CLASSES': ('accounts.auth.CarteraJWTAuth',),
     }
 )
 
