@@ -22,6 +22,7 @@ stages:
   - convention-analysis
   - test
   - build
+  - deploy
 
 
 flake8:
@@ -78,6 +79,16 @@ build:
     - export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHA:0:8}
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password-stdin
     - docker build -t $IMAGE:$CI_COMMIT_SHORT_SHA --build-arg GIT_ADDRESS=${CI_COMMIT_SHA} .
-    - docker tag $IMAGE:$CI_COMMIT_SHORT_SHA $IMAGE:latest
-    - docker push $IMAGE:latest
-    
+    - docker push $IMAGE:$CI_COMMIT_SHORT_SHA
+
+
+darkube_deploy_cartera_enigma_hamravesh-c13:
+  image: hamravesh.hamdocker.ir/public/darkube-cli:v1.1
+  interruptible: true
+  only:
+    refs:
+      - develop
+  script:
+    - darkube deploy --token ${DEPLOY_TOKEN_CARTERA_ENIGMA_HAMRAVESH_C13} --app-id ${APP_ID_CARTERA_ENIGMA_HAMRAVESH_C13}
+      --image-tag ${CI_COMMIT_SHORT_SHA} --job-id ${CI_JOB_ID}
+  stage: deploy
