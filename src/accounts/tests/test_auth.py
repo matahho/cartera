@@ -4,6 +4,7 @@ import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
 from rest_framework.views import APIView
+from rest_framework.test import APIClient
 
 from accounts.auth import CarteraJWTLocalAuth, CarteraJWTAuth
 
@@ -79,3 +80,10 @@ class TestCarteraJWTLocalAuthenticate:
         response = api_client_with_auth_header.post(reverse('accounts:check-auth'))
 
         assert response.status_code == status.HTTP_201_CREATED
+
+    @pytest.mark.django_db()
+    def test_noToken_authenticateUserCreatePortfolio_unauthorized(self):
+        api_client_without_auth_header = APIClient()
+        response = api_client_without_auth_header.post(reverse('accounts:check-auth'))
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED

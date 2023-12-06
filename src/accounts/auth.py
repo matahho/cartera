@@ -19,11 +19,11 @@ class CarteraSessionAuthentication(SessionAuthentication):
 
 class CarteraJWTLocalAuth(JWTAuthentication):
     def authenticate(self, request: Request) -> Optional[Tuple[AuthUser, Token]]:
-        user, token = super().authenticate(request)
-        if user:
+        user_and_token = super().authenticate(request)
+        if user_and_token:
             request._request.has_cartera_access = True
 
-        return user, token
+        return user_and_token
 
 
 class CarteraJWTAuth(JWTAuthentication):
