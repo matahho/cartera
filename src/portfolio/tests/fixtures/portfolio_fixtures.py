@@ -38,24 +38,28 @@ def single_portfolio(user):
 
 
 @pytest.fixture
-def portfolio_with_change_data(single_portfolio, securities):
+def portfolio_with_change_data(single_portfolio, securities, dummy_action):
     BalanceChange.objects.create(
         portfolio=single_portfolio,
+        action=dummy_action,
         datetime=datetime.datetime(2023, 1, 1, 12, 00, 00),
         change_amount=100_000,
     )
     UnitsChange.objects.create(
         portfolio=single_portfolio,
+        action=dummy_action,
         datetime=datetime.datetime(2023, 1, 1, 12, 00, 1),
         volume_change=1000,
     )
     BalanceChange.objects.create(
         portfolio=single_portfolio,
+        action=dummy_action,
         datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
         change_amount=-50_000,
     )
     SecurityChange.objects.create(
         portfolio=single_portfolio,
+        action=dummy_action,
         datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
         volume_change=500,
         is_tradable=True,

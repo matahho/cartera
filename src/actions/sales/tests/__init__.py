@@ -4,4 +4,5 @@ pytest_plugins = [
     'accounts.tests.fixtures.api_client_fixtures',
     'securities.tests.fixtures.security_fixtures',
     'actions.sales.tests.fixtures.sale',
+    'actions.tests.fixtures.action_fixtures',
 ]
