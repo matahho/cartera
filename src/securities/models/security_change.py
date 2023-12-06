@@ -27,7 +27,6 @@ class SecurityChange(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name='security_changes',
         editable=False,
-        null=True,
     )
     volume_change = models.IntegerField(
         _('Volume Change'),

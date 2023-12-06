@@ -11,12 +11,13 @@ from portfolio.portfolio_analyzer import PortfolioAnalyzer
 class TestPortfolioAnalyzer:
     @pytest.mark.django_db()
     def test_portfolioWithBalanceChanges_checkIfBalanceIsCalculatedCorrectly_allOK(
-        self, single_portfolio
+        self, single_portfolio, dummy_action
     ):
         baker.make(
             'balance.BalanceChange',
             change_amount=10_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
@@ -24,12 +25,14 @@ class TestPortfolioAnalyzer:
             'balance.BalanceChange',
             change_amount=-5_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
             'balance.BalanceChange',
             change_amount=-1_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
@@ -37,12 +40,13 @@ class TestPortfolioAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioWithOverallMinusBalanceChanges_checkIfBalanceIsCalculatedCorrectly_allOK(
-        self, single_portfolio
+        self, single_portfolio, dummy_action
     ):
         baker.make(
             'balance.BalanceChange',
             change_amount=10_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
@@ -50,12 +54,14 @@ class TestPortfolioAnalyzer:
             'balance.BalanceChange',
             change_amount=-5_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
             'balance.BalanceChange',
             change_amount=-15_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
@@ -63,12 +69,13 @@ class TestPortfolioAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioWithUnitsChanges_checkIfUnitsAreCalculatedCorrectly_allOK(
-        self, single_portfolio
+        self, single_portfolio, dummy_action
     ):
         baker.make(
             'units.UnitsChange',
             volume_change=10,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
@@ -76,12 +83,14 @@ class TestPortfolioAnalyzer:
             'units.UnitsChange',
             volume_change=-5,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
             'units.UnitsChange',
             volume_change=-1,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
@@ -89,12 +98,13 @@ class TestPortfolioAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioWithTotalNegativeUnitsChanges_checkIfUnitsAreCalculatedCorrectly_allOK(
-        self, single_portfolio
+        self, single_portfolio, dummy_action
     ):
         baker.make(
             'units.UnitsChange',
             volume_change=10,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
@@ -102,12 +112,14 @@ class TestPortfolioAnalyzer:
             'units.UnitsChange',
             volume_change=-5,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
             'units.UnitsChange',
             volume_change=-10,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
@@ -115,12 +127,13 @@ class TestPortfolioAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioWithReceivableChanges_checkIfReceivablesAreCalculatedCorrectly_allOK(
-        self, single_portfolio
+        self, single_portfolio, dummy_action
     ):
         baker.make(
             'receivables.ReceivableChange',
             total_value_change=10_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
@@ -128,12 +141,14 @@ class TestPortfolioAnalyzer:
             'receivables.ReceivableChange',
             total_value_change=-5_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
             'receivables.ReceivableChange',
             total_value_change=1_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
@@ -141,12 +156,13 @@ class TestPortfolioAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioWithTotalNegativeReceivableChanges_checkIfReceivablesAreCalculatedCorrectly_allOK(
-        self, single_portfolio
+        self, single_portfolio, dummy_action
     ):
         baker.make(
             'receivables.ReceivableChange',
             total_value_change=10_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
 
@@ -154,12 +170,14 @@ class TestPortfolioAnalyzer:
             'receivables.ReceivableChange',
             total_value_change=-15_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
         )
         baker.make(
             'receivables.ReceivableChange',
             total_value_change=1_000_000,
             portfolio=single_portfolio,
+            action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioAnalyzer(single_portfolio)
@@ -167,7 +185,7 @@ class TestPortfolioAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioWithSecurityAggregations_checkIfSecuritiesValueIsCalculatedCorrectly_allOK(
-        self, single_portfolio, securities
+        self, single_portfolio, securities, dummy_action
     ):
         baker.make(
             'securities.SecurityAggregation',
@@ -188,19 +206,30 @@ class TestPortfolioAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioWithAllChanges_checkNAVandAUMisCalculatedCorrectly_allOK(
-        self, single_portfolio, securities
+        self, single_portfolio, securities, dummy_action
     ):
         baker.make(
-            'balance.BalanceChange', change_amount=100_000, portfolio=single_portfolio
+            'balance.BalanceChange',
+            change_amount=100_000,
+            portfolio=single_portfolio,
+            action=dummy_action,
         )
-        baker.make('units.UnitsChange', volume_change=1000, portfolio=single_portfolio)
+        baker.make(
+            'units.UnitsChange',
+            volume_change=1000,
+            portfolio=single_portfolio,
+            action=dummy_action,
+        )
         analyzer = PortfolioAnalyzer(single_portfolio)
         assert analyzer.nav_per_unit == 100
         assert analyzer.total_nav == 100_000
         assert analyzer.aum == 0
 
         baker.make(
-            'balance.BalanceChange', change_amount=-100_000, portfolio=single_portfolio
+            'balance.BalanceChange',
+            change_amount=-100_000,
+            portfolio=single_portfolio,
+            action=dummy_action,
         )
         security_aggregation = baker.make(
             'securities.SecurityAggregation',
@@ -218,6 +247,7 @@ class TestPortfolioAnalyzer:
             'receivables.ReceivableChange',
             total_value_change=50_000,
             portfolio=single_portfolio,
+            action=dummy_action,
         )
         security_aggregation.total_tradable_volume = 500
         security_aggregation.save()
@@ -228,7 +258,7 @@ class TestPortfolioAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioWithWithdrawalAndDepositActions_checkUnitsAndNAVCalculatedCorrectly_allOK(
-        self, single_portfolio, securities
+        self, single_portfolio
     ):
         deposit = baker.make(
             Deposit,

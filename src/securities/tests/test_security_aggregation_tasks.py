@@ -5,11 +5,6 @@ from django.utils import timezone
 
 from securities.models import SecurityChange, SecurityAggregation
 
-pytest_plugins = [
-    'portfolio.tests.fixtures.portfolio_fixtures',
-    'securities.tests.fixtures.security_fixtures',
-]
-
 
 class TestSecurityAggregationTask:
     @pytest.mark.django_db()
@@ -17,12 +12,13 @@ class TestSecurityAggregationTask:
         'securities.tasks.security_aggregation_tasks.update_security_aggregation_task.delay'
     )
     def test_emptyPortfolio_securityChangeCreated_securityAggregationTaskCalled(
-        self, mocked_task, single_portfolio, securities
+        self, mocked_task, single_portfolio, securities, dummy_action
     ):
         SecurityChange.objects.create(
             portfolio=single_portfolio,
             volume_change=10,
             security=securities[0],
+            action=dummy_action,
             datetime=timezone.now(),
         )
 
@@ -30,12 +26,13 @@ class TestSecurityAggregationTask:
 
     @pytest.mark.django_db()
     def test_emptyPortfolio_securityChangeCreated_securityAggregationCalculatedCorrectly(
-        self, single_portfolio, securities
+        self, single_portfolio, securities, dummy_action
     ):
         SecurityChange.objects.create(
             portfolio=single_portfolio,
             volume_change=10,
             security=securities[0],
+            action=dummy_action,
             datetime=timezone.now(),
         )
 
@@ -46,18 +43,20 @@ class TestSecurityAggregationTask:
 
     @pytest.mark.django_db()
     def test_emptyPortfolio_multipleSecurityChangeCreated_securityAggregationCalculatedCorrectly(
-        self, single_portfolio, securities
+        self, single_portfolio, securities, dummy_action
     ):
         SecurityChange.objects.create(
             portfolio=single_portfolio,
             volume_change=10,
             security=securities[0],
+            action=dummy_action,
             datetime=timezone.now(),
         )
         SecurityChange.objects.create(
             portfolio=single_portfolio,
             volume_change=-5,
             security=securities[0],
+            action=dummy_action,
             datetime=timezone.now(),
         )
 

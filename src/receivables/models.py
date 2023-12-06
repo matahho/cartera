@@ -18,7 +18,6 @@ class ReceivableChange(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name='receivable_changes',
         editable=False,
-        null=True,
     )
     total_value_change = models.FloatField(
         _('Total Value'),

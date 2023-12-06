@@ -18,7 +18,6 @@ class UnitsChange(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name='units_changes',
         editable=False,
-        null=True,
     )
     volume_change = models.IntegerField(
         _('Volume Change'),

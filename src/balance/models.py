@@ -18,7 +18,6 @@ class BalanceChange(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name='balance_changes',
         editable=False,
-        null=True,
     )
     change_amount = models.FloatField(
         _('Amount'),

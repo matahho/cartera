@@ -13,13 +13,14 @@ def security(securities):
 
 
 @pytest.fixture
-def portfolio_with_security(single_portfolio, security):
+def portfolio_with_security(single_portfolio, security, dummy_action):
     SecurityChange.objects.create(
         portfolio=single_portfolio,
         datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
         volume_change=500,
         is_tradable=True,
         security=security,
+        action=dummy_action,
     )
     return single_portfolio
 
@@ -28,7 +29,6 @@ class TestCapitalRaiseModel:
     @pytest.mark.django_db()
     def test_userOwnASecurity_sharePremiumCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
         self,
-        user,
         security,
         portfolio_with_security,
     ):
