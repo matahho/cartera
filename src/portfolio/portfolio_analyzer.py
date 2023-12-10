@@ -14,8 +14,12 @@ class PortfolioAnalyzer:
         self.balance = self._get_balance()
         self.receivables_total_value = self._get_receivables_total_value()
         self.value_of_securities = self._get_value_of_securities()
-        self.aum = self.value_of_securities + self.receivables_total_value
-        self.total_nav = self.balance + self.aum
+        self.total_nav = (
+            self.value_of_securities + self.receivables_total_value + self.balance
+        )
+        self.aum = self.total_nav
+        if self.balance < 0:
+            self.aum = self.total_nav - self.balance
         self.nav_per_unit = self.total_nav / self.units if self.units else 0
         self.portfolio_start_nav_per_unit = self._get_start_nav_per_unit()
         self.return_rate = self.calculate_return_rate(

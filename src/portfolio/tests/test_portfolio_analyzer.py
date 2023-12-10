@@ -223,7 +223,7 @@ class TestPortfolioAnalyzer:
         analyzer = PortfolioAnalyzer(single_portfolio)
         assert analyzer.nav_per_unit == 100
         assert analyzer.total_nav == 100_000
-        assert analyzer.aum == 0
+        assert analyzer.aum == 100_000
 
         baker.make(
             'balance.BalanceChange',
@@ -273,7 +273,7 @@ class TestPortfolioAnalyzer:
             analyzer.total_nav == deposit.issued_units * deposit.issuance_nav_per_unit
         )
         assert analyzer.nav_per_unit == analyzer.total_nav / deposit.issued_units
-        assert analyzer.aum == 0
+        assert analyzer.aum == 45_000_000
 
         withdrawal = baker.make(
             Withdrawal,
@@ -292,4 +292,41 @@ class TestPortfolioAnalyzer:
         assert analyzer.nav_per_unit == analyzer.total_nav / (
             deposit.issued_units - withdrawal.redeemed_units
         )
-        assert analyzer.aum == 0
+        assert analyzer.aum == 25_000_000
+
+    @pytest.mark.django_db()
+    def test_portfolioWithOverallMinusBalanceChanges_getAUMAndNAV_AUMIsGreaterThanNAV(
+        self, single_portfolio, dummy_action
+    ):
+        baker.make(
+            'balance.BalanceChange',
+            change_amount=10_000_000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            action=dummy_action,
+        )
+
+        baker.make(
+            'balance.BalanceChange',
+            change_amount=-5_000_000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
+            action=dummy_action,
+        )
+        baker.make(
+            'balance.BalanceChange',
+            change_amount=-15_000_000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
+            action=dummy_action,
+        )
+        baker.make(
+            'securities.SecurityChange',
+            volume_change=100_000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
+            action=dummy_action,
+        )
+        analyzer = PortfolioAnalyzer(single_portfolio)
+        assert analyzer.aum == 10_000_000
+        assert analyzer.total_nav == 0
