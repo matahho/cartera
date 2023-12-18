@@ -12,7 +12,9 @@ from portfolio.view_mixins import BasePortfolioViewMixin
 
 class PortfolioStatisticsListAPIView(BasePortfolioViewMixin, ListAPIView):
     serializer_class = PortfolioStatisticsSerializer
-    queryset = PortfolioStatistics.objects.all()
+    queryset = PortfolioStatistics.objects.all().prefetch_related(
+        'portfolio__security_aggregations', 'portfolio__security_aggregations__security'
+    )
 
 
 class PerformanceChartListAPIView(BasePortfolioViewMixin, ListAPIView):

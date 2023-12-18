@@ -28,12 +28,20 @@ def determined_security():
 @pytest.fixture()
 def industry_one_security():
     return baker.make(
-        'securities.Security', enigma_id='6985', symbol='das', industry_code=1
+        'securities.Security',
+        enigma_id='6985',
+        symbol='das',
+        industry_code=1,
+        name='sec1',
     )
 
 
 @pytest.fixture()
 def industry_two_security():
     return baker.make(
-        'securities.Security', enigma_id='6986', symbol='dast', industry_code=14
+        'securities.Security',
+        enigma_id='6986',
+        symbol='dast',
+        industry_code=14,
+        name='sec2',
     )
