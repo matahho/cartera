@@ -2,7 +2,6 @@ import pytest
 from rest_framework.reverse import reverse
 
 from portfolio.models import Portfolio
-from securities.models import SecurityAggregation
 
 
 class TestPortfolioAPI:
@@ -96,48 +95,3 @@ class TestPortfolioAPI:
 
         for i, portfo in enumerate(response.data):
             assert portfo['name'] == f'porfto{4 - i}'
-
-    @pytest.mark.django_db()
-    def test_portfolioWithIndustryDistribtuionExists_callPortfolioDetailAPI_correctResponseReturned(
-        self,
-        industry_one_security,
-        industry_two_security,
-        single_portfolio,
-        api_client_with_auth_header,
-        snapshot,
-    ):
-        SecurityAggregation.objects.create(
-            security=industry_one_security,
-            total_tradable_volume=1000,
-            total_non_tradable_volume=0,
-            portfolio=single_portfolio,
-        )
-        SecurityAggregation.objects.create(
-            security=industry_two_security,
-            total_tradable_volume=1000,
-            total_non_tradable_volume=0,
-            portfolio=single_portfolio,
-        )
-
-        response = api_client_with_auth_header.get(
-            reverse(
-                'portfolio:portfolio-detail',
-                kwargs={'portfolio_uuid': single_portfolio.uuid},
-            )
-        )
-        snapshot.assert_match(response.content)
-
-    @pytest.mark.django_db()
-    def test_portfolioWithoutIndustryDistribtuionExists_callPortfolioDetailAPI_correctResponseReturned(
-        self,
-        single_portfolio,
-        api_client_with_auth_header,
-        snapshot,
-    ):
-        response = api_client_with_auth_header.get(
-            reverse(
-                'portfolio:portfolio-detail',
-                kwargs={'portfolio_uuid': single_portfolio.uuid},
-            )
-        )
-        snapshot.assert_match(response.content)
