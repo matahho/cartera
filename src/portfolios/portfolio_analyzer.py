@@ -1,10 +1,100 @@
 from django.db.models import Sum
+from django.utils import timezone
 
+from actions.deposits.models import Deposit
+from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
 from portfolios.models.portfolio_statistics import PortfolioStatistics
 from receivables.models import ReceivableChange
-from securities.models import SecurityAggregation
+from securities.models import SecurityAggregation, SecurityChange, Security
 from units.models import UnitsChange
+
+
+class CashFlowInterval:
+    def __init__(self, portfolio, start_date, end_date):
+        self.portfolio = portfolio
+        self.start_date = start_date
+        self.end_date = end_date
+        self.start_of_interval_statistics = PortfolioStatistics.objects.filter(
+            portfolio=self.portfolio, date=self.start_date
+        ).first()
+        self.end_of_interval_statistics = PortfolioStatistics.objects.filter(
+            portfolio=self.portfolio, date=self.end_date
+        ).first()
+
+    def get_twrr_return_rate(self):
+        start_of_interval_total_nav = self._get_start_of_interval_total_nav()
+        end_of_interval_total_nav = self._get_end_of_interval_total_nav()
+        end_of_interval_net_cash_flow = self._get_end_of_interval_net_cash_flow()
+        return (
+            (
+                float(
+                    (end_of_interval_total_nav - end_of_interval_net_cash_flow)
+                    / start_of_interval_total_nav
+                )
+                - 1
+            )
+            if start_of_interval_total_nav and end_of_interval_total_nav
+            else None
+        )
+
+    def _get_end_of_interval_net_cash_flow(self):
+        withdraws = Withdrawal.objects.filter(datetime__date=self.end_date)
+        deposits = Deposit.objects.filter(datetime__date=self.end_date)
+        return sum([c_flow.get_total_value() for c_flow in [*withdraws, *deposits]])
+
+    def _get_end_of_interval_total_nav(self):
+        if self.end_of_interval_statistics:
+            return self.end_of_interval_statistics.total_nav
+        return self._get_total_nav_for_a_date(self.end_date)
+
+    def _get_start_of_interval_total_nav(self):
+        if self.start_of_interval_statistics:
+            return self.start_of_interval_statistics.total_nav
+        return self._get_total_nav_for_a_date(self.start_date)
+
+    def _get_total_nav_for_a_date(self, date):
+        self.balance = self._get_balance_for_a_date(date)
+        self.receivables_total_value = self._get_receivables_total_value_for_a_date(
+            date
+        )
+        self.value_of_securities = self._get_value_of_securities_for_a_date(date)
+        return self.balance + self.value_of_securities + self.receivables_total_value
+
+    def _get_balance_for_a_date(self, date):
+        return (
+            BalanceChange.objects.filter(
+                portfolio=self.portfolio, datetime__date__lte=date
+            ).aggregate(Sum('change_amount'))['change_amount__sum']
+            or 0
+        )
+
+    def _get_receivables_total_value_for_a_date(self, date):
+        return (
+            ReceivableChange.objects.filter(
+                portfolio=self.portfolio, datetime__date__lte=date
+            ).aggregate(Sum('total_value_change'))['total_value_change__sum']
+            or 0
+        )
+
+    def _get_value_of_securities_for_a_date(self, date):
+        security_changes = (
+            SecurityChange.objects.filter(
+                portfolio=self.portfolio, datetime__date__lte=date
+            )
+            .values('security_id')
+            .annotate(total_volume=Sum('volume_change'))
+            .order_by('security_id')
+        )
+        return sum(
+            self._get_security_price_for_a_date(security_change['security_id'])
+            * security_change['total_volume']
+            for security_change in security_changes
+        )
+
+    def _get_security_price_for_a_date(self, security_id):
+        # TODO implement this correctly later
+        return Security.objects.get(id=security_id).get_live_price()
 
 
 class PortfolioAnalyzer:
@@ -25,6 +115,7 @@ class PortfolioAnalyzer:
         self.return_rate = self.calculate_return_rate(
             self.portfolio_start_nav_per_unit, self.nav_per_unit
         )
+        self.twrr = self._calculate_twrr()
 
     def _get_units(self):
         return (
@@ -76,3 +167,43 @@ class PortfolioAnalyzer:
     @staticmethod
     def calculate_return_rate(start_nav, end_nav):
         return (end_nav - start_nav) / start_nav
+
+    def _calculate_twrr(self):
+        """
+        for every cash flow(withdrawal or deposit) we have an interval, then TWRR formula is as follows:
+            TWRR = (r1+1)*(r2+1)*.....*(rn+1) - 1
+            ri = return rate of interval i
+            ri formula is as follows:
+               ri = (total_nav_at_end_of_interval - total_cash_flow_at_end_of_interval) / total_nav_at_start_of_interval
+        """
+        cash_flow_intervals = self._get_cash_flow_intervals()
+        twrr = 1
+        for interval in cash_flow_intervals:
+            interval_return_rate = interval.get_twrr_return_rate()
+            if not interval_return_rate:
+                return None
+            twrr *= 1 + interval_return_rate
+        twrr -= 1
+        return twrr
+
+    def _get_cash_flow_intervals(self):
+        withdrawals = Withdrawal.objects.filter(portfolio=self.portfolio)
+        deposits = Deposit.objects.filter(portfolio=self.portfolio)
+        cash_flows = list(withdrawals) + list(deposits)
+        cash_flow_dates = set([cash_flow.datetime.date() for cash_flow in cash_flows])
+        cash_flow_dates = sorted([*cash_flow_dates])
+        cash_flow_intervals = []
+
+        end_date = timezone.now().date()
+
+        for i in range(len(cash_flow_dates) - 1):
+            cash_flow_intervals.append(
+                CashFlowInterval(
+                    self.portfolio, cash_flow_dates[i], cash_flow_dates[i + 1]
+                )
+            )
+        if cash_flow_dates and end_date > cash_flow_dates[-1]:
+            cash_flow_intervals.append(
+                CashFlowInterval(self.portfolio, cash_flow_dates[-1], end_date)
+            )
+        return cash_flow_intervals
