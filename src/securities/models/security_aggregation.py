@@ -13,7 +13,7 @@ class SecurityAggregation(TimeStampedModel):
     security = models.ForeignKey(
         to='securities.Security',
         verbose_name=_('Security'),
-        related_name='security_aggregations',
+        related_name='+',
         on_delete=models.PROTECT,
     )
     total_tradable_volume = models.IntegerField(_('Total Tradable Volume'))

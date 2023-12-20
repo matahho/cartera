@@ -6,6 +6,7 @@ from securities.models.industry_choices import INDUSTRY_CHOICE
 
 
 class Security(TimeStampedModel):
+    COMMISSION_RATE = 0.9912
     name = models.CharField(max_length=256)
     symbol = models.CharField(max_length=256)
     industry_code = models.CharField(

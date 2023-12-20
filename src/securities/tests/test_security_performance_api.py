@@ -1,0 +1,107 @@
+from unittest import mock
+
+import pytest
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.reverse import reverse
+
+from actions.buys.models import Buy
+from actions.capital_raise.models import CapitalRaise
+from actions.sales.models import Sale
+from securities.models import Security
+
+
+@pytest.fixture()
+def actions(securities, single_portfolio):
+    Buy.objects.create(
+        portfolio=single_portfolio,
+        volume=2000,
+        price=2000,
+        security=securities[0],
+        datetime=timezone.now() - timezone.timedelta(days=3),
+    )
+    CapitalRaise.objects.create(
+        security=securities[0],
+        portfolio=single_portfolio,
+        owned_share_count_before_raise=2000,
+        market_cap_before_raise=10_000_000_000,
+        accumulated_profit_amount=10_000_000_000,
+        datetime=timezone.now() - timezone.timedelta(days=2),
+    )
+    Sale.objects.create(
+        portfolio=single_portfolio,
+        volume=2000,
+        price=900,
+        security=securities[0],
+        datetime=timezone.now() - timezone.timedelta(days=1),
+    )
+    Buy.objects.create(
+        portfolio=single_portfolio,
+        volume=2000,
+        price=2000,
+        security=securities[0],
+        datetime=timezone.now(),
+    )
+    Buy.objects.create(
+        portfolio=single_portfolio,
+        volume=2000,
+        price=2000,
+        security=securities[1],
+        datetime=timezone.now() - timezone.timedelta(days=3),
+    )
+    CapitalRaise.objects.create(
+        security=securities[1],
+        portfolio=single_portfolio,
+        owned_share_count_before_raise=2000,
+        market_cap_before_raise=10_000_000_000,
+        accumulated_profit_amount=10_000_000_000,
+        datetime=timezone.now() - timezone.timedelta(days=2),
+    )
+    Buy.objects.create(
+        portfolio=single_portfolio,
+        volume=2000,
+        price=2000,
+        security=securities[2],
+        datetime=timezone.now() - timezone.timedelta(days=3),
+    )
+
+
+@mock.patch.object(Security, 'get_live_price', new=lambda x: 2000)
+class TestSecurityPerformanceAPI:
+    @pytest.mark.django_db()
+    def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_listPortfolioPerformance_allOK(
+        self, actions, api_client_with_auth_header, snapshot, single_portfolio
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:securities:security-list',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            )
+        )
+
+        snapshot.assert_match(response.content)
+        assert response.status_code == status.HTTP_200_OK
+
+    @pytest.mark.django_db()
+    def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_RetrievePortfolioPerformance_allOK(
+        self,
+        actions,
+        api_client_with_auth_header,
+        snapshot,
+        single_portfolio,
+        securities,
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:securities:security-detail',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                    'security__enigma_id': securities[0].enigma_id,
+                },
+            )
+        )
+
+        snapshot.assert_match(response.content)
+        assert response.status_code == status.HTTP_200_OK

@@ -3,6 +3,8 @@ from django.db.models import Sum
 
 from core.celery_config import app
 
+from securities.tasks.security_performance_task import update_security_performance_task
+
 
 @app.task(
     name='update_security_aggregation_task',
@@ -26,7 +28,7 @@ def update_security_aggregation_task(portfolio_id, security_id):
         or 0
     )
 
-    SecurityAggregation.objects.update_or_create(
+    aggregation, _ = SecurityAggregation.objects.update_or_create(
         security_id=security_id,
         portfolio_id=portfolio_id,
         defaults={
@@ -34,3 +36,4 @@ def update_security_aggregation_task(portfolio_id, security_id):
             'total_tradable_volume': security_total_tradable_volume,
         },
     )
+    update_security_performance_task.delay(portfolio_id, security_id, aggregation.id)

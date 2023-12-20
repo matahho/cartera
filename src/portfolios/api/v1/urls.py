@@ -40,4 +40,8 @@ urlpatterns = [
         PerformanceChartListAPIView.as_view(),
         name='performance',
     ),
+    path(
+        '<uuid:portfolio_uuid>/securities/',
+        include('securities.api.v1.urls', namespace='securities'),
+    ),
 ] + router.urls

@@ -13,7 +13,14 @@ class ActionTypeChoice(models.TextChoices):
     CAPITAL_RAISE = 'capital_raise', _('Capital Raise')
 
 
-class BaseAction(TimeStampedModel):
+class BaseSecurityPerformanceVisitor:
+    def visit_security_performance(
+        self, security_performance, volume, cost, sold_volume, sold_value
+    ):
+        raise NotImplementedError
+
+
+class BaseAction(BaseSecurityPerformanceVisitor, TimeStampedModel):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
     action_type = models.CharField(
         max_length=15,
