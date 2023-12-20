@@ -8,6 +8,7 @@ class PortfolioStatistics(TimeStampedModel):
         'portfolios.Portfolio',
         verbose_name=_('Portfolio'),
         on_delete=models.CASCADE,
+        related_name='statistics',
     )
     date = models.DateField(
         verbose_name=_('Date'),
