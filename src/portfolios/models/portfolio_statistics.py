@@ -15,10 +15,10 @@ class PortfolioStatistics(TimeStampedModel):
     units = models.PositiveIntegerField(
         verbose_name=_('Units'),
     )
-    nav_per_unit = models.PositiveIntegerField(
+    nav_per_unit = models.FloatField(
         verbose_name=_('NAV Per Unit'),
     )
-    aum = models.PositiveIntegerField(
+    aum = models.FloatField(
         verbose_name=_('Asset Under Management'),
     )
     return_rate = models.FloatField(

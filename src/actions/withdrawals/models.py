@@ -28,3 +28,6 @@ class Withdrawal(BaseAction):
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.WITHDRAWAL
+
+    def get_total_value(self):
+        return self.redemption_nav_per_unit * self.redeemed_units * -1
