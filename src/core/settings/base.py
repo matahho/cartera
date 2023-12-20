@@ -232,6 +232,7 @@ DEFAULT_ROUTING_KEY = 'cartera.default'
 CELERY_TASK_DEFAULT_QUEUE = 'cartera_default'
 
 SECURITY_AGGREGATION_ROUTING_KEY = 'security_aggregation'
+SECURITY_PERFORMANCE_ROUTING_KEY = 'security_performance'
 SECURITIES_ROUTING_KEY = 'securities'
 PORTFOLIO_ROUTING_KEY = 'portfolio'
 
