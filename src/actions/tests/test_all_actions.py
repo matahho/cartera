@@ -11,7 +11,7 @@ from actions.buys.models import Buy
 from actions.deposits.models import Deposit
 from actions.sales.models import Sale
 from actions.withdrawals.models import Withdrawal
-from portfolio.portfolio_analyzer import PortfolioAnalyzer
+from portfolios.portfolio_analyzer import PortfolioAnalyzer
 from securities.models import Security
 
 security_prices = {}

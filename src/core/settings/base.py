@@ -53,7 +53,7 @@ APPS = [
     'core',
     'accounts',
     'securities',
-    'portfolio',
+    'portfolios',
     'balance',
     'receivables',
     'units',

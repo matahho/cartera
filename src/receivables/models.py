@@ -7,7 +7,7 @@ from actions.models import BaseAction
 
 class ReceivableChange(TimeStampedModel):
     portfolio = models.ForeignKey(
-        to='portfolio.Portfolio',
+        to='portfolios.Portfolio',
         verbose_name=_('Portfolio'),
         on_delete=models.CASCADE,
         related_name='receivable_changes',

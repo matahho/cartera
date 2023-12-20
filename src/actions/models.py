@@ -21,7 +21,7 @@ class BaseAction(TimeStampedModel):
     )
     datetime = models.DateTimeField()
     portfolio = models.ForeignKey(
-        to='portfolio.Portfolio',
+        to='portfolios.Portfolio',
         verbose_name=_('Portfolio'),
         on_delete=models.CASCADE,
         related_name='actions',

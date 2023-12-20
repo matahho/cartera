@@ -3,7 +3,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from actions.withdrawals.api.v1.serializers import WithdrawalSerializer
 from actions.withdrawals.models import Withdrawal
-from portfolio.view_mixins import BasePortfolioViewMixin
+from portfolios.view_mixins import BasePortfolioViewMixin
 
 
 class WithdrawalViewSet(

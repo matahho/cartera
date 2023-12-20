@@ -3,7 +3,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from actions.buys.api.v1.serializers import BuySerializer
 from actions.buys.models import Buy
-from portfolio.view_mixins import BasePortfolioViewMixin
+from portfolios.view_mixins import BasePortfolioViewMixin
 
 
 class BuyViewSet(

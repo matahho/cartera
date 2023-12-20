@@ -3,7 +3,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from actions.sales.api.v1.serializers import SaleSerializer
 from actions.sales.models import Sale
-from portfolio.view_mixins import BasePortfolioViewMixin
+from portfolios.view_mixins import BasePortfolioViewMixin
 
 
 class SaleViewSet(

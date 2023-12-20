@@ -11,7 +11,7 @@ class TestActionGeneralScenarios:
     def test_createAction_portfolioNotValid_notFound(self, api_client_with_auth_header):
         response = api_client_with_auth_header.post(
             reverse(
-                'portfolio:deposit:deposit-list',
+                'portfolios:deposit:deposit-list',
                 kwargs={
                     'portfolio_uuid': uuid.uuid4(),
                 },
