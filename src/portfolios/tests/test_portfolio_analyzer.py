@@ -23,7 +23,8 @@ class TestPortfolioAnalyzer:
         assert p.units == 0
         assert p.receivables_total_value == 0
         assert p.value_of_securities == 0
-        assert p.twrr == 0
+        assert p.twrr is None
+        assert p.mwrr is None
 
     @pytest.mark.django_db()
     def test_portfolioWithBalanceChanges_checkIfBalanceIsCalculatedCorrectly_allOK(
@@ -630,3 +631,248 @@ class TestPortfolioAnalyzer:
 
         p = PortfolioAnalyzer(single_portfolio)
         assert p.twrr == pytest.approx(-0.73, abs=1e-02)
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_mwrr1(self, mocked_timezone, single_portfolio):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 31, 12, 0, 0)
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
+            units=156135,
+            nav_per_unit=1,
+            aum=156135 * 1,
+            return_rate=0,
+        )
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=234432,
+            datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
+        )
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=datetime.datetime(2023, 1, 8, 12, 0, 0).date(),
+            units=234432,
+            nav_per_unit=1,
+            aum=234432 * 1,
+            return_rate=0,
+        )
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=166415,
+            datetime=datetime.datetime(2023, 1, 13, 12, 0, 0),
+        )
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=datetime.datetime(2023, 1, 13, 12, 0, 0).date(),
+            units=166415,
+            nav_per_unit=1,
+            aum=166415 * 1,
+            return_rate=0,
+        )
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=15152,
+            datetime=datetime.datetime(2023, 1, 24, 12, 0, 0),
+        )
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=datetime.datetime(2023, 1, 24, 12, 0, 0).date(),
+            units=15152,
+            nav_per_unit=1,
+            aum=15152 * 1,
+            return_rate=0,
+        )
+
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=datetime.datetime(2023, 1, 31, 12, 0, 0).date(),
+            units=57600,
+            nav_per_unit=1,
+            aum=57600 * 1,
+            return_rate=0,
+        )
+
+        p = PortfolioAnalyzer(single_portfolio, start_date=datetime.date(2023, 1, 1))
+        assert p.mwrr == pytest.approx(-1.17, abs=1e-02)
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_mwrr2(self, mocked_timezone, single_portfolio):
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        end_date = start_date + datetime.timedelta(days=60)
+        mocked_timezone.return_value = end_date
+        start_date = start_date.date()
+        end_date = end_date.date()
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=start_date,
+            units=313550,
+            nav_per_unit=1,
+            aum=313550 * 1,
+            return_rate=0,
+        )
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=23424,
+            datetime=start_date + datetime.timedelta(days=16),
+        )
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=66334,
+            datetime=start_date + datetime.timedelta(days=43),
+        )
+
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=23422,
+            datetime=start_date + datetime.timedelta(days=59),
+        )
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=end_date,
+            units=45393,
+            nav_per_unit=1,
+            aum=45393 * 1,
+            return_rate=0,
+        )
+
+        p = PortfolioAnalyzer(single_portfolio, start_date=start_date)
+        assert p.mwrr == pytest.approx(-0.96, abs=1e-02)
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_mwrr3(self, mocked_timezone, single_portfolio):
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        end_date = start_date + datetime.timedelta(days=90)
+        mocked_timezone.return_value = end_date
+        start_date = start_date.date()
+        end_date = end_date.date()
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=start_date,
+            units=3516,
+            nav_per_unit=1,
+            aum=3516 * 1,
+            return_rate=0,
+        )
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=4572,
+            datetime=start_date + datetime.timedelta(days=45),
+        )
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=4222,
+            datetime=start_date + datetime.timedelta(days=72),
+        )
+
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=1,
+            datetime=start_date + datetime.timedelta(days=83),
+        )
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=end_date,
+            units=21325,
+            nav_per_unit=1,
+            aum=21325 * 1,
+            return_rate=0,
+        )
+
+        p = PortfolioAnalyzer(single_portfolio, start_date=start_date)
+        assert p.mwrr == pytest.approx(69, abs=1e-02)
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_mwrr4(self, mocked_timezone, single_portfolio):
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        end_date = start_date + datetime.timedelta(days=180)
+        mocked_timezone.return_value = end_date
+        start_date = start_date.date()
+        end_date = end_date.date()
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=start_date,
+            units=115389,
+            nav_per_unit=1,
+            aum=115389 * 1,
+            return_rate=0,
+        )
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=452000,
+            datetime=start_date + datetime.timedelta(days=1),
+        )
+
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=end_date,
+            units=642137,
+            nav_per_unit=1,
+            aum=642137 * 1,
+            return_rate=0,
+        )
+
+        p = PortfolioAnalyzer(single_portfolio, start_date=start_date)
+        assert p.mwrr == pytest.approx(-2.92, abs=1e-02)
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_mwrr5(self, mocked_timezone, single_portfolio):
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        end_date = start_date + datetime.timedelta(days=365)
+        mocked_timezone.return_value = end_date
+        start_date = start_date.date()
+        end_date = end_date.date()
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=start_date,
+            units=233518,
+            nav_per_unit=1,
+            aum=233518 * 1,
+            return_rate=0,
+        )
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=10000,
+            datetime=start_date + datetime.timedelta(days=5),
+        )
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=21232,
+            datetime=start_date + datetime.timedelta(days=185),
+        )
+
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=35647,
+            datetime=start_date + datetime.timedelta(days=315),
+        )
+
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=end_date,
+            units=321568,
+            nav_per_unit=1,
+            aum=321568 * 1,
+            return_rate=0,
+        )
+
+        p = PortfolioAnalyzer(single_portfolio, start_date=start_date)
+
+        assert p.mwrr == pytest.approx(0.74, abs=1e-02)
