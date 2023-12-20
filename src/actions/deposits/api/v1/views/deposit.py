@@ -3,7 +3,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from actions.deposits.api.v1.serializers import DepositSerializer
 from actions.deposits.models import Deposit
-from portfolio.view_mixins import BasePortfolioViewMixin
+from portfolios.view_mixins import BasePortfolioViewMixin
 
 
 class DepositViewSet(

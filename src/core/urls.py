@@ -20,7 +20,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 
 api_v1_urlpatterns = [
-    path('portfolio/', include('portfolio.api.v1.urls', namespace='portfolio')),
+    path('portfolios/', include('portfolios.api.v1.urls', namespace='portfolios')),
     path('accounts/', include('accounts.api.v1.urls', namespace='accounts')),
 ]
 

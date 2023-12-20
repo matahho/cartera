@@ -1,0 +1,45 @@
+from rest_framework import serializers
+
+from portfolios.api.v1.serializers.mixins import IndustryDistributionMixin
+from portfolios.models import PortfolioStatistics
+from securities.models import SecurityAggregation
+
+
+class SecurityDistributionSerializer(serializers.ModelSerializer):
+    total_value = serializers.SerializerMethodField()
+    name = serializers.CharField(source='security.name')
+    id = serializers.CharField(source='security.enigma_id')
+    symbol = serializers.CharField(source='security.symbol')
+
+    class Meta:
+        model = SecurityAggregation
+        fields = ('total_value', 'name', 'id', 'symbol')
+
+    def get_total_value(self, obj: SecurityAggregation):
+        return obj.total_volume * obj.security.get_live_price()
+
+
+class PortfolioStatisticsSerializer(
+    serializers.ModelSerializer, IndustryDistributionMixin
+):
+    industry_distribution = serializers.SerializerMethodField()
+    security_distribution = SecurityDistributionSerializer(
+        source='portfolio.security_aggregations', many=True
+    )
+
+    class Meta:
+        fields = (
+            'date',
+            'units',
+            'nav_per_unit',
+            'aum',
+            'return_rate',
+            'industry_distribution',
+            'security_distribution',
+        )
+        model = PortfolioStatistics
+
+    def _get_aggregation_queryset(self):
+        return SecurityAggregation.objects.filter(
+            portfolio=self.instance.portfolio
+        ).select_related('security')

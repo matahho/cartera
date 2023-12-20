@@ -7,7 +7,7 @@ from actions.models import BaseAction
 
 class UnitsChange(TimeStampedModel):
     portfolio = models.ForeignKey(
-        to='portfolio.Portfolio',
+        to='portfolios.Portfolio',
         verbose_name=_('Portfolio'),
         related_name='unit_changes',
         on_delete=models.CASCADE,

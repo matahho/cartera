@@ -22,7 +22,7 @@ class TestSaleActionAPI:
 
         response = api_client_with_auth_header.post(
             reverse(
-                'portfolio:sale:sale-list',
+                'portfolios:sale:sale-list',
                 kwargs={
                     'portfolio_uuid': portfolio_with_change_data.uuid,
                 },
@@ -53,7 +53,7 @@ class TestSaleActionAPI:
 
         response = api_client_with_auth_header.put(
             reverse(
-                'portfolio:sale:sale-detail',
+                'portfolios:sale:sale-detail',
                 kwargs={
                     'uuid': sale.uuid,
                     'portfolio_uuid': portfolio_with_change_data.uuid,
@@ -84,7 +84,7 @@ class TestSaleActionAPI:
 
         response = api_client_with_auth_header.delete(
             reverse(
-                'portfolio:sale:sale-detail',
+                'portfolios:sale:sale-detail',
                 kwargs={
                     'uuid': sale.uuid,
                     'portfolio_uuid': portfolio_with_change_data.uuid,
@@ -106,7 +106,7 @@ class TestSaleActionAPI:
         api_client = APIClient()
         api_client.force_authenticate(user=new_user)
         statistics_url = reverse(
-            'portfolio:sale:sale-list',
+            'portfolios:sale:sale-list',
             kwargs={'portfolio_uuid': portfolio_with_statistics_data.uuid},
         )
         response = api_client.post(
@@ -132,7 +132,7 @@ class TestSaleActionAPI:
 
         response = api_client_with_auth_header.post(
             reverse(
-                'portfolio:sale:sale-list',
+                'portfolios:sale:sale-list',
                 kwargs={
                     'portfolio_uuid': portfolio_with_change_data.uuid,
                 },
@@ -159,10 +159,10 @@ class TestSaleActionAPI:
         snapshot,
         portfolio_with_statistics_data,
     ):
-        new_portfolio = baker.make('portfolio.Portfolio')
+        new_portfolio = baker.make('portfolios.Portfolio')
         response = api_client_with_auth_header.put(
             reverse(
-                'portfolio:sale:sale-detail',
+                'portfolios:sale:sale-detail',
                 kwargs={
                     'portfolio_uuid': new_portfolio.uuid,
                     'uuid': sale.uuid,
@@ -186,10 +186,10 @@ class TestSaleActionAPI:
         portfolio_with_statistics_data,
         user,
     ):
-        new_portfolio = baker.make('portfolio.Portfolio', portfolio_manager=user)
+        new_portfolio = baker.make('portfolios.Portfolio', portfolio_manager=user)
         response = api_client_with_auth_header.put(
             reverse(
-                'portfolio:sale:sale-detail',
+                'portfolios:sale:sale-detail',
                 kwargs={
                     'portfolio_uuid': new_portfolio.uuid,
                     'uuid': sale.uuid,

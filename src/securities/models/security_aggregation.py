@@ -5,7 +5,7 @@ from model_utils.models import TimeStampedModel
 
 class SecurityAggregation(TimeStampedModel):
     portfolio = models.ForeignKey(
-        to='portfolio.Portfolio',
+        to='portfolios.Portfolio',
         verbose_name=_('Portfolio'),
         on_delete=models.CASCADE,
         related_name='security_aggregations',

@@ -7,7 +7,7 @@ from actions.models import BaseAction
 
 class BalanceChange(TimeStampedModel):
     portfolio = models.ForeignKey(
-        to='portfolio.Portfolio',
+        to='portfolios.Portfolio',
         verbose_name=_('Portfolio'),
         on_delete=models.CASCADE,
         related_name='balance_changes',

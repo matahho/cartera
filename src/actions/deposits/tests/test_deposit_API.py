@@ -20,7 +20,7 @@ class TestDepositActionAPI:
 
         response = api_client_with_auth_header.post(
             reverse(
-                'portfolio:deposit:deposit-list',
+                'portfolios:deposit:deposit-list',
                 kwargs={
                     'portfolio_uuid': portfolio_with_change_data.uuid,
                 },
@@ -49,7 +49,7 @@ class TestDepositActionAPI:
 
         response = api_client_with_auth_header.put(
             reverse(
-                'portfolio:deposit:deposit-detail',
+                'portfolios:deposit:deposit-detail',
                 kwargs={
                     'uuid': deposit.uuid,
                     'portfolio_uuid': portfolio_with_change_data.uuid,
@@ -80,7 +80,7 @@ class TestDepositActionAPI:
 
         response = api_client_with_auth_header.delete(
             reverse(
-                'portfolio:deposit:deposit-detail',
+                'portfolios:deposit:deposit-detail',
                 kwargs={
                     'uuid': deposit.uuid,
                     'portfolio_uuid': portfolio_with_change_data.uuid,
@@ -102,7 +102,7 @@ class TestDepositActionAPI:
         api_client = APIClient()
         api_client.force_authenticate(user=new_user)
         statistics_url = reverse(
-            'portfolio:deposit:deposit-list',
+            'portfolios:deposit:deposit-list',
             kwargs={'portfolio_uuid': portfolio_with_statistics_data.uuid},
         )
         response = api_client.post(
@@ -120,10 +120,10 @@ class TestDepositActionAPI:
     def test_updateDeposit_portfolioNotBelongToManager_permissionErrorReturned(
         self, deposit, api_client_with_auth_header, snapshot
     ):
-        new_portfolio = baker.make('portfolio.Portfolio')
+        new_portfolio = baker.make('portfolios.Portfolio')
         response = api_client_with_auth_header.put(
             reverse(
-                'portfolio:deposit:deposit-detail',
+                'portfolios:deposit:deposit-detail',
                 kwargs={
                     'portfolio_uuid': new_portfolio.uuid,
                     'uuid': deposit.uuid,
@@ -146,10 +146,10 @@ class TestDepositActionAPI:
         snapshot,
         user,
     ):
-        new_portfolio = baker.make('portfolio.Portfolio', portfolio_manager=user)
+        new_portfolio = baker.make('portfolios.Portfolio', portfolio_manager=user)
         response = api_client_with_auth_header.put(
             reverse(
-                'portfolio:deposit:deposit-detail',
+                'portfolios:deposit:deposit-detail',
                 kwargs={
                     'portfolio_uuid': new_portfolio.uuid,
                     'uuid': deposit.uuid,

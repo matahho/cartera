@@ -10,7 +10,7 @@ from securities.tasks import update_security_aggregation_task
 
 class SecurityChange(TimeStampedModel):
     portfolio = models.ForeignKey(
-        to='portfolio.Portfolio',
+        to='portfolios.Portfolio',
         verbose_name=_('Portfolio'),
         on_delete=models.CASCADE,
         related_name='security_changes',

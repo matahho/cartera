@@ -1,5 +1,5 @@
 pytest_plugins = [
-    'portfolio.tests.fixtures.portfolio_fixtures',
+    'portfolios.tests.fixtures.portfolio_fixtures',
     'accounts.tests.fixtures.user_fixtures',
     'accounts.tests.fixtures.api_client_fixtures',
     'securities.tests.fixtures.security_fixtures',
