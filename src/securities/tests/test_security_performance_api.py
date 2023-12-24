@@ -68,10 +68,19 @@ def actions(securities, single_portfolio):
 
 @mock.patch.object(Security, 'get_live_price', new=lambda x: 2000)
 class TestSecurityPerformanceAPI:
+    @mock.patch(
+        'securities.models.Security.yesterday_price', new_callable=mock.PropertyMock
+    )
     @pytest.mark.django_db()
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_listPortfolioPerformance_allOK(
-        self, actions, api_client_with_auth_header, snapshot, single_portfolio
+        self,
+        yesterday_price,
+        actions,
+        api_client_with_auth_header,
+        snapshot,
+        single_portfolio,
     ):
+        yesterday_price.return_value = 1999
         response = api_client_with_auth_header.get(
             reverse(
                 'portfolios:securities:security-list',
@@ -84,15 +93,20 @@ class TestSecurityPerformanceAPI:
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK
 
+    @mock.patch(
+        'securities.models.Security.yesterday_price', new_callable=mock.PropertyMock
+    )
     @pytest.mark.django_db()
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_RetrievePortfolioPerformance_allOK(
         self,
+        yesterday_price,
         actions,
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
         securities,
     ):
+        yesterday_price.return_value = 1999
         response = api_client_with_auth_header.get(
             reverse(
                 'portfolios:securities:security-detail',
