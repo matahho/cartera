@@ -35,7 +35,7 @@ class SecurityPerformanceSerializer(serializers.ModelSerializer):
         return (
             obj.security_aggregation.total_volume
             * obj.security_aggregation.security.get_live_price()
-            * obj.security_aggregation.security.COMMISSION_RATE
+            * (1 - obj.security_aggregation.security.COMMISSION_RATE)
         )
 
     def get_value(self, obj):
@@ -55,12 +55,11 @@ class SecurityPerformanceSerializer(serializers.ModelSerializer):
                 obj.security_aggregation.total_volume
                 * obj.security_aggregation.security.yesterday_price
             )
-        ) * obj.security_aggregation.security.COMMISSION_RATE
+        ) * (1 - obj.security_aggregation.security.COMMISSION_RATE)
 
     def get_break_even_price(self, obj):
-        return (
-            self.get_cost_per_share(obj)
-            / obj.security_aggregation.security.COMMISSION_RATE
+        return self.get_cost_per_share(obj) / (
+            1 - obj.security_aggregation.security.COMMISSION_RATE
         )
 
     def get_held_security_profit(self, obj):
@@ -71,7 +70,7 @@ class SecurityPerformanceSerializer(serializers.ModelSerializer):
 
     @staticmethod
     def get_sold_value_minus_commission(obj):
-        return obj.sold_value * obj.security_aggregation.security.COMMISSION_RATE
+        return obj.sold_value * (1 - obj.security_aggregation.security.COMMISSION_RATE)
 
     def get_profit_from_sold_securities(self, obj):
         return self.get_sold_value_minus_commission(obj) - (
