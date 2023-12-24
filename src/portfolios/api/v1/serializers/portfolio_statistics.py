@@ -33,7 +33,6 @@ class PortfolioStatisticsSerializer(
             'units',
             'nav_per_unit',
             'aum',
-            'return_rate',
             'industry_distribution',
             'security_distribution',
         )

@@ -14,4 +14,3 @@ class TestPortfolioStatisticsTasks:
         assert statistics.nav_per_unit == 100
         assert statistics.aum == 1000 * 100
         assert statistics.units == 1000
-        assert statistics.return_rate == 0

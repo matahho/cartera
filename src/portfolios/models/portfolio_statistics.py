@@ -22,9 +22,12 @@ class PortfolioStatistics(TimeStampedModel):
     aum = models.FloatField(
         verbose_name=_('Asset Under Management'),
     )
-    return_rate = models.FloatField(
-        verbose_name=_('Return Rate (percentage)'),
-    )
+    mwrr = models.FloatField(verbose_name=_('Money Weighted Return Rate'), null=True)
+    twrr = models.FloatField(verbose_name=_('Time Weighted Return Rate'), null=True)
+    monthly_mwrr = models.FloatField(verbose_name=_('Monthly MWRR'), null=True)
+    monthly_twrr = models.FloatField(verbose_name=_('Monthly TWRR'), null=True)
+    annual_mwrr = models.FloatField(verbose_name=_('Annual MWRR'), null=True)
+    annual_twrr = models.FloatField(verbose_name=_('Annual TWRR'), null=True)
 
     @property
     def total_nav(self):

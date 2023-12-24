@@ -22,5 +22,10 @@ def calculate_portfolio_statistics_task(portfolio_id):
         units=analyzer.units,
         nav_per_unit=analyzer.nav_per_unit,
         aum=analyzer.aum,
-        return_rate=analyzer.return_rate,
+        twrr=analyzer.twrr,
+        mwrr=analyzer.mwrr,
+        monthly_mwrr=analyzer.monthly_mwrr,
+        monthly_twrr=analyzer.monthly_twrr,
+        annual_mwrr=analyzer.annual_mwrr,
+        annual_twrr=analyzer.annual_twrr,
     )

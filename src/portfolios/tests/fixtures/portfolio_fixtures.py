@@ -78,7 +78,6 @@ def portfolio_with_statistics_data(
         units=100,
         nav_per_unit=1000,
         aum=1000,
-        return_rate=0.1,
     )
     PortfolioStatistics.objects.create(
         portfolio=single_portfolio,
@@ -86,7 +85,6 @@ def portfolio_with_statistics_data(
         units=100,
         nav_per_unit=1050,
         aum=1050,
-        return_rate=0.15,
     )
     SecurityAggregation.objects.create(
         security=industry_one_security,
@@ -112,6 +110,5 @@ def portfolio_with_a_lot_of_statistics_data(single_portfolio):
             units=100,
             nav_per_unit=1000 * (1 + i * 0.01),
             aum=1000 * (1 + i * 0.01),
-            return_rate=0 + (i * 0.01),
         )
     return single_portfolio
