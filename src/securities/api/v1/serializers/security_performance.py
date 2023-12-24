@@ -7,6 +7,7 @@ class SecurityPerformanceSerializer(serializers.ModelSerializer):
     value = serializers.SerializerMethodField()
     value_minus_commission = serializers.SerializerMethodField()
     cost_per_share = serializers.SerializerMethodField()
+    today_profit = serializers.SerializerMethodField()
     break_even_price = serializers.SerializerMethodField()
     held_security_profit = serializers.SerializerMethodField()
     profit_from_aum_percentage = serializers.SerializerMethodField()
@@ -21,6 +22,7 @@ class SecurityPerformanceSerializer(serializers.ModelSerializer):
             'value',
             'value_minus_commission',
             'cost_per_share',
+            'today_profit',
             'break_even_price',
             'held_security_profit',
             'profit_from_aum_percentage',
@@ -45,6 +47,15 @@ class SecurityPerformanceSerializer(serializers.ModelSerializer):
     @staticmethod
     def get_cost_per_share(obj):
         return obj.cost / obj.security_aggregation.total_volume
+
+    def get_today_profit(self, obj):
+        return (
+            self.get_value(obj)
+            - (
+                obj.security_aggregation.total_volume
+                * obj.security_aggregation.security.yesterday_price
+            )
+        ) * obj.security_aggregation.security.COMMISSION_RATE
 
     def get_break_even_price(self, obj):
         return (
