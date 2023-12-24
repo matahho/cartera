@@ -142,7 +142,6 @@ class TestPortfoliosAggregatedStatisticsAPI:
             units=100,
             nav_per_unit=1000,
             aum=100_000,
-            return_rate=0,
         )
         BalanceChange.objects.create(
             portfolio=portfolios[0],
@@ -174,7 +173,6 @@ class TestPortfoliosAggregatedStatisticsAPI:
             units=100,
             nav_per_unit=1050,
             aum=105_000,
-            return_rate=0.15,
         )
         PortfolioStatistics.objects.create(
             portfolio=portfolios[1],
@@ -182,7 +180,6 @@ class TestPortfoliosAggregatedStatisticsAPI:
             units=100,
             nav_per_unit=1010,
             aum=101_000,
-            return_rate=0.1,
         )
         response = api_client_with_auth_header.get(
             reverse(

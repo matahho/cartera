@@ -1,3 +1,6 @@
+import datetime
+from functools import cache
+
 from django.db.models import Sum, F
 from django.utils import timezone
 
@@ -54,12 +57,10 @@ class CashFlowInterval:
         return self._get_total_nav_for_a_date(self.start_date)
 
     def _get_total_nav_for_a_date(self, date):
-        self.balance = self._get_balance_for_a_date(date)
-        self.receivables_total_value = self._get_receivables_total_value_for_a_date(
-            date
-        )
-        self.value_of_securities = self._get_value_of_securities_for_a_date(date)
-        return self.balance + self.value_of_securities + self.receivables_total_value
+        balance = self._get_balance_for_a_date(date)
+        receivables_total_value = self._get_receivables_total_value_for_a_date(date)
+        value_of_securities = self._get_value_of_securities_for_a_date(date)
+        return balance + value_of_securities + receivables_total_value
 
     def _get_balance_for_a_date(self, date):
         return (
@@ -98,10 +99,9 @@ class CashFlowInterval:
 
 
 class PortfolioAnalyzer:
-    def __init__(self, portfolio, start_date=None):
+    def __init__(self, portfolio):
         self.portfolio = portfolio
-        self.start_date = start_date
-        self._initialize_start_date()
+        self.start_date = self._get_portfolio_start_date()
         self.end_date = timezone.now().date()
         self.units = self._get_units()
         self.balance = self._get_balance()
@@ -115,12 +115,36 @@ class PortfolioAnalyzer:
             self.aum = self.total_nav - self.balance
         self.nav_per_unit = self.total_nav / self.units if self.units else 0
         self.portfolio_start_nav_per_unit = self._get_start_nav_per_unit()
-        self.return_rate = self.calculate_return_rate(
-            self.portfolio_start_nav_per_unit, self.nav_per_unit
-        )
-        self.cash_flow_intervals = None
         self.twrr = self._calculate_twrr()
         self.mwrr = self._calculate_mwrr()
+        self.monthly_twrr = self._calculate_monthly_twrr()
+        self.annual_twrr = self._calculate_annual_twrr()
+        self.monthly_mwrr = self._calculate_monthly_mwrr()
+        self.annual_mwrr = self._calculate_annual_mwrr()
+
+    def _calculate_monthly_twrr(self):
+        one_month_ago = timezone.now().date() - datetime.timedelta(days=30)
+        if self.start_date > one_month_ago:
+            return None
+        return self._calculate_twrr(one_month_ago)
+
+    def _calculate_annual_twrr(self):
+        one_year_ago = timezone.now().date() - datetime.timedelta(days=365)
+        if self.start_date > one_year_ago:
+            return None
+        return self._calculate_twrr(one_year_ago)
+
+    def _calculate_monthly_mwrr(self):
+        one_month_ago = timezone.now().date() - datetime.timedelta(days=30)
+        if self.start_date > one_month_ago:
+            return None
+        return self._calculate_mwrr(one_month_ago)
+
+    def _calculate_annual_mwrr(self):
+        one_year_ago = timezone.now().date() - datetime.timedelta(days=365)
+        if self.start_date > one_year_ago:
+            return None
+        return self._calculate_mwrr(one_year_ago)
 
     def _get_units(self):
         return (
@@ -132,13 +156,11 @@ class PortfolioAnalyzer:
             or 0
         )
 
-    def _initialize_start_date(self):
-        if self.start_date:
-            return
+    def _get_portfolio_start_date(self):
         first_action = self.portfolio.actions.first()
         if first_action:
-            self.start_date = first_action.datetime.date()
-        self.start_date = self.portfolio.created.date()
+            return first_action.datetime.date()
+        return self.portfolio.created.date()
 
     def _get_balance(self):
         return (
@@ -177,11 +199,7 @@ class PortfolioAnalyzer:
         ).first()
         return first_statistics.nav_per_unit if first_statistics else 100
 
-    @staticmethod
-    def calculate_return_rate(start_nav, end_nav):
-        return (end_nav - start_nav) / start_nav
-
-    def _calculate_twrr(self):
+    def _calculate_twrr(self, start_date=None):
         """
         for every cash flow(withdrawal or deposit) we have an interval, then TWRR formula is as follows:
             TWRR = (r1+1)*(r2+1)*.....*(rn+1) - 1
@@ -189,50 +207,60 @@ class PortfolioAnalyzer:
             ri formula is as follows:
                ri = (total_nav_at_end_of_interval - total_cash_flow_at_end_of_interval) / total_nav_at_start_of_interval
         """
-        cash_flow_intervals = self._get_cash_flow_intervals()
+        if not start_date:
+            start_date = self.start_date
+        cash_flow_intervals = self._get_cash_flow_intervals(start_date)
         if not cash_flow_intervals:
             return None
         twrr = 1
         for interval in cash_flow_intervals:
             interval_return_rate = interval.get_twrr_return_rate()
-            if not interval_return_rate:
+            if interval_return_rate is None:
                 return None
             twrr *= 1 + interval_return_rate
         twrr -= 1
         return twrr
 
-    def _get_cash_flow_intervals(self):
-        if self.cash_flow_intervals:
-            return self.cash_flow_intervals
+    @cache
+    def _get_cash_flow_intervals(self, start_date):
         withdrawals = Withdrawal.objects.filter(
             portfolio=self.portfolio,
+            datetime__date__gte=start_date,
+            datetime__date__lte=self.end_date,
         )
         deposits = Deposit.objects.filter(
             portfolio=self.portfolio,
+            datetime__date__gte=start_date,
+            datetime__date__lte=self.end_date,
         )
         cash_flows = list(withdrawals) + list(deposits)
         cash_flow_dates = set([cash_flow.datetime.date() for cash_flow in cash_flows])
         cash_flow_dates = sorted([*cash_flow_dates])
         cash_flow_intervals = []
 
-        for i in range(len(cash_flow_dates) - 1):
-            cash_flow_intervals.append(
-                CashFlowInterval(
-                    self.portfolio, cash_flow_dates[i], cash_flow_dates[i + 1]
+        if cash_flow_dates:
+            for i in range(len(cash_flow_dates) - 1):
+                cash_flow_intervals.append(
+                    CashFlowInterval(
+                        self.portfolio, cash_flow_dates[i], cash_flow_dates[i + 1]
+                    )
                 )
-            )
-        if self.end_date and cash_flow_dates and self.end_date > cash_flow_dates[-1]:
-            cash_flow_intervals.append(
-                CashFlowInterval(self.portfolio, cash_flow_dates[-1], self.end_date)
-            )
-        if self.start_date and cash_flow_dates and self.start_date < cash_flow_dates[0]:
+            if self.end_date > cash_flow_dates[-1]:
+                cash_flow_intervals.append(
+                    CashFlowInterval(self.portfolio, cash_flow_dates[-1], self.end_date)
+                )
+            if start_date < cash_flow_dates[0]:
+                cash_flow_intervals = [
+                    CashFlowInterval(self.portfolio, start_date, cash_flow_dates[0])
+                ] + cash_flow_intervals
+        else:
             cash_flow_intervals = [
-                CashFlowInterval(self.portfolio, self.start_date, cash_flow_dates[0])
-            ] + cash_flow_intervals
-        self.cash_flow_intervals = cash_flow_intervals
-        return self.cash_flow_intervals
+                CashFlowInterval(self.portfolio, start_date, self.end_date)
+            ]
 
-    def _calculate_mwrr(self):
+        return cash_flow_intervals
+
+    def _calculate_mwrr(self, start_date=None):
         """
         for every cash flow(withdrawal or deposit) we have an interval, formula for MWRR is as follows:
             mwrr = (total_nav_at_end_of_last_interval - total_nav_at_start_of_first_interval - total_of_all_cash_flows)
@@ -243,12 +271,16 @@ class PortfolioAnalyzer:
              positive sign
         :return:
         """
-        total_net_cash_flow = self._get_total_net_cash_flow()
-        cash_flow_intervals = self._get_cash_flow_intervals()
+        if not start_date:
+            start_date = self.start_date
+        total_net_cash_flow = self._get_total_net_cash_flow(start_date)
+        cash_flow_intervals = self._get_cash_flow_intervals(start_date)
         if not cash_flow_intervals:
             return None
         total_net_money_weighted_cash_flow = 0
-        total_days = (self.end_date - self.start_date).days
+        total_days = (self.end_date - start_date).days
+        if total_days <= 0:
+            return None
         for cash_flow_interval in cash_flow_intervals:
             net_money_weighted_cash_flow = (
                 cash_flow_interval.net_cash_flow
@@ -267,15 +299,15 @@ class PortfolioAnalyzer:
         )
         return mwrr
 
-    def _get_total_net_cash_flow(self):
+    def _get_total_net_cash_flow(self, start_date):
         withdrawals = Withdrawal.objects.filter(
             portfolio=self.portfolio,
-            datetime__date__gte=self.start_date,
+            datetime__date__gte=start_date,
             datetime__date__lte=self.end_date,
         ).annotate(total=F('redemption_nav_per_unit') * F('redeemed_units'))
         deposits = Deposit.objects.filter(
             portfolio=self.portfolio,
-            datetime__date__gte=self.start_date,
+            datetime__date__gte=start_date,
             datetime__date__lte=self.end_date,
         ).annotate(total=F('issuance_nav_per_unit') * F('issued_units'))
         return sum(deposit.total for deposit in list(deposits)) - sum(
