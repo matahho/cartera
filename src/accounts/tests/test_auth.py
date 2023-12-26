@@ -12,7 +12,7 @@ from accounts.auth import CarteraJWTLocalAuth, CarteraJWTAuth
 @mock.patch.object(APIView, 'authentication_classes', new=[CarteraJWTAuth])
 class TestCarteraJWTAuthenticate:
     @pytest.mark.django_db()
-    def test_tokenIsValidUserHaveAccessToCartera_authenticateUserCreatePortfolio_allOK(
+    def test_tokenIsValidUserHaveAccessToCartera_authenticateUser_allOK(
         self, api_client_with_auth_header, user
     ):
         with mock.patch(
@@ -34,7 +34,7 @@ class TestCarteraJWTAuthenticate:
             assert response.status_code == status.HTTP_201_CREATED
 
     @pytest.mark.django_db()
-    def test_tokenIsValidUserDoesNotHaveAccessToCartera_authenticateUserCreatePortfolio_forbidden(
+    def test_tokenIsValidUserDoesNotHaveAccessToCartera_authenticateUser_forbidden(
         self, api_client_with_auth_header, user
     ):
         with mock.patch(
@@ -56,7 +56,7 @@ class TestCarteraJWTAuthenticate:
             assert response.status_code == status.HTTP_403_FORBIDDEN
 
     @pytest.mark.django_db()
-    def test_tokenInvalid_authenticateUserCreatePortfolio_unAuthorized(
+    def test_tokenInvalid_authenticateUser_unAuthorized(
         self, api_client_with_auth_header
     ):
         with mock.patch(
@@ -69,6 +69,46 @@ class TestCarteraJWTAuthenticate:
             response = api_client_with_auth_header.post(reverse('accounts:check-auth'))
 
             assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    @pytest.mark.django_db()
+    def test_tokenIsValidUserHaveAccessToCartera_authenticateMultipleUser_allOK(
+        self, api_client_with_auth_header, user
+    ):
+        with mock.patch(
+            'accounts.auth.get_authentication_from_core',
+            return_value=(
+                {
+                    'data': {
+                        'token_is_valid': True,
+                        'user_id': 76123,
+                        'has_cartera_access': True,
+                    },
+                    'message': '',
+                    'status': 'succeed',
+                },
+                200,
+            ),
+        ):
+            response = api_client_with_auth_header.post(reverse('accounts:check-auth'))
+            assert response.status_code == status.HTTP_201_CREATED
+
+        with mock.patch(
+            'accounts.auth.get_authentication_from_core',
+            return_value=(
+                {
+                    'data': {
+                        'token_is_valid': True,
+                        'user_id': 12312312,
+                        'has_cartera_access': True,
+                    },
+                    'message': '',
+                    'status': 'succeed',
+                },
+                200,
+            ),
+        ):
+            response = api_client_with_auth_header.post(reverse('accounts:check-auth'))
+            assert response.status_code == status.HTTP_201_CREATED
 
 
 @mock.patch.object(APIView, 'authentication_classes', new=[CarteraJWTLocalAuth])

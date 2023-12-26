@@ -52,7 +52,7 @@ class CarteraJWTAuth(JWTAuthentication):
         Create or find and return a user using the user ID.
         """
         user, __ = self.user_model.objects.get_or_create(
-            **{api_settings.USER_ID_FIELD: user_id}
+            **{api_settings.USER_ID_FIELD: user_id}, defaults={'username': user_id}
         )
 
         return user
