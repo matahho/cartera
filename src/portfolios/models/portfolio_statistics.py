@@ -1,6 +1,9 @@
 from django.db import models
+from django.db.models import Sum
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
+
+from balance.models import BalanceChange
 
 
 class PortfolioStatistics(TimeStampedModel):
@@ -22,8 +25,12 @@ class PortfolioStatistics(TimeStampedModel):
     aum = models.FloatField(
         verbose_name=_('Asset Under Management'),
     )
+    value_of_securities = models.FloatField(
+        verbose_name=_('Value of Securities'), null=True
+    )
     mwrr = models.FloatField(verbose_name=_('Money Weighted Return Rate'), null=True)
     twrr = models.FloatField(verbose_name=_('Time Weighted Return Rate'), null=True)
+    daily_twrr = models.FloatField(verbose_name=_('Daily TWRR'), null=True)
     monthly_mwrr = models.FloatField(verbose_name=_('Monthly MWRR'), null=True)
     monthly_twrr = models.FloatField(verbose_name=_('Monthly TWRR'), null=True)
     annual_mwrr = models.FloatField(verbose_name=_('Annual MWRR'), null=True)
@@ -32,6 +39,15 @@ class PortfolioStatistics(TimeStampedModel):
     @property
     def total_nav(self):
         return self.nav_per_unit * self.units
+
+    @property
+    def balance(self):
+        return (
+            BalanceChange.objects.filter(
+                portfolio=self.portfolio, datetime__date__lte=self.date
+            ).aggregate(Sum('change_amount'))['change_amount__sum']
+            or 0
+        )
 
     class Meta:
         verbose_name_plural = 'Portfolio Statistics'

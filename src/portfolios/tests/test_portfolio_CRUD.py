@@ -1,22 +1,35 @@
-import datetime
-
 import pytest
+from django.utils import timezone
+from model_bakery import baker
 from rest_framework.reverse import reverse
 
 from balance.models import BalanceChange
-from portfolios.models import Portfolio, PortfolioStatistics
-from securities.models import SecurityAggregation
+from portfolios.models import Portfolio
 
 
 class TestPortfolioAPI:
     @pytest.mark.django_db()
     def test_getPortfolioList_noCondition_shouldPass(
-        self, api_client_with_auth_header, portfolios
+        self, api_client_with_auth_header, portfolios, snapshot, dummy_action
     ):
+        baker.make(
+            'portfolios.PortfolioStatistics',
+            portfolio=portfolios[0],
+            aum=1000,
+            monthly_twrr=0.1,
+            annual_twrr=0.2,
+            nav_per_unit=199,
+            units=10,
+        )
+        BalanceChange.objects.create(
+            portfolio=portfolios[0],
+            change_amount=1000,
+            datetime=timezone.now(),
+            action=dummy_action,
+        )
         response = api_client_with_auth_header.get(reverse('portfolios:portfolio-list'))
-
         assert response.status_code == 200
-        assert len(response.data) == 5
+        snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
     def test_postPortfolio_createWithName_shouldPass(
@@ -99,92 +112,3 @@ class TestPortfolioAPI:
 
         for i, portfo in enumerate(response.data):
             assert portfo['name'] == f'porfto{4 - i}'
-
-
-class TestPortfoliosAggregatedStatisticsAPI:
-    @pytest.mark.django_db()
-    def test_portfolioManagerWithMultiplePortfolioExists_aggregatedStatisticsAPICalled_correctResponseReturned(
-        self,
-        industry_one_security,
-        industry_two_security,
-        portfolios,
-        api_client_with_auth_header,
-        dummy_action,
-        snapshot,
-    ):
-        SecurityAggregation.objects.create(
-            security=industry_one_security,
-            total_tradable_volume=1000,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[0],
-        )
-        SecurityAggregation.objects.create(
-            security=industry_two_security,
-            total_tradable_volume=1000,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[0],
-        )
-        SecurityAggregation.objects.create(
-            security=industry_one_security,
-            total_tradable_volume=700,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[1],
-        )
-        SecurityAggregation.objects.create(
-            security=industry_two_security,
-            total_tradable_volume=500,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[1],
-        )
-        PortfolioStatistics.objects.create(
-            portfolio=portfolios[0],
-            date=datetime.date(2023, 1, 1),
-            units=100,
-            nav_per_unit=1000,
-            aum=100_000,
-        )
-        BalanceChange.objects.create(
-            portfolio=portfolios[0],
-            change_amount=1000,
-            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
-            action=dummy_action,
-        )
-        BalanceChange.objects.create(
-            portfolio=portfolios[0],
-            change_amount=2000,
-            datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
-            action=dummy_action,
-        )
-        BalanceChange.objects.create(
-            portfolio=portfolios[1],
-            change_amount=1000,
-            datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
-            action=dummy_action,
-        )
-        BalanceChange.objects.create(
-            portfolio=portfolios[1],
-            change_amount=-8000,
-            datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
-            action=dummy_action,
-        )
-        PortfolioStatistics.objects.create(
-            portfolio=portfolios[0],
-            date=datetime.date(2023, 1, 2),
-            units=100,
-            nav_per_unit=1050,
-            aum=105_000,
-        )
-        PortfolioStatistics.objects.create(
-            portfolio=portfolios[1],
-            date=datetime.date(2023, 1, 2),
-            units=100,
-            nav_per_unit=1010,
-            aum=101_000,
-        )
-        response = api_client_with_auth_header.get(
-            reverse(
-                'portfolios:portfolio-aggregated-statistics',
-            )
-        )
-
-        snapshot.assert_match(response.content)

@@ -117,10 +117,17 @@ class PortfolioAnalyzer:
         self.portfolio_start_nav_per_unit = self._get_start_nav_per_unit()
         self.twrr = self._calculate_twrr()
         self.mwrr = self._calculate_mwrr()
+        self.daily_twrr = self._calculate_daily_twrr()
         self.monthly_twrr = self._calculate_monthly_twrr()
         self.annual_twrr = self._calculate_annual_twrr()
         self.monthly_mwrr = self._calculate_monthly_mwrr()
         self.annual_mwrr = self._calculate_annual_mwrr()
+
+    def _calculate_daily_twrr(self):
+        yesterday = timezone.now().date() - datetime.timedelta(days=1)
+        if self.start_date > yesterday:
+            return None
+        return self._calculate_twrr(yesterday)
 
     def _calculate_monthly_twrr(self):
         one_month_ago = timezone.now().date() - datetime.timedelta(days=30)

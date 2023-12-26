@@ -85,6 +85,8 @@ def portfolio_with_statistics_data(
         units=100,
         nav_per_unit=1050,
         aum=1050,
+        value_of_securities=22122,
+        daily_twrr=0.1,
     )
     SecurityAggregation.objects.create(
         security=industry_one_security,
