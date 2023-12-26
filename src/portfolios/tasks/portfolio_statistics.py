@@ -28,4 +28,6 @@ def calculate_portfolio_statistics_task(portfolio_id):
         monthly_twrr=analyzer.monthly_twrr,
         annual_mwrr=analyzer.annual_mwrr,
         annual_twrr=analyzer.annual_twrr,
+        daily_twrr=analyzer.daily_twrr,
+        value_of_securities=analyzer.value_of_securities,
     )

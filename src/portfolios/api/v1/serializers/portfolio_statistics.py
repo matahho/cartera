@@ -35,6 +35,16 @@ class PortfolioStatisticsSerializer(
             'aum',
             'industry_distribution',
             'security_distribution',
+            'balance',
+            'daily_twrr',
+            'monthly_twrr',
+            'annual_twrr',
+            'monthly_mwrr',
+            'annual_mwrr',
+            'mwrr',
+            'twrr',
+            'total_nav',
+            'value_of_securities',
         )
         model = PortfolioStatistics
 
@@ -42,3 +52,16 @@ class PortfolioStatisticsSerializer(
         return SecurityAggregation.objects.filter(
             portfolio=self.instance.portfolio
         ).select_related('security')
+
+
+class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PortfolioStatistics
+        fields = (
+            'aum',
+            'total_nav',
+            'monthly_twrr',
+            'annual_twrr',
+            'daily_twrr',
+            'balance',
+        )

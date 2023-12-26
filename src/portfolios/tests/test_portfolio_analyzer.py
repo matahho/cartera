@@ -1061,3 +1061,51 @@ class TestPortfolioAnalyzer:
 
         p = PortfolioAnalyzer(single_portfolio)
         assert p.monthly_twrr == pytest.approx(-0.10, abs=1e-02)
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_portfolioWithDataExists_portfolioAnalyzed_dailyTWRRDataCalculatedCorrectly(
+        self, mocked_timezone, single_portfolio
+    ):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=100,
+            issued_units=10,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
+            units=10,
+            nav_per_unit=100,
+            aum=100 * 10,
+        )
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=110,
+            redeemed_units=1,
+            datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
+        )
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=datetime.datetime(2023, 1, 2, 12, 0, 0).date(),
+            units=9,
+            nav_per_unit=110,
+            aum=9 * 110,
+        )
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=120,
+            redeemed_units=2,
+            datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
+        )
+        PortfolioStatistics.objects.create(
+            portfolio=single_portfolio,
+            date=datetime.datetime(2023, 1, 3, 12, 0, 0).date(),
+            units=7,
+            nav_per_unit=120,
+            aum=120 * 7,
+        )
+        p = PortfolioAnalyzer(single_portfolio)
+        assert p.daily_twrr == pytest.approx(0.090, abs=1e-02)
