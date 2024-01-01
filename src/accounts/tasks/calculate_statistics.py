@@ -1,0 +1,40 @@
+from django.conf import settings
+from django.utils import timezone
+
+from accounts.analyzer import PortfolioManagerAnalyzer
+from accounts.models.statistics import PortfolioManagerStatistics
+from core.celery_config import app
+
+
+@app.task(
+    name='calculate_portfolio_manager_statistics',
+    routing_key=settings.ACCOUNTS_ROUTING_KEY,
+    soft_time_limit=5 * 60,
+)
+def calculate_portfolio_manager_statistics(portfolio_manager_id):
+    from accounts.models import User
+
+    portfolio_manger = User.objects.get(id=portfolio_manager_id)
+    analyzer = PortfolioManagerAnalyzer(portfolio_manger)
+    PortfolioManagerStatistics.objects.update_or_create(
+        portfolio_manager=analyzer.portfolio_manager,
+        date=timezone.now().date(),
+        defaults={
+            'twrr': analyzer.twrr,
+            'monthly_twrr': analyzer.monthly_twrr,
+            'annual_twrr': analyzer.annual_twrr,
+            'daily_twrr': analyzer.daily_twrr,
+        },
+    )
+
+
+@app.task(
+    name='update_all_portfolio_managers_statistics',
+    soft_time_limit=5 * 60,
+)
+def update_all_portfolio_managers_statistics():
+    from accounts.models import User
+
+    all_portfolio_mangers = User.objects.all()
+    for portfolio_manager in all_portfolio_mangers:
+        calculate_portfolio_manager_statistics.delay(portfolio_manager.id)

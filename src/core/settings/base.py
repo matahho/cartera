@@ -235,9 +235,11 @@ SECURITY_AGGREGATION_ROUTING_KEY = 'security_aggregation'
 SECURITY_PERFORMANCE_ROUTING_KEY = 'security_performance'
 SECURITIES_ROUTING_KEY = 'securities'
 PORTFOLIO_ROUTING_KEY = 'portfolio'
+ACCOUNTS_ROUTING_KEY = 'accounts'
 
 CELERY_TASK_QUEUES = (
     Queue('cartera_default', routing_key=DEFAULT_ROUTING_KEY),
+    Queue('accounts', routing_key=ACCOUNTS_ROUTING_KEY),
     Queue('security_aggregation', routing_key=SECURITY_AGGREGATION_ROUTING_KEY),
     Queue('securities', routing_key=SECURITIES_ROUTING_KEY),
     Queue('portfolio', routing_key=PORTFOLIO_ROUTING_KEY),
