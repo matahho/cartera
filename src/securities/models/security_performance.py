@@ -49,3 +49,60 @@ class SecurityPerformance(models.Model):
         )
 
         return volume, cost, sold_volume, sold_value
+
+    @property
+    def value_minus_commission(self):
+        return (
+            self.security_aggregation.total_volume
+            * self.security_aggregation.security.get_live_price()
+            * (1 - self.security_aggregation.security.COMMISSION_RATE)
+        )
+
+    @property
+    def value(self):
+        return (
+            self.security_aggregation.total_volume
+            * self.security_aggregation.security.get_live_price()
+        )
+
+    @property
+    def cost_per_share(self):
+        return self.cost / self.security_aggregation.total_volume
+
+    @property
+    def today_profit(self):
+        if not self.security_aggregation.security.yesterday_price:
+            return 0
+        return (
+            self.value
+            - (
+                self.security_aggregation.total_volume
+                * self.security_aggregation.security.yesterday_price
+            )
+        ) * (1 - self.security_aggregation.security.COMMISSION_RATE)
+
+    @property
+    def break_even_price(self):
+        return self.cost_per_share / (
+            1 - self.security_aggregation.security.COMMISSION_RATE
+        )
+
+    @property
+    def held_security_profit(self):
+        return self.value_minus_commission - self.cost
+
+    @property
+    def profit_from_held_securities_percentage(self):
+        return (1 - (self.value_minus_commission / self.cost)) * 100
+
+    @property
+    def sold_value_minus_commission(self):
+        return self.sold_value * (
+            1 - self.security_aggregation.security.COMMISSION_RATE
+        )
+
+    @property
+    def profit_from_sold_securities(self):
+        return self.sold_value_minus_commission - (
+            self.cost_per_share * self.sold_volume
+        )

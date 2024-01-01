@@ -1,0 +1,47 @@
+from django.db.models import Sum
+from rest_framework import serializers
+
+from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
+from securities.api.v1.serializers import SecurityPerformanceSerializer
+from securities.models import SecurityAggregation
+
+
+class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
+    portfolio = PortfolioMinimalSerializer(source='security_aggregation.portfolio')
+
+    class Meta(SecurityPerformanceSerializer.Meta):
+        fields = SecurityPerformanceSerializer.Meta.fields + ['portfolio']
+
+
+class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
+    id = serializers.SerializerMethodField()
+    last_price = serializers.IntegerField(source='security.live_last_price')
+    close_price = serializers.IntegerField(source='security.live_close_price')
+    performance = SecurityPerformanceSerializer(source='aggregated_performance')
+    children = SecurityPerformanceWithPortfolioSerializer(
+        many=True, source='performances', read_only=True
+    )
+    total_volume = serializers.SerializerMethodField()
+
+    class Meta:
+        fields = (
+            'name',
+            'symbol',
+            'industry_code',
+            'id',
+            'last_price',
+            'close_price',
+        )
+
+    def get_id(self, obj):
+        return obj.security.enigma_id
+
+    def get_total_volume(self, obj) -> float:
+        total_volume = SecurityAggregation.objects.filter(
+            portfolio__portfolio_manager=obj.portfolio_manager,
+            security=obj.security,
+        ).aggregate(
+            total_tradable=Sum('total_tradable_volume'),
+            total_non_tradable=Sum('total_non_tradable_volume'),
+        )
+        return total_volume['total_tradable'] + total_volume['total_non_tradable']

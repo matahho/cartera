@@ -204,7 +204,7 @@ class PortfolioAnalyzer:
         first_statistics = PortfolioStatistics.objects.filter(
             portfolio=self.portfolio
         ).first()
-        return first_statistics.nav_per_unit if first_statistics else 100
+        return first_statistics.nav_per_unit if first_statistics else 1000
 
     def _calculate_twrr(self, start_date=None):
         """
