@@ -1,10 +1,17 @@
-from rest_framework.viewsets import ModelViewSet
+from rest_framework import mixins
+from rest_framework.viewsets import GenericViewSet
 
 from portfolios.api.v1.serializers import PortfolioSerializer
 from portfolios.models import Portfolio
 
 
-class PortfolioViewSet(ModelViewSet):
+class PortfolioViewSet(
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.ListModelMixin,
+    GenericViewSet,
+):
     serializer_class = PortfolioSerializer
     lookup_url_kwarg = 'portfolio_uuid'
     lookup_field = 'uuid'
