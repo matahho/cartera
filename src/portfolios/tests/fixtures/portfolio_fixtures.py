@@ -72,22 +72,6 @@ def portfolio_with_change_data(single_portfolio, securities, dummy_action):
 def portfolio_with_statistics_data(
     single_portfolio, industry_one_security, industry_two_security
 ):
-    PortfolioStatistics.objects.create(
-        portfolio=single_portfolio,
-        date=datetime.date(2023, 1, 1),
-        units=100,
-        nav_per_unit=1000,
-        aum=1000,
-    )
-    PortfolioStatistics.objects.create(
-        portfolio=single_portfolio,
-        date=datetime.date(2023, 1, 2),
-        units=100,
-        nav_per_unit=1050,
-        aum=1050,
-        value_of_securities=22122,
-        daily_twrr=0.1,
-    )
     SecurityAggregation.objects.create(
         security=industry_one_security,
         total_tradable_volume=1000,

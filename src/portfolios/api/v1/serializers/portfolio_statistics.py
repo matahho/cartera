@@ -29,7 +29,6 @@ class PortfolioStatisticsSerializer(
 
     class Meta:
         fields = (
-            'date',
             'units',
             'nav_per_unit',
             'aum',

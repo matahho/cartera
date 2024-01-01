@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 
 from portfolios.api.v1.serializers.portfolio_performance import (
@@ -7,6 +8,7 @@ from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsSerializer,
 )
 from portfolios.models import PortfolioStatistics
+from portfolios.portfolio_analyzer import PortfolioAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
 
 
@@ -14,13 +16,9 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
     serializer_class = PortfolioStatisticsSerializer
     lookup_field = 'portfolio__uuid'
     lookup_url_kwarg = 'portfolio_uuid'
-    queryset = PortfolioStatistics.objects.prefetch_related(
-        'portfolio__security_aggregations', 'portfolio__security_aggregations__security'
-    )
+    queryset = PortfolioStatistics.objects.all()
 
     def get_object(self):
-        queryset = self.filter_queryset(self.get_queryset())
-
         # Perform the lookup filtering.
         lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
 
@@ -30,13 +28,25 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             'attribute on the view correctly.'
             % (self.__class__.__name__, lookup_url_kwarg)
         )
+        analyzer = PortfolioAnalyzer(self.request.portfolio)
 
-        filter_kwargs = {self.lookup_field: self.kwargs[lookup_url_kwarg]}
-        obj = queryset.filter(**filter_kwargs).last()
+        self.check_object_permissions(self.request, self.request.portfolio)
 
-        # May raise a permission denied
-        self.check_object_permissions(self.request, obj)
-
+        obj = PortfolioStatistics(
+            portfolio=analyzer.portfolio,
+            date=timezone.now().date(),
+            units=analyzer.units,
+            nav_per_unit=analyzer.nav_per_unit,
+            aum=analyzer.aum,
+            twrr=analyzer.twrr,
+            mwrr=analyzer.mwrr,
+            monthly_mwrr=analyzer.monthly_mwrr,
+            monthly_twrr=analyzer.monthly_twrr,
+            annual_mwrr=analyzer.annual_mwrr,
+            annual_twrr=analyzer.annual_twrr,
+            daily_twrr=analyzer.daily_twrr,
+            value_of_securities=analyzer.value_of_securities,
+        )
         return obj
 
 
