@@ -18,7 +18,6 @@ from django.contrib import admin
 from django.urls import path, include
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-
 api_v1_urlpatterns = [
     path('portfolios/', include('portfolios.api.v1.urls', namespace='portfolios')),
     path('accounts/', include('accounts.api.v1.urls', namespace='accounts')),

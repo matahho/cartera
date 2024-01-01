@@ -90,7 +90,7 @@ class TestPortfolioManagerStatisticsAPI:
         )
         response = api_client_with_auth_header.get(
             reverse(
-                'accounts:investment-performance',
+                'accounts:investment-statistics',
             )
         )
         snapshot.assert_match(response.content)

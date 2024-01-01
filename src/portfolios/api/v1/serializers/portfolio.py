@@ -8,6 +8,12 @@ from portfolios.api.v1.serializers.portfolio_statistics import (
 from portfolios.models import Portfolio
 
 
+class PortfolioMinimalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Portfolio
+        fields = ('uuid', 'name')
+
+
 class PortfolioSerializer(serializers.ModelSerializer):
     portfolio_manager = serializers.HiddenField(
         default=CurrentUserDefault(),

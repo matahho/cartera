@@ -133,7 +133,6 @@ class TestSecurityPerformanceTask:
             security=securities[0],
             datetime=timezone.now(),
         )
-        print('deleting')
         to_delete.delete()
         security_aggregation = SecurityAggregation.objects.get(
             portfolio=single_portfolio, security=securities[0]

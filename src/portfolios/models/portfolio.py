@@ -7,8 +7,6 @@ from accounts.models import User
 
 
 class Portfolio(TimeStampedModel):
-    DEFAULT_NAV = 10_000
-
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
     name = models.CharField(max_length=256)
     portfolio_manager = models.ForeignKey(
