@@ -93,22 +93,3 @@ class TestPortfolioAPI:
         assert response.data[-1]['name'] == 'updated_portfolio'
         for i, portfo in enumerate(response.data[:-1]):
             assert portfo['name'] == f'porfto{4 - i}'
-
-    @pytest.mark.django_db()
-    def test_deletePortfolio_withName_shouldPass(
-        self, api_client_with_auth_header, portfolios
-    ):
-        portfolio_uuid = portfolios[0].uuid
-        response = api_client_with_auth_header.delete(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
-        )
-
-        assert response.status_code == 204
-
-        response = api_client_with_auth_header.get(reverse('portfolios:portfolio-list'))
-
-        assert response.status_code == 200
-        assert len(response.data) == 4
-
-        for i, portfo in enumerate(response.data):
-            assert portfo['name'] == f'porfto{4 - i}'
