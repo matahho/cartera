@@ -37,16 +37,7 @@ class SecurityPerformance(models.Model):
     def calculate_change_by_capital_raise(
         self, capital_raise, volume, cost, sold_volume, sold_value
     ):
-        volume += (
-            capital_raise.owned_share_count_before_raise
-            * (
-                capital_raise.accumulated_profit_amount
-                + capital_raise.retained_earnings_amount
-                + capital_raise.revaluation_amount
-                + capital_raise.share_premium_amount
-            )
-            / capital_raise.market_cap_before_raise
-        )
+        volume += capital_raise.get_issued_bonus_share_volume()
 
         return volume, cost, sold_volume, sold_value
 

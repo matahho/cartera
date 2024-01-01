@@ -49,7 +49,7 @@ class CapitalRaise(BaseAction):
             )
 
     def _issue_bonus_shares(self):
-        issued_bonus_share_volume = self._get_issued_bonus_share_volume()
+        issued_bonus_share_volume = self.get_issued_bonus_share_volume()
         if issued_bonus_share_volume > 0:
             SecurityChange.objects.create(
                 security=self.security,
@@ -70,7 +70,7 @@ class CapitalRaise(BaseAction):
             / self.market_cap_before_raise
         )
 
-    def _get_issued_bonus_share_volume(self):
+    def get_issued_bonus_share_volume(self):
         return (
             self.owned_share_count_before_raise
             * (
