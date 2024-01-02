@@ -62,7 +62,7 @@ class AggregatedPerformanceAdapter:
 
     @property
     def profit_from_held_securities_percentage(self):
-        return (1 - (self.value_minus_commission / self.cost)) * 100
+        return self.held_security_profit / self.cost * 100
 
     @property
     def sold_value_minus_commission(self):

@@ -12,7 +12,7 @@ from securities.models import Security
 
 
 @pytest.fixture()
-def actions(securities, single_portfolio):
+def actions_for_performance(securities, single_portfolio):
     Buy.objects.create(
         portfolio=single_portfolio,
         volume=2000,
@@ -75,7 +75,7 @@ class TestSecurityPerformanceAPI:
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_listPortfolioPerformance_allOK(
         self,
         yesterday_price,
-        actions,
+        actions_for_performance,
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
@@ -89,7 +89,6 @@ class TestSecurityPerformanceAPI:
                 },
             )
         )
-
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK
 
@@ -100,7 +99,7 @@ class TestSecurityPerformanceAPI:
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_RetrievePortfolioPerformance_allOK(
         self,
         yesterday_price,
-        actions,
+        actions_for_performance,
         api_client_with_auth_header,
         snapshot,
         single_portfolio,

@@ -20,12 +20,25 @@ def update_security_performance_task(portfolio_id, security_id, aggregation_id):
     last_opened_position_datetime = get_last_opened_position_on_security_datetime(
         portfolio_id, security_id
     )
-
-    buy_queryset = Buy.objects.filter(datetime__gte=last_opened_position_datetime)
-    sale_queryset = Sale.objects.filter(datetime__gte=last_opened_position_datetime)
-    capital_raise_queryset = CapitalRaise.objects.filter(
-        datetime__gte=last_opened_position_datetime
-    )
+    buy_queryset = []
+    sale_queryset = []
+    capital_raise_queryset = []
+    if last_opened_position_datetime:
+        buy_queryset = Buy.objects.filter(
+            datetime__gte=last_opened_position_datetime,
+            portfolio=portfolio_id,
+            security=security_id,
+        )
+        sale_queryset = Sale.objects.filter(
+            datetime__gte=last_opened_position_datetime,
+            portfolio=portfolio_id,
+            security=security_id,
+        )
+        capital_raise_queryset = CapitalRaise.objects.filter(
+            datetime__gte=last_opened_position_datetime,
+            portfolio=portfolio_id,
+            security=security_id,
+        )
 
     actions = sorted(
         chain(buy_queryset, sale_queryset, capital_raise_queryset),

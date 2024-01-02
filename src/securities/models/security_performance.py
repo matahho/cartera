@@ -27,7 +27,7 @@ class SecurityPerformance(models.Model):
         return volume, cost, sold_volume, sold_value
 
     def calculate_change_by_sale(self, sale, volume, cost, sold_volume, sold_value):
-        cost *= 1 - (sale.volume / volume)
+        cost *= 1 - (sale.volume / volume) if volume else 1
         volume -= sale.volume
         sold_volume += sale.volume
         sold_value += sale.volume * sale.price
@@ -84,7 +84,7 @@ class SecurityPerformance(models.Model):
 
     @property
     def profit_from_held_securities_percentage(self):
-        return (1 - (self.value_minus_commission / self.cost)) * 100
+        return self.held_security_profit / self.cost * 100
 
     @property
     def sold_value_minus_commission(self):
