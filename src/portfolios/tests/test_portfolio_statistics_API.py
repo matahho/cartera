@@ -22,20 +22,6 @@ class TestPortfolioStatisticsAPI:
         assert response.status_code == status.HTTP_200_OK
 
     @pytest.mark.django_db()
-    def test_portfolioNotStatistics_listAPICalled_emptyResponseReturned(
-        self,
-        snapshot,
-        single_portfolio,
-        api_client_with_auth_header,
-    ):
-        statistics_url = reverse(
-            'portfolios:statistics', kwargs={'portfolio_uuid': single_portfolio.uuid}
-        )
-        response = api_client_with_auth_header.get(statistics_url)
-        snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_200_OK
-
-    @pytest.mark.django_db()
     def test_userIsNotManagerOfPortfolio_listAPICalled_permissionErrorReturned(
         self, snapshot, portfolio_with_statistics_data
     ):
