@@ -22,6 +22,8 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
         many=True, source='performances', read_only=True
     )
     total_volume = serializers.SerializerMethodField()
+    total_tradable_volume = serializers.SerializerMethodField()
+    total_non_tradable_volume = serializers.SerializerMethodField()
 
     class Meta:
         fields = (
@@ -31,12 +33,14 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
             'id',
             'last_price',
             'close_price',
+            'total_tradable_volume',
+            'total_non_tradable_volume',
         )
 
     def get_id(self, obj):
         return obj.security.enigma_id
 
-    def get_total_volume(self, obj) -> float:
+    def get_total_volume(self, obj) -> int:
         total_volume = SecurityAggregation.objects.filter(
             portfolio__portfolio_manager=obj.portfolio_manager,
             security=obj.security,
@@ -45,3 +49,21 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
             total_non_tradable=Sum('total_non_tradable_volume'),
         )
         return total_volume['total_tradable'] + total_volume['total_non_tradable']
+
+    def get_total_tradable_volume(self, obj) -> int:
+        total_volume = SecurityAggregation.objects.filter(
+            portfolio__portfolio_manager=obj.portfolio_manager,
+            security=obj.security,
+        ).aggregate(
+            total_tradable=Sum('total_tradable_volume'),
+        )
+        return total_volume['total_tradable']
+
+    def get_total_non_tradable_volume(self, obj) -> int:
+        total_volume = SecurityAggregation.objects.filter(
+            portfolio__portfolio_manager=obj.portfolio_manager,
+            security=obj.security,
+        ).aggregate(
+            total_non_tradable=Sum('total_non_tradable_volume'),
+        )
+        return total_volume['total_non_tradable']

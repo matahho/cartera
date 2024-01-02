@@ -39,4 +39,6 @@ class SecuritySerializer(serializers.ModelSerializer):
             'close_price',
             'total_volume',
             'performance',
+            'total_tradable_volume',
+            'total_non_tradable_volume',
         ]
