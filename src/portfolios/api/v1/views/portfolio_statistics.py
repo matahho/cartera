@@ -8,7 +8,7 @@ from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsSerializer,
 )
 from portfolios.models import PortfolioStatistics
-from portfolios.portfolio_analyzer import PortfolioAnalyzer
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
 
 
@@ -28,16 +28,17 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             'attribute on the view correctly.'
             % (self.__class__.__name__, lookup_url_kwarg)
         )
-        analyzer = PortfolioAnalyzer(self.request.portfolio)
+        analyzer = PortfolioPerformanceAnalyzer(self.request.portfolio)
 
         self.check_object_permissions(self.request, self.request.portfolio)
 
         obj = PortfolioStatistics(
             portfolio=analyzer.portfolio,
             date=timezone.now().date(),
-            units=analyzer.units,
-            nav_per_unit=analyzer.nav_per_unit,
-            aum=analyzer.aum,
+            units=analyzer.nav_calculator.units,
+            nav_per_unit=analyzer.nav_calculator.nav_per_unit,
+            aum=analyzer.nav_calculator.aum,
+            value_of_securities=analyzer.nav_calculator.value_of_securities,
             twrr=analyzer.twrr,
             mwrr=analyzer.mwrr,
             monthly_mwrr=analyzer.monthly_mwrr,
@@ -45,7 +46,6 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             annual_mwrr=analyzer.annual_mwrr,
             annual_twrr=analyzer.annual_twrr,
             daily_twrr=analyzer.daily_twrr,
-            value_of_securities=analyzer.value_of_securities,
         )
         return obj
 

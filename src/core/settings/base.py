@@ -278,3 +278,5 @@ if SENTRY_DSN:
         environment=SENTRY_ENVIRONMENT_NAME,
         send_default_pii=True,
     )
+
+DATE_STR_FORMAT = '%Y-%m-%d'

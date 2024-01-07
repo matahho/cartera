@@ -2,21 +2,26 @@ import datetime
 from unittest import mock
 
 import pytest
+from django.conf import settings
 
 from portfolios.models import PortfolioStatistics
 from portfolios.tasks import (
-    calculate_portfolio_statistics_task,
+    calculate_today_portfolio_statistics_task,
     update_all_portfolio_statistics,
+    calculate_portfolio_statistics_task_for_a_date,
 )
 from securities.models import SecurityChange
 
 
+@mock.patch(
+    'securities.price.fetch_security_price_from_core', lambda x, y: {'close_price': 100}
+)
 class TestPortfolioStatisticsTasks:
     @pytest.mark.django_db()
     def test_portfolioWithSecurities_portfolioStatisticsTaskRan_statisticsCalcualtedCorrectly(
         self, portfolio_with_change_data
     ):
-        calculate_portfolio_statistics_task.run(portfolio_with_change_data.id)
+        calculate_today_portfolio_statistics_task.run(portfolio_with_change_data.id)
         statistics = PortfolioStatistics.objects.first()
         assert statistics.nav_per_unit == 100
         assert statistics.aum == 1000 * 100
@@ -26,7 +31,7 @@ class TestPortfolioStatisticsTasks:
     def test_portfolioWithSecurities_portfolioStatisticsTaskRanTwice_statisticsUpdatedCorrectly(
         self, portfolio_with_change_data, dummy_action, securities
     ):
-        calculate_portfolio_statistics_task.run(portfolio_with_change_data.id)
+        calculate_today_portfolio_statistics_task.run(portfolio_with_change_data.id)
         statistics = PortfolioStatistics.objects.first()
         assert statistics.nav_per_unit == 100
         assert statistics.aum == 1000 * 100
@@ -41,7 +46,7 @@ class TestPortfolioStatisticsTasks:
             security=securities[0],
         )
 
-        calculate_portfolio_statistics_task.run(portfolio_with_change_data.id)
+        calculate_today_portfolio_statistics_task.run(portfolio_with_change_data.id)
         statistics = PortfolioStatistics.objects.first()
         assert statistics.nav_per_unit == 150
         assert statistics.aum == 1000 * 150
@@ -49,7 +54,7 @@ class TestPortfolioStatisticsTasks:
 
     @pytest.mark.django_db()
     @mock.patch(
-        'portfolios.tasks.portfolio_statistics.calculate_portfolio_statistics_task.delay'
+        'portfolios.tasks.portfolio_statistics.calculate_today_portfolio_statistics_task.delay'
     )
     def test_portfoliosExists_updateAllPortfoliosTaskRun_allPortfolioTasksRun(
         self, mocked_task, portfolios
@@ -58,3 +63,18 @@ class TestPortfolioStatisticsTasks:
         mocked_task.assert_has_calls(
             [mock.call(portfolio.id) for portfolio in portfolios], any_order=True
         )
+
+    @pytest.mark.django_db()
+    def test_portfolioWithSecurities_portfolioStatisticsTaskForADateRan_statisticsCalcualtedCorrectly(
+        self, portfolio_with_change_data
+    ):
+        date_str = datetime.datetime(2023, 10, 10).strftime(settings.DATE_STR_FORMAT)
+        calculate_portfolio_statistics_task_for_a_date.run(
+            portfolio_with_change_data.id, date_str
+        )
+        statistics = PortfolioStatistics.objects.get(
+            portfolio=portfolio_with_change_data, date=date_str
+        )
+        assert statistics.nav_per_unit == 100
+        assert statistics.aum == 1000 * 100
+        assert statistics.units == 1000

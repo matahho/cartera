@@ -4,15 +4,13 @@ import os
 from unittest import mock
 
 import pytest
-from django.utils import timezone
 from model_bakery import baker
 
 from actions.buys.models import Buy
 from actions.deposits.models import Deposit
 from actions.sales.models import Sale
 from actions.withdrawals.models import Withdrawal
-from portfolios.portfolio_analyzer import PortfolioAnalyzer
-from securities.models import Security
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 
 security_prices = {}
 security_a_id = 'sec-a'
@@ -68,101 +66,83 @@ def security_b():
 
 @pytest.fixture()
 def actions(single_portfolio, security_a, security_b):
-    actions = [
-        Deposit(
+    return [
+        Deposit.objects.create(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1_000_000,
             issued_units=1_000,
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
         ),
-        Buy(
+        Buy.objects.create(
             portfolio=single_portfolio,
             security=security_a,
             price=23_088,
             volume=35_000,
             datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
         ),
-        Buy(
+        Buy.objects.create(
             portfolio=single_portfolio,
             security=security_b,
             price=4_818.528,
             volume=25_000,
             datetime=datetime.datetime(2023, 1, 11, 12, 0, 0),
         ),
-        Sale(
+        Sale.objects.create(
             portfolio=single_portfolio,
             security=security_a,
             price=23_914,
             volume=10_800,
             datetime=datetime.datetime(2023, 1, 21, 12, 0, 0),
         ),
-        Deposit(
+        Deposit.objects.create(
             portfolio=single_portfolio,
             issuance_nav_per_unit=985_456,
             issued_units=3_045,
             datetime=datetime.datetime(2023, 2, 1, 12, 0, 0),
         ),
-        Buy(
+        Buy.objects.create(
             portfolio=single_portfolio,
             security=security_a,
             price=20_840.133,
             volume=125_000,
             datetime=datetime.datetime(2023, 2, 12, 12, 0, 0),
         ),
-        Withdrawal(
+        Withdrawal.objects.create(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1_232_219,
             redeemed_units=500,
             datetime=datetime.datetime(2023, 2, 28, 12, 0, 0),
         ),
     ]
-    action_map = {}
-    for item in actions:
-        date = item.datetime.date()
-        if date in action_map.keys():
-            action_map[date].append(item)
-        else:
-            action_map[date] = [item]
-    return action_map
 
 
-def mocked_live_price(self):
+def mocked_fetch_price_of_a_security_for_a_date(security_enigma_id, date):
     global security_prices
     if len(security_prices) == 0:
         set_security_prices()
-    key = frozenset({self.enigma_id, str(timezone.now().date())})
-    item = security_prices.get(key)
-    return float(item['last_price'])
+    key = frozenset({security_enigma_id, str(date)})
+    item = security_prices.get(key, {})
+    return {'close_price': float(item.get('last_price', 100))}
 
 
+@mock.patch(
+    'securities.price.fetch_security_price_from_core',
+    mocked_fetch_price_of_a_security_for_a_date,
+)
 class TestAllActions:
-    @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
     def test_apply_all_actions_and_check_nav(
         self,
-        mocked_timezone,
         single_portfolio,
         actions,
         security_a,
         security_b,
         expected_nav,
     ):
-        with mock.patch.object(
-            Security, 'get_live_price', autospec=True
-        ) as get_live_price:
-            get_live_price.side_effect = mocked_live_price
-
-            for item in expected_nav:
-                mocked_timezone.return_value = datetime.datetime.combine(
-                    datetime.datetime.strptime(item['date'], '%Y-%m-%d'),
-                    datetime.time(12, 0, 0),
-                )
-                date = timezone.now().date()
-                actions_to_do = actions.get(date, [])
-                for action in actions_to_do:
-                    action.save()
-                analyzer = PortfolioAnalyzer(single_portfolio)
-                assert int(item['nav_last'].replace(',', '')) == pytest.approx(
-                    analyzer.nav_per_unit, abs=1e4
-                )
-                assert analyzer.units == int(item['units'].replace(',', ''))
+        for item in expected_nav:
+            date = datetime.datetime.strptime(item['date'], '%Y-%m-%d').date()
+            analyzer = PortfolioPerformanceAnalyzer(single_portfolio, target_date=date)
+            assert int(item['nav_last'].replace(',', '')) == pytest.approx(
+                analyzer.nav_calculator.nav_per_unit, abs=1e4
+            )
+            assert analyzer.nav_calculator.units == int(item['units'].replace(',', ''))

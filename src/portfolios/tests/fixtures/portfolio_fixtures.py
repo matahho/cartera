@@ -5,7 +5,7 @@ from model_bakery import baker
 
 from balance.models import BalanceChange
 from portfolios.models import PortfolioStatistics
-from securities.models import SecurityChange, SecurityAggregation
+from securities.models import SecurityChange
 from units.models import UnitsChange
 
 
@@ -70,19 +70,23 @@ def portfolio_with_change_data(single_portfolio, securities, dummy_action):
 
 @pytest.fixture
 def portfolio_with_statistics_data(
-    single_portfolio, industry_one_security, industry_two_security
+    single_portfolio, industry_one_security, industry_two_security, dummy_action
 ):
-    SecurityAggregation.objects.create(
+    SecurityChange.objects.create(
         security=industry_one_security,
-        total_tradable_volume=1000,
-        total_non_tradable_volume=0,
+        volume_change=1000,
+        is_tradable=True,
         portfolio=single_portfolio,
+        action=dummy_action,
+        datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
     )
-    SecurityAggregation.objects.create(
+    SecurityChange.objects.create(
         security=industry_two_security,
-        total_tradable_volume=1000,
-        total_non_tradable_volume=0,
+        volume_change=1000,
+        is_tradable=True,
         portfolio=single_portfolio,
+        action=dummy_action,
+        datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
     )
     return single_portfolio
 

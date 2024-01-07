@@ -1,3 +1,5 @@
+from unittest import mock
+
 import pytest
 from model_bakery import baker
 from rest_framework import status
@@ -5,6 +7,9 @@ from rest_framework.reverse import reverse
 from rest_framework.test import APIClient
 
 
+@mock.patch(
+    'securities.price.fetch_security_price_from_core', lambda x, y: {'close_price': 100}
+)
 class TestPortfolioStatisticsAPI:
     @pytest.mark.django_db()
     def test_portfolioWithSomeStatisticRecords_listAPICalled_listOfStatisticsReturned(
