@@ -9,8 +9,11 @@ from actions.models import BaseAction
 from actions.withdrawals.models import Withdrawal
 
 
-class PortfolioManagerAnalyzer:
-    def __init__(self, portfolio_manager):
+class PortfolioManagerPerformanceAnalyzer:
+    def __init__(self, portfolio_manager, target_date=None):
+        self.target_date = target_date
+        if not self.target_date:
+            self.target_date = timezone.now().date()
         self.portfolio_manager = portfolio_manager
         first_action = BaseAction.objects.filter(
             portfolio__portfolio_manager=self.portfolio_manager
@@ -18,8 +21,6 @@ class PortfolioManagerAnalyzer:
         if not first_action:
             return
         self.start_date = first_action.datetime.date()
-        self.end_date = timezone.now().date()
-
         self.twrr = self._calculate_twrr()
         self.daily_twrr = self._calculate_daily_twrr()
         self.monthly_twrr = self._calculate_monthly_twrr()
@@ -70,12 +71,12 @@ class PortfolioManagerAnalyzer:
         withdrawals = Withdrawal.objects.filter(
             portfolio__portfolio_manager=self.portfolio_manager,
             datetime__date__gte=start_date,
-            datetime__date__lte=self.end_date,
+            datetime__date__lte=self.target_date,
         )
         deposits = Deposit.objects.filter(
             portfolio__portfolio_manager=self.portfolio_manager,
             datetime__date__gte=start_date,
-            datetime__date__lte=self.end_date,
+            datetime__date__lte=self.target_date,
         )
         cash_flows = list(withdrawals) + list(deposits)
         cash_flow_dates = set([cash_flow.datetime.date() for cash_flow in cash_flows])
@@ -91,10 +92,10 @@ class PortfolioManagerAnalyzer:
                         cash_flow_dates[i + 1],
                     )
                 )
-            if self.end_date > cash_flow_dates[-1]:
+            if self.target_date > cash_flow_dates[-1]:
                 cash_flow_intervals.append(
                     PortfolioManagerCashFlowInterval(
-                        self.portfolio_manager, cash_flow_dates[-1], self.end_date
+                        self.portfolio_manager, cash_flow_dates[-1], self.target_date
                     )
                 )
             if start_date < cash_flow_dates[0]:
@@ -106,7 +107,7 @@ class PortfolioManagerAnalyzer:
         else:
             cash_flow_intervals = [
                 PortfolioManagerCashFlowInterval(
-                    self.portfolio_manager, start_date, self.end_date
+                    self.portfolio_manager, start_date, self.target_date
                 )
             ]
 

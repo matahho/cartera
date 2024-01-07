@@ -28,6 +28,7 @@ class SecuritySerializer(serializers.ModelSerializer):
     last_price = serializers.IntegerField(source='security.live_last_price')
     close_price = serializers.IntegerField(source='security.live_close_price')
     performance = SecurityPerformanceSerializer(source='security_performance')
+    industry_code = serializers.CharField(source='security.industry_code')
 
     class Meta:
         model = SecurityAggregation
@@ -41,4 +42,5 @@ class SecuritySerializer(serializers.ModelSerializer):
             'performance',
             'total_tradable_volume',
             'total_non_tradable_volume',
+            'industry_code',
         ]

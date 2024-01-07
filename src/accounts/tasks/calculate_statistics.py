@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.utils import timezone
 
-from accounts.analyzer import PortfolioManagerAnalyzer
+from accounts.analyzer import PortfolioManagerPerformanceAnalyzer
 from accounts.models.statistics import PortfolioManagerStatistics
 from core.celery_config import app
 
@@ -15,7 +15,7 @@ def calculate_portfolio_manager_statistics(portfolio_manager_id):
     from accounts.models import User
 
     portfolio_manger = User.objects.get(id=portfolio_manager_id)
-    analyzer = PortfolioManagerAnalyzer(portfolio_manger)
+    analyzer = PortfolioManagerPerformanceAnalyzer(portfolio_manger)
     PortfolioManagerStatistics.objects.update_or_create(
         portfolio_manager=analyzer.portfolio_manager,
         date=timezone.now().date(),

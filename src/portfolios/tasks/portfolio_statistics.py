@@ -1,29 +1,32 @@
+import datetime
+
 from django.conf import settings
-from django.utils import timezone
 
 from core.celery_config import app
 from portfolios.models import PortfolioStatistics
-from portfolios.portfolio_analyzer import PortfolioAnalyzer
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 
 
 @app.task(
-    name='calculate_portfolio_statistics_task',
+    name='calculate_portfolio_statistics_for_a_date_task',
     routing_key=settings.PORTFOLIO_ROUTING_KEY,
     soft_time_limit=5 * 60,
 )
-def calculate_portfolio_statistics_task(portfolio_id):
+def calculate_portfolio_statistics_task_for_a_date(portfolio_id, date_str):
     from portfolios.models import Portfolio
 
     portfolio = Portfolio.objects.get(id=portfolio_id)
-    analyzer = PortfolioAnalyzer(portfolio)
+    date = datetime.datetime.strptime(date_str, settings.DATE_STR_FORMAT).date()
+    analyzer = PortfolioPerformanceAnalyzer(portfolio, date)
 
     PortfolioStatistics.objects.update_or_create(
         portfolio=analyzer.portfolio,
-        date=timezone.now().date(),
+        date=date,
         defaults={
-            'units': analyzer.units,
-            'nav_per_unit': analyzer.nav_per_unit,
-            'aum': analyzer.aum,
+            'units': analyzer.nav_calculator.units,
+            'nav_per_unit': analyzer.nav_calculator.nav_per_unit,
+            'aum': analyzer.nav_calculator.aum,
+            'value_of_securities': analyzer.nav_calculator.value_of_securities,
             'twrr': analyzer.twrr,
             'mwrr': analyzer.mwrr,
             'monthly_mwrr': analyzer.monthly_mwrr,
@@ -31,9 +34,18 @@ def calculate_portfolio_statistics_task(portfolio_id):
             'annual_mwrr': analyzer.annual_mwrr,
             'annual_twrr': analyzer.annual_twrr,
             'daily_twrr': analyzer.daily_twrr,
-            'value_of_securities': analyzer.value_of_securities,
         },
     )
+
+
+@app.task(
+    name='calculate_today_portfolio_statistics_task',
+    routing_key=settings.PORTFOLIO_ROUTING_KEY,
+    soft_time_limit=5 * 60,
+)
+def calculate_today_portfolio_statistics_task(portfolio_id):
+    date_str = datetime.datetime.today().strftime(settings.DATE_STR_FORMAT)
+    calculate_portfolio_statistics_task_for_a_date(portfolio_id, date_str)
 
 
 @app.task(
@@ -45,4 +57,4 @@ def update_all_portfolio_statistics():
 
     all_portfolios = Portfolio.objects.all()
     for portfolio in all_portfolios:
-        calculate_portfolio_statistics_task.delay(portfolio.id)
+        calculate_today_portfolio_statistics_task.delay(portfolio.id)

@@ -1,9 +1,8 @@
 import datetime
-from unittest import mock
 
 import pytest
 
-from accounts.analyzer import PortfolioManagerAnalyzer
+from accounts.analyzer import PortfolioManagerPerformanceAnalyzer
 from actions.deposits.models import Deposit
 from actions.withdrawals.models import Withdrawal
 from receivables.models import ReceivableChange
@@ -16,25 +15,24 @@ class TestPortfolioManagerAnalyzer:
         user,
         single_portfolio,
     ):
-        PortfolioManagerAnalyzer(user)
+        PortfolioManagerPerformanceAnalyzer(user)
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithOneDummyAction_portfolioManagerAnalyzed_noExceptionRaised(
         self, user, single_portfolio, dummy_action
     ):
-        analyzer = PortfolioManagerAnalyzer(user)
+        analyzer = PortfolioManagerPerformanceAnalyzer(user)
 
         assert analyzer.twrr is None
         assert analyzer.daily_twrr is None
         assert analyzer.monthly_twrr is None
         assert analyzer.annual_twrr is None
 
-    @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultiplePortfoliosExists_portfolioManagerAnalyzed_correctDataCalculated(
-        self, mocked_timezone, user, portfolios, dummy_action
+        self, user, portfolios, dummy_action
     ):
-        mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
+        target_date = datetime.date(2023, 1, 3)
         Deposit.objects.create(
             portfolio=portfolios[0],
             issuance_nav_per_unit=100,
@@ -66,15 +64,14 @@ class TestPortfolioManagerAnalyzer:
             action=dummy_action,
         )
 
-        p = PortfolioManagerAnalyzer(user)
+        p = PortfolioManagerPerformanceAnalyzer(user, target_date)
         assert p.twrr == pytest.approx(0.2, abs=1e-02)
 
-    @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
     def test_portfolioManagerWithMoreThanOneYearOfDataExists_analyzerCreated_AnnualTWRRCaluculatedCorrectly(
-        self, mocked_timezone, portfolios, dummy_action, user
+        self, portfolios, dummy_action, user
     ):
-        mocked_timezone.return_value = datetime.datetime(2024, 1, 1, 12, 0, 0)
+        target_date = datetime.datetime(2024, 1, 1, 12, 0, 0)
         Deposit.objects.create(
             portfolio=portfolios[0],
             issuance_nav_per_unit=1,
@@ -118,5 +115,5 @@ class TestPortfolioManagerAnalyzer:
             action=dummy_action,
         )
 
-        p = PortfolioManagerAnalyzer(user)
+        p = PortfolioManagerPerformanceAnalyzer(user, target_date.date())
         assert p.twrr == p.annual_twrr == pytest.approx(-0.73, abs=1e-02)

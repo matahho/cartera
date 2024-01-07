@@ -8,10 +8,6 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
     market_index_return = serializers.SerializerMethodField()
     twrr = serializers.DecimalField(max_digits=10, decimal_places=2)
     mwrr = serializers.DecimalField(max_digits=10, decimal_places=2)
-    monthly_twrr = serializers.DecimalField(max_digits=10, decimal_places=2)
-    monthly_mwrr = serializers.DecimalField(max_digits=10, decimal_places=2)
-    annual_twrr = serializers.DecimalField(max_digits=10, decimal_places=2)
-    annual_mwrr = serializers.DecimalField(max_digits=10, decimal_places=2)
 
     class Meta:
         model = PortfolioStatistics
@@ -22,10 +18,6 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
             'aum',
             'twrr',
             'mwrr',
-            'monthly_mwrr',
-            'monthly_twrr',
-            'annual_mwrr',
-            'annual_twrr',
         )
 
     def get_market_index_return(self, obj):
