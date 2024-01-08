@@ -7,3 +7,4 @@ from accounts.models import User
 class UserAdmin(ModelAdmin):
     fields = ['enigma_id']
     list_display = ('enigma_id',)
+    readonly_fields = ('enigma_id',)

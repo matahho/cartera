@@ -11,6 +11,8 @@ class ActionTypeChoice(models.TextChoices):
     BUY = 'buy', _('Buy')
     SALE = 'sale', _('Sale')
     CAPITAL_RAISE = 'capital_raise', _('Capital Raise')
+    PORTFOLIO_MANAGER_COMMISSION = 'pm_commission', _('Portfolio Manager Commission')
+    FINANCIAL_COST = 'financial_cost', _('Financial Cost')
 
 
 class BaseSecurityPerformanceVisitor:
