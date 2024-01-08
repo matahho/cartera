@@ -20,20 +20,34 @@ urlpatterns = [
         name='statistics',
     ),
     path(
-        '<uuid:portfolio_uuid>/deposit/',
+        '<uuid:portfolio_uuid>/deposits/',
         include('actions.deposits.api.v1.urls', namespace='deposit'),
     ),
     path(
-        '<uuid:portfolio_uuid>/withdrawal/',
+        '<uuid:portfolio_uuid>/withdrawals/',
         include('actions.withdrawals.api.v1.urls', namespace='withdrawal'),
     ),
     path(
-        '<uuid:portfolio_uuid>/buy/',
+        '<uuid:portfolio_uuid>/buys/',
         include('actions.buys.api.v1.urls', namespace='buy'),
     ),
     path(
-        '<uuid:portfolio_uuid>/sale/',
+        '<uuid:portfolio_uuid>/sales/',
         include('actions.sales.api.v1.urls', namespace='sale'),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/portfolio-manager-commissions/',
+        include(
+            'actions.portfolio_manager_commissions.api.v1.urls',
+            namespace='portfolio-manager-commissions',
+        ),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/financial-costs/',
+        include(
+            'actions.financial_costs.api.v1.urls',
+            namespace='financial-costs',
+        ),
     ),
     path(
         '<uuid:portfolio_uuid>/performance-chart/',

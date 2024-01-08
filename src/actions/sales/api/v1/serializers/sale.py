@@ -1,13 +1,15 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
-from django.utils.translation import gettext_lazy as _
 
 from actions.sales.models import Sale
+from portfolios.serializers_utils import CurrentPortfolioDefault
 from securities.models import Security
 
 
 class SaleSerializer(serializers.ModelSerializer):
     security_id = serializers.CharField()
+    portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
 
     class Meta:
         model = Sale
@@ -17,6 +19,7 @@ class SaleSerializer(serializers.ModelSerializer):
             'volume',
             'security_id',
             'datetime',
+            'portfolio',
         ]
         read_only_fields = [
             'uuid',
@@ -28,11 +31,6 @@ class SaleSerializer(serializers.ModelSerializer):
             raise ValidationError(_('Security does not exist'))
 
         return security.id
-
-    def save(self, **kwargs):
-        super().save(
-            portfolio=self.context['request'].portfolio,
-        )
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)
