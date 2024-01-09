@@ -1,7 +1,6 @@
 import datetime
 from functools import cache
 
-from django.db.models import F
 from django.utils import timezone
 
 from actions.deposits.models import Deposit
@@ -28,6 +27,37 @@ class PortfolioPerformanceAnalyzer:
         self.annual_twrr = self._calculate_annual_twrr()
         self.monthly_mwrr = self._calculate_monthly_mwrr()
         self.annual_mwrr = self._calculate_annual_mwrr()
+        self.gain = self._calculate_gain()
+        self.daily_gain = self._calculate_daily_gain()
+        self.monthly_gain = self._calculate_monthly_gain()
+        self.annual_gain = self._calculate_annual_gain()
+
+    def _calculate_gain(self, start_date=None):
+        if not start_date:
+            start_date = self.portfolio_start_date
+
+        end_total_nav = self.nav_calculator.total_nav
+        start_nav = self.nav_calculator.get_total_nav_for_a_date(start_date)
+        net_cash_flow = self.nav_calculator.get_total_net_cash_flow(start_date)
+        return end_total_nav - start_nav - net_cash_flow
+
+    def _calculate_monthly_gain(self):
+        one_month_ago = timezone.now().date() - datetime.timedelta(days=30)
+        if self.portfolio_start_date > one_month_ago:
+            return None
+        return self._calculate_gain(one_month_ago)
+
+    def _calculate_daily_gain(self):
+        yesterday = timezone.now().date() - datetime.timedelta(days=1)
+        if self.portfolio_start_date > yesterday:
+            return None
+        return self._calculate_gain(yesterday)
+
+    def _calculate_annual_gain(self):
+        one_year_ago = timezone.now().date() - datetime.timedelta(days=365)
+        if self.portfolio_start_date > one_year_ago:
+            return None
+        return self._calculate_gain(one_year_ago)
 
     def _calculate_daily_twrr(self):
         yesterday = timezone.now().date() - datetime.timedelta(days=1)
@@ -137,7 +167,7 @@ class PortfolioPerformanceAnalyzer:
         """
         if not start_date:
             start_date = self.portfolio_start_date
-        total_net_cash_flow = self._get_total_net_cash_flow(start_date)
+        total_net_cash_flow = self.nav_calculator.get_total_net_cash_flow(start_date)
         cash_flow_intervals = self._get_cash_flow_intervals(start_date)
         if not cash_flow_intervals:
             return None
@@ -167,21 +197,6 @@ class PortfolioPerformanceAnalyzer:
             - total_net_cash_flow
         ) / (start_of_interval_nav_plus_cash_flow)
         return mwrr
-
-    def _get_total_net_cash_flow(self, start_date):
-        withdrawals = Withdrawal.objects.filter(
-            portfolio=self.portfolio,
-            datetime__date__gte=start_date,
-            datetime__date__lte=self.target_date,
-        ).annotate(total=F('redemption_nav_per_unit') * F('redeemed_units'))
-        deposits = Deposit.objects.filter(
-            portfolio=self.portfolio,
-            datetime__date__gte=start_date,
-            datetime__date__lte=self.target_date,
-        ).annotate(total=F('issuance_nav_per_unit') * F('issued_units'))
-        return sum(deposit.total for deposit in list(deposits)) - sum(
-            withdrawal.total for withdrawal in list(withdrawals)
-        )
 
     def _get_portfolio_start_date(self):
         first_action = self.portfolio.actions.first()

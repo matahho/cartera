@@ -7,6 +7,7 @@ from accounts.cash_flow_interval import PortfolioManagerCashFlowInterval
 from actions.deposits.models import Deposit
 from actions.models import BaseAction
 from actions.withdrawals.models import Withdrawal
+from portfolios.nav_calculator import NAVCalculator
 
 
 class PortfolioManagerPerformanceAnalyzer:
@@ -25,6 +26,40 @@ class PortfolioManagerPerformanceAnalyzer:
         self.daily_twrr = self._calculate_daily_twrr()
         self.monthly_twrr = self._calculate_monthly_twrr()
         self.annual_twrr = self._calculate_annual_twrr()
+        self.nav_calculator = NAVCalculator(
+            {'portfolio__portfolio_manager': self.portfolio_manager}, self.target_date
+        )
+        self.gain = self._calculate_gain()
+        self.daily_gain = self._calculate_daily_gain()
+        self.monthly_gain = self._calculate_monthly_gain()
+        self.annual_gain = self._calculate_annual_gain()
+
+    def _calculate_gain(self, start_date=None):
+        if not start_date:
+            start_date = self.start_date
+
+        end_total_nav = self.nav_calculator.get_total_nav_for_a_date(self.target_date)
+        start_nav = self.nav_calculator.get_total_nav_for_a_date(start_date)
+        net_cash_flow = self.nav_calculator.get_total_net_cash_flow(start_date)
+        return end_total_nav - start_nav - net_cash_flow
+
+    def _calculate_monthly_gain(self):
+        one_month_ago = timezone.now().date() - datetime.timedelta(days=30)
+        if self.start_date > one_month_ago:
+            return None
+        return self._calculate_gain(one_month_ago)
+
+    def _calculate_daily_gain(self):
+        yesterday = timezone.now().date() - datetime.timedelta(days=1)
+        if self.start_date > yesterday:
+            return None
+        return self._calculate_gain(yesterday)
+
+    def _calculate_annual_gain(self):
+        one_year_ago = timezone.now().date() - datetime.timedelta(days=365)
+        if self.start_date > one_year_ago:
+            return None
+        return self._calculate_gain(one_year_ago)
 
     def _calculate_daily_twrr(self):
         yesterday = timezone.now().date() - datetime.timedelta(days=1)

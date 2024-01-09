@@ -44,6 +44,10 @@ class PortfolioStatisticsSerializer(
             'twrr',
             'total_nav',
             'value_of_securities',
+            'gain',
+            'daily_gain',
+            'monthly_gain',
+            'annual_gain',
         )
         model = PortfolioStatistics
 

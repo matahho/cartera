@@ -1,7 +1,9 @@
 from functools import cache
 
-from django.db.models import Sum
+from django.db.models import Sum, F
 
+from actions.deposits.models import Deposit
+from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
 from receivables.models import ReceivableChange
 from securities.models import SecurityChange
@@ -82,6 +84,21 @@ class NAVCalculator:
             aum = total_nav - balance
 
         return aum
+
+    def get_total_net_cash_flow(self, start_date):
+        withdrawals = Withdrawal.objects.filter(
+            datetime__date__gte=start_date,
+            datetime__date__lte=self.target_date,
+            **self.filter_of_changes
+        ).annotate(total=F('redemption_nav_per_unit') * F('redeemed_units'))
+        deposits = Deposit.objects.filter(
+            datetime__date__gte=start_date,
+            datetime__date__lte=self.target_date,
+            **self.filter_of_changes
+        ).annotate(total=F('issuance_nav_per_unit') * F('issued_units'))
+        return sum(deposit.total for deposit in list(deposits)) - sum(
+            withdrawal.total for withdrawal in list(withdrawals)
+        )
 
     def calculate_all(self):
         assert (

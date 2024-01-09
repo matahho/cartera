@@ -35,6 +35,10 @@ class PortfolioStatistics(TimeStampedModel):
     monthly_twrr = models.FloatField(verbose_name=_('Monthly TWRR'), null=True)
     annual_mwrr = models.FloatField(verbose_name=_('Annual MWRR'), null=True)
     annual_twrr = models.FloatField(verbose_name=_('Annual TWRR'), null=True)
+    gain = models.FloatField(verbose_name=_('Gain'), null=True)
+    daily_gain = models.FloatField(verbose_name=_('Daily Gain'), null=True)
+    monthly_gain = models.FloatField(verbose_name=_('Monthly Gain'), null=True)
+    annual_gain = models.FloatField(verbose_name=_('Annual Gain'), null=True)
 
     @property
     def total_nav(self):
