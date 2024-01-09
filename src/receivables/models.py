@@ -5,7 +5,15 @@ from model_utils.models import TimeStampedModel
 from actions.models import BaseAction
 
 
+class ReceivableTypeChoice(models.TextChoices):
+    dps = ('dps', _('DPS'))
+    sold_stock_right = ('sold_stock_right', _('Sold Stock Right'))
+
+
 class ReceivableChange(TimeStampedModel):
+    type = models.CharField(
+        _('Type'), max_length=20, choices=ReceivableTypeChoice.choices, null=True
+    )
     portfolio = models.ForeignKey(
         to='portfolios.Portfolio',
         verbose_name=_('Portfolio'),
