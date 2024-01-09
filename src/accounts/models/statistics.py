@@ -1,8 +1,9 @@
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class PortfolioManagerStatistics(models.Model):
-    portfolio_manger = models.ForeignKey(
+    portfolio_manager = models.ForeignKey(
         to='accounts.User',
         on_delete=models.CASCADE,
     )
@@ -11,6 +12,10 @@ class PortfolioManagerStatistics(models.Model):
     daily_twrr = models.FloatField(null=True, blank=True)
     monthly_twrr = models.FloatField(null=True, blank=True)
     annual_twrr = models.FloatField(null=True, blank=True)
+    gain = models.FloatField(verbose_name=_('Gain'), null=True)
+    daily_gain = models.FloatField(verbose_name=_('Daily Gain'), null=True)
+    monthly_gain = models.FloatField(verbose_name=_('Monthly Gain'), null=True)
+    annual_gain = models.FloatField(verbose_name=_('Annual Gain'), null=True)
 
     class Meta:
         verbose_name_plural = 'Portfolio Manager Statistics'

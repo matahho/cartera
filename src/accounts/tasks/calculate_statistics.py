@@ -24,6 +24,10 @@ def calculate_portfolio_manager_statistics(portfolio_manager_id):
             'monthly_twrr': analyzer.monthly_twrr,
             'annual_twrr': analyzer.annual_twrr,
             'daily_twrr': analyzer.daily_twrr,
+            'gain': analyzer.gain,
+            'daily_gain': analyzer.daily_gain,
+            'monthly_gain': analyzer.monthly_gain,
+            'annual_gain': analyzer.annual_gain,
         },
     )
 

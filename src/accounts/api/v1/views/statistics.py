@@ -1,13 +1,28 @@
-from rest_framework.generics import GenericAPIView
-from rest_framework.response import Response
+from django.utils import timezone
+from rest_framework.generics import RetrieveAPIView
 
+from accounts.analyzer import PortfolioManagerPerformanceAnalyzer
 from accounts.api.v1.serializers.statistics import PortfolioManagerStatisticsSerializer
+from accounts.models import PortfolioManagerStatistics
 
 
-class PortfolioManagerStatisticsAPIView(GenericAPIView):
+class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
     serializer_class = PortfolioManagerStatisticsSerializer
+    queryset = PortfolioManagerStatistics.objects.all()
 
-    def get(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data={})
-        serializer.is_valid()
-        return Response(serializer.data)
+    def get_object(self):
+        analyzer = PortfolioManagerPerformanceAnalyzer(self.request.user)
+        obj = PortfolioManagerStatistics(
+            portfolio_manager=analyzer.portfolio_manager,
+            date=timezone.now().date(),
+            twrr=analyzer.twrr,
+            monthly_twrr=analyzer.monthly_twrr,
+            annual_twrr=analyzer.annual_twrr,
+            daily_twrr=analyzer.daily_twrr,
+            gain=analyzer.gain,
+            daily_gain=analyzer.daily_gain,
+            monthly_gain=analyzer.monthly_gain,
+            annual_gain=analyzer.annual_gain,
+        )
+
+        return obj
