@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
-from securities.models import SecurityAggregation
+from securities.models import SecurityAggregation, Security
 
 
 class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
@@ -67,3 +67,40 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
             total_non_tradable=Sum('total_non_tradable_volume'),
         )
         return total_volume['total_non_tradable']
+
+
+class SecurityMinimalSerializer(serializers.ModelSerializer):
+    id = serializers.CharField(source='enigma_id')
+
+    class Meta:
+        model = Security
+        fields = [
+            'id',
+            'name',
+            'symbol',
+        ]
+
+
+class SecuritySerializer(serializers.ModelSerializer):
+    id = serializers.CharField(source='security.enigma_id')
+    name = serializers.CharField(source='security.name')
+    symbol = serializers.CharField(source='security.symbol')
+    last_price = serializers.IntegerField(source='security.live_last_price')
+    close_price = serializers.IntegerField(source='security.live_close_price')
+    performance = SecurityPerformanceSerializer(source='security_performance')
+    industry_code = serializers.CharField(source='security.industry_code')
+
+    class Meta:
+        model = SecurityAggregation
+        fields = [
+            'id',
+            'name',
+            'symbol',
+            'last_price',
+            'close_price',
+            'total_volume',
+            'performance',
+            'total_tradable_volume',
+            'total_non_tradable_volume',
+            'industry_code',
+        ]

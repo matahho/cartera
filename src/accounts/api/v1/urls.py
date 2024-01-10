@@ -1,8 +1,9 @@
 from django.urls import path
 
 from accounts.api.v1.views.check_auth import CheckAuth
-from accounts.api.v1.views.statistics import PortfolioManagerStatisticsAPIView
+from accounts.api.v1.views.receivables import PortfolioManagerReceivablesListAPIView
 from accounts.api.v1.views.securities import PortfolioManagerSecurityAPIView
+from accounts.api.v1.views.statistics import PortfolioManagerStatisticsAPIView
 
 app_name = 'v1.accounts'
 
@@ -17,5 +18,10 @@ urlpatterns = [
         'self/securities/',
         PortfolioManagerSecurityAPIView.as_view(),
         name='securities',
+    ),
+    path(
+        'self/receivables/',
+        PortfolioManagerReceivablesListAPIView.as_view(),
+        name='receivables',
     ),
 ]

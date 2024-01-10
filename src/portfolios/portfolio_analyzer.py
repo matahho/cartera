@@ -42,49 +42,49 @@ class PortfolioPerformanceAnalyzer:
         return end_total_nav - start_nav - net_cash_flow
 
     def _calculate_monthly_gain(self):
-        one_month_ago = timezone.now().date() - datetime.timedelta(days=30)
+        one_month_ago = self.target_date - datetime.timedelta(days=30)
         if self.portfolio_start_date > one_month_ago:
             return None
         return self._calculate_gain(one_month_ago)
 
     def _calculate_daily_gain(self):
-        yesterday = timezone.now().date() - datetime.timedelta(days=1)
+        yesterday = self.target_date - datetime.timedelta(days=1)
         if self.portfolio_start_date > yesterday:
             return None
         return self._calculate_gain(yesterday)
 
     def _calculate_annual_gain(self):
-        one_year_ago = timezone.now().date() - datetime.timedelta(days=365)
+        one_year_ago = self.target_date - datetime.timedelta(days=365)
         if self.portfolio_start_date > one_year_ago:
             return None
         return self._calculate_gain(one_year_ago)
 
     def _calculate_daily_twrr(self):
-        yesterday = timezone.now().date() - datetime.timedelta(days=1)
+        yesterday = self.target_date - datetime.timedelta(days=1)
         if self.portfolio_start_date > yesterday:
             return None
         return self._calculate_twrr(yesterday)
 
     def _calculate_monthly_twrr(self):
-        one_month_ago = timezone.now().date() - datetime.timedelta(days=30)
+        one_month_ago = self.target_date - datetime.timedelta(days=30)
         if self.portfolio_start_date > one_month_ago:
             return None
         return self._calculate_twrr(one_month_ago)
 
     def _calculate_annual_twrr(self):
-        one_year_ago = timezone.now().date() - datetime.timedelta(days=365)
+        one_year_ago = self.target_date - datetime.timedelta(days=365)
         if self.portfolio_start_date > one_year_ago:
             return None
         return self._calculate_twrr(one_year_ago)
 
     def _calculate_monthly_mwrr(self):
-        one_month_ago = timezone.now().date() - datetime.timedelta(days=30)
+        one_month_ago = self.target_date - datetime.timedelta(days=30)
         if self.portfolio_start_date > one_month_ago:
             return None
         return self._calculate_mwrr(one_month_ago)
 
     def _calculate_annual_mwrr(self):
-        one_year_ago = timezone.now().date() - datetime.timedelta(days=365)
+        one_year_ago = self.target_date - datetime.timedelta(days=365)
         if self.portfolio_start_date > one_year_ago:
             return None
         return self._calculate_mwrr(one_year_ago)
