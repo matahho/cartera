@@ -1,1 +1,2 @@
-from .security_performance import SecurityPerformanceSerializer, SecuritySerializer
+from .security_performance import SecurityPerformanceSerializer
+from .security import SecurityMinimalSerializer, SecuritySerializer

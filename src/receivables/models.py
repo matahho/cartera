@@ -11,9 +11,6 @@ class ReceivableTypeChoice(models.TextChoices):
 
 
 class ReceivableChange(TimeStampedModel):
-    type = models.CharField(
-        _('Type'), max_length=20, choices=ReceivableTypeChoice.choices, null=True
-    )
     portfolio = models.ForeignKey(
         to='portfolios.Portfolio',
         verbose_name=_('Portfolio'),
@@ -32,6 +29,50 @@ class ReceivableChange(TimeStampedModel):
     )
     datetime = models.DateTimeField(
         _('Time of Change'),
+    )
+
+    class Meta:
+        ordering = [
+            'datetime',
+        ]
+
+
+class Receivable(TimeStampedModel):
+    type = models.CharField(
+        _('Type'), max_length=20, choices=ReceivableTypeChoice.choices
+    )
+    causal_action = models.ForeignKey(
+        to='actions.BaseAction',
+        on_delete=models.CASCADE,
+        verbose_name=_('Causal Action'),
+        related_name='+',
+    )
+    checkout_action = models.ForeignKey(
+        to='actions.BaseAction',
+        on_delete=models.SET_NULL,
+        verbose_name=_('Checkout Action'),
+        related_name='+',
+        default=None,
+        null=True,
+        blank=True,
+    )
+    portfolio = models.ForeignKey(
+        to='portfolios.Portfolio',
+        on_delete=models.CASCADE,
+        verbose_name=_('Portfolio'),
+        related_name='receivables',
+    )
+    security = models.ForeignKey(
+        to='securities.Security',
+        on_delete=models.PROTECT,
+        verbose_name=_('Security'),
+        related_name='receivables',
+    )
+    datetime = models.DateTimeField(
+        _('Datetime'),
+    )
+    amount = models.FloatField(
+        _('Total Value'),
     )
 
     class Meta:

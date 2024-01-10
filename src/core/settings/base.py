@@ -47,6 +47,7 @@ THIRD_PARTIES = [
     'cacheops',
     'django_celery_beat',
     'drf_spectacular',
+    'django_filters',
 ]
 
 APPS = [

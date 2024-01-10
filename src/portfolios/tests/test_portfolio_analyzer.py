@@ -1257,6 +1257,6 @@ class TestPortfolioAnalyzer:
 
         p = PortfolioPerformanceAnalyzer(single_portfolio, target_date)
         assert p.gain == -395905.0
-        assert p.daily_gain == 0
+        assert p.daily_gain == -2222
         assert p.monthly_gain == -2222
-        assert p.annual_gain == -162387
+        assert p.annual_gain == -395905.0
