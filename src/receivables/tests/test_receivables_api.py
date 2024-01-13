@@ -127,3 +127,15 @@ class TestReceivableAPI:
         response = api_client_with_auth_header.get(url)
         assert len(response.json()) == 1
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_dpsActionCreated_receivablesListAPICalled_correctResponseReturned(
+        self, snapshot, single_portfolio, api_client_with_auth_header, dps
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                self.receivables_list_url_name,
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+        )
+        snapshot.assert_match(response.content)

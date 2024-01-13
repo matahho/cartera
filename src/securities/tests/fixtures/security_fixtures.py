@@ -10,6 +10,7 @@ def securities():
             name=f'security No.{index}',
             symbol=f'sec-{index}',
             enigma_id=f'I_have_{index}_dogs',
+            industry_code=1,
         )
         for index in range(5)
     ]
