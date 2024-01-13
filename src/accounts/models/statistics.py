@@ -8,7 +8,7 @@ class PortfolioManagerStatistics(models.Model):
         on_delete=models.CASCADE,
     )
     date = models.DateField()
-    twrr = models.FloatField()
+    twrr = models.FloatField(null=True, blank=True)
     daily_twrr = models.FloatField(null=True, blank=True)
     monthly_twrr = models.FloatField(null=True, blank=True)
     annual_twrr = models.FloatField(null=True, blank=True)
