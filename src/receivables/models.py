@@ -72,7 +72,7 @@ class Receivable(TimeStampedModel):
         _('Datetime'),
     )
     amount = models.FloatField(
-        _('Total Value'),
+        _('Amount'),
     )
 
     class Meta:

@@ -14,8 +14,8 @@ from core.celery_config import app
 def calculate_portfolio_manager_statistics(portfolio_manager_id):
     from accounts.models import User
 
-    portfolio_manger = User.objects.get(id=portfolio_manager_id)
-    analyzer = PortfolioManagerPerformanceAnalyzer(portfolio_manger)
+    portfolio_manager = User.objects.get(enigma_id=portfolio_manager_id)
+    analyzer = PortfolioManagerPerformanceAnalyzer(portfolio_manager)
     PortfolioManagerStatistics.objects.update_or_create(
         portfolio_manager=analyzer.portfolio_manager,
         date=timezone.now().date(),
@@ -41,4 +41,4 @@ def update_all_portfolio_managers_statistics():
 
     all_portfolio_mangers = User.objects.all()
     for portfolio_manager in all_portfolio_mangers:
-        calculate_portfolio_manager_statistics.delay(portfolio_manager.id)
+        calculate_portfolio_manager_statistics.delay(portfolio_manager.enigma_id)

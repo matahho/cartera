@@ -16,6 +16,18 @@ class PortfolioManagerPerformanceAnalyzer:
         if not self.target_date:
             self.target_date = timezone.now().date()
         self.portfolio_manager = portfolio_manager
+        self.twrr = None
+        self.daily_twrr = None
+        self.monthly_twrr = None
+        self.annual_twrr = None
+        self.nav_calculator = None
+        self.gain = None
+        self.daily_gain = None
+        self.monthly_gain = None
+        self.annual_gain = None
+        self._calculate_all()
+
+    def _calculate_all(self):
         first_action = BaseAction.objects.filter(
             portfolio__portfolio_manager=self.portfolio_manager
         ).first()
