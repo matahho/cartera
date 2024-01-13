@@ -13,6 +13,7 @@ class ActionTypeChoice(models.TextChoices):
     CAPITAL_RAISE = 'capital_raise', _('Capital Raise')
     PORTFOLIO_MANAGER_COMMISSION = 'pm_commission', _('Portfolio Manager Commission')
     FINANCIAL_COST = 'financial_cost', _('Financial Cost')
+    DPS = 'dps', _('Dividend Per Share')
 
 
 class BaseSecurityPerformanceVisitor:

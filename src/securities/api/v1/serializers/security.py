@@ -4,6 +4,7 @@ from rest_framework import serializers
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.models import SecurityAggregation, Security
+from securities.models.industry_choices import get_industry_name
 
 
 class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
@@ -89,6 +90,7 @@ class SecuritySerializer(serializers.ModelSerializer):
     close_price = serializers.IntegerField(source='security.live_close_price')
     performance = SecurityPerformanceSerializer(source='security_performance')
     industry_code = serializers.CharField(source='security.industry_code')
+    industry_name = serializers.SerializerMethodField()
 
     class Meta:
         model = SecurityAggregation
@@ -103,4 +105,8 @@ class SecuritySerializer(serializers.ModelSerializer):
             'total_tradable_volume',
             'total_non_tradable_volume',
             'industry_code',
+            'industry_name',
         ]
+
+    def get_industry_name(self, obj) -> str:
+        return get_industry_name(obj.security.industry_code)
