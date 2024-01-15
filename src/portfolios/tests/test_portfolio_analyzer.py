@@ -26,7 +26,7 @@ class TestPortfolioAnalyzer:
         p = PortfolioPerformanceAnalyzer(single_portfolio)
         assert p.nav_calculator.aum == 0
         assert p.nav_calculator.total_nav == 0
-        assert p.nav_calculator.nav_per_unit == 0
+        assert p.nav_calculator.nav_per_unit == 1000
         assert p.nav_calculator.balance == 0
         assert p.nav_calculator.units == 0
         assert p.nav_calculator.receivables_total_value == 0
@@ -401,6 +401,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
             units=10,
             nav_per_unit=100,
+            total_nav=10 * 100,
             aum=100 * 10,
         )
         Withdrawal.objects.create(
@@ -414,6 +415,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 2, 12, 0, 0).date(),
             units=9,
             nav_per_unit=110,
+            total_nav=9 * 110,
             aum=9 * 110,
         )
         Withdrawal.objects.create(
@@ -427,6 +429,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 3, 12, 0, 0).date(),
             units=7,
             nav_per_unit=120,
+            total_nav=120 * 7,
             aum=120 * 7,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
@@ -448,6 +451,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
             units=10,
             nav_per_unit=15613.5,
+            total_nav=15613.5 * 10,
             aum=15613.5 * 10,
         )
         Deposit.objects.create(
@@ -461,6 +465,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 8, 12, 0, 0).date(),
             units=20,
             nav_per_unit=18526.85,
+            total_nav=20 * 18526.85,
             aum=20 * 18526.85,
         )
         Deposit.objects.create(
@@ -474,6 +479,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 20, 12, 0, 0).date(),
             units=21,
             nav_per_unit=22817,
+            total_nav=21 * 22817,
             aum=21 * 22817,
         )
         Deposit.objects.create(
@@ -487,6 +493,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 2, 5, 12, 0, 0).date(),
             units=31,
             nav_per_unit=21037,
+            total_nav=31 * 21037,
             aum=31 * 21037,
         )
 
@@ -508,6 +515,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
             units=3516,
             nav_per_unit=1,
+            total_nav=3516,
             aum=3516 * 1,
         )
         Withdrawal.objects.create(
@@ -521,6 +529,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 8, 12, 0, 0).date(),
             units=760,
             nav_per_unit=1.6589,
+            total_nav=760 * 1.6589,
             aum=760 * 1.6589,
         )
         Withdrawal.objects.create(
@@ -534,6 +543,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 20, 12, 0, 0).date(),
             units=21,
             nav_per_unit=5.7157,
+            total_nav=21 * 5.7157,
             aum=21 * 5.7157,
         )
         Withdrawal.objects.create(
@@ -547,6 +557,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 2, 5, 12, 0, 0).date(),
             units=20,
             nav_per_unit=8.09,
+            total_nav=20 * 8.09,
             aum=20 * 8.09,
         )
 
@@ -568,6 +579,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
             units=115389,
             nav_per_unit=1,
+            total_nav=115389,
             aum=115389 * 1,
         )
         Withdrawal.objects.create(
@@ -581,6 +593,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 10, 12, 0, 0).date(),
             units=3007,
             nav_per_unit=4.022,
+            total_nav=3007 * 4.022,
             aum=3007 * 4.022,
         )
         PortfolioStatistics.objects.create(
@@ -588,6 +601,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 20, 12, 0, 0).date(),
             units=3007,
             nav_per_unit=6.12,
+            total_nav=3007 * 6.12,
             aum=3007 * 6.12,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
@@ -608,6 +622,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
             units=233518,
             nav_per_unit=1,
+            total_nav=233518,
             aum=233518 * 1,
         )
         Withdrawal.objects.create(
@@ -621,6 +636,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 10, 12, 0, 0).date(),
             units=216737,
             nav_per_unit=0.5959,
+            total_nav=216737 * 0.5959,
             aum=216737 * 0.5959,
         )
         Withdrawal.objects.create(
@@ -634,6 +650,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 20, 12, 0, 0).date(),
             units=144099,
             nav_per_unit=0.2923,
+            total_nav=144099 * 0.2923,
             aum=144099 * 0.2923,
         )
         Withdrawal.objects.create(
@@ -647,6 +664,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 29, 12, 0, 0).date(),
             units=8456,
             nav_per_unit=0.2628,
+            total_nav=8456 * 0.2628,
             aum=8456 * 0.2628,
         )
 
@@ -666,6 +684,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
             units=156135,
             nav_per_unit=1,
+            total_nav=156135,
             aum=156135 * 1,
         )
         Deposit.objects.create(
@@ -679,6 +698,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 8, 12, 0, 0).date(),
             units=234432,
             nav_per_unit=1,
+            total_nav=234432,
             aum=234432 * 1,
         )
         Deposit.objects.create(
@@ -692,6 +712,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 13, 12, 0, 0).date(),
             units=166415,
             nav_per_unit=1,
+            total_nav=166415,
             aum=166415 * 1,
         )
         Deposit.objects.create(
@@ -705,6 +726,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 24, 12, 0, 0).date(),
             units=15152,
             nav_per_unit=1,
+            total_nav=15152,
             aum=15152 * 1,
         )
 
@@ -713,6 +735,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 31, 12, 0, 0).date(),
             units=57600,
             nav_per_unit=1,
+            total_nav=57600,
             aum=57600 * 1,
         )
 
@@ -736,6 +759,7 @@ class TestPortfolioAnalyzer:
             date=start_date,
             units=313550,
             nav_per_unit=1,
+            total_nav=313550,
             aum=313550 * 1,
         )
         Deposit.objects.create(
@@ -762,6 +786,7 @@ class TestPortfolioAnalyzer:
             date=end_date,
             units=45393,
             nav_per_unit=1,
+            total_nav=45393,
             aum=45393 * 1,
         )
 
@@ -785,6 +810,7 @@ class TestPortfolioAnalyzer:
             date=start_date,
             units=3516,
             nav_per_unit=1,
+            total_nav=3516,
             aum=3516 * 1,
         )
         Withdrawal.objects.create(
@@ -811,6 +837,7 @@ class TestPortfolioAnalyzer:
             date=end_date,
             units=21325,
             nav_per_unit=1,
+            total_nav=21325,
             aum=21325 * 1,
         )
 
@@ -834,6 +861,7 @@ class TestPortfolioAnalyzer:
             date=start_date,
             units=115389,
             nav_per_unit=1,
+            total_nav=115389,
             aum=115389 * 1,
         )
         Withdrawal.objects.create(
@@ -848,6 +876,7 @@ class TestPortfolioAnalyzer:
             date=end_date,
             units=642137,
             nav_per_unit=1,
+            total_nav=642137,
             aum=642137 * 1,
         )
 
@@ -871,6 +900,7 @@ class TestPortfolioAnalyzer:
             date=start_date,
             units=233518,
             nav_per_unit=1,
+            total_nav=233518,
             aum=233518 * 1,
         )
         Withdrawal.objects.create(
@@ -898,6 +928,7 @@ class TestPortfolioAnalyzer:
             date=end_date,
             units=321568,
             nav_per_unit=1,
+            total_nav=321568,
             aum=321568 * 1,
         )
 
@@ -924,6 +955,7 @@ class TestPortfolioAnalyzer:
             date=start_date,
             units=233518,
             nav_per_unit=1,
+            total_nav=233518,
             aum=233518 * 1,
         )
         Withdrawal.objects.create(
@@ -950,6 +982,7 @@ class TestPortfolioAnalyzer:
             date=datetime.date(2023, 12, 2),
             units=321568,
             nav_per_unit=2,
+            total_nav=321568 * 2,
             aum=321568 * 1,
         )
         PortfolioStatistics.objects.create(
@@ -957,6 +990,7 @@ class TestPortfolioAnalyzer:
             date=end_date,
             units=321568,
             nav_per_unit=1,
+            total_nav=321568,
             aum=321568 * 1,
         )
 
@@ -985,6 +1019,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
             units=233518,
             nav_per_unit=1,
+            total_nav=233518,
             aum=233518 * 1,
         )
         Withdrawal.objects.create(
@@ -998,6 +1033,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 10, 12, 0, 0).date(),
             units=216737,
             nav_per_unit=0.5959,
+            total_nav=216737 * 0.5959,
             aum=216737 * 0.5959,
         )
         Withdrawal.objects.create(
@@ -1011,6 +1047,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 20, 12, 0, 0).date(),
             units=144099,
             nav_per_unit=0.2923,
+            total_nav=144099 * 0.2923,
             aum=144099 * 0.2923,
         )
         Withdrawal.objects.create(
@@ -1024,6 +1061,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2024, 1, 1, 12, 0, 0).date(),
             units=8456,
             nav_per_unit=0.2628,
+            total_nav=8456 * 0.2628,
             aum=8456 * 0.2628,
         )
 
@@ -1051,6 +1089,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
             units=233518,
             nav_per_unit=1,
+            total_nav=233518,
             aum=233518 * 1,
         )
         Withdrawal.objects.create(
@@ -1064,6 +1103,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 2, 1, 12, 0, 0).date(),
             units=216737,
             nav_per_unit=0.5959,
+            total_nav=216737 * 0.5959,
             aum=216737 * 0.5959,
         )
         Withdrawal.objects.create(
@@ -1077,6 +1117,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 3, 1, 12, 0, 0).date(),
             units=144099,
             nav_per_unit=0.2923,
+            total_nav=144099 * 0.2923,
             aum=144099 * 0.2923,
         )
         Withdrawal.objects.create(
@@ -1090,6 +1131,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 3, 31, 12, 0, 0).date(),
             units=8456,
             nav_per_unit=0.2628,
+            total_nav=8456 * 0.2628,
             aum=8456 * 0.2628,
         )
 
@@ -1113,6 +1155,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
             units=10,
             nav_per_unit=100,
+            total_nav=100 * 10,
             aum=100 * 10,
         )
         Withdrawal.objects.create(
@@ -1126,6 +1169,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 2, 12, 0, 0).date(),
             units=9,
             nav_per_unit=110,
+            total_nav=9 * 110,
             aum=9 * 110,
         )
         Withdrawal.objects.create(
@@ -1139,6 +1183,7 @@ class TestPortfolioAnalyzer:
             date=datetime.datetime(2023, 1, 3, 12, 0, 0).date(),
             units=7,
             nav_per_unit=120,
+            total_nav=120 * 7,
             aum=120 * 7,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)

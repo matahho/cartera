@@ -16,6 +16,7 @@ class TestPortfolioStatisticsModel:
             date=datetime.date(2023, 1, 1),
             units=1,
             nav_per_unit=1,
+            total_nav=1,
             aum=1,
         )
         with pytest.raises(IntegrityError):
@@ -24,5 +25,6 @@ class TestPortfolioStatisticsModel:
                 date=datetime.date(2023, 1, 1),
                 units=1,
                 nav_per_unit=1,
+                total_nav=1,
                 aum=1,
             )

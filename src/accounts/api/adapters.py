@@ -44,7 +44,7 @@ class AggregatedPerformanceAdapter:
             performance.security_aggregation.total_volume
             for performance in self.performances
         )
-        return total_cost / total_volume
+        return total_cost / total_volume if total_volume > 0 else 0
 
     @property
     def today_profit(self):
@@ -62,7 +62,7 @@ class AggregatedPerformanceAdapter:
 
     @property
     def profit_from_held_securities_percentage(self):
-        return self.held_security_profit / self.cost * 100
+        return (self.held_security_profit / self.cost * 100) if self.cost != 0 else 0
 
     @property
     def sold_value_minus_commission(self):

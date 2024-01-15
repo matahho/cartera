@@ -1,6 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from model_utils.models import TimeStampedModel
+from model_utils.models import TimeStampedModel, UUIDModel
 
 from actions.models import BaseAction
 
@@ -37,7 +37,7 @@ class ReceivableChange(TimeStampedModel):
         ]
 
 
-class Receivable(TimeStampedModel):
+class Receivable(TimeStampedModel, UUIDModel):
     type = models.CharField(
         _('Type'), max_length=20, choices=ReceivableTypeChoice.choices
     )

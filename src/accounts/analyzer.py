@@ -41,6 +41,7 @@ class PortfolioManagerPerformanceAnalyzer:
         self.nav_calculator = NAVCalculator(
             {'portfolio__portfolio_manager': self.portfolio_manager}, self.target_date
         )
+        self.nav_calculator.calculate_all()
         self.gain = self._calculate_gain()
         self.daily_gain = self._calculate_daily_gain()
         self.monthly_gain = self._calculate_monthly_gain()

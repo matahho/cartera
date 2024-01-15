@@ -23,6 +23,7 @@ def determined_security():
         name='foo',
         symbol='bar',
         enigma_id='an_id_is_here',
+        industry_code=1,
     )
 
 
