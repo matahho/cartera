@@ -36,6 +36,7 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             portfolio=analyzer.portfolio,
             date=timezone.now().date(),
             units=analyzer.nav_calculator.units,
+            total_nav=analyzer.nav_calculator.total_nav,
             nav_per_unit=analyzer.nav_calculator.nav_per_unit,
             aum=analyzer.nav_calculator.aum,
             value_of_securities=analyzer.nav_calculator.value_of_securities,

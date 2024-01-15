@@ -27,7 +27,6 @@ class PortfolioManagerStatisticsSerializer(
     aum = serializers.SerializerMethodField()
 
     balance = serializers.SerializerMethodField()
-    total_nav = serializers.SerializerMethodField()
     value_of_securities = serializers.SerializerMethodField()
 
     class Meta:
@@ -68,12 +67,6 @@ class PortfolioManagerStatisticsSerializer(
         self._fetch_statistics(obj.portfolio_manager)
         if self.statistics:
             return sum([item.aum for item in self.statistics])
-        return 0
-
-    def get_total_nav(self, obj):
-        self._fetch_statistics(obj.portfolio_manager)
-        if self.statistics:
-            return sum([item.total_nav for item in self.statistics])
         return 0
 
     def get_balance(self, obj):

@@ -1,5 +1,4 @@
 import datetime
-import random
 
 import pytest
 from rest_framework.reverse import reverse
@@ -14,7 +13,7 @@ def portfolio_manager_receivables(portfolios, determined_security, dummy_action)
         receivables.append(
             Receivable.objects.create(
                 causal_action=dummy_action,
-                portfolio=random.choice(portfolios),
+                portfolio=portfolios[i // 5],
                 security=determined_security,
                 amount=10000,
                 datetime=datetime.datetime(2023, 10, 10, 12, 0, 0)
@@ -40,7 +39,10 @@ class TestPortfolioMangerReceivableAPI:
         response = api_client_with_auth_header.get(
             reverse(self.receivables_list_url_name)
         )
-        snapshot.assert_match(response.content)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
+        snapshot.assert_match(response_json)
         assert len(response.json()) == 20
 
     @pytest.mark.django_db()
@@ -57,7 +59,10 @@ class TestPortfolioMangerReceivableAPI:
         response = api_client_with_auth_header.get(
             reverse(self.receivables_list_url_name)
         )
-        snapshot.assert_match(response.content)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
+        snapshot.assert_match(response_json)
         assert len(response.json()) == 10
 
     @pytest.mark.django_db()
@@ -81,8 +86,11 @@ class TestPortfolioMangerReceivableAPI:
             + '?not_checked_out=0'
         )
         response = api_client_with_auth_header.get(url)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
         assert len(response.json()) == 2
-        snapshot.assert_match(response.content)
+        snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithReceivablesExists_receivablesListAPICalledWithCheckedOutFilter_correctResponseReturned(
@@ -105,8 +113,11 @@ class TestPortfolioMangerReceivableAPI:
             + '?not_checked_out=1'
         )
         response = api_client_with_auth_header.get(url)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
         assert len(response.json()) == 18
-        snapshot.assert_match(response.content)
+        snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithReceivablesExists_receivablesListAPICalledWithDatetimeFilter_correctResponseReturned(
@@ -134,5 +145,8 @@ class TestPortfolioMangerReceivableAPI:
             + '?max_date=2020-01-01'
         )
         response = api_client_with_auth_header.get(url)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
         assert len(response.json()) == 1
-        snapshot.assert_match(response.content)
+        snapshot.assert_match(response_json)

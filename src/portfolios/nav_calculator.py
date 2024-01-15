@@ -12,6 +12,8 @@ from units.models import UnitsChange
 
 
 class NAVCalculator:
+    INITIAL_NAV_PER_UNIT = 1000
+
     def __init__(self, filter_of_changes, target_date=None):
         self.filter_of_changes = filter_of_changes
         self.target_date = target_date
@@ -115,4 +117,6 @@ class NAVCalculator:
         self.total_nav = self.get_total_nav_for_a_date(self.target_date)
         self.aum = self._get_aum_for_a_date(self.target_date)
 
-        self.nav_per_unit = self.total_nav / self.units if self.units else 0
+        self.nav_per_unit = (
+            self.total_nav / self.units if self.units else self.INITIAL_NAV_PER_UNIT
+        )

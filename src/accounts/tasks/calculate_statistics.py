@@ -20,6 +20,7 @@ def calculate_portfolio_manager_statistics(portfolio_manager_id):
         portfolio_manager=analyzer.portfolio_manager,
         date=timezone.now().date(),
         defaults={
+            'total_nav': analyzer.nav_calculator.total_nav,
             'twrr': analyzer.twrr,
             'monthly_twrr': analyzer.monthly_twrr,
             'annual_twrr': analyzer.annual_twrr,

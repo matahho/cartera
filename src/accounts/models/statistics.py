@@ -7,6 +7,7 @@ class PortfolioManagerStatistics(models.Model):
         to='accounts.User',
         on_delete=models.CASCADE,
     )
+    total_nav = models.FloatField(_('Total NAV'))
     date = models.DateField()
     twrr = models.FloatField(null=True, blank=True)
     daily_twrr = models.FloatField(null=True, blank=True)

@@ -66,6 +66,24 @@ def actions_for_performance(securities, single_portfolio):
     )
 
 
+@pytest.fixture
+def net_zero_security_actions(single_portfolio, determined_security):
+    Buy.objects.create(
+        portfolio=single_portfolio,
+        volume=2000,
+        price=2000,
+        security=determined_security,
+        datetime=timezone.now() - timezone.timedelta(days=3),
+    )
+    Sale.objects.create(
+        portfolio=single_portfolio,
+        volume=2000,
+        price=2000,
+        security=determined_security,
+        datetime=timezone.now() - timezone.timedelta(days=2),
+    )
+
+
 @mock.patch.object(Security, 'get_live_price', new=lambda x: 2000)
 class TestSecurityPerformanceAPI:
     @mock.patch(
@@ -116,5 +134,29 @@ class TestSecurityPerformanceAPI:
             )
         )
 
+        snapshot.assert_match(response.content)
+        assert response.status_code == status.HTTP_200_OK
+
+    @mock.patch(
+        'securities.models.Security.yesterday_price', new_callable=mock.PropertyMock
+    )
+    @pytest.mark.django_db()
+    def test_portfolioNetZeroSecurityAggregationExists_listPortfolioPerformance_noErrorHappens(
+        self,
+        yesterday_price,
+        net_zero_security_actions,
+        api_client_with_auth_header,
+        snapshot,
+        single_portfolio,
+    ):
+        yesterday_price.return_value = 1999
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:securities:security-list',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            )
+        )
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK

@@ -22,6 +22,9 @@ class PortfolioStatistics(TimeStampedModel):
     nav_per_unit = models.FloatField(
         verbose_name=_('NAV Per Unit'),
     )
+    total_nav = models.FloatField(
+        verbose_name=_('Total NAV'),
+    )
     aum = models.FloatField(
         verbose_name=_('Asset Under Management'),
     )
@@ -39,10 +42,6 @@ class PortfolioStatistics(TimeStampedModel):
     daily_gain = models.FloatField(verbose_name=_('Daily Gain'), null=True)
     monthly_gain = models.FloatField(verbose_name=_('Monthly Gain'), null=True)
     annual_gain = models.FloatField(verbose_name=_('Annual Gain'), null=True)
-
-    @property
-    def total_nav(self):
-        return self.nav_per_unit * self.units
 
     @property
     def balance(self):

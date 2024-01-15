@@ -20,6 +20,7 @@ class TestPortfolioAPI:
             annual_twrr=0.2,
             nav_per_unit=199,
             units=10,
+            total_nav=1990,
         )
         BalanceChange.objects.create(
             portfolio=portfolios[0],

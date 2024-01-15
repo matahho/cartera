@@ -58,7 +58,11 @@ class SecurityPerformance(models.Model):
 
     @property
     def cost_per_share(self):
-        return self.cost / self.security_aggregation.total_volume
+        return (
+            self.cost / self.security_aggregation.total_volume
+            if self.security_aggregation.total_volume > 0
+            else 0
+        )
 
     @property
     def today_profit(self):
@@ -84,7 +88,7 @@ class SecurityPerformance(models.Model):
 
     @property
     def profit_from_held_securities_percentage(self):
-        return self.held_security_profit / self.cost * 100
+        return (self.held_security_profit / self.cost * 100) if self.cost != 0 else 0
 
     @property
     def sold_value_minus_commission(self):

@@ -20,7 +20,10 @@ class TestReceivableAPI:
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
         )
-        snapshot.assert_match(response.content)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
+        snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
     def test_portfolioWithSomeCheckedOutReceivablesExists_receivablesListAPICalled_correctResponseReturned(
@@ -39,7 +42,10 @@ class TestReceivableAPI:
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
         )
-        snapshot.assert_match(response.content)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
+        snapshot.assert_match(response_json)
         assert len(response.json()) == 10
 
     @pytest.mark.django_db()
@@ -74,8 +80,11 @@ class TestReceivableAPI:
             + '?not_checked_out=0'
         )
         response = api_client_with_auth_header.get(url)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
         assert len(response.json()) == 1
-        snapshot.assert_match(response.content)
+        snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
     def test_portfolioWithReceivablesExists_receivablesListAPICalledWithCheckedOutFilter_correctResponseReturned(
@@ -96,8 +105,11 @@ class TestReceivableAPI:
             + '?not_checked_out=1'
         )
         response = api_client_with_auth_header.get(url)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
         assert len(response.json()) == 9
-        snapshot.assert_match(response.content)
+        snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
     def test_portfolioWithReceivablesExists_receivablesListAPICalledWithDatetimeFilter_correctResponseReturned(
@@ -125,8 +137,11 @@ class TestReceivableAPI:
             + '?max_date=2020-01-01'
         )
         response = api_client_with_auth_header.get(url)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
         assert len(response.json()) == 1
-        snapshot.assert_match(response.content)
+        snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
     def test_dpsActionCreated_receivablesListAPICalled_correctResponseReturned(
@@ -138,4 +153,7 @@ class TestReceivableAPI:
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
         )
-        snapshot.assert_match(response.content)
+        response_json = response.json()
+        for item in response_json:
+            item.pop('id')
+        snapshot.assert_match(response_json)

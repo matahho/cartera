@@ -67,6 +67,7 @@ APPS = [
     'actions.portfolio_manager_commissions',
     'actions.financial_costs',
     'actions.dps',
+    'actions.checkouts',
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS

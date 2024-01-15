@@ -14,6 +14,8 @@ class ActionTypeChoice(models.TextChoices):
     PORTFOLIO_MANAGER_COMMISSION = 'pm_commission', _('Portfolio Manager Commission')
     FINANCIAL_COST = 'financial_cost', _('Financial Cost')
     DPS = 'dps', _('Dividend Per Share')
+    checkout_and_deposit = 'checkout_and_deposit', _('Checkout and Deposit')
+    checkout_and_withdraw = 'checkout_and_withdraw', _('Checkout and Withdraw')
 
 
 class BaseSecurityPerformanceVisitor:
@@ -26,7 +28,7 @@ class BaseSecurityPerformanceVisitor:
 class BaseAction(BaseSecurityPerformanceVisitor, TimeStampedModel):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
     action_type = models.CharField(
-        max_length=15,
+        max_length=30,
         choices=ActionTypeChoice.choices,
     )
     datetime = models.DateTimeField()
