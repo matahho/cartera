@@ -34,6 +34,7 @@ class TestReceivableCheckoutAndDepositAPI:
                 'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
+        receivable.refresh_from_db()
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
@@ -45,6 +46,7 @@ class TestReceivableCheckoutAndDepositAPI:
         assert calculator.receivables_total_value == 0
         assert calculator.units == 0
         assert calculator.total_nav == 200_000
+        assert receivable.checkout_action is not None
 
     @pytest.mark.django_db()
     def test_checkedOutReceivableExists_checkoutAndDepositAPICalled_correctErrorReturned(
@@ -147,6 +149,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
                 'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
+        receivable.refresh_from_db()
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
@@ -158,6 +161,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
         assert calculator.receivables_total_value == 0
         assert calculator.units == -200
         assert calculator.total_nav == 0
+        assert receivable.checkout_action is not None
 
     @pytest.mark.django_db()
     def test_checkedOutReceivableExists_checkoutAndWithdrawAPICalled_correctErrorReturned(

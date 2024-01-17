@@ -29,6 +29,9 @@ def calculate_portfolio_manager_statistics(portfolio_manager_id):
             'daily_gain': analyzer.daily_gain,
             'monthly_gain': analyzer.monthly_gain,
             'annual_gain': analyzer.annual_gain,
+            'aum': analyzer.nav_calculator.aum,
+            'balance': analyzer.nav_calculator.balance,
+            'value_of_securities': analyzer.nav_calculator.value_of_securities,
         },
     )
 

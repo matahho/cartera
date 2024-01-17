@@ -16,10 +16,10 @@ class CheckoutAndDeposit(BaseAction):
     def visit_security_performance(
         self, security_performance, volume, cost, sold_volume, sold_value
     ):
-        return security_performance, volume, cost, sold_volume, sold_value
+        return volume, cost, sold_volume, sold_value
 
     def _set_type(self):
-        self.action_type = ActionTypeChoice.checkout_and_deposit
+        self.action_type = ActionTypeChoice.CHECKOUT_AND_DEPOSIT
 
     def _apply_changes(self):
         ReceivableChange.objects.create(
@@ -46,10 +46,10 @@ class CheckoutAndWithdraw(BaseAction):
     def visit_security_performance(
         self, security_performance, volume, cost, sold_volume, sold_value
     ):
-        return security_performance, volume, cost, sold_volume, sold_value
+        return volume, cost, sold_volume, sold_value
 
     def _set_type(self):
-        self.action_type = ActionTypeChoice.checkout_and_withdraw
+        self.action_type = ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL
 
     def _apply_changes(self):
         ReceivableChange.objects.create(

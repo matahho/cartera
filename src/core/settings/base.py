@@ -68,6 +68,8 @@ APPS = [
     'actions.financial_costs',
     'actions.dps',
     'actions.checkouts',
+    'actions.stock_right_usages',
+    'actions.stock_right_dismissals',
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS

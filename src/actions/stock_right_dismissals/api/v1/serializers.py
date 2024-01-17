@@ -1,0 +1,27 @@
+from rest_framework import serializers
+
+from actions.stock_right_dismissals.models import StockRightDismissal
+from portfolios.serializers_utils import CurrentPortfolioDefault
+from securities.api.v1.serializers import SecurityMinimalSerializer
+from securities.utils import validate_stock_right_security_id
+
+
+class StockRightDismissalCreateSerializer(serializers.ModelSerializer):
+    stock_right_security = SecurityMinimalSerializer(read_only=True)
+    stock_right_security_id = serializers.CharField(write_only=True)
+    portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
+
+    class Meta:
+        model = StockRightDismissal
+        fields = (
+            'used_volume',
+            'receivable_amount_per_share',
+            'stock_right_security',
+            'datetime',
+            'stock_right_security_id',
+            'portfolio',
+        )
+
+    def validate_stock_right_security_id(self, value):
+        stock_right_security = validate_stock_right_security_id(value)
+        return stock_right_security.id

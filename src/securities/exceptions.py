@@ -1,2 +1,20 @@
+from django.utils.translation import gettext_lazy as _
+from rest_framework.exceptions import ValidationError
+
+
 class InvalidIndustryException(Exception):
+    pass
+
+
+class NotStockRightSecurityError(ValidationError):
+    default_detail = _('Provided security is not type of a stock right security')
+    default_code = 'not a stock right security'
+
+
+class InvalidSecurityIDError(ValidationError):
+    default_detail = _('Security with given ID does not exists')
+    default_code = 'security does not exists'
+
+
+class OriginalSecurityDoesNotExistsError(Exception):
     pass

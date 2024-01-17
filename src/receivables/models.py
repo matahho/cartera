@@ -7,7 +7,7 @@ from actions.models import BaseAction
 
 class ReceivableTypeChoice(models.TextChoices):
     dps = ('dps', _('DPS'))
-    sold_stock_right = ('sold_stock_right', _('Sold Stock Right'))
+    dismissed_stock_right = ('dismissed_stock_right', _('Dismissed Stock Right'))
 
 
 class ReceivableChange(TimeStampedModel):
@@ -39,7 +39,7 @@ class ReceivableChange(TimeStampedModel):
 
 class Receivable(TimeStampedModel, UUIDModel):
     type = models.CharField(
-        _('Type'), max_length=20, choices=ReceivableTypeChoice.choices
+        _('Type'), max_length=30, choices=ReceivableTypeChoice.choices
     )
     causal_action = models.ForeignKey(
         to='actions.BaseAction',
