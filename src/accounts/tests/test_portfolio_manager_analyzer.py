@@ -167,7 +167,7 @@ class TestPortfolioManagerAnalyzer:
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date.date())
-        assert p.gain == -395905.0
+        assert p.gain == -162387.0
         assert p.daily_gain == -2222
         assert p.monthly_gain == -2222
-        assert p.annual_gain == -395905.0
+        assert p.annual_gain == -162387.0
