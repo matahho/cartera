@@ -5,6 +5,7 @@ from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.models import SecurityAggregation, Security
 from securities.models.industry_choices import get_industry_name
+from securities.utils import is_stock_right_security
 
 
 class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
@@ -25,6 +26,7 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
     total_volume = serializers.SerializerMethodField()
     total_tradable_volume = serializers.SerializerMethodField()
     total_non_tradable_volume = serializers.SerializerMethodField()
+    is_stock_right = serializers.SerializerMethodField()
 
     class Meta:
         fields = (
@@ -36,6 +38,7 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
             'close_price',
             'total_tradable_volume',
             'total_non_tradable_volume',
+            'is_stock_right',
         )
 
     def get_id(self, obj):
@@ -69,6 +72,9 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
         )
         return total_volume['total_non_tradable']
 
+    def get_is_stock_right(self, obj) -> bool:
+        return is_stock_right_security(obj.security)
+
 
 class SecurityMinimalSerializer(serializers.ModelSerializer):
     id = serializers.CharField(source='enigma_id')
@@ -91,6 +97,7 @@ class SecuritySerializer(serializers.ModelSerializer):
     performance = SecurityPerformanceSerializer(source='security_performance')
     industry_code = serializers.CharField(source='security.industry_code')
     industry_name = serializers.SerializerMethodField()
+    is_stock_right = serializers.SerializerMethodField()
 
     class Meta:
         model = SecurityAggregation
@@ -106,7 +113,11 @@ class SecuritySerializer(serializers.ModelSerializer):
             'total_non_tradable_volume',
             'industry_code',
             'industry_name',
+            'is_stock_right',
         ]
 
     def get_industry_name(self, obj) -> str:
         return get_industry_name(obj.security.industry_code)
+
+    def get_is_stock_right(self, obj) -> bool:
+        return is_stock_right_security(obj.security)

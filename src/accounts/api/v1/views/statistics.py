@@ -24,6 +24,9 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
             monthly_gain=analyzer.monthly_gain,
             annual_gain=analyzer.annual_gain,
             total_nav=analyzer.nav_calculator.total_nav,
+            aum=analyzer.nav_calculator.aum,
+            balance=analyzer.nav_calculator.balance,
+            value_of_securities=analyzer.nav_calculator.value_of_securities,
         )
 
         return obj

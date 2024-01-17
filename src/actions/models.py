@@ -14,8 +14,10 @@ class ActionTypeChoice(models.TextChoices):
     PORTFOLIO_MANAGER_COMMISSION = 'pm_commission', _('Portfolio Manager Commission')
     FINANCIAL_COST = 'financial_cost', _('Financial Cost')
     DPS = 'dps', _('Dividend Per Share')
-    checkout_and_deposit = 'checkout_and_deposit', _('Checkout and Deposit')
-    checkout_and_withdraw = 'checkout_and_withdraw', _('Checkout and Withdraw')
+    CHECKOUT_AND_DEPOSIT = 'checkout_and_deposit', _('Checkout and Deposit')
+    CHECKOUT_AND_WITHDRAWAL = 'checkout_and_withdrawal', _('Checkout and Withdrawal')
+    STOCK_RIGHT_USAGE = 'stock_right_usage', _('Stock Right Usage')
+    STOCK_RIGHT_DISMISSAL = 'stock_right_dismissal', _('Stock Right Dismissal')
 
 
 class BaseSecurityPerformanceVisitor:

@@ -47,3 +47,25 @@ def industry_two_security():
         industry_code=14,
         name='sec2',
     )
+
+
+@pytest.fixture()
+def stock_right_security_with_original_security(determined_security):
+    return baker.make(
+        'securities.Security',
+        enigma_id='9090',
+        symbol=determined_security.symbol + 'ح',
+        industry_code=14,
+        name='sec2-stock-right',
+    )
+
+
+@pytest.fixture()
+def stock_right_security_without_original_security():
+    return baker.make(
+        'securities.Security',
+        enigma_id='9091',
+        symbol='unluck' + 'ح',
+        industry_code=1,
+        name='poor-lonely-stock-right',
+    )

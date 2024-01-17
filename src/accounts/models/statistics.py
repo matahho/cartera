@@ -8,6 +8,9 @@ class PortfolioManagerStatistics(models.Model):
         on_delete=models.CASCADE,
     )
     total_nav = models.FloatField(_('Total NAV'))
+    aum = models.FloatField(_('Asset Under Management'))
+    balance = models.FloatField(_('Balance'))
+    value_of_securities = models.FloatField(_('Value of Securities'))
     date = models.DateField()
     twrr = models.FloatField(null=True, blank=True)
     daily_twrr = models.FloatField(null=True, blank=True)
