@@ -13,11 +13,6 @@ class CheckoutAndDeposit(BaseAction):
         'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
     )
 
-    def visit_security_performance(
-        self, security_performance, volume, cost, sold_volume, sold_value
-    ):
-        return volume, cost, sold_volume, sold_value
-
     def _set_type(self):
         self.action_type = ActionTypeChoice.CHECKOUT_AND_DEPOSIT
 
@@ -42,11 +37,6 @@ class CheckoutAndWithdraw(BaseAction):
         'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
     )
     redemption_nav_per_unit = models.FloatField(_('redemption_nav_per_unit'))
-
-    def visit_security_performance(
-        self, security_performance, volume, cost, sold_volume, sold_value
-    ):
-        return volume, cost, sold_volume, sold_value
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL

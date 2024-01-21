@@ -13,11 +13,6 @@ class DPS(BaseAction):
     def get_total_amount(self):
         return self.dividend_per_share * self.share_count
 
-    def visit_security_performance(
-        self, security_performance, volume, cost, sold_volume, sold_value
-    ):
-        return volume, cost, sold_volume, sold_value
-
     def _set_type(self):
         self.action_type = ActionTypeChoice.DPS
 

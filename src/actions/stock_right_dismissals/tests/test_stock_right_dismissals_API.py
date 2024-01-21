@@ -33,7 +33,7 @@ class TestStockRightDismissalsAPI:
             data={
                 'stock_right_security_id': stock_right_security_with_original_security.enigma_id,
                 'datetime': datetime.datetime(2023, 10, 10, 12, 0, 0),
-                'used_volume': 1000,
+                'dismissed_volume': 1000,
                 'receivable_amount_per_share': 2000,
             },
         )
@@ -65,7 +65,7 @@ class TestStockRightDismissalsAPI:
             data={
                 'stock_right_security_id': determined_security.enigma_id,
                 'datetime': datetime.datetime(2023, 10, 10, 12, 0, 0),
-                'used_volume': 1000,
+                'dismissed_volume': 1000,
                 'receivable_amount_per_share': 2000,
             },
         )
@@ -112,7 +112,7 @@ class TestStockRightDismissalsAPI:
                     'uuid': str(stock_right_dismissal.uuid),
                 },
             ),
-            data={'used_volume': 2000, 'receivable_amount_per_share': 3000},
+            data={'dismissed_volume': 2000, 'receivable_amount_per_share': 3000},
         )
         receivable = Receivable.objects.first()
         assert ReceivableChange.objects.first().total_value_change == 2000 * 3000
@@ -141,7 +141,7 @@ class TestStockRightDismissalsAPI:
             data={
                 'stock_right_security_id': 'wrong-security-id',
                 'datetime': datetime.datetime(2023, 10, 10, 12, 0, 0),
-                'used_volume': 1000,
+                'dismissed_volume': 1000,
                 'receivable_amount_per_share': 3000,
             },
         )

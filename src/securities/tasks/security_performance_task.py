@@ -4,6 +4,7 @@ from operator import attrgetter
 from django.conf import settings
 
 from core.celery_config import app
+from securities.visitors import SecurityPerformanceActionVisitor
 
 
 @app.task(
@@ -44,25 +45,17 @@ def update_security_performance_task(portfolio_id, security_id, aggregation_id):
         chain(buy_queryset, sale_queryset, capital_raise_queryset),
         key=attrgetter('datetime'),
     )
+    security_performance_visitor = SecurityPerformanceActionVisitor()
 
+    update_performance_based_on_actions(actions, security_performance_visitor)
     security_performance, _ = SecurityPerformance.objects.update_or_create(
         security_aggregation_id=aggregation_id,
         defaults={
-            'cost': 0,
-            'sold_volume': 0,
-            'sold_value': 0,
+            'cost': security_performance_visitor.cost,
+            'sold_volume': security_performance_visitor.sold_volume,
+            'sold_value': security_performance_visitor.sold_value,
         },
     )
-
-    cost, sold_volume, sold_value = calculate_performance_attrs_from_actions(
-        actions, security_performance
-    )
-
-    security_performance.cost = cost
-    security_performance.sold_volume = sold_volume
-    security_performance.sold_value = sold_value
-
-    security_performance.save()
 
 
 def get_last_opened_position_on_security_datetime(portfolio_id, security_id):
@@ -88,14 +81,6 @@ def get_last_opened_position_on_security_datetime(portfolio_id, security_id):
     return last_buy_security_changes[0].datetime
 
 
-def calculate_performance_attrs_from_actions(actions, security_performance):
-    volume = 0
-    cost = 0
-    sold_volume = 0
-    sold_value = 0
+def update_performance_based_on_actions(actions, security_performance_visitor):
     for action in actions:
-        volume, cost, sold_volume, sold_value = security_performance.accept(
-            action, volume, cost, sold_volume, sold_value
-        )
-
-    return cost, sold_volume, sold_value
+        action.accept(security_performance_visitor)

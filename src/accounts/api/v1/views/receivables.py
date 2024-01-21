@@ -1,6 +1,7 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import ListAPIView
 
+from core.paginators import CarteraPageNumberPagination
 from receivables.api.v1.serializers import ReceivableSerializer
 from receivables.filters import ReceivablesFilter
 from receivables.models import Receivable
@@ -11,6 +12,7 @@ class PortfolioManagerReceivablesListAPIView(ListAPIView):
     queryset = Receivable.objects.all()
     filter_backends = [DjangoFilterBackend]
     filterset_class = ReceivablesFilter
+    pagination_class = CarteraPageNumberPagination
 
     def get_queryset(self):
         return Receivable.objects.filter(

@@ -3,13 +3,27 @@ import datetime
 import pytest
 from model_bakery import baker
 
+from actions.dps.models import DPS
 from receivables.models import Receivable, ReceivableTypeChoice
 
 
 @pytest.fixture
-def receivable(single_portfolio, dummy_action, determined_security):
+def dummy_dps_action(single_portfolio, determined_security):
+    dps = DPS.objects.create(
+        portfolio=single_portfolio,
+        security=determined_security,
+        share_count=100,
+        dividend_per_share=100,
+        datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
+    )
+    Receivable.objects.all().delete()
+    return dps
+
+
+@pytest.fixture
+def receivable(single_portfolio, dummy_dps_action, determined_security):
     return Receivable.objects.create(
-        causal_action=dummy_action,
+        causal_action=dummy_dps_action,
         portfolio=single_portfolio,
         security=determined_security,
         amount=10000,
@@ -20,10 +34,10 @@ def receivable(single_portfolio, dummy_action, determined_security):
 
 
 @pytest.fixture
-def receivables(single_portfolio, dummy_action, determined_security):
+def receivables(single_portfolio, dummy_dps_action, determined_security):
     return baker.make(
         Receivable,
-        causal_action=dummy_action,
+        causal_action=dummy_dps_action,
         portfolio=single_portfolio,
         security=determined_security,
         amount=10000,

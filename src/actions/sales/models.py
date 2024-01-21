@@ -33,10 +33,3 @@ class Sale(BaseAction):
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.SALE
-
-    def visit_security_performance(
-        self, security_performance, volume, cost, sold_volume, sold_value
-    ):
-        return security_performance.calculate_change_by_sale(
-            self, volume, cost, sold_volume, sold_value
-        )
