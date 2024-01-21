@@ -1,8 +1,11 @@
 import uuid
 
+from django.apps import apps as django_apps
 from django.db import models, transaction
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
+
+from core.utils.string_utils import camel_case_to_snake_case
 
 
 class ActionTypeChoice(models.TextChoices):
@@ -20,14 +23,23 @@ class ActionTypeChoice(models.TextChoices):
     STOCK_RIGHT_DISMISSAL = 'stock_right_dismissal', _('Stock Right Dismissal')
 
 
-class BaseSecurityPerformanceVisitor:
-    def visit_security_performance(
-        self, security_performance, volume, cost, sold_volume, sold_value
-    ):
-        raise NotImplementedError
+ACTION_SUBCLASS_MAP = {
+    ActionTypeChoice.DEPOSIT: 'deposits.Deposit',
+    ActionTypeChoice.WITHDRAWAL: 'Withdrawals.Withdrawal',
+    ActionTypeChoice.BUY: 'buys.Buy',
+    ActionTypeChoice.SALE: 'sales.Sale',
+    ActionTypeChoice.CAPITAL_RAISE: 'capital_raise.CapitalRaise',
+    ActionTypeChoice.PORTFOLIO_MANAGER_COMMISSION: 'portfolio_manager_commissions.PortfolioManagerCommission',
+    ActionTypeChoice.FINANCIAL_COST: 'financial_costs.FinancialCost',
+    ActionTypeChoice.DPS: 'dps.DPS',
+    ActionTypeChoice.CHECKOUT_AND_DEPOSIT: 'checkouts.CheckoutAndDeposit',
+    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL: 'checkouts.CheckoutAndWithdrawal',
+    ActionTypeChoice.STOCK_RIGHT_USAGE: 'stock_right_usages.StockRightUsage',
+    ActionTypeChoice.STOCK_RIGHT_DISMISSAL: 'stock_right_dismissals.StockRightDismissal',
+}
 
 
-class BaseAction(BaseSecurityPerformanceVisitor, TimeStampedModel):
+class BaseAction(TimeStampedModel):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
     action_type = models.CharField(
         max_length=30,
@@ -62,3 +74,25 @@ class BaseAction(BaseSecurityPerformanceVisitor, TimeStampedModel):
 
     def _set_type(self):
         raise NotImplementedError
+
+    def accept(self, obj):
+        action_subclass_instance = self._get_subclass_instance()
+        method_name = self._get_visitor_method_name()
+        try:
+            method = getattr(obj, method_name)
+        except AttributeError:
+            raise Exception(f'{obj} must implement {method_name}')
+
+        return method(action_subclass_instance)
+
+    def _get_subclass_instance(self):
+        SubclassModel = django_apps.get_model(ACTION_SUBCLASS_MAP[self.action_type])
+        return SubclassModel.objects.get(uuid=self.uuid)
+
+    def _get_visitor_method_name(self):
+        subclass_module = ACTION_SUBCLASS_MAP[self.action_type]
+        subclass_name = subclass_module.split('.')[-1]
+        snake_case_name = (
+            camel_case_to_snake_case(subclass_name) if subclass_name != 'DPS' else 'dps'
+        )
+        return f'visit_{snake_case_name}'

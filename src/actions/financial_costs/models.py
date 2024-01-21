@@ -18,8 +18,3 @@ class FinancialCost(BaseAction):
             datetime=self.datetime,
             portfolio=self.portfolio,
         )
-
-    def visit_security_performance(
-        self, security_performance, volume, cost, sold_volume, sold_value
-    ):
-        return volume, cost, sold_volume, sold_value

@@ -46,10 +46,5 @@ class StockRightUsage(BaseAction):
     def _set_type(self):
         self.action_type = ActionTypeChoice.STOCK_RIGHT_USAGE
 
-    def visit_security_performance(
-        self, security_performance, volume, cost, sold_volume, sold_value
-    ):
-        return volume, cost, sold_volume, sold_value
-
     def _get_balance_change_amount(self):
         return self.used_volume * Security.SECURITY_NOMINAL_PRICE * -1

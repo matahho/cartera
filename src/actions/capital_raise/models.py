@@ -82,13 +82,6 @@ class CapitalRaise(BaseAction):
             / self.market_cap_before_raise
         )
 
-    def visit_security_performance(
-        self, security_performance, volume, cost, sold_volume, sold_value
-    ):
-        return security_performance.calculate_change_by_capital_raise(
-            self, volume, cost, sold_volume, sold_value
-        )
-
     class Meta:
         constraints = (
             models.CheckConstraint(

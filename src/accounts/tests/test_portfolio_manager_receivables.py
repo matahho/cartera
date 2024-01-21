@@ -7,12 +7,12 @@ from receivables.models import Receivable, ReceivableTypeChoice
 
 
 @pytest.fixture
-def portfolio_manager_receivables(portfolios, determined_security, dummy_action):
+def portfolio_manager_receivables(portfolios, determined_security, dummy_dps_action):
     receivables = []
     for i in range(10):
         receivables.append(
             Receivable.objects.create(
-                causal_action=dummy_action,
+                causal_action=dummy_dps_action,
                 portfolio=portfolios[i // 5],
                 security=determined_security,
                 amount=10000,
@@ -40,10 +40,10 @@ class TestPortfolioMangerReceivableAPI:
             reverse(self.receivables_list_url_name)
         )
         response_json = response.json()
-        for item in response_json:
+        for item in response_json['results']:
             item.pop('id')
         snapshot.assert_match(response_json)
-        assert len(response.json()) == 20
+        assert len(response.json()['results']) == 20
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithSomeCheckedOutReceivablesExists_receivablesListAPICalled_correctResponseReturned(
@@ -60,10 +60,10 @@ class TestPortfolioMangerReceivableAPI:
             reverse(self.receivables_list_url_name)
         )
         response_json = response.json()
-        for item in response_json:
+        for item in response_json['results']:
             item.pop('id')
         snapshot.assert_match(response_json)
-        assert len(response.json()) == 10
+        assert len(response.json()['results']) == 10
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithReceivablesExists_receivablesListAPICalledWithNotCheckedOutFilter_okResponseReturned(
@@ -87,9 +87,9 @@ class TestPortfolioMangerReceivableAPI:
         )
         response = api_client_with_auth_header.get(url)
         response_json = response.json()
-        for item in response_json:
+        for item in response_json['results']:
             item.pop('id')
-        assert len(response.json()) == 2
+        assert len(response.json()['results']) == 2
         snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
@@ -114,9 +114,9 @@ class TestPortfolioMangerReceivableAPI:
         )
         response = api_client_with_auth_header.get(url)
         response_json = response.json()
-        for item in response_json:
+        for item in response_json['results']:
             item.pop('id')
-        assert len(response.json()) == 18
+        assert len(response.json()['results']) == 18
         snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
@@ -126,7 +126,7 @@ class TestPortfolioMangerReceivableAPI:
         single_portfolio,
         receivables,
         api_client_with_auth_header,
-        dummy_action,
+        dummy_dps_action,
         determined_security,
         portfolio_manager_receivables,
     ):
@@ -135,7 +135,7 @@ class TestPortfolioMangerReceivableAPI:
             datetime=target_time,
             portfolio=single_portfolio,
             amount=100,
-            causal_action=dummy_action,
+            causal_action=dummy_dps_action,
             security=determined_security,
         )
         url = (
@@ -146,7 +146,7 @@ class TestPortfolioMangerReceivableAPI:
         )
         response = api_client_with_auth_header.get(url)
         response_json = response.json()
-        for item in response_json:
+        for item in response_json['results']:
             item.pop('id')
-        assert len(response.json()) == 1
+        assert len(response.json()['results']) == 1
         snapshot.assert_match(response_json)

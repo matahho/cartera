@@ -5,6 +5,7 @@ from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdraw
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from receivables.api.exceptions import AlreadyCheckedOutError
 from receivables.models import Receivable
+from receivables.visitors import ReceivableActionVisitor
 from securities.api.v1.serializers import SecurityMinimalSerializer
 
 
@@ -13,6 +14,8 @@ class ReceivableSerializer(serializers.ModelSerializer):
     is_checked_out = serializers.SerializerMethodField()
     checkout_datetime = serializers.SerializerMethodField()
     portfolio = PortfolioMinimalSerializer(read_only=True, required=False)
+    amount_per_share = serializers.SerializerMethodField()
+    share_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Receivable
@@ -25,6 +28,8 @@ class ReceivableSerializer(serializers.ModelSerializer):
             'id',
             'checkout_datetime',
             'portfolio',
+            'amount_per_share',
+            'share_count',
         )
 
     def get_is_checked_out(self, obj) -> bool:
@@ -32,6 +37,20 @@ class ReceivableSerializer(serializers.ModelSerializer):
 
     def get_checkout_datetime(self, obj) -> str:
         return obj.checkout_action.datetime if obj.checkout_action is not None else None
+
+    def get_amount_per_share(self, receivable):
+        self._setup_visitor(receivable)
+        return self.visitor.amount_per_share
+
+    def get_share_count(self, receivable):
+        self._setup_visitor(receivable)
+        return self.visitor.share_count
+
+    def _setup_visitor(self, receivable):
+        if hasattr(self, 'visitor') and self.visitor is not None:
+            return
+        self.visitor = ReceivableActionVisitor()
+        receivable.causal_action.accept(self.visitor)
 
 
 class CheckoutReceivableAndDepositSerializer(serializers.ModelSerializer):

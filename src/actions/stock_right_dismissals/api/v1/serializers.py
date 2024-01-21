@@ -14,7 +14,7 @@ class StockRightDismissalCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = StockRightDismissal
         fields = (
-            'used_volume',
+            'dismissed_volume',
             'receivable_amount_per_share',
             'stock_right_security',
             'datetime',

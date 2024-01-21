@@ -92,6 +92,7 @@ REST_FRAMEWORK = {
         'accounts.permissions.HasCarteraAccess',
     ),
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'PAGE_SIZE': 20,
 }
 
 SIMPLE_JWT = {'USER_ID_FIELD': 'enigma_id'}
