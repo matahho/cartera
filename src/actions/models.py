@@ -25,7 +25,7 @@ class ActionTypeChoice(models.TextChoices):
 
 ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.DEPOSIT: 'deposits.Deposit',
-    ActionTypeChoice.WITHDRAWAL: 'Withdrawals.Withdrawal',
+    ActionTypeChoice.WITHDRAWAL: 'withdrawals.Withdrawal',
     ActionTypeChoice.BUY: 'buys.Buy',
     ActionTypeChoice.SALE: 'sales.Sale',
     ActionTypeChoice.CAPITAL_RAISE: 'capital_raise.CapitalRaise',
@@ -76,7 +76,7 @@ class BaseAction(TimeStampedModel):
         raise NotImplementedError
 
     def accept(self, obj):
-        action_subclass_instance = self._get_subclass_instance()
+        action_subclass_instance = self.get_subclass_instance()
         method_name = self._get_visitor_method_name()
         try:
             method = getattr(obj, method_name)
@@ -85,7 +85,7 @@ class BaseAction(TimeStampedModel):
 
         return method(action_subclass_instance)
 
-    def _get_subclass_instance(self):
+    def get_subclass_instance(self):
         SubclassModel = django_apps.get_model(ACTION_SUBCLASS_MAP[self.action_type])
         return SubclassModel.objects.get(uuid=self.uuid)
 

@@ -1,7 +1,7 @@
 from django.db import transaction
 from rest_framework import serializers
 
-from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdraw
+from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdrawal
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from receivables.api.exceptions import AlreadyCheckedOutError
 from receivables.models import Receivable
@@ -163,7 +163,7 @@ class CheckoutReceivableAndWithdrawSerializer(serializers.ModelSerializer):
 
     def _checkout_receivable(self, receivable):
         with transaction.atomic():
-            checkout = CheckoutAndWithdraw.objects.create(
+            checkout = CheckoutAndWithdrawal.objects.create(
                 amount=receivable.amount,
                 security=receivable.security,
                 redemption_nav_per_unit=self.validated_data['redemption_nav_per_unit'],

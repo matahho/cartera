@@ -135,7 +135,7 @@ class TestAllActions:
         self,
         single_portfolio,
         actions,
-        security_a,
+        industry_one_security,
         security_b,
         expected_nav,
     ):

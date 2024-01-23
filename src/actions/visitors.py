@@ -1,0 +1,118 @@
+from django.utils.translation import gettext_lazy as _
+
+from actions.buys.models import Buy
+from actions.capital_raise.models import CapitalRaise
+from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
+from actions.deposits.models import Deposit
+from actions.dps.models import DPS
+from actions.financial_costs.models import FinancialCost
+from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
+from actions.sales.models import Sale
+from actions.stock_right_dismissals.models import StockRightDismissal
+from actions.stock_right_usages.models import StockRightUsage
+from actions.withdrawals.models import Withdrawal
+
+
+class DescriptionActionVisitor:
+    def visit_buy(self, buy: Buy):
+        return _(
+            'Buy {volume} number of {security_name} security for a price of {price} Rials per share.'
+        ).format(volume=buy.volume, security_name=buy.security.name, price=buy.price)
+
+    def visit_sale(self, sale: Sale):
+        return _(
+            'Sold {volume} number of {security_name} security for a price of {price} Rials per share.'
+        ).format(volume=sale.volume, security_name=sale.security.name, price=sale.price)
+
+    def visit_deposit(self, deposit: Deposit):
+        return _('Issued {units} units with price of {nav} Rials per unit.').format(
+            units=deposit.issued_units, nav=deposit.issuance_nav_per_unit
+        )
+
+    def visit_withdrawal(self, withdrawal: Withdrawal):
+        return _('Redeemed {units} units with value of {nav} Rials per unit.').format(
+            units=withdrawal.redeemed_units, nav=withdrawal.redemption_nav_per_unit
+        )
+
+    def visit_capital_raise(self, capital_raise: CapitalRaise):
+        stock_right_description = (
+            _('{volume} number of {name} as stock right security').format(
+                volume=capital_raise.get_issued_stocks_right_volume(),
+                name=capital_raise.stock_right_security.name,
+            )
+            if capital_raise.get_issued_stocks_right_volume() > 0
+            else ''
+        )
+        bonus_share_description = (
+            _('{volume} number of {name} as bonus shares').format(
+                volume=capital_raise.get_issued_bonus_share_volume(),
+                name=capital_raise.security.name,
+            )
+            if capital_raise.get_issued_bonus_share_volume() > 0
+            else ''
+        )
+
+        return _('Earned ') + _(' and ').join(
+            [stock_right_description, bonus_share_description]
+        )
+
+    def visit_portfolio_manager_commission(
+        self, pm_commission: PortfolioManagerCommission
+    ):
+        return _(
+            'Withdraw {amount} Rials from portfolio as portfolio manager commission.'
+        ).format(amount=pm_commission.amount)
+
+    def visit_financial_cost(self, f_cost: FinancialCost):
+        return _('Withdraw {amount} Rials from portfolio as financial cost.').format(
+            amount=f_cost.amount
+        )
+
+    def visit_dps(self, dps: DPS):
+        return _(
+            'Earned {total} Rials from dividend profit of {name} security for holding {share_count} of shares for a '
+            'profit of {dividend} Rials per share.'
+        ).format(
+            total=dps.dividend_per_share * dps.share_count,
+            name=dps.security.name,
+            share_count=dps.share_count,
+            dividend=dps.dividend_per_share,
+        )
+
+    def visit_checkout_and_withdrawal(self, c_and_withdraw: CheckoutAndWithdrawal):
+        return _(
+            'Redeemed {redeemed_units} units for withdrawal of receivables of {name} for a total value '
+            'of {amount} Rials'
+        ).format(
+            redeemed_units=c_and_withdraw.get_number_of_units_to_redeem(),
+            name=c_and_withdraw.security.name,
+            amount=c_and_withdraw.amount,
+        )
+
+    def visit_checkout_and_deposit(self, c_and_deposit: CheckoutAndDeposit):
+        return _(
+            'Add {amount} Rials to balance for receiving the receivable of {name} security'
+        ).format(amount=c_and_deposit.amount, name=c_and_deposit.security.name)
+
+    def visit_stock_right_usage(self, usage: StockRightUsage):
+        return _(
+            'Change {volume} number of {stock_right_name} to'
+            ' {original_name} for a total value of {amount} Rials'
+            ' by using the stock securities of security {original_name}'
+        ).format(
+            volume=usage.used_volume,
+            stock_right_name=usage.stock_right_security.name,
+            original_name=usage.original_security.name,
+            amount=usage.get_balance_change_amount(),
+        )
+
+    def visit_stock_right_dismissal(self, dismissal: StockRightDismissal):
+        return _(
+            'Earned {amount} Rials as receivables and '
+            'lost {volume} number of {name} for dismissal of'
+            ' stock right securities'
+        ).format(
+            amount=dismissal.dismissed_volume * dismissal.receivable_amount_per_share,
+            volume=dismissal.dismissed_volume,
+            name=dismissal.stock_right_security.name,
+        )

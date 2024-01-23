@@ -38,7 +38,7 @@ class CapitalRaise(BaseAction):
         self._issue_bonus_shares()
 
     def _issue_stock_rights(self):
-        issued_stock_right_count = self._get_issued_stocks_right_volume()
+        issued_stock_right_count = self.get_issued_stocks_right_volume()
         if issued_stock_right_count > 0:
             SecurityChange.objects.create(
                 security=self.stock_right_security,
@@ -63,7 +63,7 @@ class CapitalRaise(BaseAction):
     def _set_type(self):
         self.action_type = ActionTypeChoice.CAPITAL_RAISE
 
-    def _get_issued_stocks_right_volume(self):
+    def get_issued_stocks_right_volume(self):
         return (
             self.owned_share_count_before_raise
             * (self.outsiders_equity_amount)
