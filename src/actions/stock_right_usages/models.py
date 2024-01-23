@@ -37,7 +37,7 @@ class StockRightUsage(BaseAction):
             datetime=self.datetime,
         )
         BalanceChange.objects.create(
-            change_amount=self._get_balance_change_amount(),
+            change_amount=self.get_balance_change_amount(),
             portfolio=self.portfolio,
             action=self,
             datetime=self.datetime,
@@ -46,5 +46,5 @@ class StockRightUsage(BaseAction):
     def _set_type(self):
         self.action_type = ActionTypeChoice.STOCK_RIGHT_USAGE
 
-    def _get_balance_change_amount(self):
+    def get_balance_change_amount(self):
         return self.used_volume * Security.SECURITY_NOMINAL_PRICE * -1

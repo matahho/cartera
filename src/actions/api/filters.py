@@ -1,0 +1,83 @@
+from django.db.models import Q
+from django_filters import rest_framework as filters
+
+from actions.buys.models import Buy
+from actions.capital_raise.models import CapitalRaise
+from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
+from actions.dps.models import DPS
+from actions.models import BaseAction
+from actions.sales.models import Sale
+from actions.stock_right_dismissals.models import StockRightDismissal
+from actions.stock_right_usages.models import StockRightUsage
+
+
+class AllActionsFilter(filters.FilterSet):
+    max_date = filters.DateFilter(field_name='datetime', lookup_expr='date__lte')
+    min_date = filters.DateFilter(field_name='datetime', lookup_expr='date__gte')
+    security_id = filters.CharFilter(method='filter_by_security')
+
+    class Meta:
+        model = BaseAction
+        fields = ('action_type', 'max_date', 'min_date')
+
+    def _get_default_filter(self):
+        return {'portfolio': self.request.portfolio}
+
+    def filter_by_security(self, qs, field_name, security_enigma_id):
+        default_filters = self._get_default_filter()
+        buy_ids = list(
+            Buy.objects.filter(
+                security__enigma_id=security_enigma_id, **default_filters
+            ).values_list('id', flat=True)
+        )
+        sale_ids = list(
+            Sale.objects.filter(
+                security__enigma_id=security_enigma_id, **default_filters
+            ).values_list('id', flat=True)
+        )
+        capital_raise_ids = list(
+            CapitalRaise.objects.filter(
+                Q(security__enigma_id=security_enigma_id)
+                | Q(stock_right_security__enigma_id=security_enigma_id),
+                **default_filters
+            ).values_list('id', flat=True)
+        )
+        dps_ids = list(
+            DPS.objects.filter(
+                security__enigma_id=security_enigma_id, **default_filters
+            ).values_list('id', flat=True)
+        )
+        checkout_and_withdrawals_ids = list(
+            CheckoutAndWithdrawal.objects.filter(
+                security__enigma_id=security_enigma_id, **default_filters
+            ).values_list('id', flat=True)
+        )
+        checkout_and_deposit_ids = list(
+            CheckoutAndDeposit.objects.filter(
+                security__enigma_id=security_enigma_id, **default_filters
+            ).values_list('id', flat=True)
+        )
+        stock_right_usages_ids = list(
+            StockRightUsage.objects.filter(
+                Q(original_security__enigma_id=security_enigma_id)
+                | Q(stock_right_security__enigma_id=security_enigma_id),
+                **default_filters
+            ).values_list('id', flat=True)
+        )
+        stock_right_dismissal_ids = list(
+            StockRightDismissal.objects.filter(
+                stock_right_security__enigma_id=security_enigma_id, **default_filters
+            ).values_list('id', flat=True)
+        )
+        action_ids = (
+            buy_ids
+            + sale_ids
+            + capital_raise_ids
+            + dps_ids
+            + checkout_and_deposit_ids
+            + checkout_and_withdrawals_ids
+            + stock_right_dismissal_ids
+            + stock_right_usages_ids
+        )
+
+        return qs.filter(id__in=action_ids)

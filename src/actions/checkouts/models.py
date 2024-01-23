@@ -31,7 +31,7 @@ class CheckoutAndDeposit(BaseAction):
         )
 
 
-class CheckoutAndWithdraw(BaseAction):
+class CheckoutAndWithdrawal(BaseAction):
     amount = models.FloatField(_('Amount'))
     security = models.ForeignKey(
         'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')

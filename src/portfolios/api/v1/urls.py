@@ -20,6 +20,10 @@ urlpatterns = [
         name='statistics',
     ),
     path(
+        '<uuid:portfolio_uuid>/actions/',
+        include('actions.api.v1.urls', namespace='actions'),
+    ),
+    path(
         '<uuid:portfolio_uuid>/deposits/',
         include('actions.deposits.api.v1.urls', namespace='deposit'),
     ),

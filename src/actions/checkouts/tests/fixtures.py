@@ -2,7 +2,7 @@ import datetime
 
 import pytest
 
-from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdraw
+from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 
 
@@ -32,7 +32,7 @@ def checkout_and_withdraw(single_portfolio, determined_security):
         issued_units=2,
         datetime=target_date - datetime.timedelta(days=1),
     )
-    return CheckoutAndWithdraw.objects.create(
+    return CheckoutAndWithdrawal.objects.create(
         portfolio=single_portfolio,
         amount=1000,
         redemption_nav_per_unit=1000,

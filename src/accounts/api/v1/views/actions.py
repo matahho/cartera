@@ -1,0 +1,19 @@
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.generics import ListAPIView
+
+from accounts.api.filters import PortfolioManagerAllActionsFilter
+from accounts.api.v1.serializers.actions import GeneralPortfolioManagerActionSerializer
+from actions.models import BaseAction
+from core.paginators import CarteraPageNumberPagination
+
+
+class AllPortfolioManagerActionsListAPIView(ListAPIView):
+    queryset = BaseAction.objects.all()
+    serializer_class = GeneralPortfolioManagerActionSerializer
+    pagination_class = CarteraPageNumberPagination
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = PortfolioManagerAllActionsFilter
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        return qs.filter(portfolio__portfolio_manager=self.request.user)
