@@ -18,6 +18,8 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
             'aum',
             'twrr',
             'mwrr',
+            'units',
+            'total_nav',
         )
 
     def get_market_index_return(self, obj):
