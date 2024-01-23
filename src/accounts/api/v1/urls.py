@@ -4,7 +4,10 @@ from accounts.api.v1.views.actions import AllPortfolioManagerActionsListAPIView
 from accounts.api.v1.views.check_auth import CheckAuth
 from accounts.api.v1.views.receivables import PortfolioManagerReceivablesListAPIView
 from accounts.api.v1.views.securities import PortfolioManagerSecurityAPIView
-from accounts.api.v1.views.statistics import PortfolioManagerStatisticsAPIView
+from accounts.api.v1.views.statistics import (
+    PortfolioManagerStatisticsAPIView,
+    PortfolioManagerPerformanceChartListAPIView,
+)
 
 app_name = 'v1.accounts'
 
@@ -29,5 +32,10 @@ urlpatterns = [
         'self/actions/',
         AllPortfolioManagerActionsListAPIView.as_view(),
         name='actions-list',
+    ),
+    path(
+        'self/performance-chart/',
+        PortfolioManagerPerformanceChartListAPIView.as_view(),
+        name='performance-chart',
     ),
 ]

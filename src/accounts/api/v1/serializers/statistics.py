@@ -6,6 +6,7 @@ from rest_framework.fields import CurrentUserDefault
 from accounts.models import PortfolioManagerStatistics
 from portfolios.api.v1.serializers.mixins import IndustryDistributionMixin
 from securities.models import SecurityAggregation
+from xtra.market_data import get_market_index_return_for_a_day
 
 
 class SecurityDistribution(TypedDict):
@@ -75,3 +76,26 @@ class PortfolioManagerStatisticsSerializer(
                 security_distribution[security] = security_value
 
         return security_distribution
+
+
+class PortfolioManagerPerformanceSerializer(serializers.ModelSerializer):
+    market_index_return = serializers.SerializerMethodField()
+    twrr = serializers.DecimalField(max_digits=10, decimal_places=2)
+
+    class Meta:
+        model = PortfolioManagerStatistics
+        fields = ('date', 'market_index_return', 'aum', 'twrr', 'total_nav')
+
+    def get_market_index_return(self, obj):
+        portfolio_start_date = self._get_portfolio_investment_start_date(
+            obj.portfolio_manager
+        )
+        return round(
+            get_market_index_return_for_a_day(portfolio_start_date, obj.date), 2
+        )
+
+    def _get_portfolio_investment_start_date(self, portfolio_manager):
+        first_stat = PortfolioManagerStatistics.objects.filter(
+            portfolio_manager=portfolio_manager
+        ).first()
+        return first_stat.date if first_stat else portfolio_manager.created

@@ -1,8 +1,11 @@
 from django.utils import timezone
-from rest_framework.generics import RetrieveAPIView
+from rest_framework.generics import RetrieveAPIView, ListAPIView
 
 from accounts.analyzer import PortfolioManagerPerformanceAnalyzer
-from accounts.api.v1.serializers.statistics import PortfolioManagerStatisticsSerializer
+from accounts.api.v1.serializers import (
+    PortfolioManagerStatisticsSerializer,
+    PortfolioManagerPerformanceSerializer,
+)
 from accounts.models import PortfolioManagerStatistics
 
 
@@ -30,3 +33,12 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
         )
 
         return obj
+
+
+class PortfolioManagerPerformanceChartListAPIView(ListAPIView):
+    queryset = PortfolioManagerStatistics.objects.all()
+    serializer_class = PortfolioManagerPerformanceSerializer
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        return qs.filter(portfolio_manager=self.request.user)
