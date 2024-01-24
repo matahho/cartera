@@ -31,3 +31,9 @@ class DPS(BaseAction):
             datetime=self.datetime,
             amount=self.get_total_amount(),
         )
+
+    class Meta:
+        verbose_name_plural = 'DPS'
+
+    def __str__(self):
+        return f'DPS of security {self.security} for portfolio {self.portfolio}'

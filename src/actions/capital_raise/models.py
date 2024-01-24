@@ -27,7 +27,7 @@ class CapitalRaise(BaseAction):
     stock_right_security = models.ForeignKey(
         to='securities.Security',
         on_delete=models.PROTECT,
-        verbose_name=_('Security'),
+        verbose_name=_('Stock Right Security'),
         related_name='+',
         null=True,
         blank=True,
@@ -105,4 +105,9 @@ class CapitalRaise(BaseAction):
                 ),
                 name='positive_capital_raise_constraint',
             ),
+        )
+
+    def __str__(self):
+        return (
+            f'Capital Raise of security {self.security} for portfolio {self.portfolio}'
         )
