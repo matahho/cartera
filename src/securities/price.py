@@ -9,12 +9,10 @@ def get_price_of_security_for_a_date(security_enigma_id, date):
 
 
 def fetch_security_price_from_core(security_enigma_id, date):
-    url = (
-        f'{settings.ENIGMA_CORE_BASE_URL}/api/v1/securities/{security_enigma_id}/price/'
-    )
+    url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/securities/{security_enigma_id}/price/'
     response = requests.get(
         url,
-        headers={'Authorization': f'Bearer {settings.ENIGMA_API_KEY}'},
+        headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'},
         params={'date': str(date)},
     )
     response.raise_for_status()

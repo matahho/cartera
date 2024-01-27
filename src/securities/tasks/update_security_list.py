@@ -61,9 +61,9 @@ def fetch_security_list_from_core():
     has_next_page = True
     all_securities = []
     while has_next_page:
-        url = f'{settings.ENIGMA_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_SECURITY_LIST_PATH}/?page={page}'
+        url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_SECURITY_LIST_PATH}/?page={page}'
         response = requests.get(
-            url, headers={'Authorization': f'Bearer {settings.ENIGMA_API_KEY}'}
+            url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}
         )
         response.raise_for_status()
         response_data = response.json().get('data')
