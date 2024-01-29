@@ -27,6 +27,9 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
     total_tradable_volume = serializers.SerializerMethodField()
     total_non_tradable_volume = serializers.SerializerMethodField()
     is_stock_right = serializers.SerializerMethodField()
+    name = serializers.CharField(source='security.name')
+    symbol = serializers.CharField(source='security.symbol')
+    industry_code = serializers.CharField(source='security.industry_code')
 
     class Meta:
         fields = (

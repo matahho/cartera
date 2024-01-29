@@ -20,7 +20,9 @@ class PortfolioManagerPerformanceAnalyzer:
         self.daily_twrr = None
         self.monthly_twrr = None
         self.annual_twrr = None
-        self.nav_calculator = None
+        self.nav_calculator = NAVCalculator(
+            {'portfolio__portfolio_manager': self.portfolio_manager}, self.target_date
+        )
         self.gain = None
         self.daily_gain = None
         self.monthly_gain = None
@@ -38,9 +40,6 @@ class PortfolioManagerPerformanceAnalyzer:
         self.daily_twrr = self._calculate_daily_twrr()
         self.monthly_twrr = self._calculate_monthly_twrr()
         self.annual_twrr = self._calculate_annual_twrr()
-        self.nav_calculator = NAVCalculator(
-            {'portfolio__portfolio_manager': self.portfolio_manager}, self.target_date
-        )
         self.nav_calculator.calculate_all()
         self.gain = self._calculate_gain()
         self.daily_gain = self._calculate_daily_gain()
