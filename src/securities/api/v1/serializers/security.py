@@ -30,11 +30,13 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
     name = serializers.CharField(source='security.name')
     symbol = serializers.CharField(source='security.symbol')
     industry_code = serializers.CharField(source='security.industry_code')
+    industry_name = serializers.SerializerMethodField()
 
     class Meta:
         fields = (
             'name',
             'symbol',
+            'industry_name',
             'industry_code',
             'id',
             'last_price',
@@ -77,6 +79,9 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
 
     def get_is_stock_right(self, obj) -> bool:
         return is_stock_right_security(obj.security)
+
+    def get_industry_name(self, obj) -> str:
+        return get_industry_name(obj.security.industry_code)
 
 
 class SecurityMinimalSerializer(serializers.ModelSerializer):
