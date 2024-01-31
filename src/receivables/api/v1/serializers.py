@@ -9,13 +9,32 @@ from receivables.visitors import ReceivableActionVisitor
 from securities.api.v1.serializers import SecurityMinimalSerializer
 
 
-class ReceivableSerializer(serializers.ModelSerializer):
+class RecivableShareCountAndAmountPerShareMixin(serializers.Serializer):
+    amount_per_share = serializers.SerializerMethodField()
+    share_count = serializers.SerializerMethodField()
+
+    def get_amount_per_share(self, receivable):
+        self._setup_visitor(receivable)
+        return receivable.visitor.amount_per_share
+
+    def get_share_count(self, receivable):
+        self._setup_visitor(receivable)
+        return receivable.visitor.share_count
+
+    def _setup_visitor(self, receivable):
+        if hasattr(receivable, 'visitor') and receivable.visitor is not None:
+            return
+        receivable.visitor = ReceivableActionVisitor()
+        receivable.causal_action.accept(receivable.visitor)
+
+
+class ReceivableSerializer(
+    serializers.ModelSerializer, RecivableShareCountAndAmountPerShareMixin
+):
     security = SecurityMinimalSerializer()
     is_checked_out = serializers.SerializerMethodField()
     checkout_datetime = serializers.SerializerMethodField()
     portfolio = PortfolioMinimalSerializer(read_only=True, required=False)
-    amount_per_share = serializers.SerializerMethodField()
-    share_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Receivable
@@ -40,20 +59,22 @@ class ReceivableSerializer(serializers.ModelSerializer):
 
     def get_amount_per_share(self, receivable):
         self._setup_visitor(receivable)
-        return self.visitor.amount_per_share
+        return receivable.visitor.amount_per_share
 
     def get_share_count(self, receivable):
         self._setup_visitor(receivable)
-        return self.visitor.share_count
+        return receivable.visitor.share_count
 
     def _setup_visitor(self, receivable):
-        if hasattr(self, 'visitor') and self.visitor is not None:
+        if hasattr(receivable, 'visitor') and receivable.visitor is not None:
             return
-        self.visitor = ReceivableActionVisitor()
-        receivable.causal_action.accept(self.visitor)
+        receivable.visitor = ReceivableActionVisitor()
+        receivable.causal_action.accept(receivable.visitor)
 
 
-class CheckoutReceivableAndDepositSerializer(serializers.ModelSerializer):
+class CheckoutReceivableAndDepositSerializer(
+    serializers.ModelSerializer, RecivableShareCountAndAmountPerShareMixin
+):
     is_checked_out = serializers.SerializerMethodField()
     security = SecurityMinimalSerializer(read_only=True)
     checkout_datetime = serializers.SerializerMethodField()
@@ -70,6 +91,8 @@ class CheckoutReceivableAndDepositSerializer(serializers.ModelSerializer):
             'id',
             'checkout_datetime',
             'portfolio',
+            'amount_per_share',
+            'share_count',
         )
         read_only_fields = [
             'type',
@@ -112,7 +135,9 @@ class CheckoutReceivableAndDepositSerializer(serializers.ModelSerializer):
             receivable.save(update_fields=['checkout_action'])
 
 
-class CheckoutReceivableAndWithdrawSerializer(serializers.ModelSerializer):
+class CheckoutReceivableAndWithdrawSerializer(
+    serializers.ModelSerializer, RecivableShareCountAndAmountPerShareMixin
+):
     is_checked_out = serializers.SerializerMethodField()
     security = SecurityMinimalSerializer(read_only=True)
     redemption_nav_per_unit = serializers.FloatField(write_only=True)
@@ -131,6 +156,8 @@ class CheckoutReceivableAndWithdrawSerializer(serializers.ModelSerializer):
             'id',
             'checkout_datetime',
             'portfolio',
+            'amount_per_share',
+            'share_count',
         )
         read_only_fields = [
             'type',

@@ -3,24 +3,22 @@ import datetime
 import pytest
 from rest_framework.reverse import reverse
 
-from receivables.models import Receivable, ReceivableTypeChoice
+from actions.dps.models import DPS
+from receivables.models import Receivable
 
 
 @pytest.fixture
-def portfolio_manager_receivables(portfolios, determined_security, dummy_dps_action):
+def portfolio_manager_receivables(portfolios, determined_security):
     receivables = []
     for i in range(10):
-        receivables.append(
-            Receivable.objects.create(
-                causal_action=dummy_dps_action,
-                portfolio=portfolios[i // 5],
-                security=determined_security,
-                amount=10000,
-                datetime=datetime.datetime(2023, 10, 10, 12, 0, 0)
-                + datetime.timedelta(hours=i),
-                type=ReceivableTypeChoice.dps,
-            )
+        dps = DPS.objects.create(
+            portfolio=portfolios[i // 5],
+            security=determined_security,
+            share_count=100 + i,
+            dividend_per_share=100 + i,
+            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
         )
+        receivables.append(Receivable.objects.get(causal_action=dps))
     return receivables
 
 
