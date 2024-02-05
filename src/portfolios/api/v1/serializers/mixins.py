@@ -12,8 +12,16 @@ class IndustryDistribution(TypedDict):
     value: float
 
 
-class IndustryDistributionMixin(metaclass=SerializerMetaclass):
-    industry_distribution = serializers.SerializerMethodField(read_only=True)
+class SecurityDistribution(TypedDict):
+    total_value: float
+    name: str
+    id: str
+    symbol: str
+
+
+class DistributionMixin(metaclass=SerializerMetaclass):
+    industry_distribution = serializers.SerializerMethodField()
+    security_distribution = serializers.SerializerMethodField()
 
     def _get_aggregation_queryset(self):
         raise NotImplementedError
@@ -45,3 +53,32 @@ class IndustryDistributionMixin(metaclass=SerializerMetaclass):
                 industry_distribution[industry_code] = security_value
 
         return industry_distribution
+
+    def _get_security_distibution_of_portfolio_manager(self, aggregations):
+        security_distribution = {}
+        for item in aggregations:
+            security = item.security
+            security_value = security.get_live_price() * item.total_volume
+            if security in security_distribution:
+                security_distribution[security] += security_value
+            else:
+                security_distribution[security] = security_value
+
+        return security_distribution
+
+    def get_security_distribution(self, obj) -> List[SecurityDistribution]:
+        aggregations = self._get_aggregation_queryset()
+        security_distribution = self._get_security_distibution_of_portfolio_manager(
+            aggregations
+        )
+        industry_distribution_repr = []
+        for security, total_value in security_distribution.items():
+            industry_distribution_repr.append(
+                SecurityDistribution(
+                    total_value=total_value,
+                    name=security.name,
+                    symbol=security.symbol,
+                    id=security.enigma_id,
+                )
+            )
+        return industry_distribution_repr

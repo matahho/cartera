@@ -40,6 +40,18 @@ urlpatterns = [
         include('actions.sales.api.v1.urls', namespace='sale'),
     ),
     path(
+        '<uuid:portfolio_uuid>/capital-raises/',
+        include('actions.capital_raise.api.v1.urls', namespace='capital-raises'),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/checkouts/',
+        include(('actions.checkouts.api.v1.urls', 'checkouts'), namespace='checkouts'),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/dps/',
+        include('actions.dps.api.v1.urls', namespace='dps'),
+    ),
+    path(
         '<uuid:portfolio_uuid>/portfolio-manager-commissions/',
         include(
             'actions.portfolio_manager_commissions.api.v1.urls',

@@ -161,3 +161,4 @@ dmypy.json
 
 */staticfiles/*
 staticfiles/
+*.local.*

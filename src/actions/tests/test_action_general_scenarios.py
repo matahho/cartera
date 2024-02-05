@@ -2,8 +2,13 @@ import uuid
 from datetime import datetime
 
 import pytest
+from django.core.exceptions import ValidationError
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.reverse import reverse
+
+from actions.dps.models import DPS
+from actions.models import ActorChoice
 
 
 class TestActionGeneralScenarios:
@@ -24,3 +29,17 @@ class TestActionGeneralScenarios:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    @pytest.mark.django_db()
+    def test_createNonManualAction_tracingNumberNotProvided_errorRaised(
+        self, single_portfolio, determined_security
+    ):
+        with pytest.raises(ValidationError):
+            DPS.objects.create(
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+                datetime=timezone.now(),
+                portfolio=single_portfolio,
+                dividend_per_share=100,
+                share_count=100,
+                security=determined_security,
+            )

@@ -5,4 +5,5 @@ pytest_plugins = [
     'securities.tests.fixtures.security_fixtures',
     'actions.buys.tests.fixtures.buy',
     'actions.tests.fixtures.action_fixtures',
+    'actions.capital_raise.tests.fixtures',
 ]

@@ -18,4 +18,6 @@ class CapitalRaiseSerializer(serializers.ModelSerializer):
             'stock_right_security',
             'portfolio',
             'id',
+            'tracing_number',
+            'actor',
         )

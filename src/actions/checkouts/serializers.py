@@ -8,7 +8,15 @@ class CheckoutAndDepositSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CheckoutAndDeposit
-        exclude = ('created', 'modified', 'security', 'portfolio', 'id')
+        exclude = (
+            'created',
+            'modified',
+            'security',
+            'portfolio',
+            'id',
+            'tracing_number',
+            'actor',
+        )
 
 
 class CheckoutAndWithdrawalSerializer(serializers.ModelSerializer):
@@ -16,4 +24,12 @@ class CheckoutAndWithdrawalSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CheckoutAndWithdrawal
-        exclude = ('created', 'modified', 'security', 'portfolio', 'id')
+        exclude = (
+            'created',
+            'modified',
+            'security',
+            'portfolio',
+            'id',
+            'tracing_number',
+            'actor',
+        )

@@ -1,0 +1,73 @@
+import json
+import logging
+from django.db import transaction
+from django.db.models import Q
+
+from actions.capital_raise.models import CapitalRaise
+from actions.models import ActorChoice
+from core.consumer import CarteraKafkaConsumer
+from securities.models import SecurityAggregation, Security
+
+logger = logging.getLogger('django')
+
+
+def consume_capital_raises():
+    consumer = CarteraKafkaConsumer()
+    consumer.subscribe([CarteraKafkaConsumer.CAPITAL_RAISES_TOPIC])
+
+    while True:
+        msg = consumer.poll(1.0)
+        if msg is None:
+            continue
+        if msg.error():
+            logger.error('Consumer error: {}'.format(msg.error()))
+            continue
+
+        try:
+            capital_raise_data = json.loads(msg.value().decode('utf-8'))
+            create_capital_raise_for_respective_portfolios(capital_raise_data)
+        except Exception as e:
+            logger.error(e)
+
+    consumer.close()
+
+
+def create_capital_raise_for_respective_portfolios(capital_raise_data):
+    security = Security.objects.get(enigma_id=capital_raise_data['security_id'])
+    stock_right_security = None
+    security_aggregations = SecurityAggregation.objects.filter(
+        Q(total_tradable_volume__gt=0) | Q(total_non_tradable_volume__gt=0),
+        security=security,
+    )
+    outsider_amount = float(
+        capital_raise_data['outsiders_equity_amount']
+        + capital_raise_data['outsiders_equity_with_stock_right_denial_amount']
+    )
+    if outsider_amount > 0:
+        stock_right_security = Security.objects.filter(
+            symbol=security.symbol + 'ح'
+        ).first()
+    with transaction.atomic():
+        for sec_aggregation in security_aggregations:
+            CapitalRaise.objects.create(
+                capital_before_raise=capital_raise_data['capital_before_raise'],
+                portfolio=sec_aggregation.portfolio,
+                security=sec_aggregation.security,
+                owned_share_count_before_raise=sec_aggregation.total_volume,
+                datetime=capital_raise_data['published_datetime'],
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+                tracing_number=capital_raise_data['tracing_number'],
+                outsiders_equity_amount=outsider_amount,
+                accumulated_profit_amount=capital_raise_data[
+                    'accumulated_profit_amount'
+                ],
+                retained_earnings_amount=capital_raise_data['retained_earnings_amount'],
+                revaluation_amount=capital_raise_data['revaluation_amount'],
+                share_premium_amount=capital_raise_data['share_premium_amount'],
+                market_cap_before_raise=capital_raise_data['market_cap_before_raise'],
+                stock_right_security=stock_right_security,
+            )
+    logger.info(
+        f"Register capital raise with tracing number of {capital_raise_data['tracing_number']} to "
+        f'{len(security_aggregations)} portfolios'
+    )

@@ -14,4 +14,6 @@ class DPSSerializer(serializers.ModelSerializer):
             'security',
             'portfolio',
             'id',
+            'tracing_number',
+            'actor',
         )

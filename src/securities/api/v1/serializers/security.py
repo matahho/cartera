@@ -10,9 +10,35 @@ from securities.utils import is_stock_right_security
 
 class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
     portfolio = PortfolioMinimalSerializer(source='security_aggregation.portfolio')
+    last_price = serializers.IntegerField(
+        source='security_aggregation.security.live_last_price'
+    )
+    close_price = serializers.IntegerField(
+        source='security_aggregation.security.live_close_price'
+    )
+    total_volume = serializers.SerializerMethodField()
+    total_tradable_volume = serializers.FloatField(
+        read_only=True, source='security_aggregation.total_tradable_volume'
+    )
+    total_non_tradable_volume = serializers.FloatField(
+        read_only=True, source='security_aggregation.total_non_tradable_volume'
+    )
 
     class Meta(SecurityPerformanceSerializer.Meta):
-        fields = SecurityPerformanceSerializer.Meta.fields + ['portfolio']
+        fields = SecurityPerformanceSerializer.Meta.fields + [
+            'portfolio',
+            'last_price',
+            'close_price',
+            'total_volume',
+            'total_tradable_volume',
+            'total_non_tradable_volume',
+        ]
+
+    def get_total_volume(self, obj) -> float:
+        return (
+            obj.security_aggregation.total_tradable_volume
+            + obj.security_aggregation.total_non_tradable_volume
+        )
 
 
 class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):

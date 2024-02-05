@@ -13,7 +13,15 @@ class StockRightDismissalSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StockRightDismissal
-        exclude = ('created', 'modified', 'stock_right_security', 'portfolio', 'id')
+        exclude = (
+            'created',
+            'modified',
+            'stock_right_security',
+            'portfolio',
+            'id',
+            'tracing_number',
+            'actor',
+        )
 
 
 class StockRightDismissalCreateSerializer(serializers.ModelSerializer):

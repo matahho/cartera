@@ -13,4 +13,5 @@ def dps(single_portfolio, determined_security):
         dividend_per_share=2000,
         share_count=100,
         security=determined_security,
+        uuid='ef93070f-b1dc-4f57-9671-e415d7b1c9e2',
     )

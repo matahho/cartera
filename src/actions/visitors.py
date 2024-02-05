@@ -51,10 +51,12 @@ class DescriptionActionVisitor:
             if capital_raise.get_issued_bonus_share_volume() > 0
             else ''
         )
-
-        return _('Earned ') + _(' and ').join(
-            [stock_right_description, bonus_share_description]
-        )
+        description = []
+        if stock_right_description:
+            description.append(stock_right_description)
+        if bonus_share_description:
+            description.append(bonus_share_description)
+        return _('Earned ') + _(' and ').join(description)
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission

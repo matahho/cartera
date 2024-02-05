@@ -55,6 +55,7 @@ def all_portfolio_manager_actions(
             security=determined_security,
             datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
             owned_share_count_before_raise=10,
+            capital_before_raise=100_000,
             market_cap_before_raise=100_000,
             outsiders_equity_amount=50_000,
             share_premium_amount=50_000,

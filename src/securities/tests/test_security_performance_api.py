@@ -24,6 +24,7 @@ def actions_for_performance(securities, single_portfolio):
         security=securities[0],
         portfolio=single_portfolio,
         owned_share_count_before_raise=2000,
+        capital_before_raise=10_000_000_000,
         market_cap_before_raise=10_000_000_000,
         accumulated_profit_amount=10_000_000_000,
         datetime=timezone.now() - timezone.timedelta(days=2),
@@ -53,6 +54,7 @@ def actions_for_performance(securities, single_portfolio):
         security=securities[1],
         portfolio=single_portfolio,
         owned_share_count_before_raise=2000,
+        capital_before_raise=10_000_000_000,
         market_cap_before_raise=10_000_000_000,
         accumulated_profit_amount=10_000_000_000,
         datetime=timezone.now() - timezone.timedelta(days=2),
@@ -107,7 +109,7 @@ class TestSecurityPerformanceAPI:
                 },
             )
         )
-        snapshot.assert_match(response.content)
+        snapshot.assert_match(response.json())
         assert response.status_code == status.HTTP_200_OK
 
     @mock.patch(
