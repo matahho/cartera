@@ -8,7 +8,6 @@ from actions.checkouts.serializers import (
 )
 from actions.deposits.api.v1.serializers import DepositSerializer
 from actions.dps.api.v1.serializers import DPSSerializer
-
 from actions.financial_costs.api.v1.serializers import FinancialCostSerializer
 from actions.models import BaseAction, ActionTypeChoice
 from actions.portfolio_manager_commissions.api.v1.serializers import (
@@ -45,12 +44,15 @@ class GeneralPortfolioActionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = BaseAction
-        fields = ('action_type', 'datetime', 'id', 'details', 'description')
+        fields = ['action_type', 'datetime', 'id', 'details', 'description']
 
     def get_details(self, obj: BaseAction) -> dict:
         ActionSerializer = ACTION_SERIALIZER_MAP[obj.action_type]
         subclass_instance = obj.get_subclass_instance()
-        return ActionSerializer(subclass_instance).data
+        data = ActionSerializer(subclass_instance).data
+        data.pop('datetime', None)
+        data.pop('uuid', None)
+        return data
 
     def get_description(self, obj) -> str:
         visitor = DescriptionActionVisitor()
