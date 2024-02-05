@@ -57,20 +57,6 @@ class ReceivableSerializer(
     def get_checkout_datetime(self, obj) -> str:
         return obj.checkout_action.datetime if obj.checkout_action is not None else None
 
-    def get_amount_per_share(self, receivable):
-        self._setup_visitor(receivable)
-        return receivable.visitor.amount_per_share
-
-    def get_share_count(self, receivable):
-        self._setup_visitor(receivable)
-        return receivable.visitor.share_count
-
-    def _setup_visitor(self, receivable):
-        if hasattr(receivable, 'visitor') and receivable.visitor is not None:
-            return
-        receivable.visitor = ReceivableActionVisitor()
-        receivable.causal_action.accept(receivable.visitor)
-
 
 class CheckoutReceivableAndDepositSerializer(
     serializers.ModelSerializer, RecivableShareCountAndAmountPerShareMixin
