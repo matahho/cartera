@@ -37,6 +37,7 @@ class TestCapitalRaiseModel:
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
             owned_share_count_before_raise=500,
+            capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             share_premium_amount=5_000_000_000,
         )
@@ -57,6 +58,7 @@ class TestCapitalRaiseModel:
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
             owned_share_count_before_raise=500,
+            capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=5_000_000_000,
         )
@@ -77,6 +79,7 @@ class TestCapitalRaiseModel:
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
             owned_share_count_before_raise=500,
+            capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             retained_earnings_amount=5_000_000_000,
         )
@@ -97,6 +100,7 @@ class TestCapitalRaiseModel:
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
             owned_share_count_before_raise=500,
+            capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             revaluation_amount=5_000_000_000,
         )
@@ -115,6 +119,7 @@ class TestCapitalRaiseModel:
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
             owned_share_count_before_raise=500,
+            capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             outsiders_equity_amount=5_000_000_000,
             stock_right_security=stock_right_security,
@@ -142,6 +147,7 @@ class TestCapitalRaiseModel:
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
             owned_share_count_before_raise=500,
+            capital_before_raise=8_000_000_000,
             market_cap_before_raise=8_000_000_000,
             outsiders_equity_amount=4_000_000_000,
             revaluation_amount=1_000_000_000,
@@ -171,6 +177,7 @@ class TestCapitalRaiseModel:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
             owned_share_count_before_raise=500,
+            capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             share_premium_amount=5_000_000_000,
         )
@@ -180,7 +187,7 @@ class TestCapitalRaiseModel:
         assert security_aggregation.total_volume == 250
 
     @pytest.mark.django_db()
-    def test_userOwnASecurity_capitalRaiseWithInvalidMarketCapCreated_errorReturned(
+    def test_userOwnASecurity_capitalRaiseWithInvalidCapitalBeforeRaiseCreated_errorReturned(
         self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
@@ -189,6 +196,24 @@ class TestCapitalRaiseModel:
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
                 owned_share_count_before_raise=500,
+                capital_before_raise=0,
+                market_cap_before_raise=120,
+                share_premium_amount=5_000_000_000,
+            )
+        except ValidationError as e:
+            snapshot.assert_match(str(e))
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_capitalRaiseWithInvalidMarketCapBeforeRaiseCreated_errorReturned(
+        self, user, security, portfolio_with_security, securities, snapshot
+    ):
+        try:
+            CapitalRaise.objects.create(
+                security=security,
+                portfolio=portfolio_with_security,
+                datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+                owned_share_count_before_raise=500,
+                capital_before_raise=120,
                 market_cap_before_raise=0,
                 share_premium_amount=5_000_000_000,
             )
@@ -205,6 +230,7 @@ class TestCapitalRaiseModel:
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
                 owned_share_count_before_raise=500,
+                capital_before_raise=10_000_000_000,
                 market_cap_before_raise=10_000_000_000,
                 share_premium_amount=-10,
             )
@@ -221,6 +247,7 @@ class TestCapitalRaiseModel:
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
                 owned_share_count_before_raise=500,
+                capital_before_raise=10_000_000_000,
                 market_cap_before_raise=10_000_000_000,
                 retained_earnings_amount=-10,
             )
@@ -237,6 +264,7 @@ class TestCapitalRaiseModel:
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
                 owned_share_count_before_raise=500,
+                capital_before_raise=10_000_000_000,
                 market_cap_before_raise=10_000_000_000,
                 accumulated_profit_amount=-10,
             )
@@ -253,6 +281,7 @@ class TestCapitalRaiseModel:
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
                 owned_share_count_before_raise=500,
+                capital_before_raise=10_000_000_000,
                 market_cap_before_raise=10_000_000_000,
                 outsiders_equity_amount=-10,
                 stock_right_security=securities[1],
@@ -270,6 +299,7 @@ class TestCapitalRaiseModel:
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
                 owned_share_count_before_raise=500,
+                capital_before_raise=10_000_000_000,
                 market_cap_before_raise=10_000_000_000,
                 outsiders_equity_amount=100,
             )
@@ -286,6 +316,7 @@ class TestCapitalRaiseModel:
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
             owned_share_count_before_raise=500,
+            capital_before_raise=8_000_000_000,
             market_cap_before_raise=8_000_000_000,
             outsiders_equity_amount=4_000_000_000,
             revaluation_amount=1_000_000_000,

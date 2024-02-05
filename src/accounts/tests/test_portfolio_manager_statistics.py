@@ -4,16 +4,19 @@ from unittest import mock
 import pytest
 from rest_framework.reverse import reverse
 
+from actions.buys.models import Buy
+from actions.sales.models import Sale
 from balance.models import BalanceChange
 from securities.models import SecurityChange
 
 
+@mock.patch(
+    'securities.price.fetch_security_price_from_core', lambda x, y: {'close_price': 100}
+)
 class TestPortfolioManagerStatisticsAPI:
-    @mock.patch('securities.price.fetch_security_price_from_core')
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultiplePortfolioExists_portfolioManagerStatisticsAPICalled_correctResponseReturned(
         self,
-        mocked_price_api,
         industry_one_security,
         industry_two_security,
         portfolios,
@@ -21,7 +24,6 @@ class TestPortfolioManagerStatisticsAPI:
         dummy_action,
         snapshot,
     ):
-        mocked_price_api.return_value = {'close_price': 100}
         SecurityChange.objects.create(
             security=industry_one_security,
             volume_change=1000,
@@ -81,4 +83,45 @@ class TestPortfolioManagerStatisticsAPI:
                 'accounts:investment-statistics',
             )
         )
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerWithZeroShareCountOfASecurityExists_statisticsAPICalled_listOfStatisticsReturned(
+        self, snapshot, portfolios, api_client_with_auth_header, determined_security
+    ):
+        Buy.objects.create(
+            portfolio=portfolios[0],
+            price=100,
+            volume=100,
+            security=determined_security,
+            datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
+        )
+        Sale.objects.create(
+            portfolio=portfolios[0],
+            price=100,
+            volume=100,
+            security=determined_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+        Buy.objects.create(
+            portfolio=portfolios[1],
+            price=100,
+            volume=100,
+            security=determined_security,
+            datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
+        )
+        Sale.objects.create(
+            portfolio=portfolios[1],
+            price=100,
+            volume=100,
+            security=determined_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:investment-statistics',
+            )
+        )
+
         snapshot.assert_match(response.content)

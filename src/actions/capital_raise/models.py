@@ -7,6 +7,9 @@ from securities.models import SecurityChange
 
 
 class CapitalRaise(BaseAction):
+    capital_before_raise = models.FloatField(
+        _('Capital Before Raise'),
+    )
     market_cap_before_raise = models.FloatField(
         _('Market Cap Before Raise'),
     )
@@ -67,7 +70,7 @@ class CapitalRaise(BaseAction):
         return (
             self.owned_share_count_before_raise
             * (self.outsiders_equity_amount)
-            / self.market_cap_before_raise
+            / self.capital_before_raise
         )
 
     def get_issued_bonus_share_volume(self):
@@ -79,7 +82,7 @@ class CapitalRaise(BaseAction):
                 + self.revaluation_amount
                 + self.share_premium_amount
             )
-            / self.market_cap_before_raise
+            / self.capital_before_raise
         )
 
     class Meta:
@@ -92,8 +95,12 @@ class CapitalRaise(BaseAction):
                 name='stock_right_not_none_constraint',
             ),
             models.CheckConstraint(
+                check=Q(capital_before_raise__gt=0),
+                name='capital_before_raise_not_zero_constraint',
+            ),
+            models.CheckConstraint(
                 check=Q(market_cap_before_raise__gt=0),
-                name='market_cap_not_zero_constraint',
+                name='market_cap_before_raise_not_zero_constraint',
             ),
             models.CheckConstraint(
                 check=~(

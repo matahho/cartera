@@ -1,6 +1,7 @@
+from django.db.models import Q
 from rest_framework import serializers
 
-from portfolios.api.v1.serializers.mixins import IndustryDistributionMixin
+from portfolios.api.v1.serializers.mixins import DistributionMixin
 from portfolios.models import PortfolioStatistics
 from securities.models import SecurityAggregation
 
@@ -19,14 +20,7 @@ class SecurityDistributionSerializer(serializers.ModelSerializer):
         return obj.total_volume * obj.security.get_live_price()
 
 
-class PortfolioStatisticsSerializer(
-    serializers.ModelSerializer, IndustryDistributionMixin
-):
-    industry_distribution = serializers.SerializerMethodField()
-    security_distribution = SecurityDistributionSerializer(
-        source='portfolio.security_aggregations', many=True
-    )
-
+class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMixin):
     class Meta:
         fields = (
             'units',
@@ -53,7 +47,8 @@ class PortfolioStatisticsSerializer(
 
     def _get_aggregation_queryset(self):
         return SecurityAggregation.objects.filter(
-            portfolio=self.instance.portfolio
+            Q(total_tradable_volume__gt=0) | Q(total_non_tradable_volume__gt=0),
+            portfolio=self.instance.portfolio,
         ).select_related('security')
 
 

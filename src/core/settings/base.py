@@ -291,3 +291,4 @@ if SENTRY_DSN:
     )
 
 DATE_STR_FORMAT = '%Y-%m-%d'
+KAFKA_HOSTS = environ.get('KAFKA_HOSTS', '')

@@ -2,6 +2,7 @@ import uuid
 
 from django.apps import apps as django_apps
 from django.db import models, transaction
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
@@ -39,6 +40,11 @@ ACTION_SUBCLASS_MAP = {
 }
 
 
+class ActorChoice(models.TextChoices):
+    MANUAL = 'manual'
+    ENIGMA_EVENT_PUBLISHER = 'enigma_event_publisher'
+
+
 class BaseAction(TimeStampedModel):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
     action_type = models.CharField(
@@ -51,6 +57,15 @@ class BaseAction(TimeStampedModel):
         verbose_name=_('Portfolio'),
         on_delete=models.CASCADE,
         related_name='actions',
+    )
+    actor = models.CharField(
+        _('Actor'),
+        default=ActorChoice.MANUAL,
+        max_length=30,
+        choices=ActorChoice.choices,
+    )
+    tracing_number = models.CharField(
+        _('Tracing Number'), max_length=50, null=True, blank=True, default=None
     )
 
     def save(self, *args, **kwargs):
@@ -96,3 +111,18 @@ class BaseAction(TimeStampedModel):
             camel_case_to_snake_case(subclass_name) if subclass_name != 'DPS' else 'dps'
         )
         return f'visit_{snake_case_name}'
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                check=~Q(
+                    actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+                    tracing_number__isnull=True,
+                ),
+                name='check_tracing_number_provided',
+            ),
+            models.UniqueConstraint(
+                fields=['tracing_number', 'portfolio'],
+                name='unique_tracing_number_per_portfolio_constraint',
+            ),
+        ]

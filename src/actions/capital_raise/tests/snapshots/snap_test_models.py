@@ -12,8 +12,12 @@ snapshots[
 ] = "{'__all__': ['Constraint “positive_capital_raise_constraint” is violated.']}"
 
 snapshots[
-    'TestCapitalRaiseModel.test_userOwnASecurity_capitalRaiseWithInvalidMarketCapCreated_errorReturned 1'
-] = "{'__all__': ['Constraint “market_cap_not_zero_constraint” is violated.']}"
+    'TestCapitalRaiseModel.test_userOwnASecurity_capitalRaiseWithInvalidCapitalBeforeRaiseCreated_errorReturned 1'
+] = "{'__all__': ['Constraint “capital_before_raise_not_zero_constraint” is violated.']}"
+
+snapshots[
+    'TestCapitalRaiseModel.test_userOwnASecurity_capitalRaiseWithInvalidMarketCapBeforeRaiseCreated_errorReturned 1'
+] = "{'__all__': ['Constraint “market_cap_before_raise_not_zero_constraint” is violated.']}"
 
 snapshots[
     'TestCapitalRaiseModel.test_userOwnASecurity_capitalRaiseWithInvalidOutsiderEquityDataCreated_errorReturned 1'

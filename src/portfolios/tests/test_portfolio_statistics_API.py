@@ -1,3 +1,4 @@
+import datetime
 from unittest import mock
 
 import pytest
@@ -5,6 +6,9 @@ from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
 from rest_framework.test import APIClient
+
+from actions.buys.models import Buy
+from actions.sales.models import Sale
 
 
 @mock.patch(
@@ -40,3 +44,32 @@ class TestPortfolioStatisticsAPI:
         response = api_client.get(statistics_url)
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    @pytest.mark.django_db()
+    def test_portfolioWithZeroShareCountOfASecurityExists_statisticsAPICalled_listOfStatisticsReturned(
+        self,
+        snapshot,
+        portfolio_with_statistics_data,
+        api_client_with_auth_header,
+        determined_security,
+    ):
+        Buy.objects.create(
+            portfolio=portfolio_with_statistics_data,
+            price=100,
+            volume=100,
+            security=determined_security,
+            datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
+        )
+        Sale.objects.create(
+            portfolio=portfolio_with_statistics_data,
+            price=100,
+            volume=100,
+            security=determined_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+        statistics_url = reverse(
+            'portfolios:statistics',
+            kwargs={'portfolio_uuid': portfolio_with_statistics_data.uuid},
+        )
+        response = api_client_with_auth_header.get(statistics_url)
+        snapshot.assert_match(response.content)

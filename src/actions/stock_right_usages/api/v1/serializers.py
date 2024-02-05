@@ -25,6 +25,8 @@ class StockRightUsageSerializer(serializers.ModelSerializer):
             'original_security',
             'portfolio',
             'id',
+            'tracing_number',
+            'actor',
         )
 
 

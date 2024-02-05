@@ -1,26 +1,16 @@
-from typing import List, TypedDict
-
+from django.db.models import Q
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
 from accounts.models import PortfolioManagerStatistics
-from portfolios.api.v1.serializers.mixins import IndustryDistributionMixin
+from portfolios.api.v1.serializers.mixins import DistributionMixin
 from securities.models import SecurityAggregation
 from xtra.market_data import get_market_index_return_for_a_day
 
 
-class SecurityDistribution(TypedDict):
-    total_value: float
-    name: str
-    id: str
-    symbol: str
-
-
 class PortfolioManagerStatisticsSerializer(
-    serializers.ModelSerializer, IndustryDistributionMixin
+    serializers.ModelSerializer, DistributionMixin
 ):
-    industry_distribution = serializers.SerializerMethodField()
-    security_distribution = serializers.SerializerMethodField()
     portfolio_manager = serializers.HiddenField(default=CurrentUserDefault())
 
     class Meta:
@@ -45,37 +35,9 @@ class PortfolioManagerStatisticsSerializer(
 
     def _get_aggregation_queryset(self, **queryset_kwargs):
         return SecurityAggregation.objects.filter(
-            portfolio__portfolio_manager=CurrentUserDefault()(self)
+            Q(total_tradable_volume__gt=0) | Q(total_non_tradable_volume__gt=0),
+            portfolio__portfolio_manager=CurrentUserDefault()(self),
         ).select_related('security')
-
-    def get_security_distribution(self, obj) -> List[SecurityDistribution]:
-        aggregations = self._get_aggregation_queryset()
-        security_distribution = self._get_security_distibution_of_portfolio_manager(
-            aggregations
-        )
-        industry_distribution_repr = []
-        for security, total_value in security_distribution.items():
-            industry_distribution_repr.append(
-                SecurityDistribution(
-                    total_value=total_value,
-                    name=security.name,
-                    symbol=security.symbol,
-                    id=security.enigma_id,
-                )
-            )
-        return industry_distribution_repr
-
-    def _get_security_distibution_of_portfolio_manager(self, aggregations):
-        security_distribution = {}
-        for item in aggregations:
-            security = item.security
-            security_value = security.get_live_price() * item.total_volume
-            if security in security_distribution:
-                security_distribution[security] += security_value
-            else:
-                security_distribution[security] = security_value
-
-        return security_distribution
 
 
 class PortfolioManagerPerformanceSerializer(serializers.ModelSerializer):

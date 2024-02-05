@@ -1,13 +1,14 @@
 from rest_framework import serializers
 
 from actions.buys.api.v1.serializers import BuySerializer
-from actions.capital_raise.serializers import CapitalRaiseSerializer
+from actions.capital_raise.api.v1.serializers import CapitalRaiseSerializer
 from actions.checkouts.serializers import (
     CheckoutAndWithdrawalSerializer,
     CheckoutAndDepositSerializer,
 )
 from actions.deposits.api.v1.serializers import DepositSerializer
-from actions.dps.serializers import DPSSerializer
+from actions.dps.api.v1.serializers import DPSSerializer
+
 from actions.financial_costs.api.v1.serializers import FinancialCostSerializer
 from actions.models import BaseAction, ActionTypeChoice
 from actions.portfolio_manager_commissions.api.v1.serializers import (

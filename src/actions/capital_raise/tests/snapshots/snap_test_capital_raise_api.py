@@ -1,0 +1,12 @@
+# -*- coding: utf-8 -*-
+# snapshottest: v1 - https://goo.gl/zC4yUc
+from __future__ import unicode_literals
+
+from snapshottest import Snapshot
+
+
+snapshots = Snapshot()
+
+snapshots[
+    'TestCapitalRaiseAPI.test_capitalRaiseExists_updateAPICalled_capitalRaisedDeleted 1'
+] = b'{"security_id":"an_id_is_here","stock_right_security_id":"9090","uuid":"bd4d6db5-c7e6-469d-a033-578d4445c2fb","action_type":"capital_raise","datetime":"2023-01-01T12:00:00Z","capital_before_raise":200000.0,"market_cap_before_raise":700000.0,"owned_share_count_before_raise":200.0,"outsiders_equity_amount":60000.0,"share_premium_amount":1000.0,"accumulated_profit_amount":2000.0,"retained_earnings_amount":3000.0,"revaluation_amount":4000.0}'
