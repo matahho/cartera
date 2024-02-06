@@ -1,8 +1,16 @@
 from django.urls import path
+from rest_framework.routers import SimpleRouter
 
 from actions.checkouts.api.v1.views import (
     CheckoutAndDepositDeleteAPIView,
-    CheckoutAndWithdrawalDeleteAPIView,
+    CheckoutAndWithdrawalViewSet,
+)
+
+router = SimpleRouter()
+router.register(
+    'checkout-and-withdrawals/',
+    CheckoutAndWithdrawalViewSet,
+    'checkout-and-withdrawals',
 )
 
 urlpatterns = [
@@ -11,9 +19,4 @@ urlpatterns = [
         CheckoutAndDepositDeleteAPIView.as_view(),
         name='checkout-and-deposits-detail',
     ),
-    path(
-        'checkout-and-withdrawals/<uuid>/',
-        CheckoutAndWithdrawalDeleteAPIView.as_view(),
-        name='checkout-and-withdrawals-detail',
-    ),
-]
+] + router.urls

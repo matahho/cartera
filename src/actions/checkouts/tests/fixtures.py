@@ -38,4 +38,5 @@ def checkout_and_withdraw(single_portfolio, determined_security):
         redemption_nav_per_unit=1000,
         security=determined_security,
         datetime=target_date,
+        uuid='28628d0d-55e4-4bbc-a156-e93b77a1dc6c',
     )
