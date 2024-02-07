@@ -58,6 +58,7 @@ class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):
         fields = (
             'aum',
             'total_nav',
+            'twrr',
             'monthly_twrr',
             'annual_twrr',
             'daily_twrr',

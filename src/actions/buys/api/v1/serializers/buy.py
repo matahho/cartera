@@ -32,9 +32,3 @@ class BuySerializer(serializers.ModelSerializer):
             raise ValidationError(_('Security does not exist'))
 
         return security.id
-
-    def to_representation(self, instance):
-        ret = super().to_representation(instance)
-        ret.update({'security_id': instance.security.enigma_id})
-
-        return ret
