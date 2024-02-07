@@ -27,11 +27,11 @@ snapshots[
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalledWithAnotherSecurityFilter_correctResponseReturned 1'
-] = b'{"count":3,"next":null,"previous":null,"results":[{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security_id":"an_id_is_here","stock_right_security_id":"6985","action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"owned_share_count_before_raise":10.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares"},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security_id":"6985","original_security_id":"an_id_is_here","action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of sec1 to foo for a total value of -3000 Rials by using the stock securities of security foo"},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security_id":"6985","action_type":"stock_right_dismissal","dismissed_volume":2,"receivable_amount_per_share":100.0},"description":"Earned 200.0 Rials as receivables and lost 2 number of sec1 for dismissal of stock right securities"}],"total_pages":1}'
+] = b'{"count":3,"next":null,"previous":null,"results":[{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"owned_share_count_before_raise":10.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares"},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of sec1 to foo for a total value of -3000 Rials by using the stock securities of security foo"},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_dismissal","dismissed_volume":2,"receivable_amount_per_share":100.0},"description":"Earned 200.0 Rials as receivables and lost 2 number of sec1 for dismissal of stock right securities"}],"total_pages":1}'
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalledWithSecurityFilter_correctResponseReturned 1'
-] = b'{"count":7,"next":null,"previous":null,"results":[{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"price":100,"volume":20,"security_id":"an_id_is_here"},"description":"Buy 20 number of foo security for a price of 100 Rials per share."},{"action_type":"sale","datetime":"2023-01-04T12:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"price":90,"volume":10,"security_id":"an_id_is_here"},"description":"Sold 10 number of foo security for a price of 90 Rials per share."},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security_id":"an_id_is_here","stock_right_security_id":"6985","action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"owned_share_count_before_raise":10.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares"},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security_id":"an_id_is_here","action_type":"dps","dividend_per_share":20.0,"share_count":15.0},"description":"Earned 300.0 Rials from dividend profit of foo security for holding 15.0 of shares for a profit of 20.0 Rials per share."},{"action_type":"checkout_and_deposit","datetime":"2023-01-07T13:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"security_id":"an_id_is_here","action_type":"checkout_and_deposit","amount":100.0},"description":"Add 100.0 Rials to balance for receiving the receivable of foo security"},{"action_type":"checkout_and_withdrawal","datetime":"2023-01-07T14:00:00Z","id":"492dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security_id":"an_id_is_here","action_type":"checkout_and_withdrawal","amount":200.0,"redemption_nav_per_unit":100.0},"description":"Redeemed 2.0 units for withdrawal of receivables of foo for a total value of 200.0 Rials"},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security_id":"6985","original_security_id":"an_id_is_here","action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of sec1 to foo for a total value of -3000 Rials by using the stock securities of security foo"}],"total_pages":1}'
+] = b'{"count":7,"next":null,"previous":null,"results":[{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"price":100,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"security_id":"an_id_is_here"},"description":"Buy 20 number of foo security for a price of 100 Rials per share."},{"action_type":"sale","datetime":"2023-01-04T12:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"price":90,"volume":10,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"security_id":"an_id_is_here"},"description":"Sold 10 number of foo security for a price of 90 Rials per share."},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"owned_share_count_before_raise":10.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares"},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"action_type":"dps","dividend_per_share":20.0,"share_count":15.0},"description":"Earned 300.0 Rials from dividend profit of foo security for holding 15.0 of shares for a profit of 20.0 Rials per share."},{"action_type":"checkout_and_deposit","datetime":"2023-01-07T13:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"action_type":"checkout_and_deposit","amount":100.0},"description":"Add 100.0 Rials to balance for receiving the receivable of foo security"},{"action_type":"checkout_and_withdrawal","datetime":"2023-01-07T14:00:00Z","id":"492dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"action_type":"checkout_and_withdrawal","amount":200.0,"redemption_nav_per_unit":100.0},"description":"Redeemed 2.0 units for withdrawal of receivables of foo for a total value of 200.0 Rials"},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of sec1 to foo for a total value of -3000 Rials by using the stock securities of security foo"}],"total_pages":1}'
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalledWithWrongActionTypeFilter_correctResponseReturned 1'
@@ -62,14 +62,24 @@ snapshots[
             'action_type': 'buy',
             'datetime': '2023-01-03T12:00:00Z',
             'description': 'Buy 20 number of foo security for a price of 100 Rials per share.',
-            'details': {'price': 100, 'security_id': 'an_id_is_here', 'volume': 20},
+            'details': {
+                'price': 100,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'security_id': 'an_id_is_here',
+                'volume': 20,
+            },
             'id': '892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
         },
         {
             'action_type': 'sale',
             'datetime': '2023-01-04T12:00:00Z',
             'description': 'Sold 10 number of foo security for a price of 90 Rials per share.',
-            'details': {'price': 90, 'security_id': 'an_id_is_here', 'volume': 10},
+            'details': {
+                'price': 90,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'security_id': 'an_id_is_here',
+                'volume': 10,
+            },
             'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
         },
         {
@@ -85,9 +95,9 @@ snapshots[
                 'owned_share_count_before_raise': 10.0,
                 'retained_earnings_amount': 0.0,
                 'revaluation_amount': 0.0,
-                'security_id': 'an_id_is_here',
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
                 'share_premium_amount': 50000.0,
-                'stock_right_security_id': '6985',
+                'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
             },
             'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf3db',
         },
@@ -112,7 +122,7 @@ snapshots[
             'details': {
                 'action_type': 'dps',
                 'dividend_per_share': 20.0,
-                'security_id': 'an_id_is_here',
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
                 'share_count': 15.0,
             },
             'id': '892dccda-12a5-4e8e-8b16-a7d64a9bf3db',
@@ -124,7 +134,7 @@ snapshots[
             'details': {
                 'action_type': 'checkout_and_deposit',
                 'amount': 100.0,
-                'security_id': 'an_id_is_here',
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
             },
             'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
         },
@@ -136,7 +146,7 @@ snapshots[
                 'action_type': 'checkout_and_withdrawal',
                 'amount': 200.0,
                 'redemption_nav_per_unit': 100.0,
-                'security_id': 'an_id_is_here',
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
             },
             'id': '492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
         },
@@ -146,8 +156,12 @@ snapshots[
             'description': 'Change 3 number of sec1 to foo for a total value of -3000 Rials by using the stock securities of security foo',
             'details': {
                 'action_type': 'stock_right_usage',
-                'original_security_id': 'an_id_is_here',
-                'stock_right_security_id': '6985',
+                'original_security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'symbol': 'bar',
+                },
+                'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
                 'used_volume': 3,
             },
             'id': '292dccda-12a5-4e8e-8b16-a3d64a9bf3db',
@@ -160,7 +174,7 @@ snapshots[
                 'action_type': 'stock_right_dismissal',
                 'dismissed_volume': 2,
                 'receivable_amount_per_share': 100.0,
-                'stock_right_security_id': '6985',
+                'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
             },
             'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
         },
@@ -193,14 +207,24 @@ snapshots[
             'action_type': 'buy',
             'datetime': '2023-01-03T12:00:00Z',
             'description': 'Buy 20 number of foo security for a price of 100 Rials per share.',
-            'details': {'price': 100, 'security_id': 'an_id_is_here', 'volume': 20},
+            'details': {
+                'price': 100,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'security_id': 'an_id_is_here',
+                'volume': 20,
+            },
             'id': '892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
         },
         {
             'action_type': 'sale',
             'datetime': '2023-01-04T12:00:00Z',
             'description': 'Sold 10 number of foo security for a price of 90 Rials per share.',
-            'details': {'price': 90, 'security_id': 'an_id_is_here', 'volume': 10},
+            'details': {
+                'price': 90,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'security_id': 'an_id_is_here',
+                'volume': 10,
+            },
             'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
         },
         {
@@ -216,9 +240,9 @@ snapshots[
                 'owned_share_count_before_raise': 10.0,
                 'retained_earnings_amount': 0.0,
                 'revaluation_amount': 0.0,
-                'security_id': 'an_id_is_here',
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
                 'share_premium_amount': 50000.0,
-                'stock_right_security_id': '6985',
+                'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
             },
             'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf3db',
         },
@@ -243,7 +267,7 @@ snapshots[
             'details': {
                 'action_type': 'dps',
                 'dividend_per_share': 20.0,
-                'security_id': 'an_id_is_here',
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
                 'share_count': 15.0,
             },
             'id': '892dccda-12a5-4e8e-8b16-a7d64a9bf3db',
@@ -255,7 +279,7 @@ snapshots[
             'details': {
                 'action_type': 'checkout_and_deposit',
                 'amount': 100.0,
-                'security_id': 'an_id_is_here',
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
             },
             'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
         },
@@ -267,7 +291,7 @@ snapshots[
                 'action_type': 'checkout_and_withdrawal',
                 'amount': 200.0,
                 'redemption_nav_per_unit': 100.0,
-                'security_id': 'an_id_is_here',
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
             },
             'id': '492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
         },
@@ -277,8 +301,12 @@ snapshots[
             'description': 'Change 3 number of sec1 to foo for a total value of -3000 Rials by using the stock securities of security foo',
             'details': {
                 'action_type': 'stock_right_usage',
-                'original_security_id': 'an_id_is_here',
-                'stock_right_security_id': '6985',
+                'original_security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'symbol': 'bar',
+                },
+                'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
                 'used_volume': 3,
             },
             'id': '292dccda-12a5-4e8e-8b16-a3d64a9bf3db',
@@ -291,7 +319,7 @@ snapshots[
                 'action_type': 'stock_right_dismissal',
                 'dismissed_volume': 2,
                 'receivable_amount_per_share': 100.0,
-                'stock_right_security_id': '6985',
+                'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
             },
             'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
         },

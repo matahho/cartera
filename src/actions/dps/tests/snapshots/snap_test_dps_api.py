@@ -9,4 +9,4 @@ snapshots = Snapshot()
 
 snapshots[
     'TestDPSAPI.test_dpsExists_udpateAPICalled_dpsDeleted 1'
-] = b'{"security_id":"an_id_is_here","uuid":"ef93070f-b1dc-4f57-9671-e415d7b1c9e2","action_type":"dps","datetime":"2023-01-01T12:00:00Z","dividend_per_share":4000.0,"share_count":2000.0}'
+] = b'{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"uuid":"ef93070f-b1dc-4f57-9671-e415d7b1c9e2","action_type":"dps","datetime":"2023-01-01T12:00:00Z","dividend_per_share":4000.0,"share_count":2000.0}'
