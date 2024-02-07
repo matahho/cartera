@@ -6,8 +6,8 @@ from xtra.market_data import get_market_index_return_for_a_day
 
 class PortfolioPerformanceSerializer(serializers.ModelSerializer):
     market_index_return = serializers.SerializerMethodField()
-    twrr = serializers.DecimalField(max_digits=20, decimal_places=2)
-    mwrr = serializers.DecimalField(max_digits=20, decimal_places=2)
+    twrr = serializers.DecimalField(max_digits=36, decimal_places=2)
+    mwrr = serializers.DecimalField(max_digits=36, decimal_places=2)
 
     class Meta:
         model = PortfolioStatistics
