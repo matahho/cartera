@@ -1,7 +1,6 @@
 import datetime
 
 from django.conf import settings
-from django.utils import timezone
 
 from accounts.analyzer import PortfolioManagerPerformanceAnalyzer
 from accounts.models.statistics import PortfolioManagerStatistics
@@ -43,7 +42,7 @@ def calculate_portfolio_manager_statistics_for_a_date(portfolio_manager_id, date
     analyzer = PortfolioManagerPerformanceAnalyzer(portfolio_manager, target_date=date)
     PortfolioManagerStatistics.objects.update_or_create(
         portfolio_manager=analyzer.portfolio_manager,
-        date=timezone.now().date(),
+        date=date,
         defaults={
             'total_nav': analyzer.nav_calculator.total_nav,
             'twrr': analyzer.twrr,
