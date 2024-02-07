@@ -8,15 +8,15 @@ from securities.utils import validate_stock_right_security_id
 
 class StockRightDismissalSerializer(serializers.ModelSerializer):
     stock_right_security_id = serializers.CharField(
-        source='stock_right_security.enigma_id'
+        source='stock_right_security.enigma_id', write_only=True
     )
+    stock_right_security = SecurityMinimalSerializer(read_only=True)
 
     class Meta:
         model = StockRightDismissal
         exclude = (
             'created',
             'modified',
-            'stock_right_security',
             'portfolio',
             'id',
             'tracing_number',

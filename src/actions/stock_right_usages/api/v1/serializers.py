@@ -12,17 +12,19 @@ from securities.utils import (
 
 class StockRightUsageSerializer(serializers.ModelSerializer):
     stock_right_security_id = serializers.CharField(
-        source='stock_right_security.enigma_id'
+        source='stock_right_security.enigma_id', write_only=True
     )
-    original_security_id = serializers.CharField(source='original_security.enigma_id')
+    original_security_id = serializers.CharField(
+        source='original_security.enigma_id', write_only=True
+    )
+    original_security = SecurityMinimalSerializer(read_only=True)
+    stock_right_security = SecurityMinimalSerializer(read_only=True)
 
     class Meta:
         model = StockRightUsage
         exclude = (
             'created',
             'modified',
-            'stock_right_security',
-            'original_security',
             'portfolio',
             'id',
             'tracing_number',

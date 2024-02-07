@@ -61,5 +61,8 @@ class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):
             'monthly_twrr',
             'annual_twrr',
             'daily_twrr',
+            'mwrr',
+            'monthly_mwrr',
+            'annual_mwrr',
             'balance',
         )

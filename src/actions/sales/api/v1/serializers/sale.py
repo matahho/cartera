@@ -4,12 +4,14 @@ from rest_framework.exceptions import ValidationError
 
 from actions.sales.models import Sale
 from portfolios.serializers_utils import CurrentPortfolioDefault
+from securities.api.v1.serializers import SecurityMinimalSerializer
 from securities.models import Security
 
 
 class SaleSerializer(serializers.ModelSerializer):
-    security_id = serializers.CharField()
+    security_id = serializers.CharField(write_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
+    security = SecurityMinimalSerializer(read_only=True)
 
     class Meta:
         model = Sale
@@ -20,10 +22,9 @@ class SaleSerializer(serializers.ModelSerializer):
             'security_id',
             'datetime',
             'portfolio',
+            'security',
         ]
-        read_only_fields = [
-            'uuid',
-        ]
+        read_only_fields = ['uuid', 'security']
 
     def validate_security_id(self, value):
         security = Security.objects.filter(enigma_id=value).first()
