@@ -6,13 +6,13 @@ from model_bakery import baker
 from accounts.models import User, PortfolioManagerStatistics
 from accounts.tasks import (
     update_all_portfolio_managers_statistics,
-    calculate_portfolio_manager_statistics,
+    calculate_today_portfolio_manager_statistics,
 )
 
 
-class TestPortfolioManagerStatisticsAPI:
+class TestPortfolioManagerStatisticsTasks:
     @mock.patch(
-        'accounts.tasks.calculate_statistics.calculate_portfolio_manager_statistics.delay'
+        'accounts.tasks.calculate_statistics.calculate_today_portfolio_manager_statistics.delay'
     )
     @pytest.mark.django_db()
     def test_multiplePortfolioManagerExist_calculateAllPortfolioManagersStatisticsTaskRan_statisticsCalculatedCorrectly(
@@ -30,5 +30,5 @@ class TestPortfolioManagerStatisticsAPI:
     def test_portfolioManagerExists_calculatePortfolioManagerStatisticsTaskRan_statisticsCalculatedCorrectly(
         self, user, dummy_action
     ):
-        calculate_portfolio_manager_statistics.run(user.enigma_id)
+        calculate_today_portfolio_manager_statistics.run(user.enigma_id)
         assert PortfolioManagerStatistics.objects.count() == 1

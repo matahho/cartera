@@ -42,7 +42,7 @@ class PortfolioManagerStatisticsSerializer(
 
 class PortfolioManagerPerformanceSerializer(serializers.ModelSerializer):
     market_index_return = serializers.SerializerMethodField()
-    twrr = serializers.DecimalField(max_digits=10, decimal_places=2)
+    twrr = serializers.DecimalField(max_digits=20, decimal_places=2)
 
     class Meta:
         model = PortfolioManagerStatistics
