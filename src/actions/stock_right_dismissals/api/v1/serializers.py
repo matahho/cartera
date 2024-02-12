@@ -43,3 +43,20 @@ class StockRightDismissalCreateSerializer(serializers.ModelSerializer):
     def validate_stock_right_security_id(self, value):
         stock_right_security = validate_stock_right_security_id(value)
         return stock_right_security.id
+
+
+class StockRightDismissalUpdateSerializer(serializers.ModelSerializer):
+    stock_right_security = SecurityMinimalSerializer(read_only=True)
+
+    class Meta:
+        model = StockRightDismissal
+        fields = (
+            'dismissed_volume',
+            'receivable_amount_per_share',
+            'stock_right_security',
+            'datetime',
+        )
+
+    def validate_stock_right_security_id(self, value):
+        stock_right_security = validate_stock_right_security_id(value)
+        return stock_right_security.id

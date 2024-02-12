@@ -8,7 +8,7 @@ from actions.checkouts.api.v1.views import (
 
 router = SimpleRouter()
 router.register(
-    'checkout-and-withdrawals/',
+    'checkout-and-withdrawals',
     CheckoutAndWithdrawalViewSet,
     'checkout-and-withdrawals',
 )

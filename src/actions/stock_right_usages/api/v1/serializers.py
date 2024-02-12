@@ -60,3 +60,17 @@ class StockRightUsageCreateSerializer(serializers.ModelSerializer):
         original_security = get_original_security_of_a_stock_right(stock_right_security)
         validated_data['original_security'] = original_security
         return super().create(validated_data)
+
+
+class StockRightUsageUpdateSerializer(serializers.ModelSerializer):
+    stock_right_security = SecurityMinimalSerializer(read_only=True)
+    original_security = SecurityMinimalSerializer(read_only=True)
+
+    class Meta:
+        model = StockRightUsage
+        fields = (
+            'used_volume',
+            'stock_right_security',
+            'datetime',
+            'original_security',
+        )
