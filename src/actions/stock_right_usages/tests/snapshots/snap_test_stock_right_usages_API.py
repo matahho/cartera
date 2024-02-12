@@ -24,5 +24,9 @@ snapshots[
 ] = b''
 
 snapshots[
+    'TestStockRightUsageAPI.test_stockRightUsageExists_editUsageAPICalledAndStockRightIdProvided_noErrorRaised 1'
+] = b'{"used_volume":9091,"stock_right_security":{"id":"9090","name":"sec2-stock-right","symbol":"bar\xd8\xad"},"datetime":"2023-10-10T12:00:00Z","original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar"}}'
+
+snapshots[
     'TestStockRightUsageAPI.test_stockRightUsageExists_editUsageAPICalled_deletedSuccessfully 1'
 ] = b'{"used_volume":2000,"stock_right_security":{"id":"9090","name":"sec2-stock-right","symbol":"bar\xd8\xad"},"datetime":"2023-10-10T12:00:00Z","original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar"}}'

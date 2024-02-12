@@ -146,6 +146,23 @@ class TestStockRightUsageAPI:
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
+    def test_stockRightUsageExists_editUsageAPICalledAndStockRightIdProvided_noErrorRaised(
+        self, stock_right_usage, api_client_with_auth_header, single_portfolio, snapshot
+    ):
+        response = api_client_with_auth_header.patch(
+            reverse(
+                self.stock_right_usage_detail_url_name,
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                    'uuid': str(stock_right_usage.uuid),
+                },
+            ),
+            data={'used_volume': 9091, 'stock_right_security_id': 'sadadsdaada'},
+        )
+
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
     def test_stockRightDoesNotExists_createUsageAPICalled_badRequestReturned(
         self,
         stock_right_security_with_original_security,

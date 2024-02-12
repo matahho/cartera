@@ -31,11 +31,11 @@ snapshots[
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalledWithAnotherSecurityFilter_correctResponseReturned 1'
-] = b'{"count":3,"next":null,"previous":null,"results":[{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"owned_share_count_before_raise":10.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of sec1 to foo for a total value of -3000 Rials by using the stock securities of security foo","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_dismissal","dismissed_volume":2,"receivable_amount_per_share":100.0},"description":"Earned 200.0 Rials as receivables and lost 2 number of sec1 for dismissal of stock right securities","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}}],"total_pages":1}'
+] = b'{"count":3,"next":null,"previous":null,"results":[{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_dismissal","dismissed_volume":2,"receivable_amount_per_share":100.0},"description":"Earned 200.0 Rials as receivables and lost 2 number of sec1 for dismissal of stock right securities","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of sec1 to foo for a total value of -3000 Rials by using the stock securities of security foo","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"owned_share_count_before_raise":10.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}}],"total_pages":1}'
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalledWithSecurityFilter_correctResponseReturned 1'
-] = b'{"count":7,"next":null,"previous":null,"results":[{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"price":100,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"}},"description":"Buy 20 number of foo security for a price of 100 Rials per share.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"owned_share_count_before_raise":10.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of sec1 to foo for a total value of -3000 Rials by using the stock securities of security foo","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"sale","datetime":"2023-01-04T12:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"price":90,"volume":10,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"}},"description":"Sold 10 number of foo security for a price of 90 Rials per share.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"}},{"action_type":"checkout_and_deposit","datetime":"2023-01-07T13:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"action_type":"checkout_and_deposit","amount":100.0},"description":"Add 100.0 Rials to balance for receiving the receivable of foo security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"}},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"action_type":"dps","dividend_per_share":20.0,"share_count":15.0},"description":"Earned 300.0 Rials from dividend profit of foo security for holding 15.0 of shares for a profit of 20.0 Rials per share.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd403","name":"porfto3"}},{"action_type":"checkout_and_withdrawal","datetime":"2023-01-07T14:00:00Z","id":"492dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"action_type":"checkout_and_withdrawal","amount":200.0,"redemption_nav_per_unit":100.0},"description":"Redeemed 2.0 units for withdrawal of receivables of foo for a total value of 200.0 Rials","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd404","name":"porfto4"}}],"total_pages":1}'
+] = b'{"count":7,"next":null,"previous":null,"results":[{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of sec1 to foo for a total value of -3000 Rials by using the stock securities of security foo","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"checkout_and_withdrawal","datetime":"2023-01-07T14:00:00Z","id":"492dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"action_type":"checkout_and_withdrawal","amount":200.0,"redemption_nav_per_unit":100.0},"description":"Redeemed 2.0 units for withdrawal of receivables of foo for a total value of 200.0 Rials","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd404","name":"porfto4"}},{"action_type":"checkout_and_deposit","datetime":"2023-01-07T13:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"action_type":"checkout_and_deposit","amount":100.0},"description":"Add 100.0 Rials to balance for receiving the receivable of foo security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"}},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"action_type":"dps","dividend_per_share":20.0,"share_count":15.0},"description":"Earned 300.0 Rials from dividend profit of foo security for holding 15.0 of shares for a profit of 20.0 Rials per share.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd403","name":"porfto3"}},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"owned_share_count_before_raise":10.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"sale","datetime":"2023-01-04T12:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"price":90,"volume":10,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"}},"description":"Sold 10 number of foo security for a price of 90 Rials per share.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"}},{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"price":100,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"}},"description":"Buy 20 number of foo security for a price of 100 Rials per share.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}}],"total_pages":1}'
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalledWithWrongActionTypeFilter_correctResponseReturned 1'
@@ -49,60 +49,16 @@ snapshots[
     'previous': None,
     'results': [
         {
-            'action_type': 'deposit',
-            'datetime': '2023-01-01T12:00:00Z',
-            'description': 'Issued 100.0 units with price of 100.0 Rials per unit.',
-            'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
-            'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto0',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
-            },
-        },
-        {
-            'action_type': 'withdrawal',
-            'datetime': '2023-01-02T12:00:00Z',
-            'description': 'Redeemed 10.0 units with value of 110.0 Rials per unit.',
-            'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
-            'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
-            'portfolio': {
-                'name': 'porfto0',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
-            },
-        },
-        {
-            'action_type': 'buy',
-            'datetime': '2023-01-03T12:00:00Z',
-            'description': 'Buy 20 number of foo security for a price of 100 Rials per share.',
+            'action_type': 'stock_right_dismissal',
+            'datetime': '2023-01-09T14:00:00Z',
+            'description': 'Earned 200.0 Rials as receivables and lost 2 number of sec1 for dismissal of stock right securities',
             'details': {
-                'price': 100,
-                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-                'volume': 20,
-            },
-            'id': '892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto1',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
-            },
-        },
-        {
-            'action_type': 'capital_raise',
-            'datetime': '2023-01-05T12:00:00Z',
-            'description': 'Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares',
-            'details': {
-                'accumulated_profit_amount': 0.0,
-                'action_type': 'capital_raise',
-                'capital_before_raise': 100000.0,
-                'market_cap_before_raise': 100000.0,
-                'outsiders_equity_amount': 50000.0,
-                'owned_share_count_before_raise': 10.0,
-                'retained_earnings_amount': 0.0,
-                'revaluation_amount': 0.0,
-                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-                'share_premium_amount': 50000.0,
+                'action_type': 'stock_right_dismissal',
+                'dismissed_volume': 2,
+                'receivable_amount_per_share': 100.0,
                 'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
             },
-            'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
@@ -129,45 +85,19 @@ snapshots[
             },
         },
         {
-            'action_type': 'stock_right_dismissal',
-            'datetime': '2023-01-09T14:00:00Z',
-            'description': 'Earned 200.0 Rials as receivables and lost 2 number of sec1 for dismissal of stock right securities',
+            'action_type': 'checkout_and_withdrawal',
+            'datetime': '2023-01-07T14:00:00Z',
+            'description': 'Redeemed 2.0 units for withdrawal of receivables of foo for a total value of 200.0 Rials',
             'details': {
-                'action_type': 'stock_right_dismissal',
-                'dismissed_volume': 2,
-                'receivable_amount_per_share': 100.0,
-                'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
-            },
-            'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto1',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
-            },
-        },
-        {
-            'action_type': 'sale',
-            'datetime': '2023-01-04T12:00:00Z',
-            'description': 'Sold 10 number of foo security for a price of 90 Rials per share.',
-            'details': {
-                'price': 90,
+                'action_type': 'checkout_and_withdrawal',
+                'amount': 200.0,
+                'redemption_nav_per_unit': 100.0,
                 'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-                'volume': 10,
             },
-            'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
+            'id': '492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
-                'name': 'porfto2',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
-            },
-        },
-        {
-            'action_type': 'pm_commission',
-            'datetime': '2023-01-05T12:00:00Z',
-            'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
-            'details': {'amount': 150.0},
-            'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto2',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+                'name': 'porfto4',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd404',
             },
         },
         {
@@ -183,17 +113,6 @@ snapshots[
             'portfolio': {
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
-            },
-        },
-        {
-            'action_type': 'financial_cost',
-            'datetime': '2023-01-05T13:00:00Z',
-            'description': 'Withdraw 50.0 Rials from portfolio as financial cost.',
-            'details': {'amount': 50.0},
-            'id': '892dccda-12a5-4e8e-8b76-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto3',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
             },
         },
         {
@@ -213,19 +132,100 @@ snapshots[
             },
         },
         {
-            'action_type': 'checkout_and_withdrawal',
-            'datetime': '2023-01-07T14:00:00Z',
-            'description': 'Redeemed 2.0 units for withdrawal of receivables of foo for a total value of 200.0 Rials',
-            'details': {
-                'action_type': 'checkout_and_withdrawal',
-                'amount': 200.0,
-                'redemption_nav_per_unit': 100.0,
-                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-            },
-            'id': '492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'action_type': 'financial_cost',
+            'datetime': '2023-01-05T13:00:00Z',
+            'description': 'Withdraw 50.0 Rials from portfolio as financial cost.',
+            'details': {'amount': 50.0},
+            'id': '892dccda-12a5-4e8e-8b76-a3d64a9bf3db',
             'portfolio': {
-                'name': 'porfto4',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd404',
+                'name': 'porfto3',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
+            },
+        },
+        {
+            'action_type': 'capital_raise',
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares',
+            'details': {
+                'accumulated_profit_amount': 0.0,
+                'action_type': 'capital_raise',
+                'capital_before_raise': 100000.0,
+                'market_cap_before_raise': 100000.0,
+                'outsiders_equity_amount': 50000.0,
+                'owned_share_count_before_raise': 10.0,
+                'retained_earnings_amount': 0.0,
+                'revaluation_amount': 0.0,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'share_premium_amount': 50000.0,
+                'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
+            },
+            'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'pm_commission',
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
+            'details': {'amount': 150.0},
+            'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'sale',
+            'datetime': '2023-01-04T12:00:00Z',
+            'description': 'Sold 10 number of foo security for a price of 90 Rials per share.',
+            'details': {
+                'price': 90,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'volume': 10,
+            },
+            'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'buy',
+            'datetime': '2023-01-03T12:00:00Z',
+            'description': 'Buy 20 number of foo security for a price of 100 Rials per share.',
+            'details': {
+                'price': 100,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'volume': 20,
+            },
+            'id': '892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'withdrawal',
+            'datetime': '2023-01-02T12:00:00Z',
+            'description': 'Redeemed 10.0 units with value of 110.0 Rials per unit.',
+            'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
+            'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
+            'portfolio': {
+                'name': 'porfto0',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
+            },
+        },
+        {
+            'action_type': 'deposit',
+            'datetime': '2023-01-01T12:00:00Z',
+            'description': 'Issued 100.0 units with price of 100.0 Rials per unit.',
+            'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
+            'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto0',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
         },
     ],
@@ -240,60 +240,16 @@ snapshots[
     'previous': None,
     'results': [
         {
-            'action_type': 'deposit',
-            'datetime': '2023-01-01T12:00:00Z',
-            'description': 'Issued 100.0 units with price of 100.0 Rials per unit.',
-            'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
-            'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto0',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
-            },
-        },
-        {
-            'action_type': 'withdrawal',
-            'datetime': '2023-01-02T12:00:00Z',
-            'description': 'Redeemed 10.0 units with value of 110.0 Rials per unit.',
-            'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
-            'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
-            'portfolio': {
-                'name': 'porfto0',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
-            },
-        },
-        {
-            'action_type': 'buy',
-            'datetime': '2023-01-03T12:00:00Z',
-            'description': 'Buy 20 number of foo security for a price of 100 Rials per share.',
+            'action_type': 'stock_right_dismissal',
+            'datetime': '2023-01-09T14:00:00Z',
+            'description': 'Earned 200.0 Rials as receivables and lost 2 number of sec1 for dismissal of stock right securities',
             'details': {
-                'price': 100,
-                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-                'volume': 20,
-            },
-            'id': '892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto1',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
-            },
-        },
-        {
-            'action_type': 'capital_raise',
-            'datetime': '2023-01-05T12:00:00Z',
-            'description': 'Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares',
-            'details': {
-                'accumulated_profit_amount': 0.0,
-                'action_type': 'capital_raise',
-                'capital_before_raise': 100000.0,
-                'market_cap_before_raise': 100000.0,
-                'outsiders_equity_amount': 50000.0,
-                'owned_share_count_before_raise': 10.0,
-                'retained_earnings_amount': 0.0,
-                'revaluation_amount': 0.0,
-                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-                'share_premium_amount': 50000.0,
+                'action_type': 'stock_right_dismissal',
+                'dismissed_volume': 2,
+                'receivable_amount_per_share': 100.0,
                 'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
             },
-            'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
@@ -320,45 +276,19 @@ snapshots[
             },
         },
         {
-            'action_type': 'stock_right_dismissal',
-            'datetime': '2023-01-09T14:00:00Z',
-            'description': 'Earned 200.0 Rials as receivables and lost 2 number of sec1 for dismissal of stock right securities',
+            'action_type': 'checkout_and_withdrawal',
+            'datetime': '2023-01-07T14:00:00Z',
+            'description': 'Redeemed 2.0 units for withdrawal of receivables of foo for a total value of 200.0 Rials',
             'details': {
-                'action_type': 'stock_right_dismissal',
-                'dismissed_volume': 2,
-                'receivable_amount_per_share': 100.0,
-                'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
-            },
-            'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto1',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
-            },
-        },
-        {
-            'action_type': 'sale',
-            'datetime': '2023-01-04T12:00:00Z',
-            'description': 'Sold 10 number of foo security for a price of 90 Rials per share.',
-            'details': {
-                'price': 90,
+                'action_type': 'checkout_and_withdrawal',
+                'amount': 200.0,
+                'redemption_nav_per_unit': 100.0,
                 'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-                'volume': 10,
             },
-            'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
+            'id': '492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
-                'name': 'porfto2',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
-            },
-        },
-        {
-            'action_type': 'pm_commission',
-            'datetime': '2023-01-05T12:00:00Z',
-            'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
-            'details': {'amount': 150.0},
-            'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto2',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+                'name': 'porfto4',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd404',
             },
         },
         {
@@ -374,17 +304,6 @@ snapshots[
             'portfolio': {
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
-            },
-        },
-        {
-            'action_type': 'financial_cost',
-            'datetime': '2023-01-05T13:00:00Z',
-            'description': 'Withdraw 50.0 Rials from portfolio as financial cost.',
-            'details': {'amount': 50.0},
-            'id': '892dccda-12a5-4e8e-8b76-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto3',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
             },
         },
         {
@@ -404,19 +323,100 @@ snapshots[
             },
         },
         {
-            'action_type': 'checkout_and_withdrawal',
-            'datetime': '2023-01-07T14:00:00Z',
-            'description': 'Redeemed 2.0 units for withdrawal of receivables of foo for a total value of 200.0 Rials',
-            'details': {
-                'action_type': 'checkout_and_withdrawal',
-                'amount': 200.0,
-                'redemption_nav_per_unit': 100.0,
-                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-            },
-            'id': '492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'action_type': 'financial_cost',
+            'datetime': '2023-01-05T13:00:00Z',
+            'description': 'Withdraw 50.0 Rials from portfolio as financial cost.',
+            'details': {'amount': 50.0},
+            'id': '892dccda-12a5-4e8e-8b76-a3d64a9bf3db',
             'portfolio': {
-                'name': 'porfto4',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd404',
+                'name': 'porfto3',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
+            },
+        },
+        {
+            'action_type': 'capital_raise',
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares',
+            'details': {
+                'accumulated_profit_amount': 0.0,
+                'action_type': 'capital_raise',
+                'capital_before_raise': 100000.0,
+                'market_cap_before_raise': 100000.0,
+                'outsiders_equity_amount': 50000.0,
+                'owned_share_count_before_raise': 10.0,
+                'retained_earnings_amount': 0.0,
+                'revaluation_amount': 0.0,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'share_premium_amount': 50000.0,
+                'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
+            },
+            'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'pm_commission',
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
+            'details': {'amount': 150.0},
+            'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'sale',
+            'datetime': '2023-01-04T12:00:00Z',
+            'description': 'Sold 10 number of foo security for a price of 90 Rials per share.',
+            'details': {
+                'price': 90,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'volume': 10,
+            },
+            'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'buy',
+            'datetime': '2023-01-03T12:00:00Z',
+            'description': 'Buy 20 number of foo security for a price of 100 Rials per share.',
+            'details': {
+                'price': 100,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'volume': 20,
+            },
+            'id': '892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'withdrawal',
+            'datetime': '2023-01-02T12:00:00Z',
+            'description': 'Redeemed 10.0 units with value of 110.0 Rials per unit.',
+            'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
+            'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
+            'portfolio': {
+                'name': 'porfto0',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
+            },
+        },
+        {
+            'action_type': 'deposit',
+            'datetime': '2023-01-01T12:00:00Z',
+            'description': 'Issued 100.0 units with price of 100.0 Rials per unit.',
+            'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
+            'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto0',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
         },
     ],

@@ -126,6 +126,30 @@ class TestStockRightDismissalsAPI:
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
+    def test_stockRightDismissalExists_editDismissalAPICalledWithNewSecurityID_editedSuccessfullyAndSecurityIgnored(
+        self,
+        stock_right_dismissal,
+        api_client_with_auth_header,
+        single_portfolio,
+        snapshot,
+    ):
+        response = api_client_with_auth_header.patch(
+            reverse(
+                self.stock_right_dismissals_detail_url_name,
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                    'uuid': str(stock_right_dismissal.uuid),
+                },
+            ),
+            data={
+                'dismissed_volume': 2000,
+                'receivable_amount_per_share': 3000,
+                'stock_right_security_id': 'asdasdad',
+            },
+        )
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
     def test_stockRightDoesNotExists_createDismissalAPICalled_badRequestReturned(
         self,
         stock_right_security_with_original_security,
