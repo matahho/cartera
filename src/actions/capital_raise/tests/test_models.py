@@ -1,4 +1,5 @@
 import datetime
+from unittest import mock
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -23,6 +24,14 @@ def portfolio_with_security(single_portfolio, security, dummy_action):
         action=dummy_action,
     )
     return single_portfolio
+
+
+@pytest.fixture(autouse=True)
+def mocked_security_change_on_commit():
+    with mock.patch(
+        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
+    ) as _fixture:
+        yield _fixture
 
 
 class TestCapitalRaiseModel:

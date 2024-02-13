@@ -11,6 +11,14 @@ from actions.sales.models import Sale
 from securities.models import Security
 
 
+@pytest.fixture(autouse=True)
+def mocked_security_change_on_commit():
+    with mock.patch(
+        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
+    ) as _fixture:
+        yield _fixture
+
+
 @pytest.fixture()
 def actions_for_performance(securities, single_portfolio):
     Buy.objects.create(

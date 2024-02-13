@@ -1,3 +1,5 @@
+from unittest import mock
+
 import pytest
 from django.utils import timezone
 
@@ -5,6 +7,14 @@ from actions.buys.models import Buy
 from actions.dps.consumers import create_dps_for_respective_portfolios
 from actions.dps.models import DPS
 from actions.models import ActorChoice
+
+
+@pytest.fixture(autouse=True)
+def mocked_security_change_on_commit():
+    with mock.patch(
+        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
+    ) as _fixture:
+        yield _fixture
 
 
 class TestDividendConsumers:
