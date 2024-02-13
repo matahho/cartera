@@ -20,3 +20,9 @@ elif [[ "$PROCESS_TYPE" = "beat" ]]; then
 elif [[ "$PROCESS_TYPE" = "worker" ]]; then
     celery -A core worker --loglevel INFO
 fi
+elif [ "$PROCESS_TYPE" = "dps_consumer" ]; then
+    python /app/src/manage.py consume_dps
+fi
+elif [ "$PROCESS_TYPE" = "capital_raise_consumer" ]; then
+    python /app/src/manage.py consume_capital_raise
+fi

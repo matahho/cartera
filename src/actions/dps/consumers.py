@@ -1,6 +1,7 @@
 import json
 import logging
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
 
@@ -14,7 +15,7 @@ logger = logging.getLogger('django')
 
 def consume_dividends():
     consumer = CarteraKafkaConsumer()
-    consumer.subscribe([CarteraKafkaConsumer.DIVIDENDS_TOPIC])
+    consumer.subscribe([settings.KAFKA_DPS_TOPIC_NAME])
 
     while True:
         msg = consumer.poll(1.0)
@@ -25,6 +26,9 @@ def consume_dividends():
             continue
 
         try:
+            logger.info(
+                f'Received DPS event with following data: {msg.value().decode("utf-8")}'
+            )
             dividend_data = json.loads(msg.value().decode('utf-8'))
             create_dps_for_respective_portfolios(dividend_data)
         except Exception as e:
