@@ -1,5 +1,7 @@
 import json
 import logging
+
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
 
@@ -13,7 +15,7 @@ logger = logging.getLogger('django')
 
 def consume_capital_raises():
     consumer = CarteraKafkaConsumer()
-    consumer.subscribe([CarteraKafkaConsumer.CAPITAL_RAISES_TOPIC])
+    consumer.subscribe([settings.KAFKA_CAPITAL_RAISE_TOPIC_NAME])
 
     while True:
         msg = consumer.poll(1.0)
@@ -24,6 +26,9 @@ def consume_capital_raises():
             continue
 
         try:
+            logger.info(
+                f'Received Capital Raise event with following data: {msg.value().decode("utf-8")}'
+            )
             capital_raise_data = json.loads(msg.value().decode('utf-8'))
             create_capital_raise_for_respective_portfolios(capital_raise_data)
         except Exception as e:
