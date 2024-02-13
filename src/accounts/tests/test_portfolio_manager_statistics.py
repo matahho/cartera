@@ -10,6 +10,14 @@ from balance.models import BalanceChange
 from securities.models import SecurityChange
 
 
+@pytest.fixture(autouse=True)
+def mocked_security_change_on_commit():
+    with mock.patch(
+        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
+    ) as _fixture:
+        yield _fixture
+
+
 @mock.patch(
     'securities.price.fetch_security_price_from_core', lambda x, y: {'close_price': 100}
 )

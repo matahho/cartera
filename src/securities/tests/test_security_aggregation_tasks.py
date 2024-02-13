@@ -6,6 +6,14 @@ from django.utils import timezone
 from securities.models import SecurityChange, SecurityAggregation
 
 
+@pytest.fixture(autouse=True)
+def mocked_security_change_on_commit():
+    with mock.patch(
+        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
+    ) as _fixture:
+        yield _fixture
+
+
 class TestSecurityAggregationTask:
     @pytest.mark.django_db()
     @mock.patch(

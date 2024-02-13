@@ -10,6 +10,14 @@ from actions.sales.models import Sale
 from securities.models import SecurityPerformance, SecurityAggregation
 
 
+@pytest.fixture(autouse=True)
+def mocked_security_change_on_commit():
+    with mock.patch(
+        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
+    ) as _fixture:
+        yield _fixture
+
+
 class TestSecurityPerformanceTask:
     @pytest.mark.django_db()
     @mock.patch(
