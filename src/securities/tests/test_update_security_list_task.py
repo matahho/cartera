@@ -3,6 +3,7 @@ from unittest import mock
 import pytest
 from model_bakery import baker
 
+from core.redis import redis_db
 from securities.exceptions import InvalidIndustryException
 from securities.models import Security
 from securities.tasks.update_security_list import update_security_list_task
@@ -106,3 +107,16 @@ class TestUpdateSecurityListTask:
             Security.objects.filter(live_last_price=200, live_close_price=201).count()
             == 100
         )
+
+    @mock.patch(
+        'securities.tasks.update_security_list.fetch_security_list_from_core',
+        mocked_fetch_security_from_core,
+    )
+    @pytest.mark.django_db()
+    def test_coreReturnSecuritiesWithPrices_taskRun_cacheUpdatedSuccessfully(
+        self,
+    ):
+        update_security_list_task()
+        a_security = mocked_fetch_security_from_core()[0]
+        prices = redis_db.hgetall(a_security['id'])
+        assert prices == {b'2024-02-14': b'201'}

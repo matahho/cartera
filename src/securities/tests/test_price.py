@@ -7,23 +7,23 @@ from securities.price import get_price_of_security_for_a_date
 
 
 class TestSecurityPrice:
-    @mock.patch('securities.price.fetch_security_price_from_core')
+    @mock.patch('portfolios.nav_calculator.get_price_of_security_for_a_date')
     @pytest.mark.django_db()
     def test_coreReturnErrorForSecurityOfAPrice_getPriceMethodCalled_noExceptionRaised(
-        self, mocked_price_api, determined_security
+        self, mocked_price, determined_security
     ):
-        mocked_price_api.return_value = {}
+        mocked_price.return_value = None
         security_price = get_price_of_security_for_a_date(
             determined_security.enigma_id, datetime.date(2023, 1, 1)
         )
         assert security_price is None
 
-    @mock.patch('securities.price.fetch_security_price_from_core')
+    @mock.patch('portfolios.nav_calculator.get_price_of_security_for_a_date')
     @pytest.mark.django_db()
     def test_coreReturnSecurityWithNoClosePrice_getPriceMethodCalled_noExceptionRaised(
-        self, mocked_price_api, determined_security
+        self, mocked_price, determined_security
     ):
-        mocked_price_api.return_value = {'live_price': 100}
+        mocked_price.return_value = 100
         security_price = get_price_of_security_for_a_date(
             determined_security.enigma_id, datetime.date(2023, 1, 1)
         )

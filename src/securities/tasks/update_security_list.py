@@ -1,7 +1,9 @@
 import requests
 from django.conf import settings
+from django.utils import timezone
 
 from core.celery_config import app
+from core.redis import redis_db
 from securities.exceptions import InvalidIndustryException
 from securities.models import Security
 from securities.models.industry_choices import INDUSTRY_CHOICE
@@ -36,11 +38,12 @@ def update_security_list_task():
         }
 
     all_securities = fetch_security_list_from_core()
+    security_objects = [
+        Security(**_extract_security_data(security_from_response))
+        for security_from_response in all_securities
+    ]
     Security.objects.bulk_create(
-        [
-            Security(**_extract_security_data(security_from_response))
-            for security_from_response in all_securities
-        ],
+        security_objects,
         update_conflicts=True,
         unique_fields=[
             'enigma_id',
@@ -54,6 +57,12 @@ def update_security_list_task():
             'yesterday_price',
         ],
     )
+    for security in security_objects:
+        redis_db.hset(
+            security.enigma_id,
+            timezone.now().date().strftime(settings.DATE_STR_FORMAT),
+            security.live_close_price,
+        )
 
 
 def fetch_security_list_from_core():

@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 
 from portfolios.api.v1.serializers.portfolio_performance import (
@@ -7,6 +8,7 @@ from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsSerializer,
 )
 from portfolios.models import PortfolioStatistics
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
 
 
@@ -26,14 +28,30 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             'attribute on the view correctly.'
             % (self.__class__.__name__, lookup_url_kwarg)
         )
-        obj = (
-            PortfolioStatistics.objects.filter(portfolio=self.request.portfolio)
-            .order_by('-date')
-            .first()
+        analyzer = PortfolioPerformanceAnalyzer(self.request.portfolio)
+
+        self.check_object_permissions(self.request, self.request.portfolio)
+
+        obj = PortfolioStatistics(
+            portfolio=analyzer.portfolio,
+            date=timezone.now().date(),
+            units=analyzer.nav_calculator.units,
+            total_nav=analyzer.nav_calculator.total_nav,
+            nav_per_unit=analyzer.nav_calculator.nav_per_unit,
+            aum=analyzer.nav_calculator.aum,
+            value_of_securities=analyzer.nav_calculator.value_of_securities,
+            twrr=analyzer.twrr,
+            mwrr=analyzer.mwrr,
+            monthly_mwrr=analyzer.monthly_mwrr,
+            monthly_twrr=analyzer.monthly_twrr,
+            annual_mwrr=analyzer.annual_mwrr,
+            annual_twrr=analyzer.annual_twrr,
+            daily_twrr=analyzer.daily_twrr,
+            gain=analyzer.gain,
+            daily_gain=analyzer.daily_gain,
+            monthly_gain=analyzer.monthly_gain,
+            annual_gain=analyzer.annual_gain,
         )
-
-        self.check_object_permissions(self.request, obj)
-
         return obj
 
 
