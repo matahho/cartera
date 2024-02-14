@@ -14,7 +14,7 @@ from securities.models import SecurityChange
 
 
 @mock.patch(
-    'securities.price.fetch_security_price_from_core', lambda x, y: {'close_price': 100}
+    'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
 )
 class TestPortfolioStatisticsTasks:
     @pytest.mark.django_db()

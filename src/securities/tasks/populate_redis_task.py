@@ -1,0 +1,35 @@
+import logging
+
+import requests
+from django.conf import settings
+
+from core.celery_config import app
+from core.redis import redis_db
+from securities.models import Security
+
+logger = logging.getLogger('djagno')
+
+
+@app.task(
+    name='populate_daily_prices',
+    routing_key=settings.SECURITIES_ROUTING_KEY,
+    soft_time_limit=20 * 60,
+)
+def populate_daily_prices_task():
+    securities = Security.objects.all()
+    total = securities.count()
+    progress = 1
+    for security in securities:
+        url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/securities/{security.enigma_id}/market-data-history/'
+        response = requests.get(
+            url,
+            headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'},
+        )
+        response.raise_for_status()
+        response_data = response.json()['data'].get('results', [])
+        for price_data in response_data:
+            redis_db.hset(
+                security.enigma_id, price_data['report_date'], price_data['close_price']
+            )
+        logger.info(f'Cached price of {progress} from total of {total} securities')
+        progress += 1

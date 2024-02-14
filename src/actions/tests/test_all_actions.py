@@ -122,11 +122,11 @@ def mocked_fetch_price_of_a_security_for_a_date(security_enigma_id, date):
         set_security_prices()
     key = frozenset({security_enigma_id, str(date)})
     item = security_prices.get(key, {})
-    return {'close_price': float(item.get('last_price', 100))}
+    return float(item.get('last_price', 100))
 
 
 @mock.patch(
-    'securities.price.fetch_security_price_from_core',
+    'portfolios.nav_calculator.get_price_of_security_for_a_date',
     mocked_fetch_price_of_a_security_for_a_date,
 )
 class TestAllActions:

@@ -20,7 +20,7 @@ def mocked_security_change_on_commit():
 
 
 @mock.patch(
-    'securities.price.fetch_security_price_from_core', lambda x, y: {'close_price': 100}
+    'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
 )
 class TestPortfolioStatisticsAPI:
     @pytest.mark.django_db()
