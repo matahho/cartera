@@ -32,3 +32,9 @@ class TestPortfolioManagerStatisticsTasks:
     ):
         calculate_today_portfolio_manager_statistics.run(user.enigma_id)
         assert PortfolioManagerStatistics.objects.count() == 1
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerWithNoActionExists_calculateTaskRun_noErrorOccured(
+        self, user
+    ):
+        calculate_today_portfolio_manager_statistics(user.enigma_id)

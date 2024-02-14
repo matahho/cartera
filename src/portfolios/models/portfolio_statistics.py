@@ -16,7 +16,7 @@ class PortfolioStatistics(TimeStampedModel):
     date = models.DateField(
         verbose_name=_('Date'),
     )
-    units = models.PositiveIntegerField(
+    units = models.FloatField(
         verbose_name=_('Units'),
     )
     nav_per_unit = models.FloatField(

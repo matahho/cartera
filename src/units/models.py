@@ -19,7 +19,7 @@ class UnitsChange(TimeStampedModel):
         related_name='units_changes',
         editable=False,
     )
-    volume_change = models.IntegerField(
+    volume_change = models.FloatField(
         _('Volume Change'),
     )
     datetime = models.DateTimeField(
