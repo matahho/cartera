@@ -90,11 +90,11 @@ class NAVCalculator:
     def get_total_net_cash_flow(self, start_date):
         withdrawals = Withdrawal.objects.filter(
             datetime__date__gte=start_date,
-            datetime__date__lte=self.target_date,
+            datetime__date__lt=self.target_date,
             **self.filter_of_changes
         ).annotate(total=F('redemption_nav_per_unit') * F('redeemed_units'))
         deposits = Deposit.objects.filter(
-            datetime__date__gte=start_date,
+            datetime__date__gt=start_date,
             datetime__date__lte=self.target_date,
             **self.filter_of_changes
         ).annotate(total=F('issuance_nav_per_unit') * F('issued_units'))
