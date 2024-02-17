@@ -45,4 +45,4 @@ class Security(TimeStampedModel):
 
     def get_live_price(self):
         # TODO add a strategy to choose between last trade or close price
-        return self.live_last_price or 100
+        return self.live_close_price or 100
