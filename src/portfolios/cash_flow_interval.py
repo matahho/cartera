@@ -43,11 +43,7 @@ class PortfolioCashFlowInterval:
         return sum([c_flow.get_total_value() for c_flow in [*withdraws, *deposits]])
 
     def get_end_of_interval_total_nav(self):
-        if self.end_of_interval_statistics:
-            return self.end_of_interval_statistics.total_nav
         return self.nav_calculator.get_total_nav_for_a_date(self.end_date)
 
     def get_start_of_interval_total_nav(self):
-        if self.start_of_interval_statistics:
-            return self.start_of_interval_statistics.total_nav
         return self.nav_calculator.get_total_nav_for_a_date(self.start_date)
