@@ -126,3 +126,4 @@ class BaseAction(TimeStampedModel):
                 name='unique_tracing_number_per_portfolio_constraint',
             ),
         ]
+        ordering = ['datetime']
