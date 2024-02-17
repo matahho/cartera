@@ -28,6 +28,8 @@ def get_closest_date_price_for_a_security(security_enigma_id, target_date):
         ).date()
         if date < target_date:
             available_dates.append(date)
+    if not available_dates:
+        return None
     closest_date = min(available_dates, key=lambda x: abs((x - target_date).days))
     price = redis_db.hget(
         security_enigma_id, closest_date.strftime(settings.DATE_STR_FORMAT)
