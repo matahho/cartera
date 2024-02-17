@@ -7,6 +7,7 @@ from model_bakery import baker
 from actions.deposits.models import Deposit
 from actions.withdrawals.models import Withdrawal
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
+from receivables.models import ReceivableChange
 
 
 def mocked_start_date(self):
@@ -384,121 +385,97 @@ class TestPortfolioAnalyzer:
         assert analyzer.nav_calculator.aum == 10_000_000
         assert analyzer.nav_calculator.total_nav == 0
 
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_twrr1(self, mocked_timezone, single_portfolio, dummy_action):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=100,
+            issued_units=10,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=110,
+            redeemed_units=1,
+            datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
+        )
+        ReceivableChange.objects.create(
+            action=dummy_action,
+            total_value_change=100,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
+        )
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=120,
+            redeemed_units=2,
+            datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
+        )
+        ReceivableChange.objects.create(
+            total_value_change=90,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
+            action=dummy_action,
+        )
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert p.twrr == pytest.approx(0.2, abs=1e-02)
+        assert p.annual_twrr is None
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_twrr2(self, mocked_timezone, single_portfolio, dummy_action):
+        mocked_timezone.return_value = datetime.datetime(2023, 2, 5, 12, 0, 0)
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=15613.5,
+            issued_units=10,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=16641.5,
+            issued_units=10,
+            datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
+        )
+        ReceivableChange.objects.create(
+            portfolio=single_portfolio,
+            total_value_change=47987,
+            datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
+            action=dummy_action,
+        )
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=15152,
+            issued_units=1,
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+        )
+        ReceivableChange.objects.create(
+            action=dummy_action,
+            portfolio=single_portfolio,
+            total_value_change=93468.0,
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+        )
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=23443.2,
+            issued_units=10,
+            datetime=datetime.datetime(2023, 2, 5, 12, 0, 0),
+        )
+        ReceivableChange.objects.create(
+            portfolio=single_portfolio,
+            action=dummy_action,
+            total_value_change=-61442.0,
+            datetime=datetime.datetime(2023, 2, 5, 12, 0, 0),
+        )
+
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert p.twrr == pytest.approx(0.43, abs=1e-02)
+
     # @mock.patch('django.utils.timezone.now')
     # @pytest.mark.django_db()
-    # def test_twrr1(self, mocked_timezone, single_portfolio, dummy_action):
-    #     mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
-    #     Deposit.objects.create(
-    #         portfolio=single_portfolio,
-    #         issuance_nav_per_unit=100,
-    #         issued_units=10,
-    #         datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
-    #     )
-    #     Withdrawal.objects.create(
-    #         portfolio=single_portfolio,
-    #         redemption_nav_per_unit=110,
-    #         redeemed_units=1,
-    #         datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
-    #     )
-    #     ReceivableChange.objects.create(
-    #         action=dummy_action,
-    #         total_value_change=100,
-    #         portfolio=single_portfolio,
-    #         datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
-    #     )
-    #     Withdrawal.objects.create(
-    #         portfolio=single_portfolio,
-    #         redemption_nav_per_unit=120,
-    #         redeemed_units=2,
-    #         datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
-    #     )
-    #     ReceivableChange.objects.create(
-    #         total_value_change=90,
-    #         portfolio=single_portfolio,
-    #         datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
-    #         action=dummy_action,
-    #     )
-    #     p = PortfolioPerformanceAnalyzer(single_portfolio)
-    #     assert p.twrr == pytest.approx(0.2, abs=1e-02)
-    #     assert p.annual_twrr is None
-    #
-    # @mock.patch('django.utils.timezone.now')
-    # @pytest.mark.django_db()
-    # def test_twrr2(self, mocked_timezone, single_portfolio, dummy_action):
-    #     mocked_timezone.return_value = datetime.datetime(2023, 2, 5, 12, 0, 0)
-    #     Deposit.objects.create(
-    #         portfolio=single_portfolio,
-    #         issuance_nav_per_unit=15613.5,
-    #         issued_units=10,
-    #         datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
-    #     )
-    #     Deposit.objects.create(
-    #         portfolio=single_portfolio,
-    #         issuance_nav_per_unit=16641.5,
-    #         issued_units=10,
-    #         datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
-    #     )
-    #     ReceivableChange.objects.create(
-    #         portfolio=single_portfolio,
-    #         total_value_change=47987,
-    #         datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
-    #         action=dummy_action
-    #     )
-    #     # PortfolioStatistics.objects.create(
-    #     #     portfolio=single_portfolio,
-    #     #     date=datetime.datetime(2023, 1, 8, 12, 0, 0).date(),
-    #     #     units=20,
-    #     #     nav_per_unit=18526.85,
-    #     #     total_nav=20 * 18526.85,
-    #     #     aum=20 * 18526.85,
-    #     # )
-    #     Deposit.objects.create(
-    #         portfolio=single_portfolio,
-    #         issuance_nav_per_unit=15152,
-    #         issued_units=1,
-    #         datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
-    #     )
-    #     ReceivableChange.objects.create(
-    #         action=dummy_action,
-    #         portfolio=single_portfolio,
-    #         total_value_change=93468.0,
-    #         datetime=datetime.datetime(2023, 1, 20, 12, 0, 0)
-    #     )
-    #     # PortfolioStatistics.objects.create(
-    #     #     portfolio=single_portfolio,
-    #     #     date=datetime.datetime(2023, 1, 20, 12, 0, 0).date(),
-    #     #     units=21,
-    #     #     nav_per_unit=22817,
-    #     #     total_nav=21 * 22817,
-    #     #     aum=21 * 22817,
-    #     # )
-    #     Deposit.objects.create(
-    #         portfolio=single_portfolio,
-    #         issuance_nav_per_unit=23443.2,
-    #         issued_units=10,
-    #         datetime=datetime.datetime(2023, 2, 5, 12, 0, 0),
-    #     )
-    #     ReceivableChange.objects.create(
-    #         portfolio=single_portfolio,
-    #         action=dummy_action,
-    #         total_value_change=-109429.0,
-    #         datetime=datetime.datetime(2023, 2, 5, 12, 0, 0)
-    #     )
-    #     # PortfolioStatistics.objects.create(
-    #     #     portfolio=single_portfolio,
-    #     #     date=datetime.datetime(2023, 2, 5, 12, 0, 0).date(),
-    #     #     units=31,
-    #     #     nav_per_unit=21037,
-    #     #     total_nav=31 * 21037,
-    #     #     aum=31 * 21037,
-    #     # )
-    #
-    #     p = PortfolioPerformanceAnalyzer(single_portfolio)
-    #     assert p.twrr == pytest.approx(0.43, abs=1e-02)
-    #
-    # @mock.patch('django.utils.timezone.now')
-    # @pytest.mark.django_db()
-    # def test_twrr3(self, mocked_timezone, single_portfolio):
+    # def test_twrr3(self, mocked_timezone, single_portfolio, dummy_action):
     #     mocked_timezone.return_value = datetime.datetime(2023, 2, 5, 12, 0, 0)
     #     Deposit.objects.create(
     #         portfolio=single_portfolio,
@@ -506,59 +483,64 @@ class TestPortfolioAnalyzer:
     #         issued_units=3516,
     #         datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
     #     )
-    #     PortfolioStatistics.objects.create(
-    #         portfolio=single_portfolio,
-    #         date=datetime.datetime(2023, 1, 1, 12, 0, 0).date(),
-    #         units=3516,
-    #         nav_per_unit=1,
-    #         total_nav=3516,
-    #         aum=3516 * 1,
-    #     )
     #     Withdrawal.objects.create(
     #         portfolio=single_portfolio,
     #         redemption_nav_per_unit=1.6589,
     #         redeemed_units=2756,
     #         datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
     #     )
-    #     PortfolioStatistics.objects.create(
+    #     ReceivableChange.objects.create(
     #         portfolio=single_portfolio,
-    #         date=datetime.datetime(2023, 1, 8, 12, 0, 0).date(),
-    #         units=760,
-    #         nav_per_unit=1.6589,
-    #         total_nav=760 * 1.6589,
-    #         aum=760 * 1.6589,
+    #         action=dummy_action,
+    #         datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
+    #         total_value_change=2316.6924,
     #     )
+    #     # PortfolioStatistics.objects.create(
+    #     #     portfolio=single_portfolio,
+    #     #     date=datetime.datetime(2023, 1, 8, 12, 0, 0).date(),
+    #     #     units=760,
+    #     #     nav_per_unit=1.6589,
+    #     #     total_nav=760 * 1.6589,
+    #     #     aum=760 * 1.6589,
+    #     # )
     #     Withdrawal.objects.create(
     #         portfolio=single_portfolio,
     #         redemption_nav_per_unit=5.7157,
     #         redeemed_units=739,
     #         datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
     #     )
-    #     PortfolioStatistics.objects.create(
+    #     ReceivableChange.objects.create(
     #         portfolio=single_portfolio,
-    #         date=datetime.datetime(2023, 1, 20, 12, 0, 0).date(),
-    #         units=21,
-    #         nav_per_unit=5.7157,
-    #         total_nav=21 * 5.7157,
-    #         aum=21 * 5.7157,
+    #         action=dummy_action,
+    #         total_value_change=2316.6924,
+    #         datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
     #     )
+    #     # PortfolioStatistics.objects.create(
+    #     #     portfolio=single_portfolio,
+    #     #     date=datetime.datetime(2023, 1, 20, 12, 0, 0).date(),
+    #     #     units=21,
+    #     #     nav_per_unit=5.7157,
+    #     #     total_nav=21 * 5.7157,
+    #     #     aum=21 * 5.7157,
+    #     # )
     #     Withdrawal.objects.create(
     #         portfolio=single_portfolio,
     #         redemption_nav_per_unit=8.09,
     #         redeemed_units=1,
     #         datetime=datetime.datetime(2023, 2, 5, 12, 0, 0),
     #     )
-    #     PortfolioStatistics.objects.create(
-    #         portfolio=single_portfolio,
-    #         date=datetime.datetime(2023, 2, 5, 12, 0, 0).date(),
-    #         units=20,
-    #         nav_per_unit=8.09,
-    #         total_nav=20 * 8.09,
-    #         aum=20 * 8.09,
-    #     )
+    #     # PortfolioStatistics.objects.create(
+    #     #     portfolio=single_portfolio,
+    #     #     date=datetime.datetime(2023, 2, 5, 12, 0, 0).date(),
+    #     #     units=20,
+    #     #     nav_per_unit=8.09,
+    #     #     total_nav=20 * 8.09,
+    #     #     aum=20 * 8.09,
+    #     # )
     #
     #     p = PortfolioPerformanceAnalyzer(single_portfolio)
     #     assert p.twrr == pytest.approx(7, abs=1e-01)
+
     #
     # @mock.patch('django.utils.timezone.now')
     # @pytest.mark.django_db()

@@ -52,9 +52,7 @@ class PortfolioManagerPerformanceAnalyzer:
 
         end_total_nav = self.nav_calculator.get_total_nav_for_a_date(self.target_date)
         start_nav = self.nav_calculator.get_total_nav_for_a_date(start_date)
-        net_cash_flow = self.nav_calculator.get_total_net_cash_flow(
-            start_date + datetime.timedelta(days=1)
-        )
+        net_cash_flow = self.nav_calculator.get_total_net_cash_flow(start_date)
         return end_total_nav - start_nav - net_cash_flow
 
     def _calculate_monthly_gain(self):
