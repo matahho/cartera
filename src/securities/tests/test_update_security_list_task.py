@@ -38,6 +38,32 @@ def mocked_fetch_security_from_core():
     return core_security_data
 
 
+def mocked_fetch_security_from_core_with_invalid_close_price():
+    global core_security_data
+    if core_security_data:
+        return core_security_data
+    securities = baker.prepare(Security, _quantity=100, industry_code=1)
+    core_security_data = [
+        {
+            'id': security.enigma_id,
+            'name': security.name,
+            'symbol': security.symbol,
+            'security_type': 1,
+            'industry': {
+                'id': security.industry_code,
+                'name': 'does not matter',
+                'industry_code': 1,
+            },
+            'symbol_12chars': 'null',
+            'latest_last_price': 200,
+            'latest_close_price': None,
+            'latest_yesterday_price': 199,
+        }
+        for security in securities
+    ]
+    return core_security_data
+
+
 def mocked_fetch_security_from_core_with_invalid_industry_code():
     global invalid_code_security_data
     if invalid_code_security_data:
@@ -119,4 +145,14 @@ class TestUpdateSecurityListTask:
         update_security_list_task()
         a_security = mocked_fetch_security_from_core()[0]
         prices = redis_db.hgetall(a_security['id'])
-        assert prices == {b'2024-02-14': b'201'}
+        assert list(prices.values()) == [b'201']
+
+    @mock.patch(
+        'securities.tasks.update_security_list.fetch_security_list_from_core',
+        mocked_fetch_security_from_core_with_invalid_close_price,
+    )
+    @pytest.mark.django_db()
+    def test_coreReturnSecuritiesWithInvalidPrices_taskRun_noErrorOccured(
+        self,
+    ):
+        update_security_list_task()

@@ -58,11 +58,12 @@ def update_security_list_task():
         ],
     )
     for security in security_objects:
-        redis_db.hset(
-            security.enigma_id,
-            timezone.now().date().strftime(settings.DATE_STR_FORMAT),
-            security.live_close_price,
-        )
+        if security.live_close_price:
+            redis_db.hset(
+                security.enigma_id,
+                timezone.now().date().strftime(settings.DATE_STR_FORMAT),
+                security.live_close_price,
+            )
 
 
 def fetch_security_list_from_core():

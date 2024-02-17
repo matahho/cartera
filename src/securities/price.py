@@ -17,17 +17,18 @@ def get_price_of_security_for_a_date(security_enigma_id, date):
     return None
 
 
-def get_closest_date_price_for_a_security(security_enigma_id, date):
+def get_closest_date_price_for_a_security(security_enigma_id, target_date):
     all_prices = redis_db.hgetall(security_enigma_id)
     if not all_prices:
         return None
-    available_dates = [
-        datetime.datetime.strptime(
+    available_dates = []
+    for date_str in all_prices.keys():
+        date = datetime.datetime.strptime(
             date_str.decode('utf-8'), settings.DATE_STR_FORMAT
         ).date()
-        for date_str in all_prices.keys()
-    ]
-    closest_date = min(available_dates, key=lambda x: abs((x - date).days))
+        if date < target_date:
+            available_dates.append(date)
+    closest_date = min(available_dates, key=lambda x: abs((x - target_date).days))
     price = redis_db.hget(
         security_enigma_id, closest_date.strftime(settings.DATE_STR_FORMAT)
     )
