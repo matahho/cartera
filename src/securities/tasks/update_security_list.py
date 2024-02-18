@@ -34,7 +34,6 @@ def update_security_list_task():
             'industry_code': industry_code,
             'live_last_price': security_from_response.get('latest_last_price'),
             'live_close_price': security_from_response.get('latest_close_price'),
-            'yesterday_price': security_from_response.get('latest_yesterday_price'),
         }
 
     all_securities = fetch_security_list_from_core()
@@ -54,7 +53,6 @@ def update_security_list_task():
             'industry_code',
             'live_last_price',
             'live_close_price',
-            'yesterday_price',
         ],
     )
     for security in security_objects:

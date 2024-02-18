@@ -20,9 +20,6 @@ class Security(TimeStampedModel):
     live_close_price = models.FloatField(
         _('Live Close Price'), null=True, blank=True, default=None
     )
-    yesterday_price = models.FloatField(
-        _('Yesterday Price'), null=True, blank=True, default=None
-    )
 
     objects = models.Manager()
 
