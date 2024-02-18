@@ -18,4 +18,8 @@ class SecurityPerformanceSerializer(serializers.ModelSerializer):
             'profit_from_held_securities_percentage',
             'sold_value_minus_commission',
             'profit_from_sold_securities',
+            'sold_value',
+            'held_security_profit',
+            'total_profit',
+            'average_sold_price',
         ]

@@ -75,3 +75,18 @@ class AggregatedPerformanceAdapter:
         return sum(
             performance.profit_from_sold_securities for performance in self.performances
         )
+
+    @property
+    def sold_value(self):
+        return sum(performance.sold_value for performance in self.performances)
+
+    @property
+    def total_profit(self):
+        return sum(performance.total_profit for performance in self.performances)
+
+    @property
+    def average_sold_price(self):
+        sold_volume = self.sold_volume
+        if sold_volume <= 0:
+            return 0
+        return self.sold_value / sold_volume

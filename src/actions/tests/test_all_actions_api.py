@@ -108,3 +108,27 @@ class TestAllActionsAPI:
                 + f'?action_type={action_type[0]}',
             )
             assert len(response.json()['results']) == 1
+
+    @pytest.mark.django_db()
+    def test_portfolioWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly(
+        self, snapshot, single_portfolio, api_client_with_auth_header, all_actions
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+        )
+        expected_number_of_actions = len(BaseAction.__subclasses__())
+        assert len(response.json()['results']) == expected_number_of_actions
+        snapshot.assert_match(response.json())
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+            + f'?action_type={ActionTypeChoice.DPS}&action_type={ActionTypeChoice.BUY}',
+        )
+        snapshot.assert_match(response.content)
+        assert len(response.json()['results']) == 2
