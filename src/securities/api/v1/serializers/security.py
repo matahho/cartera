@@ -5,6 +5,7 @@ from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.models import SecurityAggregation, Security
 from securities.models.industry_choices import get_industry_name
+from securities import price
 from securities.utils import is_stock_right_security
 
 
@@ -23,6 +24,7 @@ class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
     total_non_tradable_volume = serializers.FloatField(
         read_only=True, source='security_aggregation.total_non_tradable_volume'
     )
+    yesterday_price = serializers.SerializerMethodField()
 
     class Meta(SecurityPerformanceSerializer.Meta):
         fields = SecurityPerformanceSerializer.Meta.fields + [
@@ -32,12 +34,18 @@ class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
             'total_volume',
             'total_tradable_volume',
             'total_non_tradable_volume',
+            'yesterday_price',
         ]
 
     def get_total_volume(self, obj) -> float:
         return (
             obj.security_aggregation.total_tradable_volume
             + obj.security_aggregation.total_non_tradable_volume
+        )
+
+    def get_yesterday_price(self, obj) -> int:
+        return price.get_yesterday_price_of_a_security(
+            obj.security_aggregation.security
         )
 
 
@@ -57,6 +65,7 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
     symbol = serializers.CharField(source='security.symbol')
     industry_code = serializers.CharField(source='security.industry_code')
     industry_name = serializers.SerializerMethodField()
+    yesterday_price = serializers.SerializerMethodField()
 
     class Meta:
         fields = (
@@ -70,6 +79,7 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
             'total_tradable_volume',
             'total_non_tradable_volume',
             'is_stock_right',
+            'yesterday_price',
         )
 
     def get_id(self, obj):
@@ -109,6 +119,9 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
     def get_industry_name(self, obj) -> str:
         return get_industry_name(obj.security.industry_code)
 
+    def get_yesterday_price(self, obj) -> int:
+        return price.get_yesterday_price_of_a_security(obj.security)
+
 
 class SecurityMinimalSerializer(serializers.ModelSerializer):
     id = serializers.CharField(source='enigma_id')
@@ -132,6 +145,7 @@ class SecuritySerializer(serializers.ModelSerializer):
     industry_code = serializers.CharField(source='security.industry_code')
     industry_name = serializers.SerializerMethodField()
     is_stock_right = serializers.SerializerMethodField()
+    yesterday_price = serializers.SerializerMethodField()
 
     class Meta:
         model = SecurityAggregation
@@ -148,6 +162,7 @@ class SecuritySerializer(serializers.ModelSerializer):
             'industry_code',
             'industry_name',
             'is_stock_right',
+            'yesterday_price',
         ]
 
     def get_industry_name(self, obj) -> str:
@@ -155,3 +170,6 @@ class SecuritySerializer(serializers.ModelSerializer):
 
     def get_is_stock_right(self, obj) -> bool:
         return is_stock_right_security(obj.security)
+
+    def get_yesterday_price(self, obj) -> int:
+        return price.get_yesterday_price_of_a_security(obj.security)

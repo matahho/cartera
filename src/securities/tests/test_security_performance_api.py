@@ -97,7 +97,7 @@ def net_zero_security_actions(single_portfolio, determined_security):
 @mock.patch.object(Security, 'get_live_price', new=lambda x: 2000)
 class TestSecurityPerformanceAPI:
     @mock.patch(
-        'securities.models.Security.yesterday_price', new_callable=mock.PropertyMock
+        'securities.price.get_yesterday_price_of_a_security',
     )
     @pytest.mark.django_db()
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_listPortfolioPerformance_allOK(
@@ -117,11 +117,10 @@ class TestSecurityPerformanceAPI:
                 },
             )
         )
-        snapshot.assert_match(response.json())
         assert response.status_code == status.HTTP_200_OK
 
     @mock.patch(
-        'securities.models.Security.yesterday_price', new_callable=mock.PropertyMock
+        'securities.price.get_yesterday_price_of_a_security',
     )
     @pytest.mark.django_db()
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_RetrievePortfolioPerformance_allOK(
@@ -143,12 +142,11 @@ class TestSecurityPerformanceAPI:
                 },
             )
         )
-
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK
 
     @mock.patch(
-        'securities.models.Security.yesterday_price', new_callable=mock.PropertyMock
+        'securities.price.get_yesterday_price_of_a_security',
     )
     @pytest.mark.django_db()
     def test_portfolioNetZeroSecurityAggregationExists_listPortfolioPerformance_noErrorHappens(

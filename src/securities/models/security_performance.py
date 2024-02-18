@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from securities import price
+
 
 class SecurityPerformance(models.Model):
     security_aggregation = models.OneToOneField(
@@ -38,14 +40,13 @@ class SecurityPerformance(models.Model):
 
     @property
     def today_profit(self):
-        if not self.security_aggregation.security.yesterday_price:
+        yesterday_price = price.get_yesterday_price_of_a_security(
+            self.security_aggregation.security
+        )
+        if not yesterday_price:
             return 0
         return (
-            self.value
-            - (
-                self.security_aggregation.total_volume
-                * self.security_aggregation.security.yesterday_price
-            )
+            self.value - (self.security_aggregation.total_volume * yesterday_price)
         ) * (1 - self.security_aggregation.security.COMMISSION_RATE)
 
     @property

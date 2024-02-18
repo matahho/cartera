@@ -31,7 +31,6 @@ def mocked_fetch_security_from_core():
             'symbol_12chars': 'null',
             'latest_last_price': 200,
             'latest_close_price': 201,
-            'latest_yesterday_price': 199,
         }
         for security in securities
     ]
@@ -57,7 +56,6 @@ def mocked_fetch_security_from_core_with_invalid_close_price():
             'symbol_12chars': 'null',
             'latest_last_price': 200,
             'latest_close_price': None,
-            'latest_yesterday_price': 199,
         }
         for security in securities
     ]
