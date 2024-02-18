@@ -5,7 +5,7 @@ from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
 from actions.dps.models import DPS
-from actions.models import BaseAction
+from actions.models import BaseAction, ActionTypeChoice
 from actions.sales.models import Sale
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
@@ -15,10 +15,13 @@ class AllActionsFilter(filters.FilterSet):
     max_date = filters.DateFilter(field_name='datetime', lookup_expr='date__lte')
     min_date = filters.DateFilter(field_name='datetime', lookup_expr='date__gte')
     security_id = filters.CharFilter(method='filter_by_security')
+    action_type = filters.MultipleChoiceFilter(
+        field_name='action_type', distinct=False, choices=ActionTypeChoice.choices
+    )
 
     class Meta:
         model = BaseAction
-        fields = ('action_type', 'max_date', 'min_date')
+        fields = ('max_date', 'min_date')
 
     def _get_default_filter(self):
         return {'portfolio': self.request.portfolio}

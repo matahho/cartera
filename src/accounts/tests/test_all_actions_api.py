@@ -108,3 +108,31 @@ class TestAllPortfolioManagerActionsAPI:
                 + f'?action_type={action_type[0]}',
             )
             assert len(response.json()['results']) == 1
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly(
+        self, snapshot, api_client_with_auth_header, all_portfolio_manager_actions
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:actions-list',
+            ),
+        )
+        expected_number_of_actions = len(BaseAction.__subclasses__())
+        assert len(response.json()['results']) == expected_number_of_actions
+        snapshot.assert_match(response.json())
+        q_param = ''
+        for action_type in ActionTypeChoice.choices:
+            if action_type[0] == 'dps':
+                continue
+            q_param += f'&action_type={action_type[0]}'
+        q_param = q_param[1:]
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:actions-list',
+            )
+            + f'?{q_param}'
+        )
+
+        assert len(response.json()['results']) == len(ActionTypeChoice.choices) - 1

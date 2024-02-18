@@ -74,3 +74,16 @@ class SecurityPerformance(models.Model):
         return self.sold_value_minus_commission - (
             self.cost_per_share * self.sold_volume
         )
+
+    @property
+    def total_profit(self):
+        return (
+            self.profit_from_sold_securities
+            + self.profit_from_held_securities_percentage
+        )
+
+    @property
+    def average_sold_price(self):
+        if self.sold_volume <= 0:
+            return 0
+        return self.sold_value / self.sold_volume
