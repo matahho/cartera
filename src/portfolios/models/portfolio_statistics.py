@@ -34,6 +34,7 @@ class PortfolioStatistics(TimeStampedModel):
     mwrr = models.FloatField(verbose_name=_('Money Weighted Return Rate'), null=True)
     twrr = models.FloatField(verbose_name=_('Time Weighted Return Rate'), null=True)
     daily_twrr = models.FloatField(verbose_name=_('Daily TWRR'), null=True)
+    daily_mwrr = models.FloatField(verbose_name=_('Daily MWRR'), null=True)
     monthly_mwrr = models.FloatField(verbose_name=_('Monthly MWRR'), null=True)
     monthly_twrr = models.FloatField(verbose_name=_('Monthly TWRR'), null=True)
     annual_mwrr = models.FloatField(verbose_name=_('Annual MWRR'), null=True)

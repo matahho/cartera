@@ -27,6 +27,7 @@ class PortfolioPerformanceAnalyzer:
         self.annual_twrr = self._calculate_annual_twrr()
         self.monthly_mwrr = self._calculate_monthly_mwrr()
         self.annual_mwrr = self._calculate_annual_mwrr()
+        self.daily_mwrr = self._calculate_daily_mwrr()
         self.gain = self._calculate_gain()
         self.daily_gain = self._calculate_daily_gain()
         self.monthly_gain = self._calculate_monthly_gain()
@@ -76,6 +77,12 @@ class PortfolioPerformanceAnalyzer:
         if self.portfolio_start_date > one_year_ago:
             return None
         return self._calculate_twrr(one_year_ago)
+
+    def _calculate_daily_mwrr(self):
+        yesterday = self.target_date - datetime.timedelta(days=1)
+        if self.portfolio_start_date > yesterday:
+            return None
+        return self._calculate_mwrr(yesterday)
 
     def _calculate_monthly_mwrr(self):
         one_month_ago = self.target_date - datetime.timedelta(days=30)
