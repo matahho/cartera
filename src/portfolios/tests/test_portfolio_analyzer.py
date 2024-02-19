@@ -1042,6 +1042,7 @@ class TestPortfolioAnalyzer:
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
         assert p.daily_twrr == pytest.approx(0.090, abs=1e-02)
+        assert p.daily_mwrr == pytest.approx(-0.040, abs=1e-02)
 
     @mock.patch(
         'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',

@@ -47,6 +47,7 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             annual_mwrr=analyzer.annual_mwrr,
             annual_twrr=analyzer.annual_twrr,
             daily_twrr=analyzer.daily_twrr,
+            daily_mwrr=analyzer.daily_mwrr,
             gain=analyzer.gain,
             daily_gain=analyzer.daily_gain,
             monthly_gain=analyzer.monthly_gain,
