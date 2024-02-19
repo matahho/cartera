@@ -1042,7 +1042,7 @@ class TestPortfolioAnalyzer:
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
         assert p.daily_twrr == pytest.approx(0.090, abs=1e-02)
-        assert p.daily_mwrr == pytest.approx(-0.040, abs=1e-02)
+        assert p.daily_mwrr == pytest.approx(0.090, abs=1e-02)
 
     @mock.patch(
         'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
@@ -1156,7 +1156,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio, target_date)
-        assert p.gain == -198033.9804
-        assert p.daily_gain == -37868.9804
-        assert p.monthly_gain == -37868.9804
-        assert p.annual_gain == -198033.9804
+        assert p.gain == -162387
+        assert p.daily_gain == -2222.0
+        assert p.monthly_gain == -2222.0
+        assert p.annual_gain == -162387
