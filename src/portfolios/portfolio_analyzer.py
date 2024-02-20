@@ -37,8 +37,12 @@ class PortfolioPerformanceAnalyzer:
         if not start_date:
             start_date = self.portfolio_start_date
 
-        end_total_nav = self.nav_calculator.total_nav
-        start_nav = self.nav_calculator.get_total_nav_for_a_date(start_date)
+        end_total_nav = self.nav_calculator.get_total_nav_minus_commission_for_a_date(
+            self.target_date
+        )
+        start_nav = self.nav_calculator.get_total_nav_minus_commission_for_a_date(
+            start_date
+        )
         net_cash_flow = self.nav_calculator.get_total_net_cash_flow(start_date)
         return end_total_nav - start_nav - net_cash_flow
 
@@ -191,7 +195,7 @@ class PortfolioPerformanceAnalyzer:
             total_net_money_weighted_cash_flow += net_money_weighted_cash_flow
 
         start_of_interval_nav_plus_cash_flow = (
-            cash_flow_intervals[0].get_start_of_interval_total_nav()
+            cash_flow_intervals[0].get_start_of_interval_total_nav_minus_commission()
             + total_net_money_weighted_cash_flow
         )
 
@@ -199,8 +203,8 @@ class PortfolioPerformanceAnalyzer:
             return None
 
         mwrr = (
-            cash_flow_intervals[-1].get_end_of_interval_total_nav()
-            - cash_flow_intervals[0].get_start_of_interval_total_nav()
+            cash_flow_intervals[-1].get_end_of_interval_total_nav_minus_commission()
+            - cash_flow_intervals[0].get_start_of_interval_total_nav_minus_commission()
             - total_net_cash_flow
         ) / (start_of_interval_nav_plus_cash_flow)
         return mwrr
