@@ -35,8 +35,9 @@ class TestDividendConsumers:
             Buy.objects.create(
                 portfolio=item,
                 security=determined_security,
-                price=100,
+                inoperative_price=100,
                 volume=100,
+                total_value=100 * 100,
                 datetime=timezone.now(),
             )
 
@@ -66,8 +67,9 @@ class TestDividendConsumers:
             Buy.objects.create(
                 portfolio=item,
                 security=determined_security,
-                price=100,
+                inoperative_price=100,
                 volume=100,
+                total_value=100 * 100,
                 datetime=timezone.now(),
             )
         assert not DPS.objects.exists()

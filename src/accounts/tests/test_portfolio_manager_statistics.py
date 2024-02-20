@@ -99,29 +99,33 @@ class TestPortfolioManagerStatisticsAPI:
     ):
         Buy.objects.create(
             portfolio=portfolios[0],
-            price=100,
+            inoperative_price=100,
             volume=100,
+            total_value=100 * 100,
             security=determined_security,
             datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
         )
         Sale.objects.create(
             portfolio=portfolios[0],
-            price=100,
+            inoperative_price=100,
             volume=100,
+            total_value=100 * 100,
             security=determined_security,
             datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
         )
         Buy.objects.create(
             portfolio=portfolios[1],
-            price=100,
+            inoperative_price=100,
             volume=100,
+            total_value=100 * 100,
             security=determined_security,
             datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
         )
         Sale.objects.create(
             portfolio=portfolios[1],
-            price=100,
+            inoperative_price=100,
             volume=100,
+            total_value=100 * 100,
             security=determined_security,
             datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
         )

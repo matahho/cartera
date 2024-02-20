@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from actions.buys.api.v1.serializers import BuySerializer
+from actions.buys.api.v1.serializers import BuyCreateSerializer
 from actions.capital_raise.api.v1.serializers import CapitalRaiseSerializer
 from actions.checkouts.serializers import (
     CheckoutAndWithdrawalSerializer,
@@ -13,7 +13,7 @@ from actions.models import BaseAction, ActionTypeChoice
 from actions.portfolio_manager_commissions.api.v1.serializers import (
     PortfolioManagerCommissionSerializer,
 )
-from actions.sales.api.v1.serializers import SaleSerializer
+from actions.sales.api.v1.serializers import SaleCreateSerializer
 from actions.stock_right_dismissals.api.v1.serializers import (
     StockRightDismissalSerializer,
 )
@@ -24,8 +24,8 @@ from actions.withdrawals.api.v1.serializers import WithdrawalSerializer
 ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.DEPOSIT: DepositSerializer,
     ActionTypeChoice.WITHDRAWAL: WithdrawalSerializer,
-    ActionTypeChoice.BUY: BuySerializer,
-    ActionTypeChoice.SALE: SaleSerializer,
+    ActionTypeChoice.BUY: BuyCreateSerializer,
+    ActionTypeChoice.SALE: SaleCreateSerializer,
     ActionTypeChoice.CAPITAL_RAISE: CapitalRaiseSerializer,
     ActionTypeChoice.PORTFOLIO_MANAGER_COMMISSION: PortfolioManagerCommissionSerializer,
     ActionTypeChoice.FINANCIAL_COST: FinancialCostSerializer,

@@ -16,13 +16,25 @@ from actions.withdrawals.models import Withdrawal
 class DescriptionActionVisitor:
     def visit_buy(self, buy: Buy):
         return _(
-            'Buy {volume} number of {security_name} security for a price of {price} Rials per share.'
-        ).format(volume=buy.volume, security_name=buy.security.name, price=buy.price)
+            'Buy {volume} number of {security_name} security for a price of {price} Rials per share '
+            'for a total of {total_value} Rials.'
+        ).format(
+            volume=buy.volume,
+            security_name=buy.security.name,
+            price=buy.inoperative_price,
+            total_value=buy.total_value,
+        )
 
     def visit_sale(self, sale: Sale):
         return _(
-            'Sold {volume} number of {security_name} security for a price of {price} Rials per share.'
-        ).format(volume=sale.volume, security_name=sale.security.name, price=sale.price)
+            'Sold {volume} number of {security_name} security for a price of {price} Rials per share'
+            ' for a total of {total_value} Rials.'
+        ).format(
+            volume=sale.volume,
+            security_name=sale.security.name,
+            price=sale.inoperative_price,
+            total_value=sale.total_value,
+        )
 
     def visit_deposit(self, deposit: Deposit):
         return _('Issued {units} units with price of {nav} Rials per unit.').format(

@@ -8,7 +8,7 @@ from securities.api.v1.serializers import SecurityMinimalSerializer
 from securities.models import Security
 
 
-class SaleSerializer(serializers.ModelSerializer):
+class SaleCreateSerializer(serializers.ModelSerializer):
     security_id = serializers.CharField(write_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
     security = SecurityMinimalSerializer(read_only=True)
@@ -17,14 +17,14 @@ class SaleSerializer(serializers.ModelSerializer):
         model = Sale
         fields = [
             'uuid',
-            'price',
+            'inoperative_price',
             'volume',
+            'total_value',
             'security_id',
             'datetime',
             'portfolio',
             'security',
         ]
-        read_only_fields = ['uuid', 'security']
 
     def validate_security_id(self, value):
         security = Security.objects.filter(enigma_id=value).first()
@@ -32,3 +32,19 @@ class SaleSerializer(serializers.ModelSerializer):
             raise ValidationError(_('Security does not exist'))
 
         return security.id
+
+
+class SaleUpdateSerializer(serializers.ModelSerializer):
+    security = SecurityMinimalSerializer(read_only=True)
+
+    class Meta:
+        model = Sale
+        fields = [
+            'uuid',
+            'inoperative_price',
+            'volume',
+            'total_value',
+            'datetime',
+            'security',
+        ]
+        read_only_fields = ['uuid']

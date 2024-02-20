@@ -76,22 +76,25 @@ def actions(single_portfolio, security_a, security_b):
         Buy.objects.create(
             portfolio=single_portfolio,
             security=security_a,
-            price=23_088,
+            inoperative_price=23_088,
             volume=35_000,
+            total_value=35_000 * 23_088,
             datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
         ),
         Buy.objects.create(
             portfolio=single_portfolio,
             security=security_b,
-            price=4_818.528,
+            inoperative_price=4_818.528,
             volume=25_000,
+            total_value=25_000 * 4_818.528,
             datetime=datetime.datetime(2023, 1, 11, 12, 0, 0),
         ),
         Sale.objects.create(
             portfolio=single_portfolio,
             security=security_a,
-            price=23_914,
+            inoperative_price=23_914,
             volume=10_800,
+            total_value=10_800 * 23_914,
             datetime=datetime.datetime(2023, 1, 21, 12, 0, 0),
         ),
         Deposit.objects.create(
@@ -103,8 +106,9 @@ def actions(single_portfolio, security_a, security_b):
         Buy.objects.create(
             portfolio=single_portfolio,
             security=security_a,
-            price=20_840.133,
+            inoperative_price=20_840.133,
             volume=125_000,
+            total_value=125_000 * 20_840.133,
             datetime=datetime.datetime(2023, 2, 12, 12, 0, 0),
         ),
         Withdrawal.objects.create(

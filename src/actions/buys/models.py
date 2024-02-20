@@ -8,7 +8,10 @@ from securities.models import Security, SecurityChange
 
 class Buy(BaseAction):
     volume = models.PositiveBigIntegerField(verbose_name=_('Volume'))
-    price = models.PositiveBigIntegerField(verbose_name=_('Price'))
+    total_value = models.PositiveBigIntegerField(verbose_name=_('Total Value'))
+    inoperative_price = models.PositiveBigIntegerField(
+        verbose_name=_('Inoperative Price Per Share')
+    )
     security = models.ForeignKey(
         Security,
         on_delete=models.PROTECT,
@@ -18,7 +21,7 @@ class Buy(BaseAction):
     def _apply_changes(self):
         BalanceChange.objects.create(
             portfolio=self.portfolio,
-            change_amount=-(self.price * self.volume),
+            change_amount=-self.total_value,
             datetime=self.datetime,
             action=self,
         )

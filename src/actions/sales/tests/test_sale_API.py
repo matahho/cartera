@@ -29,8 +29,9 @@ class TestSaleActionAPI:
             ),
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
                 volume=200,
+                total_value=200 * 100,
                 security_id=determined_security.enigma_id,
             ),
         )
@@ -61,7 +62,8 @@ class TestSaleActionAPI:
             ),
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
+                total_value=100 * 200,
                 volume=200,
                 security_id=determined_security.enigma_id,
             ),
@@ -93,7 +95,6 @@ class TestSaleActionAPI:
         )
 
         after_delete_count = Sale.objects.all().count()
-
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert after_delete_count - before_delete_count == -1
@@ -113,7 +114,8 @@ class TestSaleActionAPI:
             statistics_url,
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
+                total_value=100 * 200,
                 volume=200,
             ),
         )
@@ -139,8 +141,9 @@ class TestSaleActionAPI:
             ),
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
                 volume=200,
+                total_value=100 * 200,
                 security_id='invalid_enigma_id',
             ),
         )
@@ -170,7 +173,8 @@ class TestSaleActionAPI:
             ),
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
+                total_value=200 * 100,
                 volume=200,
             ),
         )
@@ -197,8 +201,9 @@ class TestSaleActionAPI:
             ),
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
                 volume=200,
+                total_value=200 * 100,
             ),
         )
         snapshot.assert_match(response.content)

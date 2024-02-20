@@ -19,7 +19,7 @@ snapshots['TestSaleActionAPI.test_deleteSale_checkIfDeleted_allOK 1'] = b''
 
 snapshots[
     'TestSaleActionAPI.test_updateSale_checkIfUpdated_allOK 1'
-] = b'{"uuid":"29a81ad9-3a66-4a30-879d-d2aaa58bd3ff","price":100,"volume":200,"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here","name":"foo","symbol":"bar"}}'
+] = b'{"uuid":"29a81ad9-3a66-4a30-879d-d2aaa58bd3ff","inoperative_price":100,"volume":200,"total_value":20000,"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here","name":"foo","symbol":"bar"}}'
 
 snapshots[
     'TestSaleActionAPI.test_updateSale_portfolioIDIncorrectButBelongToManager_NotFound 1'

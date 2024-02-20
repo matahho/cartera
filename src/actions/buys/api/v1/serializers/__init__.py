@@ -1,1 +1,1 @@
-from .buy import BuySerializer
+from .buy import BuyCreateSerializer

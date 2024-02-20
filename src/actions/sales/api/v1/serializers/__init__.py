@@ -1,1 +1,1 @@
-from .sale import SaleSerializer
+from .sale import SaleCreateSerializer
