@@ -52,7 +52,7 @@ class AggregatedPerformanceAdapter:
 
     @property
     def break_even_price(self):
-        return self.cost_per_share / (1 - self.security.COMMISSION_RATE)
+        return self.cost_per_share / (1 - self.security.STOCK_SALE_COMMISSION_RATE)
 
     @property
     def held_security_profit(self):

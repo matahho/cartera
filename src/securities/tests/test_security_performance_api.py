@@ -24,7 +24,8 @@ def actions_for_performance(securities, single_portfolio):
     Buy.objects.create(
         portfolio=single_portfolio,
         volume=2000,
-        price=2000,
+        inoperative_price=2000,
+        total_value=2000 * 2000,
         security=securities[0],
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
@@ -40,21 +41,24 @@ def actions_for_performance(securities, single_portfolio):
     Sale.objects.create(
         portfolio=single_portfolio,
         volume=2000,
-        price=900,
+        inoperative_price=900,
+        total_value=2000 * 900,
         security=securities[0],
         datetime=timezone.now() - timezone.timedelta(days=1),
     )
     Buy.objects.create(
         portfolio=single_portfolio,
         volume=2000,
-        price=2000,
+        inoperative_price=2000,
+        total_value=2000 * 2000,
         security=securities[0],
         datetime=timezone.now(),
     )
     Buy.objects.create(
         portfolio=single_portfolio,
         volume=2000,
-        price=2000,
+        inoperative_price=2000,
+        total_value=2000 * 2000,
         security=securities[1],
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
@@ -70,7 +74,8 @@ def actions_for_performance(securities, single_portfolio):
     Buy.objects.create(
         portfolio=single_portfolio,
         volume=2000,
-        price=2000,
+        inoperative_price=2000,
+        total_value=2000 * 2000,
         security=securities[2],
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
@@ -81,14 +86,16 @@ def net_zero_security_actions(single_portfolio, determined_security):
     Buy.objects.create(
         portfolio=single_portfolio,
         volume=2000,
-        price=2000,
+        inoperative_price=2000,
+        total_value=2000 * 2000,
         security=determined_security,
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
     Sale.objects.create(
         portfolio=single_portfolio,
         volume=2000,
-        price=2000,
+        inoperative_price=2000,
+        total_value=2000 * 2000,
         security=determined_security,
         datetime=timezone.now() - timezone.timedelta(days=2),
     )

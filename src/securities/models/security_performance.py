@@ -20,7 +20,7 @@ class SecurityPerformance(models.Model):
         return (
             self.security_aggregation.total_volume
             * self.security_aggregation.security.get_live_price()
-            * (1 - self.security_aggregation.security.COMMISSION_RATE)
+            * (1 - self.security_aggregation.security.STOCK_SALE_COMMISSION_RATE)
         )
 
     @property
@@ -47,12 +47,12 @@ class SecurityPerformance(models.Model):
             return 0
         return (
             self.value - (self.security_aggregation.total_volume * yesterday_price)
-        ) * (1 - self.security_aggregation.security.COMMISSION_RATE)
+        ) * (1 - self.security_aggregation.security.STOCK_SALE_COMMISSION_RATE)
 
     @property
     def break_even_price(self):
         return self.cost_per_share / (
-            1 - self.security_aggregation.security.COMMISSION_RATE
+            1 - self.security_aggregation.security.STOCK_SALE_COMMISSION_RATE
         )
 
     @property
@@ -66,7 +66,7 @@ class SecurityPerformance(models.Model):
     @property
     def sold_value_minus_commission(self):
         return self.sold_value * (
-            1 - self.security_aggregation.security.COMMISSION_RATE
+            1 - self.security_aggregation.security.STOCK_SALE_COMMISSION_RATE
         )
 
     @property

@@ -28,7 +28,8 @@ class TestBuyActionAPI:
             ),
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
+                total_value=200 * 100,
                 volume=200,
                 security_id=determined_security.enigma_id,
             ),
@@ -60,14 +61,14 @@ class TestBuyActionAPI:
             ),
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
+                total_value=100 * 200,
                 volume=200,
                 security_id=determined_security.enigma_id,
             ),
         )
 
         after_update_count = Buy.objects.all().count()
-
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK
         assert after_update_count - before_update_count == 0
@@ -113,7 +114,8 @@ class TestBuyActionAPI:
             statistics_url,
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
+                total_value=200 * 100,
                 volume=200,
             ),
         )
@@ -138,7 +140,8 @@ class TestBuyActionAPI:
             ),
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
+                total_value=200 * 100,
                 volume=200,
                 security_id='invalid_enigma_id',
             ),
@@ -169,7 +172,8 @@ class TestBuyActionAPI:
             ),
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
+                total_value=100 * 200,
                 volume=200,
             ),
         )
@@ -195,7 +199,8 @@ class TestBuyActionAPI:
             ),
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
-                price=100,
+                inoperative_price=100,
+                total_value=100 * 200,
                 volume=200,
             ),
         )

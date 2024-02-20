@@ -14,15 +14,16 @@ class TestSaleActionModel:
     ):
         sale = Sale.objects.create(
             datetime=datetime.now(),
-            price=100,
+            inoperative_price=100,
             volume=200,
+            total_value=100 * 200,
             security=determined_security,
             portfolio=portfolio_with_change_data,
         )
         balance_change = BalanceChange.objects.last()
         security_change = SecurityChange.objects.last()
 
-        assert balance_change.change_amount == sale.volume * sale.price
+        assert balance_change.change_amount == sale.total_value
         assert balance_change.change_amount >= 0
 
         assert security_change.volume_change == -sale.volume
@@ -34,7 +35,7 @@ class TestSaleActionModel:
         security_change_before_update = SecurityChange.objects.all().count()
 
         sale.volume = 3000
-        sale.price = 1500
+        sale.total_value = 1500 * 3000
         sale.save()
 
         balance_changes = BalanceChange.objects.all()
@@ -46,7 +47,7 @@ class TestSaleActionModel:
         assert balance_changes.count() - balance_changes_count_before_update == 0
         assert security_change.count() - security_change_before_update == 0
 
-        assert last_balance_change.change_amount == sale.volume * sale.price
+        assert last_balance_change.change_amount == sale.total_value
         assert last_security_change.volume_change == -sale.volume
 
         assert last_balance_change.change_amount >= 0

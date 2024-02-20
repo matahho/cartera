@@ -31,7 +31,8 @@ class TestSecurityPerformanceTask:
             volume=200,
             security=securities[0],
             datetime=timezone.now(),
-            price=1000,
+            inoperative_price=1000,
+            total_value=1000 * 200,
         )
 
         mocked_task.assert_called_once()
@@ -45,7 +46,8 @@ class TestSecurityPerformanceTask:
             volume=200,
             security=securities[0],
             datetime=timezone.now(),
-            price=1000,
+            inoperative_price=1000,
+            total_value=200 * 1000,
         )
 
         security_aggregation = SecurityAggregation.objects.get(
@@ -55,7 +57,7 @@ class TestSecurityPerformanceTask:
         performance = SecurityPerformance.objects.get(
             security_aggregation=security_aggregation
         )
-        assert performance.cost == buy.price * buy.volume
+        assert performance.cost == buy.total_value
 
     @pytest.mark.django_db()
     def test_emptyPortfolio_multipleActionCreated_securityPerfromanceCalculatedCorrectly(
@@ -64,7 +66,8 @@ class TestSecurityPerformanceTask:
         Buy.objects.create(
             portfolio=single_portfolio,
             volume=2000,
-            price=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
             security=securities[0],
             datetime=timezone.now() - timezone.timedelta(days=3),
         )
@@ -80,14 +83,16 @@ class TestSecurityPerformanceTask:
         Sale.objects.create(
             portfolio=single_portfolio,
             volume=2000,
-            price=900,
+            inoperative_price=900,
+            total_value=2000 * 900,
             security=securities[0],
             datetime=timezone.now() - timezone.timedelta(days=1),
         )
         Buy.objects.create(
             portfolio=single_portfolio,
             volume=2000,
-            price=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
             security=securities[0],
             datetime=timezone.now(),
         )
@@ -110,7 +115,8 @@ class TestSecurityPerformanceTask:
         Buy.objects.create(
             portfolio=single_portfolio,
             volume=2000,
-            price=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
             security=securities[0],
             datetime=timezone.now() - timezone.timedelta(days=3),
         )
@@ -132,14 +138,16 @@ class TestSecurityPerformanceTask:
         Sale.objects.create(
             portfolio=single_portfolio,
             volume=1500,
-            price=900,
+            inoperative_price=900,
+            total_value=1500 * 900,
             security=securities[0],
             datetime=timezone.now() - timezone.timedelta(days=1),
         )
         to_delete = Buy.objects.create(
             portfolio=single_portfolio,
             volume=2000,
-            price=1000,
+            inoperative_price=1000,
+            total_value=2000 * 1000,
             security=securities[0],
             datetime=timezone.now(),
         )
