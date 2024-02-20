@@ -54,7 +54,7 @@ class TestPortfolioStatisticsAPI:
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
     @pytest.mark.django_db()
-    def test_portfolioWithZeroShareCountOfASecurityExists_statisticsAPICalled_listOfStatisticsReturned(
+    def test_portfolioWithZeroShareCountOfASecurityExists_statisticsAPICalled_securityWithoutRemainderIsNotIncluded(
         self,
         snapshot,
         portfolio_with_statistics_data,

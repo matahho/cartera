@@ -14,11 +14,13 @@ class PortfolioManagerCashFlowInterval:
         )
 
     def get_twrr_return_rate(self):
-        start_of_interval_total_nav = self.nav_calculator.get_total_nav_for_a_date(
-            self.start_date
+        start_of_interval_total_nav = (
+            self.nav_calculator.get_total_nav_minus_commission_for_a_date(
+                self.start_date
+            )
         )
-        end_of_interval_total_nav = self.nav_calculator.get_total_nav_for_a_date(
-            self.end_date
+        end_of_interval_total_nav = (
+            self.nav_calculator.get_total_nav_minus_commission_for_a_date(self.end_date)
         )
         return (
             (

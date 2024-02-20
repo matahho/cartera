@@ -77,10 +77,7 @@ class SecurityPerformance(models.Model):
 
     @property
     def total_profit(self):
-        return (
-            self.profit_from_sold_securities
-            + self.profit_from_held_securities_percentage
-        )
+        return self.profit_from_sold_securities + self.held_security_profit
 
     @property
     def average_sold_price(self):

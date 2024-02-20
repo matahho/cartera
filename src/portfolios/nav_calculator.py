@@ -6,7 +6,7 @@ from actions.deposits.models import Deposit
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
 from receivables.models import ReceivableChange
-from securities.models import SecurityChange
+from securities.models import SecurityChange, Security
 from securities.price import get_price_of_security_for_a_date
 from units.models import UnitsChange
 
@@ -76,6 +76,17 @@ class NAVCalculator:
         receivables_total_value = self._get_receivables_total_value_for_a_date(date)
         value_of_securities = self._get_value_of_securities_for_a_date(date)
         return value_of_securities + receivables_total_value + balance
+
+    @cache
+    def get_total_nav_minus_commission_for_a_date(self, date):
+        balance = self._get_balance_for_a_date(date)
+        receivables_total_value = self._get_receivables_total_value_for_a_date(date)
+        value_of_securities = self._get_value_of_securities_for_a_date(date)
+        return (
+            value_of_securities * (1 - Security.STOCK_SALE_COMMISSION_RATE)
+            + receivables_total_value
+            + balance
+        )
 
     @cache
     def _get_aum_for_a_date(self, date):

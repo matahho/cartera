@@ -19,8 +19,12 @@ class PortfolioCashFlowInterval:
         self.nav_calculator = NAVCalculator({'portfolio': self.portfolio})
 
     def get_twrr_return_rate(self):
-        start_of_interval_total_nav = self.get_start_of_interval_total_nav()
-        end_of_interval_total_nav = self.get_end_of_interval_total_nav()
+        start_of_interval_total_nav = (
+            self.get_start_of_interval_total_nav_minus_commission()
+        )
+        end_of_interval_total_nav = (
+            self.get_end_of_interval_total_nav_minus_commission()
+        )
         return (
             (
                 float(
@@ -42,8 +46,12 @@ class PortfolioCashFlowInterval:
         )
         return sum([c_flow.get_total_value() for c_flow in [*withdraws, *deposits]])
 
-    def get_end_of_interval_total_nav(self):
-        return self.nav_calculator.get_total_nav_for_a_date(self.end_date)
+    def get_end_of_interval_total_nav_minus_commission(self):
+        return self.nav_calculator.get_total_nav_minus_commission_for_a_date(
+            self.end_date
+        )
 
-    def get_start_of_interval_total_nav(self):
-        return self.nav_calculator.get_total_nav_for_a_date(self.start_date)
+    def get_start_of_interval_total_nav_minus_commission(self):
+        return self.nav_calculator.get_total_nav_minus_commission_for_a_date(
+            self.start_date
+        )
