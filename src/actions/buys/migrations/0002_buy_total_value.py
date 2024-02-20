@@ -29,7 +29,7 @@ class Migration(migrations.Migration):
             model_name='buy',
             name='total_value',
             field=models.PositiveBigIntegerField(
-                default=None, verbose_name='Total Value'
+                default=100, verbose_name='Total Value'
             ),
             preserve_default=False,
         ),
