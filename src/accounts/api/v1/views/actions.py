@@ -8,7 +8,7 @@ from core.paginators import CarteraPageNumberPagination
 
 
 class AllPortfolioManagerActionsListAPIView(ListAPIView):
-    queryset = BaseAction.objects.all().order_by('-datetime')
+    queryset = BaseAction.objects.all().order_by('-datetime', '-created')
     serializer_class = GeneralPortfolioManagerActionSerializer
     pagination_class = CarteraPageNumberPagination
     filter_backends = [DjangoFilterBackend]

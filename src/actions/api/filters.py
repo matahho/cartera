@@ -1,4 +1,9 @@
+import datetime
+
+import pytz
+from django.conf import settings
 from django.db.models import Q
+from django.utils import timezone
 from django_filters import rest_framework as filters
 
 from actions.buys.models import Buy
@@ -12,8 +17,8 @@ from actions.stock_right_usages.models import StockRightUsage
 
 
 class AllActionsFilter(filters.FilterSet):
-    max_date = filters.DateFilter(field_name='datetime', lookup_expr='date__lte')
-    min_date = filters.DateFilter(field_name='datetime', lookup_expr='date__gte')
+    max_date = filters.DateFilter(method='filter_by_max_date')
+    min_date = filters.DateFilter(method='filter_by_min_date')
     security_id = filters.CharFilter(method='filter_by_security')
     action_type = filters.MultipleChoiceFilter(
         field_name='action_type', distinct=False, choices=ActionTypeChoice.choices
@@ -25,6 +30,24 @@ class AllActionsFilter(filters.FilterSet):
 
     def _get_default_filter(self):
         return {'portfolio': self.request.portfolio}
+
+    def filter_by_max_date(self, qs, field_name, max_date_str):
+        max_date_obj = datetime.datetime.strptime(
+            max_date_str, settings.DATE_STR_FORMAT
+        )
+        max_datetime = timezone.make_aware(
+            max_date_obj, timezone=pytz.timezone('Asia/Tehran')
+        )
+        return qs.filter(datetime__lte=max_datetime)
+
+    def filter_by_min_date(self, qs, field_name, min_date_str):
+        min_date_obj = datetime.datetime.strptime(
+            min_date_str, settings.DATE_STR_FORMAT
+        )
+        min_datetime = timezone.make_aware(
+            min_date_obj, timezone=pytz.timezone('Asia/Tehran')
+        )
+        return qs.filter(datetime__gte=min_datetime)
 
     def filter_by_security(self, qs, field_name, security_enigma_id):
         default_filters = self._get_default_filter()

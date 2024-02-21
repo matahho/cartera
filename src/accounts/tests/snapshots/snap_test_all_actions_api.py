@@ -143,6 +143,17 @@ snapshots[
             },
         },
         {
+            'action_type': 'pm_commission',
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
+            'details': {'amount': 150.0},
+            'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
             'action_type': 'capital_raise',
             'datetime': '2023-01-05T12:00:00Z',
             'description': 'Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares',
@@ -163,17 +174,6 @@ snapshots[
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
-            },
-        },
-        {
-            'action_type': 'pm_commission',
-            'datetime': '2023-01-05T12:00:00Z',
-            'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
-            'details': {'amount': 150.0},
-            'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto2',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
         },
         {
@@ -336,6 +336,17 @@ snapshots[
             },
         },
         {
+            'action_type': 'pm_commission',
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
+            'details': {'amount': 150.0},
+            'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
             'action_type': 'capital_raise',
             'datetime': '2023-01-05T12:00:00Z',
             'description': 'Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares',
@@ -356,17 +367,6 @@ snapshots[
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
-            },
-        },
-        {
-            'action_type': 'pm_commission',
-            'datetime': '2023-01-05T12:00:00Z',
-            'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
-            'details': {'amount': 150.0},
-            'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto2',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
         },
         {
@@ -529,6 +529,17 @@ snapshots[
             },
         },
         {
+            'action_type': 'pm_commission',
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
+            'details': {'amount': 150.0},
+            'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
             'action_type': 'capital_raise',
             'datetime': '2023-01-05T12:00:00Z',
             'description': 'Earned 5.0 number of sec1 as stock right security and 5.0 number of foo as bonus shares',
@@ -549,17 +560,6 @@ snapshots[
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
-            },
-        },
-        {
-            'action_type': 'pm_commission',
-            'datetime': '2023-01-05T12:00:00Z',
-            'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
-            'details': {'amount': 150.0},
-            'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'portfolio': {
-                'name': 'porfto2',
-                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
         },
         {
