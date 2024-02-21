@@ -1,9 +1,36 @@
-from actions.api.v1.serializers import GeneralPortfolioActionSerializer
+from rest_framework import serializers
+
+from actions.api.v1.serializers import ACTION_SERIALIZER_MAP
+from actions.models import BaseAction
+from actions.visitors import DescriptionActionVisitor
 from portfolios.api.v1.serializers import PortfolioMinimalSerializer
 
 
-class GeneralPortfolioManagerActionSerializer(GeneralPortfolioActionSerializer):
+class GeneralPortfolioManagerActionSerializer(serializers.ModelSerializer):
+    id = serializers.CharField(read_only=True, source='uuid')
     portfolio = PortfolioMinimalSerializer(read_only=True)
+    details = serializers.SerializerMethodField()
+    description = serializers.SerializerMethodField()
 
-    class Meta(GeneralPortfolioActionSerializer.Meta):
-        fields = GeneralPortfolioActionSerializer.Meta.fields + ['portfolio']
+    class Meta:
+        model = BaseAction
+        fields = [
+            'action_type',
+            'datetime',
+            'id',
+            'details',
+            'description',
+            'portfolio',
+        ]
+
+    def get_details(self, obj: BaseAction) -> dict:
+        ActionSerializer = ACTION_SERIALIZER_MAP[obj.action_type]
+        subclass_instance = obj.get_subclass_instance()
+        data = ActionSerializer(subclass_instance).data
+        data.pop('datetime', None)
+        data.pop('uuid', None)
+        return data
+
+    def get_description(self, obj) -> str:
+        visitor = DescriptionActionVisitor()
+        return obj.accept(visitor)

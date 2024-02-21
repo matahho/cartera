@@ -117,7 +117,7 @@ class DescriptionActionVisitor:
             volume=usage.used_volume,
             stock_right_name=usage.stock_right_security.name,
             original_name=usage.original_security.name,
-            amount=usage.get_balance_change_amount(),
+            amount=abs(usage.get_balance_change_amount()),
         )
 
     def visit_stock_right_dismissal(self, dismissal: StockRightDismissal):
