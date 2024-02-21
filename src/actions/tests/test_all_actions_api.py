@@ -1,8 +1,12 @@
+import datetime
+
 import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
 
+from actions.deposits.models import Deposit
 from actions.models import BaseAction, ActionTypeChoice
+from actions.withdrawals.models import Withdrawal
 
 
 class TestAllActionsAPI:
@@ -132,3 +136,30 @@ class TestAllActionsAPI:
         )
         snapshot.assert_match(response.content)
         assert len(response.json()['results']) == 2
+
+    @pytest.mark.django_db()
+    def test_actionsExistsWithSameDatetime_allActionsAPICalled_remainingBalanceCalculatedCorrectly(
+        self, snapshot, single_portfolio, api_client_with_auth_header
+    ):
+        Withdrawal.objects.create(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 13, 0, 0),
+            redeemed_units=100,
+            redemption_nav_per_unit=100,
+            uuid='e6ac7a1e-733b-4d32-8936-dccff8b621e3',
+        )
+        Deposit.objects.create(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            issued_units=100,
+            issuance_nav_per_unit=100,
+            uuid='f9178356-b180-49fe-b271-1a80275d5e36',
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+        )
+
+        snapshot.assert_match(response.content)

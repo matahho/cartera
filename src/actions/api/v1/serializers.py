@@ -1,3 +1,4 @@
+from django.db.models import Q, Sum
 from rest_framework import serializers
 
 from actions.buys.api.v1.serializers import BuyCreateSerializer
@@ -20,6 +21,7 @@ from actions.stock_right_dismissals.api.v1.serializers import (
 from actions.stock_right_usages.api.v1.serializers import StockRightUsageSerializer
 from actions.visitors import DescriptionActionVisitor
 from actions.withdrawals.api.v1.serializers import WithdrawalSerializer
+from balance.models import BalanceChange
 
 ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.DEPOSIT: DepositSerializer,
@@ -41,10 +43,20 @@ class GeneralPortfolioActionSerializer(serializers.ModelSerializer):
     id = serializers.CharField(read_only=True, source='uuid')
     details = serializers.SerializerMethodField()
     description = serializers.SerializerMethodField()
+    balance_change = serializers.SerializerMethodField()
+    remaining_balance = serializers.SerializerMethodField()
 
     class Meta:
         model = BaseAction
-        fields = ['action_type', 'datetime', 'id', 'details', 'description']
+        fields = [
+            'action_type',
+            'datetime',
+            'id',
+            'details',
+            'description',
+            'balance_change',
+            'remaining_balance',
+        ]
 
     def get_details(self, obj: BaseAction) -> dict:
         ActionSerializer = ACTION_SERIALIZER_MAP[obj.action_type]
@@ -57,3 +69,28 @@ class GeneralPortfolioActionSerializer(serializers.ModelSerializer):
     def get_description(self, obj) -> str:
         visitor = DescriptionActionVisitor()
         return obj.accept(visitor)
+
+    def get_balance_change(self, obj) -> float:
+        return (
+            BalanceChange.objects.filter(action=obj).aggregate(Sum('change_amount'))[
+                'change_amount__sum'
+            ]
+            or 0
+        )
+
+    def get_remaining_balance(self, obj) -> float:
+        return (
+            BalanceChange.objects.filter(
+                Q(datetime__date__lt=obj.datetime.date())
+                | Q(
+                    datetime__date=obj.datetime.date(),
+                    datetime__lt=obj.datetime,
+                )
+                | Q(
+                    datetime=obj.datetime,
+                    action__created__lte=obj.created,
+                ),
+                portfolio=obj.portfolio,
+            ).aggregate(Sum('change_amount'))['change_amount__sum']
+            or 0
+        )
