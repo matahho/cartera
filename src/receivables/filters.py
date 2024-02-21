@@ -1,3 +1,7 @@
+import datetime
+
+import pytz
+from django.utils import timezone
 from django_filters import rest_framework as filters
 
 from receivables.models import Receivable
@@ -7,9 +11,23 @@ class ReceivablesFilter(filters.FilterSet):
     not_checked_out = filters.BooleanFilter(
         field_name='checkout_action', lookup_expr='isnull'
     )
-    max_date = filters.DateFilter(field_name='datetime', lookup_expr='date__lte')
-    min_date = filters.DateFilter(field_name='datetime', lookup_expr='date__gte')
+    max_date = filters.DateFilter(method='filter_by_max_date')
+    min_date = filters.DateFilter(method='filter_by_min_date')
 
     class Meta:
         model = Receivable
         fields = ('max_date', 'not_checked_out', 'min_date')
+
+    def filter_by_max_date(self, qs, field_name, max_date):
+        max_date = datetime.datetime.combine(max_date, datetime.time(23, 0, 0))
+        max_datetime = timezone.make_aware(
+            max_date, timezone=pytz.timezone('Asia/Tehran')
+        )
+        return qs.filter(datetime__lte=max_datetime)
+
+    def filter_by_min_date(self, qs, field_name, min_date):
+        min_date = datetime.datetime.combine(min_date, datetime.time(0, 0, 0))
+        min_datetime = timezone.make_aware(
+            min_date, timezone=pytz.timezone('Asia/Tehran')
+        )
+        return qs.filter(datetime__gte=min_datetime)

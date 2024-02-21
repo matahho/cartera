@@ -1,7 +1,6 @@
 import datetime
 
 import pytz
-from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 from django_filters import rest_framework as filters
@@ -31,21 +30,17 @@ class AllActionsFilter(filters.FilterSet):
     def _get_default_filter(self):
         return {'portfolio': self.request.portfolio}
 
-    def filter_by_max_date(self, qs, field_name, max_date_str):
-        max_date_obj = datetime.datetime.strptime(
-            max_date_str, settings.DATE_STR_FORMAT
-        )
+    def filter_by_max_date(self, qs, field_name, max_date):
+        max_date = datetime.datetime.combine(max_date, datetime.time(23, 0, 0))
         max_datetime = timezone.make_aware(
-            max_date_obj, timezone=pytz.timezone('Asia/Tehran')
+            max_date, timezone=pytz.timezone('Asia/Tehran')
         )
         return qs.filter(datetime__lte=max_datetime)
 
-    def filter_by_min_date(self, qs, field_name, min_date_str):
-        min_date_obj = datetime.datetime.strptime(
-            min_date_str, settings.DATE_STR_FORMAT
-        )
+    def filter_by_min_date(self, qs, field_name, min_date):
+        min_date = datetime.datetime.combine(min_date, datetime.time(0, 0, 0))
         min_datetime = timezone.make_aware(
-            min_date_obj, timezone=pytz.timezone('Asia/Tehran')
+            min_date, timezone=pytz.timezone('Asia/Tehran')
         )
         return qs.filter(datetime__gte=min_datetime)
 
