@@ -1,10 +1,12 @@
 import pytest
 from django.utils import timezone
 from model_bakery import baker
+from rest_framework import status
 from rest_framework.reverse import reverse
 
 from balance.models import BalanceChange
 from portfolios.models import Portfolio
+from portfolios.models.portfolio import PortfolioStatusChoice
 
 
 class TestPortfolioAPI:
@@ -76,11 +78,11 @@ class TestPortfolioAPI:
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
-    def test_putPortfolio_updateWithName_shouldPass(
+    def test_patchPortfolio_updateWithName_shouldPass(
         self, api_client_with_auth_header, portfolios
     ):
         portfolio_uuid = portfolios[0].uuid
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
             data={'name': 'updated_portfolio'},
         )
@@ -94,3 +96,63 @@ class TestPortfolioAPI:
         assert response.data[-1]['name'] == 'updated_portfolio'
         for i, portfo in enumerate(response.data[:-1]):
             assert portfo['name'] == f'porfto{4 - i}'
+
+    @pytest.mark.django_db()
+    def test_portfolioExists_updatePortfolioAPIWithNewStatusCalled_portfolioUpdatedCorrectly(
+        self, api_client_with_auth_header, portfolios, snapshot
+    ):
+        portfolio_uuid = portfolios[0].uuid
+        response = api_client_with_auth_header.patch(
+            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            data={'status': PortfolioStatusChoice.INACTIVE},
+        )
+        portfolios[0].refresh_from_db()
+        assert response.status_code == status.HTTP_200_OK
+        assert portfolios[0].status == PortfolioStatusChoice.INACTIVE
+        snapshot.assert_match(response.content)
+
+        portfolio_uuid = portfolios[0].uuid
+        response = api_client_with_auth_header.patch(
+            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            data={'status': PortfolioStatusChoice.CHECKOUT_IN_PROGRESS},
+        )
+        portfolios[0].refresh_from_db()
+        assert response.status_code == status.HTTP_200_OK
+        assert portfolios[0].status == PortfolioStatusChoice.CHECKOUT_IN_PROGRESS
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_portfolioExists_updatePortfolioGETAPICalledWithFilters_correctReponseReturned(
+        self, api_client_with_auth_header, portfolios, snapshot
+    ):
+        target_portfolio = portfolios[0]
+        target_portfolio.status = PortfolioStatusChoice.INACTIVE
+        target_portfolio.save(update_fields=['status'])
+        response = api_client_with_auth_header.get(
+            reverse('portfolios:portfolio-list')
+            + f'?status={PortfolioStatusChoice.INACTIVE}',
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.json()) == 1
+
+        snapshot.assert_match(response.content)
+
+        target_portfolio.status = PortfolioStatusChoice.CHECKOUT_IN_PROGRESS
+        target_portfolio.save(update_fields=['status'])
+        response = api_client_with_auth_header.get(
+            reverse('portfolios:portfolio-list')
+            + f'?status={PortfolioStatusChoice.CHECKOUT_IN_PROGRESS}',
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.json()) == 1
+
+        snapshot.assert_match(response.content)
+
+        response = api_client_with_auth_header.get(
+            reverse('portfolios:portfolio-list')
+            + f'?status={PortfolioStatusChoice.ACTIVE}',
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.json()) == len(portfolios) - 1
+
+        snapshot.assert_match(response.content)

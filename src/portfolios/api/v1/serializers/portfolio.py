@@ -24,7 +24,7 @@ class PortfolioSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Portfolio
-        fields = ['uuid', 'name', 'portfolio_manager', 'statistics']
+        fields = ['uuid', 'name', 'portfolio_manager', 'statistics', 'status']
         read_only_fields = [
             'uuid',
         ]

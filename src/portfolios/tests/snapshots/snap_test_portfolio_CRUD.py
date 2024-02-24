@@ -9,7 +9,27 @@ snapshots = Snapshot()
 
 snapshots[
     'TestPortfolioAPI.test_getPortfolioList_noCondition_shouldPass 1'
-] = b'[{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff","name":"porfto","statistics":null},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd404","name":"porfto4","statistics":null},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd403","name":"porfto3","statistics":null},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2","statistics":null},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1","statistics":null},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd400","name":"porfto0","statistics":{"aum":1000.0,"total_nav":1990.0,"twrr":null,"monthly_twrr":0.1,"annual_twrr":0.2,"daily_twrr":null,"daily_mwrr":null,"mwrr":null,"monthly_mwrr":null,"annual_mwrr":null,"balance":1000.0}}]'
+] = b'[{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff","name":"porfto","statistics":null,"status":"active"},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd404","name":"porfto4","statistics":null,"status":"active"},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd403","name":"porfto3","statistics":null,"status":"active"},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2","statistics":null,"status":"active"},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1","statistics":null,"status":"active"},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd400","name":"porfto0","statistics":{"aum":1000.0,"total_nav":1990.0,"twrr":null,"monthly_twrr":0.1,"annual_twrr":0.2,"daily_twrr":null,"daily_mwrr":null,"mwrr":null,"monthly_mwrr":null,"annual_mwrr":null,"balance":1000.0},"status":"active"}]'
+
+snapshots[
+    'TestPortfolioAPI.test_portfolioExists_updatePortfolioAPIWithNewStatusCalled_portfolioUpdatedCorrectly 1'
+] = b'{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd400","name":"porfto0","statistics":null,"status":"inactive"}'
+
+snapshots[
+    'TestPortfolioAPI.test_portfolioExists_updatePortfolioAPIWithNewStatusCalled_portfolioUpdatedCorrectly 2'
+] = b'{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd400","name":"porfto0","statistics":null,"status":"checkout_in_progress"}'
+
+snapshots[
+    'TestPortfolioAPI.test_portfolioExists_updatePortfolioGETAPICalledWithFilters_correctReponseReturned 1'
+] = b'[{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd400","name":"porfto0","statistics":null,"status":"inactive"}]'
+
+snapshots[
+    'TestPortfolioAPI.test_portfolioExists_updatePortfolioGETAPICalledWithFilters_correctReponseReturned 2'
+] = b'[{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd400","name":"porfto0","statistics":null,"status":"checkout_in_progress"}]'
+
+snapshots[
+    'TestPortfolioAPI.test_portfolioExists_updatePortfolioGETAPICalledWithFilters_correctReponseReturned 3'
+] = b'[{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd404","name":"porfto4","statistics":null,"status":"active"},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd403","name":"porfto3","statistics":null,"status":"active"},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2","statistics":null,"status":"active"},{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1","statistics":null,"status":"active"}]'
 
 snapshots[
     'TestPortfolioAPI.test_postPortfolio_createWithExistingName_errorReturned 1'
