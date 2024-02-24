@@ -6,9 +6,20 @@ from model_utils.models import TimeStampedModel
 from accounts.models import User
 
 
+class PortfolioStatusChoice(models.TextChoices):
+    ACTIVE = ('active', 'Active')
+    INACTIVE = ('inactive', 'Inactive')
+    CHECKOUT_IN_PROGRESS = ('checkout_in_progress', 'Checkout in Progress')
+
+
 class Portfolio(TimeStampedModel):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
     name = models.CharField(max_length=256)
+    status = models.CharField(
+        max_length=20,
+        choices=PortfolioStatusChoice.choices,
+        default=PortfolioStatusChoice.ACTIVE,
+    )
     portfolio_manager = models.ForeignKey(
         User, on_delete=models.PROTECT, related_name='portfolios', to_field='enigma_id'
     )
