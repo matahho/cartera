@@ -44,8 +44,9 @@ class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
         )
 
     def get_yesterday_price(self, obj) -> int:
-        return price.get_yesterday_price_of_a_security(
-            obj.security_aggregation.security
+        return (
+            price.get_yesterday_price_of_a_security(obj.security_aggregation.security)
+            or Security.SECURITY_NOMINAL_PRICE
         )
 
 
@@ -120,7 +121,10 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
         return get_industry_name(obj.security.industry_code)
 
     def get_yesterday_price(self, obj) -> int:
-        return price.get_yesterday_price_of_a_security(obj.security)
+        return (
+            price.get_yesterday_price_of_a_security(obj.security)
+            or Security.SECURITY_NOMINAL_PRICE
+        )
 
 
 class SecurityMinimalSerializer(serializers.ModelSerializer):
@@ -172,4 +176,7 @@ class SecuritySerializer(serializers.ModelSerializer):
         return is_stock_right_security(obj.security)
 
     def get_yesterday_price(self, obj) -> int:
-        return price.get_yesterday_price_of_a_security(obj.security)
+        return (
+            price.get_yesterday_price_of_a_security(obj.security)
+            or Security.SECURITY_NOMINAL_PRICE
+        )

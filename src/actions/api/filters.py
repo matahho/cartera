@@ -31,11 +31,12 @@ class AllActionsFilter(filters.FilterSet):
         return {'portfolio': self.request.portfolio}
 
     def filter_by_max_date(self, qs, field_name, max_date):
-        max_date = datetime.datetime.combine(max_date, datetime.time(23, 0, 0))
+        max_date = datetime.datetime.combine(max_date, datetime.time(0, 0, 0))
+        max_date = max_date + datetime.timedelta(days=1)
         max_datetime = timezone.make_aware(
             max_date, timezone=pytz.timezone('Asia/Tehran')
         )
-        return qs.filter(datetime__lte=max_datetime)
+        return qs.filter(datetime__lt=max_datetime)
 
     def filter_by_min_date(self, qs, field_name, min_date):
         min_date = datetime.datetime.combine(min_date, datetime.time(0, 0, 0))
