@@ -19,7 +19,7 @@ class NAVCalculator:
         self.target_date = target_date
         self.units = None
         self.balance = None
-        self.receivables_total_value = None
+        self.value_of_receivables = None
         self.value_of_securities = None
         self.total_nav = None
         self.aum = None
@@ -119,7 +119,7 @@ class NAVCalculator:
         ), 'target_date should be set in order to use calculate_all method'
         self.units = self._get_units_for_a_date(self.target_date)
         self.balance = self._get_balance_for_a_date(self.target_date)
-        self.receivables_total_value = self._get_receivables_total_value_for_a_date(
+        self.value_of_receivables = self._get_receivables_total_value_for_a_date(
             self.target_date
         )
         self.value_of_securities = self._get_value_of_securities_for_a_date(

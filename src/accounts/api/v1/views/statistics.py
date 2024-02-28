@@ -30,6 +30,7 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
             aum=analyzer.nav_calculator.aum,
             balance=analyzer.nav_calculator.balance,
             value_of_securities=analyzer.nav_calculator.value_of_securities,
+            value_of_receivables=analyzer.nav_calculator.value_of_receivables,
         )
 
         return obj

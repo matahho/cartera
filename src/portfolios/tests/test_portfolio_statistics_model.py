@@ -18,6 +18,7 @@ class TestPortfolioStatisticsModel:
             nav_per_unit=1,
             total_nav=1,
             aum=1,
+            value_of_receivables=0,
         )
         with pytest.raises(IntegrityError):
             PortfolioStatistics.objects.create(
@@ -27,4 +28,5 @@ class TestPortfolioStatisticsModel:
                 nav_per_unit=1,
                 total_nav=1,
                 aum=1,
+                value_of_receivables=0,
             )

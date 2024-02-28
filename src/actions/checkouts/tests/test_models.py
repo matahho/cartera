@@ -40,7 +40,7 @@ class TestCheckoutAndDepositModel:
             {'portfolio': single_portfolio}, target_date=timezone.now().date()
         )
         calculator.calculate_all()
-        assert calculator.receivables_total_value == 0
+        assert calculator.value_of_receivables == 0
         assert calculator.balance == 2000
         assert calculator.units == 2
 
@@ -57,7 +57,7 @@ class TestCheckoutAndWithdrawAPI:
             {'portfolio': single_portfolio}, target_date=timezone.now().date()
         )
         calculator.calculate_all()
-        assert calculator.receivables_total_value == 0
+        assert calculator.value_of_receivables == 0
         assert calculator.balance == 2000
         assert calculator.units == 2
 

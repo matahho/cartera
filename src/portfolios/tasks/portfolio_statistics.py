@@ -28,6 +28,7 @@ def calculate_portfolio_statistics_task_for_a_date(portfolio_id, date_str):
             'nav_per_unit': analyzer.nav_calculator.nav_per_unit,
             'aum': analyzer.nav_calculator.aum,
             'value_of_securities': analyzer.nav_calculator.value_of_securities,
+            'value_of_receivables': analyzer.nav_calculator.value_of_receivables,
             'twrr': analyzer.twrr,
             'mwrr': analyzer.mwrr,
             'monthly_mwrr': analyzer.monthly_mwrr,

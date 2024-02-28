@@ -7,7 +7,7 @@ from django.core.management import BaseCommand
 from core.redis import redis_db
 from securities.models import Security
 
-logger = logging.getLogger('djagno')
+logger = logging.getLogger('django')
 
 
 def populate_all_prices():

@@ -43,7 +43,7 @@ class TestReceivableCheckoutAndDepositAPI:
         )
         calculator.calculate_all()
         assert calculator.nav_per_unit == 1000
-        assert calculator.receivables_total_value == 0
+        assert calculator.value_of_receivables == 0
         assert calculator.units == 0
         assert calculator.total_nav == 200_000
         assert receivable.checkout_action is not None
@@ -158,7 +158,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
         )
         calculator.calculate_all()
         assert calculator.nav_per_unit == 0
-        assert calculator.receivables_total_value == 0
+        assert calculator.value_of_receivables == 0
         assert calculator.units == -200
         assert calculator.total_nav == 0
         assert receivable.checkout_action is not None
