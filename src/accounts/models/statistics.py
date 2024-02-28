@@ -20,6 +20,7 @@ class PortfolioManagerStatistics(models.Model):
     daily_gain = models.FloatField(verbose_name=_('Daily Gain'), null=True)
     monthly_gain = models.FloatField(verbose_name=_('Monthly Gain'), null=True)
     annual_gain = models.FloatField(verbose_name=_('Annual Gain'), null=True)
+    value_of_receivables = models.FloatField(_('Value of Receivables'))
 
     class Meta:
         verbose_name_plural = 'Portfolio Manager Statistics'

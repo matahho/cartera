@@ -7,7 +7,7 @@ from core.celery_config import app
 from core.redis import redis_db
 from securities.models import Security
 
-logger = logging.getLogger('djagno')
+logger = logging.getLogger('django')
 
 
 @app.task(

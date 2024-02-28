@@ -43,6 +43,7 @@ class PortfolioStatistics(TimeStampedModel):
     daily_gain = models.FloatField(verbose_name=_('Daily Gain'), null=True)
     monthly_gain = models.FloatField(verbose_name=_('Monthly Gain'), null=True)
     annual_gain = models.FloatField(verbose_name=_('Annual Gain'), null=True)
+    value_of_receivables = models.FloatField(_('Value of Receivables'))
 
     @property
     def balance(self):

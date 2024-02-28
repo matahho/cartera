@@ -28,7 +28,7 @@ class TestPortfolioAnalyzer:
         assert p.nav_calculator.nav_per_unit == 1000
         assert p.nav_calculator.balance == 0
         assert p.nav_calculator.units == 0
-        assert p.nav_calculator.receivables_total_value == 0
+        assert p.nav_calculator.value_of_receivables == 0
         assert p.nav_calculator.value_of_securities == 0
         assert p.twrr is None
         assert p.mwrr is None
@@ -176,7 +176,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.receivables_total_value == 6_000_000
+        assert analyzer.nav_calculator.value_of_receivables == 6_000_000
 
     @pytest.mark.django_db()
     def test_portfolioWithTotalNegativeReceivableChanges_checkIfReceivablesAreCalculatedCorrectly_allOK(
@@ -205,7 +205,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.receivables_total_value == -4_000_000
+        assert analyzer.nav_calculator.value_of_receivables == -4_000_000
 
     @pytest.mark.django_db()
     def test_portfolioWithSecurities_checkIfSecuritiesValueIsCalculatedCorrectly_allOK(

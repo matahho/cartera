@@ -3,10 +3,12 @@ from rest_framework import serializers
 
 from portfolios.api.v1.serializers.mixins import DistributionMixin
 from portfolios.models import PortfolioStatistics
-from securities.models import SecurityAggregation
+from securities.models import SecurityAggregation, Security
 
 
 class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMixin):
+    value_of_securities_minus_commission = serializers.SerializerMethodField()
+
     class Meta:
         fields = (
             'units',
@@ -25,10 +27,12 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             'twrr',
             'total_nav',
             'value_of_securities',
+            'value_of_securities_minus_commission',
             'gain',
             'daily_gain',
             'monthly_gain',
             'annual_gain',
+            'value_of_receivables',
         )
         model = PortfolioStatistics
 
@@ -37,6 +41,9 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             Q(total_tradable_volume__gt=0) | Q(total_non_tradable_volume__gt=0),
             portfolio=self.instance.portfolio,
         ).select_related('security')
+
+    def get_value_of_securities_minus_commission(self, obj):
+        return obj.value_of_securities * (1 - Security.STOCK_SALE_COMMISSION_RATE)
 
 
 class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):

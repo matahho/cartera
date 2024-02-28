@@ -52,6 +52,7 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             daily_gain=analyzer.daily_gain,
             monthly_gain=analyzer.monthly_gain,
             annual_gain=analyzer.annual_gain,
+            value_of_receivables=analyzer.nav_calculator.value_of_receivables,
         )
         return obj
 

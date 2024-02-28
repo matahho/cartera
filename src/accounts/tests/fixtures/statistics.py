@@ -14,6 +14,7 @@ def portfolio_manager_with_a_lot_of_statistics_data(user):
             total_nav=1000 * (1 + i * 0.01) * 100,
             aum=1000 * (1 + i * 0.01),
             value_of_securities=1000 * (1 + i * 0.01),
+            value_of_receivables=0,
             balance=0,
             twrr=(i * 0.01),
         )

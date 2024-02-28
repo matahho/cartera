@@ -60,6 +60,7 @@ def calculate_portfolio_manager_statistics_for_a_date(portfolio_manager_id, date
                 'aum': analyzer.nav_calculator.aum,
                 'balance': analyzer.nav_calculator.balance,
                 'value_of_securities': analyzer.nav_calculator.value_of_securities,
+                'value_of_receivables': analyzer.nav_calculator.value_of_receivables,
             },
         )
     else:
