@@ -26,7 +26,7 @@ class TestSecurityPerformanceTask:
     def test_emptyPortfolio_buyCreated_securityPerformanceTaskCalled(
         self, mocked_task, single_portfolio, securities
     ):
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=single_portfolio,
             volume=200,
             security=securities[0],
@@ -41,7 +41,7 @@ class TestSecurityPerformanceTask:
     def test_emptyPortfolio_buyCreated_securityPerformanceCalculatedCorrectly(
         self, single_portfolio, securities
     ):
-        buy = Buy.objects.create(
+        buy = Buy.objects.create_manual(
             portfolio=single_portfolio,
             volume=200,
             security=securities[0],
@@ -63,7 +63,7 @@ class TestSecurityPerformanceTask:
     def test_emptyPortfolio_multipleActionCreated_securityPerfromanceCalculatedCorrectly(
         self, single_portfolio, securities
     ):
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=single_portfolio,
             volume=2000,
             inoperative_price=2000,
@@ -71,7 +71,7 @@ class TestSecurityPerformanceTask:
             security=securities[0],
             datetime=timezone.now() - timezone.timedelta(days=3),
         )
-        CapitalRaise.objects.create(
+        CapitalRaise.objects.create_manual(
             security=securities[0],
             portfolio=single_portfolio,
             owned_share_count_before_raise=2000,
@@ -80,7 +80,7 @@ class TestSecurityPerformanceTask:
             accumulated_profit_amount=10_000_000_000,
             datetime=timezone.now() - timezone.timedelta(days=2),
         )
-        Sale.objects.create(
+        Sale.objects.create_manual(
             portfolio=single_portfolio,
             volume=2000,
             inoperative_price=900,
@@ -88,7 +88,7 @@ class TestSecurityPerformanceTask:
             security=securities[0],
             datetime=timezone.now() - timezone.timedelta(days=1),
         )
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=single_portfolio,
             volume=2000,
             inoperative_price=2000,
@@ -112,7 +112,7 @@ class TestSecurityPerformanceTask:
     def test_emptyPortfolio_multipleActionCreatedAndDeleted_securityPerformanceCalculatedCorrectly(
         self, single_portfolio, securities
     ):
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=single_portfolio,
             volume=2000,
             inoperative_price=2000,
@@ -120,7 +120,7 @@ class TestSecurityPerformanceTask:
             security=securities[0],
             datetime=timezone.now() - timezone.timedelta(days=3),
         )
-        CapitalRaise.objects.create(
+        CapitalRaise.objects.create_manual(
             security=securities[0],
             portfolio=single_portfolio,
             owned_share_count_before_raise=2000,
@@ -129,13 +129,13 @@ class TestSecurityPerformanceTask:
             accumulated_profit_amount=5_000_000_000,
             datetime=timezone.now() - timezone.timedelta(days=2),
         )
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1000,
             issued_units=1000,
             datetime=timezone.now() - timezone.timedelta(days=2),
         )
-        Sale.objects.create(
+        Sale.objects.create_manual(
             portfolio=single_portfolio,
             volume=1500,
             inoperative_price=900,
@@ -143,7 +143,7 @@ class TestSecurityPerformanceTask:
             security=securities[0],
             datetime=timezone.now() - timezone.timedelta(days=1),
         )
-        to_delete = Buy.objects.create(
+        to_delete = Buy.objects.create_manual(
             portfolio=single_portfolio,
             volume=2000,
             inoperative_price=1000,

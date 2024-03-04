@@ -45,7 +45,7 @@ class TestCapitalRaiseConsumers:
     ):
         assert not CapitalRaise.objects.exists()
         for item in portfolios:
-            Buy.objects.create(
+            Buy.objects.create_manual(
                 portfolio=item,
                 security=determined_security,
                 inoperative_price=100,
@@ -82,7 +82,7 @@ class TestCapitalRaiseConsumers:
         determined_security,
     ):
         for item in portfolios:
-            Buy.objects.create(
+            Buy.objects.create_manual(
                 portfolio=item,
                 security=determined_security,
                 inoperative_price=100,
@@ -132,7 +132,7 @@ class TestCapitalRaiseConsumers:
         determined_security,
     ):
         for item in portfolios:
-            Buy.objects.create(
+            Buy.objects.create_manual(
                 portfolio=item,
                 security=determined_security,
                 inoperative_price=100,
@@ -170,7 +170,7 @@ class TestCapitalRaiseConsumers:
         stock_right_security_with_original_security,
     ):
         for item in portfolios:
-            Buy.objects.create(
+            Buy.objects.create_manual(
                 portfolio=item,
                 security=determined_security,
                 inoperative_price=100,

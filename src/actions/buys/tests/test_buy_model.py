@@ -3,6 +3,7 @@ from datetime import datetime
 import pytest
 
 from actions.buys.models import Buy
+from actions.models import ActorChoice
 from balance.models import BalanceChange
 from securities.models import SecurityChange
 
@@ -12,7 +13,8 @@ class TestBuyActionModel:
     def test_createBuy_checkIfChangesCreatedWithCorrectValues_allOK(
         self, portfolio_with_change_data, determined_security
     ):
-        buy = Buy.objects.create(
+        buy = Buy.objects.create_with_explicit_actor(
+            actor=ActorChoice.MANUAL,
             datetime=datetime.now(),
             total_value=100 * 200,
             volume=200,

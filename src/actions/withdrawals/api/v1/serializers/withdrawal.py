@@ -1,10 +1,11 @@
 from rest_framework import serializers
 
+from actions.serializers import ManualActionModelSerializer
 from actions.withdrawals.models import Withdrawal
 from portfolios.serializers_utils import CurrentPortfolioDefault
 
 
-class WithdrawalSerializer(serializers.ModelSerializer):
+class WithdrawalSerializer(ManualActionModelSerializer):
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
 
     class Meta:

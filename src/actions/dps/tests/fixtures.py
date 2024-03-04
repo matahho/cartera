@@ -7,7 +7,7 @@ from actions.dps.models import DPS
 
 @pytest.fixture
 def dps(single_portfolio, determined_security):
-    return DPS.objects.create(
+    return DPS.objects.create_manual(
         portfolio=single_portfolio,
         datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         dividend_per_share=2000,

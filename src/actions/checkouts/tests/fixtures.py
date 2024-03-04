@@ -9,13 +9,13 @@ from actions.deposits.models import Deposit
 @pytest.fixture
 def checkout_and_deposit(single_portfolio, determined_security):
     target_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=datetime.timezone.utc)
-    Deposit.objects.create(
+    Deposit.objects.create_manual(
         portfolio=single_portfolio,
         issuance_nav_per_unit=1000,
         issued_units=2,
         datetime=target_date - datetime.timedelta(days=1),
     )
-    return CheckoutAndDeposit.objects.create(
+    return CheckoutAndDeposit.objects.create_manual(
         portfolio=single_portfolio,
         amount=1000,
         security=determined_security,
@@ -26,13 +26,13 @@ def checkout_and_deposit(single_portfolio, determined_security):
 @pytest.fixture
 def checkout_and_withdraw(single_portfolio, determined_security):
     target_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=datetime.timezone.utc)
-    Deposit.objects.create(
+    Deposit.objects.create_manual(
         portfolio=single_portfolio,
         issuance_nav_per_unit=1000,
         issued_units=2,
         datetime=target_date - datetime.timedelta(days=1),
     )
-    return CheckoutAndWithdrawal.objects.create(
+    return CheckoutAndWithdrawal.objects.create_manual(
         portfolio=single_portfolio,
         amount=1000,
         redemption_nav_per_unit=1000,

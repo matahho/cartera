@@ -11,7 +11,7 @@ from receivables.models import Receivable
 def portfolio_manager_receivables(portfolios, determined_security):
     receivables = []
     for i in range(10):
-        dps = DPS.objects.create(
+        dps = DPS.objects.create_manual(
             portfolio=portfolios[i // 5],
             security=determined_security,
             share_count=100 + i,

@@ -23,7 +23,7 @@ class TestCapitalRaiseAPI:
         assert not CapitalRaise.objects.exists()
 
     @pytest.mark.django_db()
-    def test_capitalRaiseExists_updateAPICalled_capitalRaisedDeleted(
+    def test_capitalRaiseExists_updateAPICalled_capitalRaiseUpdatedCorrectly(
         self, snapshot, single_portfolio, capital_raise, api_client_with_auth_header
     ):
         response = api_client_with_auth_header.patch(

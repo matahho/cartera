@@ -9,6 +9,26 @@ from model_utils.models import TimeStampedModel
 from core.utils.string_utils import camel_case_to_snake_case
 
 
+class BaseActionManager(models.Manager):
+    def create(self, *args, **kwargs):
+        raise NotImplementedError
+
+    def create_with_explicit_actor(self, actor, *args, **kwargs):
+        obj = self.model(**kwargs)
+        self._for_write = True
+        # TODO We change these lines only to call `set_actor`. This is prone to errors in case in next versions of
+        #  Django, create method changes, those changes will not be reflected here.
+
+        obj.set_actor(actor)
+        obj.save(force_insert=True, using=self.db)
+        return obj
+
+    def create_manual(self, *args, **kwargs):
+        return self.create_with_explicit_actor(
+            actor=ActorChoice.MANUAL, *args, **kwargs
+        )
+
+
 class ActionTypeChoice(models.TextChoices):
     DEPOSIT = 'deposit', _('Deposit')
     WITHDRAWAL = 'withdrawal', _('Withdrawal')
@@ -68,12 +88,29 @@ class BaseAction(TimeStampedModel):
         _('Tracing Number'), max_length=50, null=True, blank=True, default=None
     )
 
+    objects = BaseActionManager()
+
+    def set_actor(self, actor):
+        self._actor = actor
+        self.actor = actor
+
+    def _is_actor_set_explicitly(self):
+        if not hasattr(self, '_actor') or self._actor is None:
+            return False
+        return True
+
     def save(self, *args, **kwargs):
         """
         Update is mapped to delete and create to simplify logic.
         we set type when method is not update to set it only once.
         full_clean called after we set type to prevent from validation error because of not set type.
         """
+        is_actor_set = self._is_actor_set_explicitly()
+        if not is_actor_set:
+            raise Exception(
+                'Set actor explicitly (call set_actor) before saving the action.'
+            )
+
         with transaction.atomic():
             if self.pk:
                 self.delete()

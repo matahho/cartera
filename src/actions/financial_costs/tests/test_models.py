@@ -10,7 +10,7 @@ class TestFinancialCostModel:
     def test_portfolioExists_financialCostModelCreated_balanceChangedCreated(
         self, single_portfolio
     ):
-        financial_cost_action = FinancialCost.objects.create(
+        financial_cost_action = FinancialCost.objects.create_manual(
             portfolio=single_portfolio, amount=1000, datetime=timezone.now()
         )
         balance_change = BalanceChange.objects.get(action=financial_cost_action)

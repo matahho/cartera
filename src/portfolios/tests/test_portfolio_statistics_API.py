@@ -61,7 +61,7 @@ class TestPortfolioStatisticsAPI:
         api_client_with_auth_header,
         determined_security,
     ):
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=portfolio_with_statistics_data,
             inoperative_price=100,
             volume=100,
@@ -69,7 +69,7 @@ class TestPortfolioStatisticsAPI:
             security=determined_security,
             datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
         )
-        Sale.objects.create(
+        Sale.objects.create_manual(
             portfolio=portfolio_with_statistics_data,
             inoperative_price=100,
             volume=100,

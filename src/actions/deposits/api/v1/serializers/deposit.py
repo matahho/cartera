@@ -1,10 +1,11 @@
 from rest_framework import serializers
 
 from actions.deposits.models import Deposit
+from actions.serializers import ManualActionModelSerializer
 from portfolios.serializers_utils import CurrentPortfolioDefault
 
 
-class DepositSerializer(serializers.ModelSerializer):
+class DepositSerializer(ManualActionModelSerializer):
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
 
     class Meta:

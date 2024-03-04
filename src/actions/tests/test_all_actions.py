@@ -67,13 +67,13 @@ def security_b():
 @pytest.fixture()
 def actions(single_portfolio, security_a, security_b):
     return [
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1_000_000,
             issued_units=1_000,
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
         ),
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=single_portfolio,
             security=security_a,
             inoperative_price=23_088,
@@ -81,7 +81,7 @@ def actions(single_portfolio, security_a, security_b):
             total_value=35_000 * 23_088,
             datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
         ),
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=single_portfolio,
             security=security_b,
             inoperative_price=4_818.528,
@@ -89,7 +89,7 @@ def actions(single_portfolio, security_a, security_b):
             total_value=25_000 * 4_818.528,
             datetime=datetime.datetime(2023, 1, 11, 12, 0, 0),
         ),
-        Sale.objects.create(
+        Sale.objects.create_manual(
             portfolio=single_portfolio,
             security=security_a,
             inoperative_price=23_914,
@@ -97,13 +97,13 @@ def actions(single_portfolio, security_a, security_b):
             total_value=10_800 * 23_914,
             datetime=datetime.datetime(2023, 1, 21, 12, 0, 0),
         ),
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=985_456,
             issued_units=3_045,
             datetime=datetime.datetime(2023, 2, 1, 12, 0, 0),
         ),
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=single_portfolio,
             security=security_a,
             inoperative_price=20_840.133,
@@ -111,7 +111,7 @@ def actions(single_portfolio, security_a, security_b):
             total_value=125_000 * 20_840.133,
             datetime=datetime.datetime(2023, 2, 12, 12, 0, 0),
         ),
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1_232_219,
             redeemed_units=500,

@@ -9,7 +9,7 @@ from actions.stock_right_dismissals.models import StockRightDismissal
 def stock_right_dismissal(
     stock_right_security_with_original_security, single_portfolio
 ):
-    return StockRightDismissal.objects.create(
+    return StockRightDismissal.objects.create_manual(
         receivable_amount_per_share=2000,
         stock_right_security=stock_right_security_with_original_security,
         dismissed_volume=1000,

@@ -12,7 +12,7 @@ class TestDepositActionModel:
     def test_createDeposit_checkIfChangesCreatedWithCorrectValues_allOK(
         self, portfolio_with_change_data
     ):
-        deposit = Deposit.objects.create(
+        deposit = Deposit.objects.create_manual(
             datetime=datetime.now(),
             issuance_nav_per_unit=100,
             issued_units=200,

@@ -5,6 +5,7 @@ import pytest
 from model_bakery import baker
 
 from actions.deposits.models import Deposit
+from actions.models import ActorChoice
 from actions.withdrawals.models import Withdrawal
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from receivables.models import ReceivableChange
@@ -305,13 +306,15 @@ class TestPortfolioAnalyzer:
     def test_portfolioWithWithdrawalAndDepositActions_checkUnitsAndNAVCalculatedCorrectly_allOK(
         self, single_portfolio
     ):
-        deposit = baker.make(
+        deposit = baker.prepare(
             Deposit,
             datetime=datetime.datetime.now(),
             issuance_nav_per_unit=150_000,
             issued_units=300,
             portfolio=single_portfolio,
         )
+        deposit.set_actor(ActorChoice.MANUAL)
+        deposit.save()
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert analyzer.nav_calculator.units == deposit.issued_units
         assert (
@@ -324,13 +327,15 @@ class TestPortfolioAnalyzer:
         )
         assert analyzer.nav_calculator.aum == 45_000_000
 
-        withdrawal = baker.make(
+        withdrawal = baker.prepare(
             Withdrawal,
             datetime=datetime.datetime.now(),
             redemption_nav_per_unit=100_000,
             redeemed_units=200,
             portfolio=single_portfolio,
         )
+        withdrawal.set_actor(ActorChoice.MANUAL)
+        withdrawal.save()
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert (
             analyzer.nav_calculator.units
@@ -389,13 +394,13 @@ class TestPortfolioAnalyzer:
     @pytest.mark.django_db()
     def test_twrr1(self, mocked_timezone, single_portfolio, dummy_action):
         mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=100,
             issued_units=10,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=110,
             redeemed_units=1,
@@ -407,7 +412,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=120,
             redeemed_units=2,
@@ -427,13 +432,13 @@ class TestPortfolioAnalyzer:
     @pytest.mark.django_db()
     def test_twrr2(self, mocked_timezone, single_portfolio, dummy_action):
         mocked_timezone.return_value = datetime.datetime(2023, 2, 5, 12, 0, 0)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=15613.5,
             issued_units=10,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=16641.5,
             issued_units=10,
@@ -445,7 +450,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
             action=dummy_action,
         )
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=15152,
             issued_units=1,
@@ -457,7 +462,7 @@ class TestPortfolioAnalyzer:
             total_value_change=93468.0,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=23443.2,
             issued_units=10,
@@ -477,13 +482,13 @@ class TestPortfolioAnalyzer:
     @pytest.mark.django_db()
     def test_twrr3(self, mocked_timezone, single_portfolio, dummy_action):
         mocked_timezone.return_value = datetime.datetime(2023, 2, 5, 12, 0, 0)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=3516,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1.6589,
             redeemed_units=2756,
@@ -496,7 +501,7 @@ class TestPortfolioAnalyzer:
             total_value_change=2316.6924,
         )
 
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=5.7157,
             redeemed_units=739,
@@ -508,7 +513,7 @@ class TestPortfolioAnalyzer:
             total_value_change=3083.1679999999997,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=8.09,
             redeemed_units=1,
@@ -528,13 +533,13 @@ class TestPortfolioAnalyzer:
     @pytest.mark.django_db()
     def test_twrr4(self, mocked_timezone, single_portfolio, dummy_action):
         mocked_timezone.return_value = datetime.datetime(2023, 1, 20, 12, 0, 0)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=115389,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=4.022,
             redeemed_units=112382,
@@ -560,13 +565,13 @@ class TestPortfolioAnalyzer:
     @pytest.mark.django_db()
     def test_twrr5(self, mocked_timezone, single_portfolio, dummy_action):
         mocked_timezone.return_value = datetime.datetime(2023, 1, 29, 12, 0, 0)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=233518,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.5959,
             redeemed_units=16781,
@@ -579,7 +584,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
 
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.2923,
             redeemed_units=72638,
@@ -592,7 +597,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
 
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.2628,
             redeemed_units=135643,
@@ -617,13 +622,13 @@ class TestPortfolioAnalyzer:
     def test_mwrr1(self, mocked_timezone, single_portfolio, dummy_action):
         mocked_timezone.return_value = datetime.datetime(2023, 1, 31, 12, 0, 0)
 
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=156135,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=234432,
@@ -636,7 +641,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
         )
 
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=166415,
@@ -649,7 +654,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 13, 12, 0, 0),
         )
 
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=15152,
@@ -684,26 +689,26 @@ class TestPortfolioAnalyzer:
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
         end_date = end_date.date()
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=313550,
             datetime=start_date,
         )
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=23424,
             datetime=start_date + datetime.timedelta(days=16),
         )
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=66334,
             datetime=start_date + datetime.timedelta(days=43),
         )
 
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=23422,
@@ -730,26 +735,26 @@ class TestPortfolioAnalyzer:
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
         end_date = end_date.date()
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=3516,
             datetime=start_date,
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=4572,
             datetime=start_date + datetime.timedelta(days=45),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=4222,
             datetime=start_date + datetime.timedelta(days=72),
         )
 
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=1,
@@ -776,13 +781,13 @@ class TestPortfolioAnalyzer:
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
         end_date = end_date.date()
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             issued_units=115389,
             issuance_nav_per_unit=1,
             datetime=start_date,
             portfolio=single_portfolio,
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=452000,
@@ -809,26 +814,26 @@ class TestPortfolioAnalyzer:
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
         end_date = end_date.date()
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issued_units=233518,
             issuance_nav_per_unit=1,
             datetime=start_date,
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=10000,
             datetime=start_date + datetime.timedelta(days=5),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=21232,
             datetime=start_date + datetime.timedelta(days=185),
         )
 
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=35647,
@@ -857,26 +862,26 @@ class TestPortfolioAnalyzer:
         end_date = start_date + datetime.timedelta(days=365)
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             datetime=start_date,
             issued_units=233518,
             issuance_nav_per_unit=1,
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=10000,
             datetime=start_date + datetime.timedelta(days=5),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=21232,
             datetime=start_date + datetime.timedelta(days=185),
         )
 
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             redeemed_units=35647,
@@ -903,13 +908,13 @@ class TestPortfolioAnalyzer:
         self, mocked_timezone, single_portfolio, dummy_action
     ):
         mocked_timezone.return_value = datetime.datetime(2024, 1, 1, 12, 0, 0)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=233518,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.5959,
             redeemed_units=16781,
@@ -921,7 +926,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
             total_value_change=-94364.6238,
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.2923,
             redeemed_units=72638,
@@ -933,7 +938,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
             total_value_change=-65801.35319999998,
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.2628,
             redeemed_units=135643,
@@ -958,13 +963,13 @@ class TestPortfolioAnalyzer:
         self, mocked_timezone, single_portfolio, dummy_action
     ):
         mocked_timezone.return_value = datetime.datetime(2023, 3, 31, 12, 0, 0)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=233518,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.5959,
             redeemed_units=16781,
@@ -976,7 +981,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 2, 1, 12, 0, 0),
             total_value_change=-94364.6238,
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.2923,
             redeemed_units=72638,
@@ -988,7 +993,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 3, 1, 12, 0, 0),
             total_value_change=-65801.35319999998,
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.2628,
             redeemed_units=135643,
@@ -1010,13 +1015,13 @@ class TestPortfolioAnalyzer:
         self, mocked_timezone, single_portfolio, dummy_action
     ):
         mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=100,
             issued_units=10,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=110,
             redeemed_units=1,
@@ -1028,7 +1033,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=120,
             redeemed_units=2,
@@ -1055,13 +1060,13 @@ class TestPortfolioAnalyzer:
         start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
         target_date = start_date + datetime.timedelta(days=365)
         target_date = target_date.date()
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=233518,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.5959,
             redeemed_units=16781,
@@ -1073,7 +1078,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.2923,
             redeemed_units=72638,
@@ -1085,7 +1090,7 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.2628,
             redeemed_units=135643,
@@ -1112,13 +1117,13 @@ class TestPortfolioAnalyzer:
         start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
         target_date = start_date + datetime.timedelta(days=365)
         target_date = target_date.date()
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=233518,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.5959,
             redeemed_units=16781,
@@ -1130,7 +1135,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.2923,
             redeemed_units=72638,
@@ -1142,7 +1147,7 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=0.2628,
             redeemed_units=135643,

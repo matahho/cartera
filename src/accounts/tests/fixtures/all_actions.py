@@ -20,21 +20,21 @@ def all_portfolio_manager_actions(
     portfolios, determined_security, industry_one_security
 ):
     return [
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=portfolios[0],
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             issuance_nav_per_unit=100,
             issued_units=100,
             uuid='892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
         ),
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=portfolios[0],
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
             redemption_nav_per_unit=110,
             redeemed_units=10,
             uuid='892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
         ),
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=portfolios[1],
             security=determined_security,
             volume=20,
@@ -43,7 +43,7 @@ def all_portfolio_manager_actions(
             datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
             uuid='892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
         ),
-        Sale.objects.create(
+        Sale.objects.create_manual(
             portfolio=portfolios[2],
             security=determined_security,
             datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
@@ -52,7 +52,7 @@ def all_portfolio_manager_actions(
             total_value=10 * 90,
             uuid='892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
         ),
-        CapitalRaise.objects.create(
+        CapitalRaise.objects.create_manual(
             portfolio=portfolios[1],
             security=determined_security,
             datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
@@ -64,19 +64,19 @@ def all_portfolio_manager_actions(
             stock_right_security=industry_one_security,
             uuid='812dccda-12a5-4e8e-8b16-a3d64a9bf3db',
         ),
-        PortfolioManagerCommission.objects.create(
+        PortfolioManagerCommission.objects.create_manual(
             portfolio=portfolios[2],
             datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
             amount=150,
             uuid='852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
         ),
-        FinancialCost.objects.create(
+        FinancialCost.objects.create_manual(
             portfolio=portfolios[3],
             datetime=datetime.datetime(2023, 1, 5, 13, 0, 0),
             amount=50,
             uuid='892dccda-12a5-4e8e-8b76-a3d64a9bf3db',
         ),
-        DPS.objects.create(
+        DPS.objects.create_manual(
             portfolio=portfolios[3],
             security=determined_security,
             dividend_per_share=20,
@@ -84,14 +84,14 @@ def all_portfolio_manager_actions(
             datetime=datetime.datetime(2023, 1, 6, 13, 0, 0),
             uuid='892dccda-12a5-4e8e-8b16-a7d64a9bf3db',
         ),
-        CheckoutAndDeposit.objects.create(
+        CheckoutAndDeposit.objects.create_manual(
             portfolio=portfolios[2],
             security=determined_security,
             amount=5 * 20,
             datetime=datetime.datetime(2023, 1, 7, 13, 0, 0),
             uuid='892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
         ),
-        CheckoutAndWithdrawal.objects.create(
+        CheckoutAndWithdrawal.objects.create_manual(
             portfolio=portfolios[4],
             security=determined_security,
             amount=10 * 20,
@@ -99,7 +99,7 @@ def all_portfolio_manager_actions(
             redemption_nav_per_unit=100,
             uuid='492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
         ),
-        StockRightUsage.objects.create(
+        StockRightUsage.objects.create_manual(
             portfolio=portfolios[1],
             stock_right_security=industry_one_security,
             original_security=determined_security,
@@ -107,7 +107,7 @@ def all_portfolio_manager_actions(
             datetime=datetime.datetime(2023, 1, 8, 14, 0, 0),
             uuid='292dccda-12a5-4e8e-8b16-a3d64a9bf3db',
         ),
-        StockRightDismissal.objects.create(
+        StockRightDismissal.objects.create_manual(
             portfolio=portfolios[1],
             stock_right_security=industry_one_security,
             dismissed_volume=2,

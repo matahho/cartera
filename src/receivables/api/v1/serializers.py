@@ -111,7 +111,7 @@ class CheckoutReceivableAndDepositSerializer(
 
     def _checkout_receivable(self, receivable):
         with transaction.atomic():
-            checkout = CheckoutAndDeposit.objects.create(
+            checkout = CheckoutAndDeposit.objects.create_manual(
                 amount=receivable.amount,
                 security=receivable.security,
                 portfolio=receivable.portfolio,
@@ -176,7 +176,7 @@ class CheckoutReceivableAndWithdrawSerializer(
 
     def _checkout_receivable(self, receivable):
         with transaction.atomic():
-            checkout = CheckoutAndWithdrawal.objects.create(
+            checkout = CheckoutAndWithdrawal.objects.create_manual(
                 amount=receivable.amount,
                 security=receivable.security,
                 redemption_nav_per_unit=self.validated_data['redemption_nav_per_unit'],

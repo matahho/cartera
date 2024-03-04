@@ -51,7 +51,7 @@ class TestBuyActionAPI:
     ):
         before_update_count = Buy.objects.all().count()
 
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:buy:buy-detail',
                 kwargs={

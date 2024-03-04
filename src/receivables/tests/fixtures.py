@@ -8,7 +8,7 @@ from receivables.models import Receivable, ReceivableTypeChoice
 
 @pytest.fixture
 def dummy_dps_action(single_portfolio, determined_security):
-    dps = DPS.objects.create(
+    dps = DPS.objects.create_manual(
         portfolio=single_portfolio,
         security=determined_security,
         share_count=100,
@@ -36,7 +36,7 @@ def receivable(single_portfolio, dummy_dps_action, determined_security):
 def receivables(single_portfolio, determined_security):
     receivables = []
     for i in range(10):
-        dps = DPS.objects.create(
+        dps = DPS.objects.create_manual(
             portfolio=single_portfolio,
             security=determined_security,
             share_count=100 + i,
