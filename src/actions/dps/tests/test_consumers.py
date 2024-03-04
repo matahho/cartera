@@ -32,7 +32,7 @@ class TestDividendConsumers:
     ):
         assert not DPS.objects.exists()
         for item in portfolios:
-            Buy.objects.create(
+            Buy.objects.create_manual(
                 portfolio=item,
                 security=determined_security,
                 inoperative_price=100,
@@ -64,7 +64,7 @@ class TestDividendConsumers:
         self, portfolios, determined_security
     ):
         for item in portfolios:
-            Buy.objects.create(
+            Buy.objects.create_manual(
                 portfolio=item,
                 security=determined_security,
                 inoperative_price=100,

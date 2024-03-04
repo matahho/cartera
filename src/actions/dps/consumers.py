@@ -50,7 +50,7 @@ def create_dps_for_respective_portfolios(dividend_data):
     )
     with transaction.atomic():
         for sec_aggregation in security_aggregations:
-            DPS.objects.create(
+            DPS.objects.create_with_explicit_actor(
                 dividend_per_share=dividend_data['dps'],
                 portfolio=sec_aggregation.portfolio,
                 security=sec_aggregation.security,

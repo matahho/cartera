@@ -9,7 +9,7 @@ from actions.stock_right_usages.models import StockRightUsage
 def stock_right_usage(
     stock_right_security_with_original_security, determined_security, single_portfolio
 ):
-    return StockRightUsage.objects.create(
+    return StockRightUsage.objects.create_manual(
         original_security=determined_security,
         stock_right_security=stock_right_security_with_original_security,
         used_volume=1000,

@@ -9,7 +9,7 @@ from actions.capital_raise.models import CapitalRaise
 def capital_raise(
     single_portfolio, determined_security, stock_right_security_with_original_security
 ):
-    return CapitalRaise.objects.create(
+    return CapitalRaise.objects.create_manual(
         portfolio=single_portfolio,
         security=determined_security,
         stock_right_security=stock_right_security_with_original_security,

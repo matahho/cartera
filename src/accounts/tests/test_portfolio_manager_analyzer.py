@@ -33,13 +33,13 @@ class TestPortfolioManagerAnalyzer:
         self, user, portfolios, dummy_action
     ):
         target_date = datetime.date(2023, 1, 3)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=portfolios[0],
             issuance_nav_per_unit=100,
             issued_units=10,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=portfolios[0],
             redemption_nav_per_unit=110,
             redeemed_units=1,
@@ -51,7 +51,7 @@ class TestPortfolioManagerAnalyzer:
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
             action=dummy_action,
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=portfolios[0],
             redemption_nav_per_unit=120,
             redeemed_units=2,
@@ -72,13 +72,13 @@ class TestPortfolioManagerAnalyzer:
         self, portfolios, dummy_action, user
     ):
         target_date = datetime.datetime(2024, 1, 1, 12, 0, 0)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=portfolios[0],
             issuance_nav_per_unit=1,
             issued_units=233518,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=portfolios[0],
             redemption_nav_per_unit=0.5959,
             redeemed_units=16781,
@@ -90,7 +90,7 @@ class TestPortfolioManagerAnalyzer:
             portfolio=portfolios[1],
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=portfolios[1],
             redemption_nav_per_unit=0.2923,
             redeemed_units=72638,
@@ -102,7 +102,7 @@ class TestPortfolioManagerAnalyzer:
             action=dummy_action,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=portfolios[1],
             redemption_nav_per_unit=0.2628,
             redeemed_units=135643,
@@ -123,13 +123,13 @@ class TestPortfolioManagerAnalyzer:
         self, portfolios, dummy_action, user
     ):
         target_date = datetime.datetime(2024, 1, 1, 12, 0, 0)
-        Deposit.objects.create(
+        Deposit.objects.create_manual(
             portfolio=portfolios[0],
             issuance_nav_per_unit=1,
             issued_units=233518,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=portfolios[0],
             redemption_nav_per_unit=0.5959,
             redeemed_units=16781,
@@ -141,7 +141,7 @@ class TestPortfolioManagerAnalyzer:
             portfolio=portfolios[1],
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=portfolios[1],
             redemption_nav_per_unit=0.2923,
             redeemed_units=72638,
@@ -153,7 +153,7 @@ class TestPortfolioManagerAnalyzer:
             action=dummy_action,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
-        Withdrawal.objects.create(
+        Withdrawal.objects.create_manual(
             portfolio=portfolios[1],
             redemption_nav_per_unit=0.2628,
             redeemed_units=135643,

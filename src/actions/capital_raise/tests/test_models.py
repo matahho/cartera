@@ -41,7 +41,7 @@ class TestCapitalRaiseModel:
         security,
         portfolio_with_security,
     ):
-        CapitalRaise.objects.create(
+        CapitalRaise.objects.create_manual(
             security=security,
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -62,7 +62,7 @@ class TestCapitalRaiseModel:
         security,
         portfolio_with_security,
     ):
-        CapitalRaise.objects.create(
+        CapitalRaise.objects.create_manual(
             security=security,
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -83,7 +83,7 @@ class TestCapitalRaiseModel:
         security,
         portfolio_with_security,
     ):
-        CapitalRaise.objects.create(
+        CapitalRaise.objects.create_manual(
             security=security,
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -104,7 +104,7 @@ class TestCapitalRaiseModel:
         security,
         portfolio_with_security,
     ):
-        CapitalRaise.objects.create(
+        CapitalRaise.objects.create_manual(
             security=security,
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -123,7 +123,7 @@ class TestCapitalRaiseModel:
         self, user, security, portfolio_with_security, securities
     ):
         stock_right_security = securities[1]
-        CapitalRaise.objects.create(
+        CapitalRaise.objects.create_manual(
             security=security,
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -151,7 +151,7 @@ class TestCapitalRaiseModel:
         portfolio_with_security,
     ):
         stock_right_security = securities[1]
-        CapitalRaise.objects.create(
+        CapitalRaise.objects.create_manual(
             security=security,
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -181,7 +181,7 @@ class TestCapitalRaiseModel:
         security,
         single_portfolio,
     ):
-        CapitalRaise.objects.create(
+        CapitalRaise.objects.create_manual(
             security=security,
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -200,7 +200,7 @@ class TestCapitalRaiseModel:
         self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
-            CapitalRaise.objects.create(
+            CapitalRaise.objects.create_manual(
                 security=security,
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -217,7 +217,7 @@ class TestCapitalRaiseModel:
         self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
-            CapitalRaise.objects.create(
+            CapitalRaise.objects.create_manual(
                 security=security,
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -234,7 +234,7 @@ class TestCapitalRaiseModel:
         self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
-            CapitalRaise.objects.create(
+            CapitalRaise.objects.create_manual(
                 security=security,
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -251,7 +251,7 @@ class TestCapitalRaiseModel:
         self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
-            CapitalRaise.objects.create(
+            CapitalRaise.objects.create_manual(
                 security=security,
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -268,7 +268,7 @@ class TestCapitalRaiseModel:
         self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
-            CapitalRaise.objects.create(
+            CapitalRaise.objects.create_manual(
                 security=security,
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -285,7 +285,7 @@ class TestCapitalRaiseModel:
         self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
-            CapitalRaise.objects.create(
+            CapitalRaise.objects.create_manual(
                 security=security,
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -303,7 +303,7 @@ class TestCapitalRaiseModel:
         self, user, security, portfolio_with_security, securities, snapshot
     ):
         try:
-            CapitalRaise.objects.create(
+            CapitalRaise.objects.create_manual(
                 security=security,
                 portfolio=portfolio_with_security,
                 datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
@@ -320,7 +320,7 @@ class TestCapitalRaiseModel:
         self, user, securities, security, portfolio_with_security
     ):
         stock_right_security = securities[1]
-        capital_raise = CapitalRaise.objects.create(
+        capital_raise = CapitalRaise.objects.create_manual(
             security=security,
             portfolio=portfolio_with_security,
             datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),

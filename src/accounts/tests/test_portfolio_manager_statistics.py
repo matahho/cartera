@@ -97,7 +97,7 @@ class TestPortfolioManagerStatisticsAPI:
     def test_portfolioManagerWithZeroShareCountOfASecurityExists_statisticsAPICalled_listOfStatisticsReturned(
         self, snapshot, portfolios, api_client_with_auth_header, determined_security
     ):
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=portfolios[0],
             inoperative_price=100,
             volume=100,
@@ -105,7 +105,7 @@ class TestPortfolioManagerStatisticsAPI:
             security=determined_security,
             datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
         )
-        Sale.objects.create(
+        Sale.objects.create_manual(
             portfolio=portfolios[0],
             inoperative_price=100,
             volume=100,
@@ -113,7 +113,7 @@ class TestPortfolioManagerStatisticsAPI:
             security=determined_security,
             datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
         )
-        Buy.objects.create(
+        Buy.objects.create_manual(
             portfolio=portfolios[1],
             inoperative_price=100,
             volume=100,
@@ -121,7 +121,7 @@ class TestPortfolioManagerStatisticsAPI:
             security=determined_security,
             datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
         )
-        Sale.objects.create(
+        Sale.objects.create_manual(
             portfolio=portfolios[1],
             inoperative_price=100,
             volume=100,

@@ -1,10 +1,11 @@
 from rest_framework import serializers
 
 from actions.dps.models import DPS
+from actions.serializers import ManualActionModelSerializer
 from securities.api.v1.serializers import SecurityMinimalSerializer
 
 
-class DPSSerializer(serializers.ModelSerializer):
+class DPSSerializer(ManualActionModelSerializer):
     security_id = serializers.CharField(source='security.enigma_id', write_only=True)
     security = SecurityMinimalSerializer(read_only=True)
 

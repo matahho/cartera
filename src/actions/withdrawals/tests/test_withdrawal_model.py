@@ -12,7 +12,7 @@ class TestWithdrawalActionModel:
     def test_createWithdrawal_checkIfChangesCreatedWithCorrectValues_allOK(
         self, portfolio_with_change_data
     ):
-        withdrawal = Withdrawal.objects.create(
+        withdrawal = Withdrawal.objects.create_manual(
             datetime=datetime.now(),
             redemption_nav_per_unit=100,
             redeemed_units=200,

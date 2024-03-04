@@ -12,7 +12,7 @@ class TestSaleActionModel:
     def test_createSale_checkIfChangesCreatedWithCorrectValues_allOK(
         self, portfolio_with_change_data, determined_security
     ):
-        sale = Sale.objects.create(
+        sale = Sale.objects.create_manual(
             datetime=datetime.now(),
             inoperative_price=100,
             volume=200,

@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from actions.serializers import ManualActionModelSerializer
 from actions.stock_right_usages.models import StockRightUsage
 from portfolios.serializers_utils import CurrentPortfolioDefault
 from securities.api.v1.serializers import SecurityMinimalSerializer
@@ -10,7 +11,7 @@ from securities.utils import (
 )
 
 
-class StockRightUsageSerializer(serializers.ModelSerializer):
+class StockRightUsageSerializer(ManualActionModelSerializer):
     stock_right_security_id = serializers.CharField(
         source='stock_right_security.enigma_id', write_only=True
     )
@@ -32,7 +33,7 @@ class StockRightUsageSerializer(serializers.ModelSerializer):
         )
 
 
-class StockRightUsageCreateSerializer(serializers.ModelSerializer):
+class StockRightUsageCreateSerializer(ManualActionModelSerializer):
     stock_right_security = SecurityMinimalSerializer(read_only=True)
     original_security = SecurityMinimalSerializer(read_only=True)
     stock_right_security_id = serializers.CharField(write_only=True)
@@ -62,7 +63,7 @@ class StockRightUsageCreateSerializer(serializers.ModelSerializer):
         return super().create(validated_data)
 
 
-class StockRightUsageUpdateSerializer(serializers.ModelSerializer):
+class StockRightUsageUpdateSerializer(ManualActionModelSerializer):
     stock_right_security = SecurityMinimalSerializer(read_only=True)
     original_security = SecurityMinimalSerializer(read_only=True)
 

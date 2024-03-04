@@ -21,7 +21,7 @@ def mocked_security_change_on_commit():
 
 @pytest.fixture()
 def actions_for_performance(securities, single_portfolio):
-    Buy.objects.create(
+    Buy.objects.create_manual(
         portfolio=single_portfolio,
         volume=2000,
         inoperative_price=2000,
@@ -29,7 +29,7 @@ def actions_for_performance(securities, single_portfolio):
         security=securities[0],
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
-    CapitalRaise.objects.create(
+    CapitalRaise.objects.create_manual(
         security=securities[0],
         portfolio=single_portfolio,
         owned_share_count_before_raise=2000,
@@ -38,7 +38,7 @@ def actions_for_performance(securities, single_portfolio):
         accumulated_profit_amount=10_000_000_000,
         datetime=timezone.now() - timezone.timedelta(days=2),
     )
-    Sale.objects.create(
+    Sale.objects.create_manual(
         portfolio=single_portfolio,
         volume=2000,
         inoperative_price=900,
@@ -46,7 +46,7 @@ def actions_for_performance(securities, single_portfolio):
         security=securities[0],
         datetime=timezone.now() - timezone.timedelta(days=1),
     )
-    Buy.objects.create(
+    Buy.objects.create_manual(
         portfolio=single_portfolio,
         volume=2000,
         inoperative_price=2000,
@@ -54,7 +54,7 @@ def actions_for_performance(securities, single_portfolio):
         security=securities[0],
         datetime=timezone.now(),
     )
-    Buy.objects.create(
+    Buy.objects.create_manual(
         portfolio=single_portfolio,
         volume=2000,
         inoperative_price=2000,
@@ -62,7 +62,7 @@ def actions_for_performance(securities, single_portfolio):
         security=securities[1],
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
-    CapitalRaise.objects.create(
+    CapitalRaise.objects.create_manual(
         security=securities[1],
         portfolio=single_portfolio,
         owned_share_count_before_raise=2000,
@@ -71,7 +71,7 @@ def actions_for_performance(securities, single_portfolio):
         accumulated_profit_amount=10_000_000_000,
         datetime=timezone.now() - timezone.timedelta(days=2),
     )
-    Buy.objects.create(
+    Buy.objects.create_manual(
         portfolio=single_portfolio,
         volume=2000,
         inoperative_price=2000,
@@ -83,7 +83,7 @@ def actions_for_performance(securities, single_portfolio):
 
 @pytest.fixture
 def net_zero_security_actions(single_portfolio, determined_security):
-    Buy.objects.create(
+    Buy.objects.create_manual(
         portfolio=single_portfolio,
         volume=2000,
         inoperative_price=2000,
@@ -91,7 +91,7 @@ def net_zero_security_actions(single_portfolio, determined_security):
         security=determined_security,
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
-    Sale.objects.create(
+    Sale.objects.create_manual(
         portfolio=single_portfolio,
         volume=2000,
         inoperative_price=2000,

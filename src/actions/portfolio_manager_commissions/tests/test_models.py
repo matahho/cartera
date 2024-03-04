@@ -10,7 +10,7 @@ class TestPMCommissionModel:
     def test_portfolioExists_PMCommissionModelCreated_balanceChangedCreated(
         self, single_portfolio
     ):
-        commission_action = PortfolioManagerCommission.objects.create(
+        commission_action = PortfolioManagerCommission.objects.create_manual(
             portfolio=single_portfolio, amount=1000, datetime=timezone.now()
         )
         balance_change = BalanceChange.objects.get(action=commission_action)

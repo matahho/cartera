@@ -35,6 +35,20 @@ class TestActionGeneralScenarios:
         self, single_portfolio, determined_security
     ):
         with pytest.raises(ValidationError):
+            DPS.objects.create_with_explicit_actor(
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+                datetime=timezone.now(),
+                portfolio=single_portfolio,
+                dividend_per_share=100,
+                share_count=100,
+                security=determined_security,
+            )
+
+    @pytest.mark.django_db()
+    def test_createManualAction_actorNotSetExplicitly_errorRaised(
+        self, single_portfolio, determined_security
+    ):
+        with pytest.raises(NotImplementedError):
             DPS.objects.create(
                 actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
                 datetime=timezone.now(),
@@ -43,3 +57,38 @@ class TestActionGeneralScenarios:
                 share_count=100,
                 security=determined_security,
             )
+
+    @pytest.mark.django_db()
+    def test_createManualAction_actorSetExplicitly_correctActorSet(
+        self, single_portfolio, determined_security
+    ):
+        dps = DPS.objects.create_with_explicit_actor(
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+            datetime=timezone.now(),
+            portfolio=single_portfolio,
+            dividend_per_share=100,
+            share_count=100,
+            security=determined_security,
+            tracing_number=1231313,
+        )
+        assert dps.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
+
+        dps = DPS.objects.create_with_explicit_actor(
+            actor=ActorChoice.MANUAL,
+            datetime=timezone.now(),
+            portfolio=single_portfolio,
+            dividend_per_share=100,
+            share_count=100,
+            security=determined_security,
+            tracing_number=1231323113,
+        )
+        assert dps.actor == ActorChoice.MANUAL
+
+        dps = DPS.objects.create_manual(
+            datetime=timezone.now(),
+            portfolio=single_portfolio,
+            dividend_per_share=100,
+            share_count=100,
+            security=determined_security,
+        )
+        assert dps.actor == ActorChoice.MANUAL

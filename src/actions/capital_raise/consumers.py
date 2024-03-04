@@ -54,13 +54,13 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
         ).first()
     with transaction.atomic():
         for sec_aggregation in security_aggregations:
-            CapitalRaise.objects.create(
+            CapitalRaise.objects.create_with_explicit_actor(
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
                 capital_before_raise=capital_raise_data['capital_before_raise'],
                 portfolio=sec_aggregation.portfolio,
                 security=sec_aggregation.security,
                 owned_share_count_before_raise=sec_aggregation.total_volume,
                 datetime=capital_raise_data['published_datetime'],
-                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
                 tracing_number=capital_raise_data['tracing_number'],
                 outsiders_equity_amount=outsider_amount,
                 accumulated_profit_amount=capital_raise_data[
