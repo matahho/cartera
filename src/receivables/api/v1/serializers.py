@@ -9,7 +9,7 @@ from receivables.visitors import ReceivableActionVisitor
 from securities.api.v1.serializers import SecurityMinimalSerializer
 
 
-class RecivableShareCountAndAmountPerShareMixin(serializers.Serializer):
+class ReceivableShareCountAndAmountPerShareMixin(serializers.Serializer):
     amount_per_share = serializers.SerializerMethodField()
     share_count = serializers.SerializerMethodField()
 
@@ -29,7 +29,7 @@ class RecivableShareCountAndAmountPerShareMixin(serializers.Serializer):
 
 
 class ReceivableSerializer(
-    serializers.ModelSerializer, RecivableShareCountAndAmountPerShareMixin
+    serializers.ModelSerializer, ReceivableShareCountAndAmountPerShareMixin
 ):
     security = SecurityMinimalSerializer()
     is_checked_out = serializers.SerializerMethodField()
@@ -59,7 +59,7 @@ class ReceivableSerializer(
 
 
 class CheckoutReceivableAndDepositSerializer(
-    serializers.ModelSerializer, RecivableShareCountAndAmountPerShareMixin
+    serializers.ModelSerializer, ReceivableShareCountAndAmountPerShareMixin
 ):
     is_checked_out = serializers.SerializerMethodField()
     security = SecurityMinimalSerializer(read_only=True)
@@ -122,7 +122,7 @@ class CheckoutReceivableAndDepositSerializer(
 
 
 class CheckoutReceivableAndWithdrawSerializer(
-    serializers.ModelSerializer, RecivableShareCountAndAmountPerShareMixin
+    serializers.ModelSerializer, ReceivableShareCountAndAmountPerShareMixin
 ):
     is_checked_out = serializers.SerializerMethodField()
     security = SecurityMinimalSerializer(read_only=True)

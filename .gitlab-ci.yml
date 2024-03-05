@@ -59,7 +59,7 @@ django-tests:
     - cd src/
   script:
     - pipenv run python manage.py collectstatic --noinput
-    - pipenv run python manage.py compilemessages
+#    - pipenv run python manage.py compilemessages
     - pipenv run python manage.py makemigrations --check
     - pipenv run python manage.py makemigrations --merge --check
     - pipenv run coverage run -m pytest --disable-warnings

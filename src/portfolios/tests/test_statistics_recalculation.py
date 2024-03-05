@@ -1,0 +1,50 @@
+import datetime
+from unittest import mock
+
+import pytest
+
+from core.redis import redis_db
+from portfolios import statistics_management
+from portfolios.models import PortfolioStatistics
+from portfolios.tasks import recalculate_all_portfolios_statistics
+
+
+class TestStatisticsRecalculation:
+    def setup_method(self, method):
+        redis_db.flushall()
+
+    @pytest.mark.django_db()
+    def test_portfolioExists_actionCreated_recalculationDateAddedToCache(
+        self, single_portfolio, dummy_action
+    ):
+        dates = statistics_management.get_and_pop_portfolio_recalculation_dates(
+            single_portfolio.uuid
+        )
+        assert len(dates) == 1
+        assert dates[0] == datetime.date(2023, 1, 1)
+
+    @pytest.mark.django_db()
+    @mock.patch('portfolios.tasks.portfolio_statistics.timezone.now')
+    def test_recalculationDateExists_recalculationTaskRun_statisticsCalculatedCorrectly(
+        self, mocked_timezone, single_portfolio, dummy_action
+    ):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 5, 12, 0, 0)
+        assert PortfolioStatistics.objects.count() == 0
+        recalculate_all_portfolios_statistics.run()
+        assert PortfolioStatistics.objects.count() == 5
+
+    @pytest.mark.django_db()
+    @mock.patch('accounts.tasks.portfolio_manager_statistics.timezone.now')
+    def test_recalculationDateExists_recalculationTaskRun_datesClearedAfterWard(
+        self, mocked_timezone, single_portfolio, dummy_action
+    ):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 5, 12, 0, 0)
+        dates = statistics_management.get_and_pop_portfolio_recalculation_dates(
+            single_portfolio.uuid
+        )
+        assert len(dates) == 1
+        recalculate_all_portfolios_statistics.run()
+        dates = statistics_management.get_and_pop_portfolio_recalculation_dates(
+            single_portfolio.uuid
+        )
+        assert len(dates) == 0

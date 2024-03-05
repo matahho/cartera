@@ -2,10 +2,14 @@ import datetime
 import logging
 
 from django.conf import settings
+from django.utils import timezone
 
+from accounts import statistics_management
 from accounts.analyzer import PortfolioManagerPerformanceAnalyzer
+from accounts.models import User
 from accounts.models.statistics import PortfolioManagerStatistics
 from core.celery_config import app
+from core.redis import redis_db
 
 logger = logging.getLogger('django')
 
@@ -67,3 +71,41 @@ def calculate_portfolio_manager_statistics_for_a_date(portfolio_manager_id, date
         logger.info(
             f'Skip saving statistics for portfolio manager {portfolio_manager_id} as it does not have  a valid data'
         )
+
+
+@app.task(
+    name='recalculate_portfolio_manager_statistics_task',
+    routing_key=settings.ACCOUNTS_ROUTING_KEY,
+    soft_time_limit=5 * 60,
+)
+def recalculate_portfolio_manager_statistics(portfolio_manager_enigma_id):
+    portfolio_manager = User.objects.get(enigma_id=portfolio_manager_enigma_id)
+    dates = statistics_management.get_and_pop_portfolio_manager_recalculation_dates(
+        portfolio_manager.enigma_id
+    )
+    start_date = min(dates)
+    day = start_date
+    today = timezone.now().date()
+    while day <= today:
+        calculate_portfolio_manager_statistics_for_a_date.delay(
+            portfolio_manager_enigma_id, day.strftime(settings.DATE_STR_FORMAT)
+        )
+        day += datetime.timedelta(days=1)
+
+
+@app.task(
+    name='recalculate_all_portfolio_managers_statistics_task',
+    routing_key=settings.ACCOUNTS_ROUTING_KEY,
+    soft_time_limit=5 * 60,
+)
+def recalculate_all_portfolio_managers_statistics():
+    for user in User.objects.all():
+        if (
+            redis_db.llen(
+                statistics_management.get_portfolio_manager_statistics_recalculation_redis_key(
+                    user.enigma_id
+                )
+            )
+            > 0
+        ):
+            recalculate_portfolio_manager_statistics.delay(user.enigma_id)
