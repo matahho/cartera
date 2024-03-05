@@ -1,1 +1,1 @@
-from .calculate_statistics import *  # NoQa
+from .portfolio_manager_statistics import *  # NoQa

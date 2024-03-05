@@ -12,7 +12,7 @@ from accounts.tasks import (
 
 class TestPortfolioManagerStatisticsTasks:
     @mock.patch(
-        'accounts.tasks.calculate_statistics.calculate_today_portfolio_manager_statistics.delay'
+        'accounts.tasks.portfolio_manager_statistics.calculate_today_portfolio_manager_statistics.delay'
     )
     @pytest.mark.django_db()
     def test_multiplePortfolioManagerExist_calculateAllPortfolioManagersStatisticsTaskRan_statisticsCalculatedCorrectly(

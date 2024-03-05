@@ -302,3 +302,9 @@ REDIS_DB_HOST = environ.get('REDIS_DB_HOST', '')
 REDIS_DB_PORT = environ.get('REDIS_DB_PORT', '')
 REDIS_DB_DB_NUMBER = environ.get('REDIS_DB_DB_NUMBER', '')
 REDIS_DB_PASSWORD = environ.get('REDIS_DB_PASSWORD', '')
+
+SHELL_PLUS_POST_IMPORTS = (
+    ('portfolios.portfolio_analyzer', 'PortfolioPerformanceAnalyzer'),
+    ('accounts.analyzer', 'PortfolioManagerPerformanceAnalyzer'),
+    'datetime',
+)

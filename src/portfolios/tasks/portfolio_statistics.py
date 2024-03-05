@@ -1,9 +1,12 @@
 import datetime
 
 from django.conf import settings
+from django.utils import timezone
 
 from core.celery_config import app
-from portfolios.models import PortfolioStatistics
+from core.redis import redis_db
+from portfolios import statistics_management
+from portfolios.models import PortfolioStatistics, Portfolio
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 
 
@@ -65,3 +68,41 @@ def update_all_portfolio_statistics():
     all_portfolios = Portfolio.objects.all()
     for portfolio in all_portfolios:
         calculate_today_portfolio_statistics_task.delay(portfolio.id)
+
+
+@app.task(
+    name='recalculate_portfolio_statistics_task',
+    routing_key=settings.PORTFOLIO_ROUTING_KEY,
+    soft_time_limit=5 * 60,
+)
+def recalculate_portfolio_statistics(portfolio_id):
+    portfolio = Portfolio.objects.get(id=portfolio_id)
+    dates = statistics_management.get_and_pop_portfolio_recalculation_dates(
+        portfolio.uuid
+    )
+    start_date = min(dates)
+    day = start_date
+    today = timezone.now().date()
+    while day <= today:
+        calculate_portfolio_statistics_task_for_a_date.delay(
+            portfolio.id, day.strftime(settings.DATE_STR_FORMAT)
+        )
+        day += datetime.timedelta(days=1)
+
+
+@app.task(
+    name='recalculate_all_portfolio_statistics_task',
+    routing_key=settings.PORTFOLIO_ROUTING_KEY,
+    soft_time_limit=5 * 60,
+)
+def recalculate_all_portfolios_statistics():
+    for portfolio in Portfolio.objects.all():
+        if (
+            redis_db.llen(
+                statistics_management.get_portfolio_statistics_recalculation_redis_key(
+                    portfolio.uuid
+                )
+            )
+            > 0
+        ):
+            recalculate_portfolio_statistics.delay(portfolio.id)

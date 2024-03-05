@@ -6,7 +6,13 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
+from accounts.statistics_management import (
+    add_date_to_portfolio_manager_statistics_recalculation,
+)
 from core.utils.string_utils import camel_case_to_snake_case
+from portfolios.statistics_management import (
+    add_date_to_portfolio_statistics_recalculation,
+)
 
 
 class BaseActionManager(models.Manager):
@@ -120,6 +126,14 @@ class BaseAction(TimeStampedModel):
             self.full_clean()
             super().save(*args, **kwargs)
             self._apply_changes()
+
+        add_date_to_portfolio_manager_statistics_recalculation(
+            self.portfolio.portfolio_manager.enigma_id, self.datetime.date()
+        )
+
+        add_date_to_portfolio_statistics_recalculation(
+            self.portfolio.uuid, self.datetime.date()
+        )
 
     def _apply_changes(self):
         raise NotImplementedError
