@@ -17,6 +17,7 @@ def portfolios(user):
             baker.make(
                 'portfolios.Portfolio',
                 name='porfto' + str(i),
+                bourse_code=f'bourse_code{i}',
                 portfolio_manager=user,
                 uuid=f'f9a81ad9-3a66-4a30-879d-d2aaa58bd40{i}',
             )
@@ -32,6 +33,7 @@ def single_portfolio(user):
         name='porfto',
         portfolio_manager=user,
         uuid='f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
+        bourse_code='a_bourse_code-x69',
     )
 
     return portfolio

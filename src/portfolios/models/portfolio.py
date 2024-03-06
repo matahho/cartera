@@ -23,6 +23,11 @@ class Portfolio(TimeStampedModel):
     portfolio_manager = models.ForeignKey(
         User, on_delete=models.PROTECT, related_name='portfolios', to_field='enigma_id'
     )
+    bourse_code = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True,
+    )
 
     def __str__(self):
         return self.name

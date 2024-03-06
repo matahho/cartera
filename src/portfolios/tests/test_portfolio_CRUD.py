@@ -39,7 +39,8 @@ class TestPortfolioAPI:
         self, api_client_with_auth_header, portfolios
     ):
         response = api_client_with_auth_header.post(
-            reverse('portfolios:portfolio-list'), data={'name': 'created_portfolio'}
+            reverse('portfolios:portfolio-list'),
+            data={'name': 'created_portfolio', 'bourse_code': 'someCode'},
         )
 
         assert response.status_code == 201
@@ -48,6 +49,7 @@ class TestPortfolioAPI:
         assert response.status_code == 200
         assert len(response.data) == 6
         assert response.data[0]['name'] == 'created_portfolio'
+        assert response.data[0]['bourse_code'] == 'someCode'
 
     @pytest.mark.django_db()
     def test_postPortfolio_createPortfolioManagerAsInput_portfolioManagerInputIgnored(
@@ -96,6 +98,26 @@ class TestPortfolioAPI:
         assert response.data[-1]['name'] == 'updated_portfolio'
         for i, portfo in enumerate(response.data[:-1]):
             assert portfo['name'] == f'porfto{4 - i}'
+
+    @pytest.mark.django_db()
+    def test_patchPortfolio_updateWithBourseCode_bourseCodeUpdatedCorrectly(
+        self, api_client_with_auth_header, portfolios
+    ):
+        portfolio_uuid = portfolios[0].uuid
+        response = api_client_with_auth_header.patch(
+            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            data={'bourse_code': 'new_bourse_code'},
+        )
+
+        assert response.status_code == 200
+
+        response = api_client_with_auth_header.get(reverse('portfolios:portfolio-list'))
+
+        assert response.status_code == 200
+        assert len(response.data) == 5
+        assert response.data[-1]['bourse_code'] == 'new_bourse_code'
+        for i, portfo in enumerate(response.data[:-1]):
+            assert portfo['bourse_code'] == f'bourse_code{4 - i}'
 
     @pytest.mark.django_db()
     def test_portfolioExists_updatePortfolioAPIWithNewStatusCalled_portfolioUpdatedCorrectly(
