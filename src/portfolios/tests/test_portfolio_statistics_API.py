@@ -19,10 +19,10 @@ def mocked_security_change_on_commit():
         yield _fixture
 
 
-@mock.patch(
-    'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
-)
 class TestPortfolioStatisticsAPI:
+    @mock.patch(
+        'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+    )
     @pytest.mark.django_db()
     def test_portfolioWithSomeStatisticRecords_listAPICalled_listOfStatisticsReturned(
         self,
@@ -38,6 +38,9 @@ class TestPortfolioStatisticsAPI:
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK
 
+    @mock.patch(
+        'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+    )
     @pytest.mark.django_db()
     def test_userIsNotManagerOfPortfolio_listAPICalled_permissionErrorReturned(
         self, snapshot, portfolio_with_statistics_data
@@ -53,6 +56,9 @@ class TestPortfolioStatisticsAPI:
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
+    @mock.patch(
+        'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+    )
     @pytest.mark.django_db()
     def test_portfolioWithZeroShareCountOfASecurityExists_statisticsAPICalled_securityWithoutRemainderIsNotIncluded(
         self,
@@ -80,6 +86,32 @@ class TestPortfolioStatisticsAPI:
         statistics_url = reverse(
             'portfolios:statistics',
             kwargs={'portfolio_uuid': portfolio_with_statistics_data.uuid},
+        )
+        response = api_client_with_auth_header.get(statistics_url)
+        snapshot.assert_match(response.content)
+
+    @mock.patch(
+        'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: None
+    )
+    @pytest.mark.django_db()
+    def test_securityHasNoPrice_statisticsAPICalled_nominalPriceUsedForCalculations(
+        self,
+        determined_security,
+        single_portfolio,
+        snapshot,
+        api_client_with_auth_header,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            security=determined_security,
+            datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
+        )
+        statistics_url = reverse(
+            'portfolios:statistics',
+            kwargs={'portfolio_uuid': single_portfolio.uuid},
         )
         response = api_client_with_auth_header.get(statistics_url)
         snapshot.assert_match(response.content)
