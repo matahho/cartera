@@ -3,9 +3,13 @@ from unittest import mock
 
 import pytest
 from django.conf import settings
+from django.utils import timezone
 
 from core.redis import redis_db
-from securities.price import get_price_of_security_for_a_date
+from securities.price import (
+    get_price_of_security_for_a_date,
+    get_yesterday_price_of_a_security,
+)
 
 
 class TestSecurityPrice:
@@ -45,3 +49,22 @@ class TestSecurityPrice:
             security_id, datetime.date(2023, 1, 1)
         )
         assert security_price is None
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_securityHasNoYesterdayPrice_yesterdayPriceCalled_closestPriceReturned(
+        self, mocked_timezone, determined_security
+    ):
+        mocked_timezone.return_value = datetime.datetime(2023, 10, 10, 12, 0, 0)
+        yesterday = (timezone.now() - datetime.timedelta(days=1)).date()
+        the_day_before_yesterday = (timezone.now() - datetime.timedelta(days=2)).date()
+
+        redis_db.hdel(
+            determined_security.enigma_id, yesterday.strftime(settings.DATE_STR_FORMAT)
+        )
+        redis_db.hset(
+            determined_security.enigma_id,
+            the_day_before_yesterday.strftime(settings.DATE_STR_FORMAT),
+            169,
+        )
+        assert get_yesterday_price_of_a_security(determined_security) == 169
