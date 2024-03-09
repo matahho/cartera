@@ -64,7 +64,7 @@ class NAVCalculator:
                 get_price_of_security_for_a_date(
                     security_change['security__enigma_id'], date
                 )
-                or 0
+                or Security.SECURITY_NOMINAL_PRICE
             )
             * security_change['total_volume']
             for security_change in security_changes
