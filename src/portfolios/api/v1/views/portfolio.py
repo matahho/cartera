@@ -21,6 +21,4 @@ class PortfolioViewSet(
     filterset_class = PortfolioFilter
 
     def get_queryset(self):
-        if int(self.request.user.enigma_id) == 59629:
-            1 / 0
         return Portfolio.objects.filter(portfolio_manager=self.request.user)

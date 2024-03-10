@@ -1,3 +1,5 @@
+import math
+
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
@@ -67,14 +69,14 @@ class CapitalRaise(BaseAction):
         self.action_type = ActionTypeChoice.CAPITAL_RAISE
 
     def get_issued_stocks_right_volume(self):
-        return (
+        return math.floor(
             self.owned_share_count_before_raise
             * (self.outsiders_equity_amount)
             / self.capital_before_raise
         )
 
     def get_issued_bonus_share_volume(self):
-        return (
+        return math.floor(
             self.owned_share_count_before_raise
             * (
                 self.accumulated_profit_amount
