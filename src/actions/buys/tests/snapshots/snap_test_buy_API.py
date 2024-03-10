@@ -8,6 +8,10 @@ from snapshottest import Snapshot
 snapshots = Snapshot()
 
 snapshots[
+    'TestBuyActionAPI.test_buyActionExists_updateWithPUT_methodNotAllowed 1'
+] = b'{"detail":"Method \\"PUT\\" not allowed."}'
+
+snapshots[
     'TestBuyActionAPI.test_createBuy_managerNotOwnerOfPortfolio_permissionErrorReturned 1'
 ] = b'{"detail":"You do not have permission to perform this action."}'
 

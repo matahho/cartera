@@ -7,6 +7,7 @@ from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.deposits.models import Deposit
 from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
 from securities.models import SecurityPerformance, SecurityAggregation
 
 
@@ -88,11 +89,12 @@ class TestSecurityPerformanceTask:
             security=securities[0],
             datetime=timezone.now() - timezone.timedelta(days=1),
         )
-        Buy.objects.create_manual(
+        SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
-            volume=2000,
-            inoperative_price=2000,
-            total_value=2000 * 2000,
+            deposit_volume=2000,
+            deposit_price=1,
+            issuance_nav_per_unit=100,
+            total_paid_amount=2000 * 2000,
             security=securities[0],
             datetime=timezone.now(),
         )

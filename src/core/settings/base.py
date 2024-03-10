@@ -70,6 +70,8 @@ APPS = [
     'actions.checkouts',
     'actions.stock_right_usages',
     'actions.stock_right_dismissals',
+    'actions.security_deposits',
+    'actions.security_withdrawals',
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS

@@ -1,4 +1,4 @@
-from rest_framework.mixins import DestroyModelMixin, UpdateModelMixin, CreateModelMixin
+from rest_framework.mixins import DestroyModelMixin, CreateModelMixin, UpdateModelMixin
 from rest_framework.viewsets import GenericViewSet
 
 from actions.deposits.api.v1.serializers import DepositSerializer
@@ -10,8 +10,8 @@ class DepositViewSet(
     BasePortfolioViewMixin,
     GenericViewSet,
     CreateModelMixin,
-    UpdateModelMixin,
     DestroyModelMixin,
+    UpdateModelMixin,
 ):
     serializer_class = DepositSerializer
     queryset = Deposit.objects.all()

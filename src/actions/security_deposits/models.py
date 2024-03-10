@@ -1,0 +1,48 @@
+from django.db import models
+from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
+
+from actions.models import BaseAction, ActionTypeChoice
+from securities.models import SecurityChange
+from units.models import UnitsChange
+
+
+class SecurityDeposit(BaseAction):
+    security = models.ForeignKey(
+        'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
+    )
+    total_paid_amount = models.PositiveIntegerField(_('Total Paid Amount'))
+    deposit_volume = models.PositiveIntegerField(_('Deposit Volume'))
+    deposit_price = models.PositiveIntegerField(_('Deposit Price'))
+    issuance_nav_per_unit = models.PositiveIntegerField(
+        verbose_name=_('Issuance NAV per unit')
+    )
+
+    def _apply_changes(self):
+        SecurityChange.objects.create(
+            security=self.security,
+            volume_change=self.deposit_volume,
+            datetime=self.datetime,
+            action=self,
+            portfolio=self.portfolio,
+        )
+        UnitsChange.objects.create(
+            portfolio=self.portfolio,
+            action=self,
+            datetime=self.datetime,
+            volume_change=self._get_unit_change_volume(),
+        )
+
+    def _set_type(self):
+        self.action_type = ActionTypeChoice.SECURITY_DEPOSIT
+
+    def _get_unit_change_volume(self):
+        return self.deposit_volume * self.deposit_price / self.issuance_nav_per_unit
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                check=Q(issuance_nav_per_unit__gt=0),
+                name='issuance_nav_greater_than_zero_constraint',
+            )
+        ]

@@ -3,6 +3,8 @@ from functools import cache
 from django.db.models import Sum, F
 
 from actions.deposits.models import Deposit
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
 from receivables.models import ReceivableChange
@@ -109,8 +111,21 @@ class NAVCalculator:
             datetime__date__lte=self.target_date,
             **self.filter_of_changes
         ).annotate(total=F('issuance_nav_per_unit') * F('issued_units'))
-        return sum(deposit.total for deposit in list(deposits)) - sum(
-            withdrawal.total for withdrawal in list(withdrawals)
+        security_withdrawals = SecurityWithdrawal.objects.filter(
+            datetime__date__gt=start_date,
+            datetime__date__lte=self.target_date,
+            **self.filter_of_changes
+        ).annotate(total=F('withdrawal_volume') * F('withdrawal_price'))
+        security_deposits = SecurityDeposit.objects.filter(
+            datetime__date__gt=start_date,
+            datetime__date__lte=self.target_date,
+            **self.filter_of_changes
+        ).annotate(total=F('deposit_volume') * F('deposit_price'))
+        return sum(
+            deposit.total for deposit in list(deposits) + list(security_deposits)
+        ) - sum(
+            withdrawal.total
+            for withdrawal in list(withdrawals) + list(security_withdrawals)
         )
 
     def calculate_all(self):

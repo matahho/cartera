@@ -1,4 +1,4 @@
-from rest_framework.routers import SimpleRouter
+from core.routers import NoPutRouter
 
 from actions.portfolio_manager_commissions.api.v1.views import (
     PortfolioManagerCommissionViewSet,
@@ -6,7 +6,7 @@ from actions.portfolio_manager_commissions.api.v1.views import (
 
 app_name = 'v1.portfolio_manager_commissions'
 
-router = SimpleRouter()
+router = NoPutRouter()
 
 router.register('', PortfolioManagerCommissionViewSet, 'portfolio-manager-commissions')
 

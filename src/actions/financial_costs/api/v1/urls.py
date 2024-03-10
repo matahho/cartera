@@ -1,10 +1,10 @@
-from rest_framework.routers import SimpleRouter
+from core.routers import NoPutRouter
 
 from actions.financial_costs.api.v1.views import FinancialCostViewSet
 
 app_name = 'v1.financial_costs'
 
-router = SimpleRouter()
+router = NoPutRouter()
 
 router.register('', FinancialCostViewSet, 'financial-costs')
 

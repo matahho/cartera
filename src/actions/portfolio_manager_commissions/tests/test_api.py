@@ -52,7 +52,7 @@ class TestPortfolioManagerCommissionAPI:
     ):
         before_update_count = PortfolioManagerCommission.objects.all().count()
 
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 self.portfolio_manager_commission_detail_url_name,
                 kwargs={
@@ -129,7 +129,7 @@ class TestPortfolioManagerCommissionAPI:
         self, portfolio_manager_commission, api_client_with_auth_header, snapshot
     ):
         new_portfolio = baker.make('portfolios.Portfolio')
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 self.portfolio_manager_commission_detail_url_name,
                 kwargs={
@@ -151,7 +151,7 @@ class TestPortfolioManagerCommissionAPI:
         user,
     ):
         new_portfolio = baker.make('portfolios.Portfolio', portfolio_manager=user)
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 self.portfolio_manager_commission_detail_url_name,
                 kwargs={

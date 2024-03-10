@@ -6,6 +6,8 @@ from model_bakery import baker
 
 from actions.deposits.models import Deposit
 from actions.models import ActorChoice
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from receivables.models import ReceivableChange
@@ -392,13 +394,18 @@ class TestPortfolioAnalyzer:
 
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
-    def test_twrr1(self, mocked_timezone, single_portfolio, dummy_action):
+    def test_twrr1(
+        self, mocked_timezone, single_portfolio, dummy_action, determined_security
+    ):
         mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
-        Deposit.objects.create_manual(
+        SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=100,
-            issued_units=10,
+            deposit_price=100,
+            deposit_volume=10,
+            total_paid_amount=1,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            security=determined_security,
         )
         Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
@@ -619,13 +626,18 @@ class TestPortfolioAnalyzer:
         mocked_start_date,
     )
     @pytest.mark.django_db()
-    def test_mwrr1(self, mocked_timezone, single_portfolio, dummy_action):
+    def test_mwrr1(
+        self, mocked_timezone, single_portfolio, dummy_action, determined_security
+    ):
         mocked_timezone.return_value = datetime.datetime(2023, 1, 31, 12, 0, 0)
 
-        Deposit.objects.create_manual(
+        SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
-            issuance_nav_per_unit=1,
-            issued_units=156135,
+            issuance_nav_per_unit=100,
+            deposit_volume=1561.35,
+            deposit_price=1_00,
+            total_paid_amount=1,
+            security=determined_security,
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
         Deposit.objects.create_manual(
@@ -683,7 +695,9 @@ class TestPortfolioAnalyzer:
         mocked_start_date,
     )
     @pytest.mark.django_db()
-    def test_mwrr2(self, mocked_timezone, single_portfolio, dummy_action):
+    def test_mwrr2(
+        self, mocked_timezone, single_portfolio, dummy_action, determined_security
+    ):
         start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
         end_date = start_date + datetime.timedelta(days=60)
         mocked_timezone.return_value = end_date
@@ -695,10 +709,13 @@ class TestPortfolioAnalyzer:
             issued_units=313550,
             datetime=start_date,
         )
-        Deposit.objects.create_manual(
+        SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
-            issued_units=23424,
+            deposit_volume=234.24,
+            deposit_price=100,
+            total_paid_amount=234.24 * 100,
+            security=determined_security,
             datetime=start_date + datetime.timedelta(days=16),
         )
         Deposit.objects.create_manual(
@@ -708,10 +725,12 @@ class TestPortfolioAnalyzer:
             datetime=start_date + datetime.timedelta(days=43),
         )
 
-        Withdrawal.objects.create_manual(
+        SecurityWithdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
-            redeemed_units=23422,
+            withdrawal_volume=234.22,
+            withdrawal_price=100,
+            security=determined_security,
             datetime=start_date + datetime.timedelta(days=59),
         )
         ReceivableChange.objects.create(

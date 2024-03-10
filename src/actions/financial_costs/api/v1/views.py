@@ -1,4 +1,4 @@
-from rest_framework.mixins import CreateModelMixin, UpdateModelMixin, DestroyModelMixin
+from rest_framework.mixins import CreateModelMixin, DestroyModelMixin, UpdateModelMixin
 from rest_framework.viewsets import GenericViewSet
 
 from actions.financial_costs.api.v1.serializers import FinancialCostSerializer

@@ -10,6 +10,8 @@ from actions.dps.models import DPS
 from actions.financial_costs.models import FinancialCost
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.withdrawals.models import Withdrawal
@@ -114,5 +116,24 @@ def all_portfolio_manager_actions(
             datetime=datetime.datetime(2023, 1, 9, 14, 0, 0),
             receivable_amount_per_share=100,
             uuid='892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
+        ),
+        SecurityDeposit.objects.create_manual(
+            portfolio=portfolios[1],
+            security=determined_security,
+            deposit_price=100,
+            deposit_volume=100,
+            total_paid_amount=100 * 50,
+            issuance_nav_per_unit=100,
+            datetime=datetime.datetime(2023, 1, 10, 14, 0, 0),
+            uuid='872dccda-18a5-4e8e-8416-a3d64a9bf3db',
+        ),
+        SecurityWithdrawal.objects.create_manual(
+            portfolio=portfolios[1],
+            security=determined_security,
+            withdrawal_price=100,
+            withdrawal_volume=50,
+            redemption_nav_per_unit=100,
+            datetime=datetime.datetime(2023, 1, 11, 14, 0, 0),
+            uuid='192dccda-18d5-4e8e-8616-a3d64a9bf3db',
         ),
     ]

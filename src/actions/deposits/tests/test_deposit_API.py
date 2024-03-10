@@ -47,7 +47,7 @@ class TestDepositActionAPI:
     ):
         before_update_count = Deposit.objects.all().count()
 
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:deposit:deposit-detail',
                 kwargs={
@@ -121,7 +121,7 @@ class TestDepositActionAPI:
         self, deposit, api_client_with_auth_header, snapshot
     ):
         new_portfolio = baker.make('portfolios.Portfolio')
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:deposit:deposit-detail',
                 kwargs={
@@ -147,7 +147,7 @@ class TestDepositActionAPI:
         user,
     ):
         new_portfolio = baker.make('portfolios.Portfolio', portfolio_manager=user)
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:deposit:deposit-detail',
                 kwargs={
