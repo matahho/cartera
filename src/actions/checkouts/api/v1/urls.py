@@ -1,12 +1,12 @@
 from django.urls import path
-from rest_framework.routers import SimpleRouter
+from core.routers import NoPutRouter
 
 from actions.checkouts.api.v1.views import (
     CheckoutAndDepositDeleteAPIView,
     CheckoutAndWithdrawalViewSet,
 )
 
-router = SimpleRouter()
+router = NoPutRouter()
 router.register(
     'checkout-and-withdrawals',
     CheckoutAndWithdrawalViewSet,

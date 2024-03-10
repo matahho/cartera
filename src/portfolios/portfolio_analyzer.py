@@ -4,6 +4,8 @@ from functools import cache
 from django.utils import timezone
 
 from actions.deposits.models import Deposit
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from portfolios.cash_flow_interval import PortfolioCashFlowInterval
 from portfolios.nav_calculator import NAVCalculator
@@ -134,7 +136,22 @@ class PortfolioPerformanceAnalyzer:
             datetime__date__gte=start_date,
             datetime__date__lte=self.target_date,
         )
-        cash_flows = list(withdrawals) + list(deposits)
+        security_withdrawals = SecurityWithdrawal.objects.filter(
+            portfolio=self.portfolio,
+            datetime__date__gte=start_date,
+            datetime__date__lte=self.target_date,
+        )
+        security_deposits = SecurityDeposit.objects.filter(
+            portfolio=self.portfolio,
+            datetime__date__gte=start_date,
+            datetime__date__lte=self.target_date,
+        )
+        cash_flows = (
+            list(withdrawals)
+            + list(deposits)
+            + list(security_withdrawals)
+            + list(security_deposits)
+        )
         cash_flow_dates = set([cash_flow.datetime.date() for cash_flow in cash_flows])
         cash_flow_dates = sorted([*cash_flow_dates])
         cash_flow_intervals = []

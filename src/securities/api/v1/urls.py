@@ -1,10 +1,10 @@
-from rest_framework.routers import SimpleRouter
+from core.routers import NoPutRouter
 
 from securities.api.v1.views.security_performance import SecurityViewSet
 
 app_name = 'v1.security_performance'
 
-router = SimpleRouter()
+router = NoPutRouter()
 
 router.register('', SecurityViewSet, 'security')
 

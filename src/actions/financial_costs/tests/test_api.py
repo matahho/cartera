@@ -49,7 +49,7 @@ class TestFinancialCostAPI:
     ):
         before_update_count = FinancialCost.objects.all().count()
 
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 self.financial_cost_detail_url_name,
                 kwargs={
@@ -123,7 +123,7 @@ class TestFinancialCostAPI:
         self, financial_cost, api_client_with_auth_header, snapshot
     ):
         new_portfolio = baker.make('portfolios.Portfolio')
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 self.financial_cost_detail_url_name,
                 kwargs={
@@ -145,7 +145,7 @@ class TestFinancialCostAPI:
         user,
     ):
         new_portfolio = baker.make('portfolios.Portfolio', portfolio_manager=user)
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 self.financial_cost_detail_url_name,
                 kwargs={

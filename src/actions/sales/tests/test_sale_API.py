@@ -52,7 +52,7 @@ class TestSaleActionAPI:
     ):
         before_update_count = Sale.objects.all().count()
 
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:sale:sale-detail',
                 kwargs={
@@ -163,7 +163,7 @@ class TestSaleActionAPI:
         portfolio_with_statistics_data,
     ):
         new_portfolio = baker.make('portfolios.Portfolio')
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:sale:sale-detail',
                 kwargs={
@@ -191,7 +191,7 @@ class TestSaleActionAPI:
         user,
     ):
         new_portfolio = baker.make('portfolios.Portfolio', portfolio_manager=user)
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:sale:sale-detail',
                 kwargs={

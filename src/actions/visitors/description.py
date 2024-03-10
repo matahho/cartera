@@ -8,6 +8,8 @@ from actions.dps.models import DPS
 from actions.financial_costs.models import FinancialCost
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.withdrawals.models import Withdrawal
@@ -20,7 +22,7 @@ class DescriptionActionVisitor:
             'for a total of {total_value} Rials.'
         ).format(
             volume=buy.volume,
-            security_name=buy.security.name,
+            security_name=str(buy.security),
             price=buy.inoperative_price,
             total_value=buy.total_value,
         )
@@ -31,7 +33,7 @@ class DescriptionActionVisitor:
             ' for a total of {total_value} Rials.'
         ).format(
             volume=sale.volume,
-            security_name=sale.security.name,
+            security_name=str(sale.security),
             price=sale.inoperative_price,
             total_value=sale.total_value,
         )
@@ -50,7 +52,7 @@ class DescriptionActionVisitor:
         stock_right_description = (
             _('{volume} number of {name} as stock right security').format(
                 volume=capital_raise.get_issued_stocks_right_volume(),
-                name=capital_raise.stock_right_security.name,
+                name=str(capital_raise.stock_right_security),
             )
             if capital_raise.get_issued_stocks_right_volume() > 0
             else ''
@@ -58,7 +60,7 @@ class DescriptionActionVisitor:
         bonus_share_description = (
             _('{volume} number of {name} as bonus shares').format(
                 volume=capital_raise.get_issued_bonus_share_volume(),
-                name=capital_raise.security.name,
+                name=str(capital_raise.security),
             )
             if capital_raise.get_issued_bonus_share_volume() > 0
             else ''
@@ -88,7 +90,7 @@ class DescriptionActionVisitor:
             'profit of {dividend} Rials per share.'
         ).format(
             total=dps.dividend_per_share * dps.share_count,
-            name=dps.security.name,
+            name=str(dps.security),
             share_count=dps.share_count,
             dividend=dps.dividend_per_share,
         )
@@ -99,7 +101,7 @@ class DescriptionActionVisitor:
             'of {amount} Rials'
         ).format(
             redeemed_units=c_and_withdraw.get_number_of_units_to_redeem(),
-            name=c_and_withdraw.security.name,
+            name=str(c_and_withdraw.security),
             amount=c_and_withdraw.amount,
         )
 
@@ -115,8 +117,8 @@ class DescriptionActionVisitor:
             ' by using the stock securities of security {original_name}'
         ).format(
             volume=usage.used_volume,
-            stock_right_name=usage.stock_right_security.name,
-            original_name=usage.original_security.name,
+            stock_right_name=str(usage.stock_right_security),
+            original_name=str(usage.original_security),
             amount=abs(usage.get_balance_change_amount()),
         )
 
@@ -128,5 +130,25 @@ class DescriptionActionVisitor:
         ).format(
             amount=dismissal.dismissed_volume * dismissal.receivable_amount_per_share,
             volume=dismissal.dismissed_volume,
-            name=dismissal.stock_right_security.name,
+            name=str(dismissal.stock_right_security),
+        )
+
+    def visit_security_deposit(self, security_deposit: SecurityDeposit):
+        return _(
+            'Transferred {volume} numbers of {security} for a total value of {total_value} into portfolio'
+        ).format(
+            volume=security_deposit.deposit_volume,
+            security=str(security_deposit.security),
+            total_value=security_deposit.deposit_volume
+            * security_deposit.deposit_price,
+        )
+
+    def visit_security_withdrawal(self, security_withdrawal: SecurityWithdrawal):
+        return _(
+            'Transferred {volume} numbers of {security} for a total value of {total_value} out of portfolio'
+        ).format(
+            volume=security_withdrawal.withdrawal_volume,
+            security=str(security_withdrawal.security),
+            total_value=security_withdrawal.withdrawal_volume
+            * security_withdrawal.withdrawal_price,
         )

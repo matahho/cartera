@@ -26,6 +26,3 @@ class Deposit(BaseAction):
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.DEPOSIT
-
-    def get_total_value(self):
-        return self.issued_units * self.issuance_nav_per_unit

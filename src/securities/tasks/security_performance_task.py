@@ -17,6 +17,7 @@ def update_security_performance_task(portfolio_id, security_id, aggregation_id):
     from actions.buys.models import Buy
     from actions.sales.models import Sale
     from actions.capital_raise.models import CapitalRaise
+    from actions.security_deposits.models import SecurityDeposit
 
     last_opened_position_datetime = get_last_opened_position_on_security_datetime(
         portfolio_id, security_id
@@ -24,6 +25,7 @@ def update_security_performance_task(portfolio_id, security_id, aggregation_id):
     buy_queryset = []
     sale_queryset = []
     capital_raise_queryset = []
+    security_deposit_queryset = []
     if last_opened_position_datetime:
         buy_queryset = Buy.objects.filter(
             datetime__gte=last_opened_position_datetime,
@@ -40,9 +42,19 @@ def update_security_performance_task(portfolio_id, security_id, aggregation_id):
             portfolio=portfolio_id,
             security=security_id,
         )
+        security_deposit_queryset = SecurityDeposit.objects.filter(
+            datetime__gte=last_opened_position_datetime,
+            portfolio=portfolio_id,
+            security=security_id,
+        )
 
     actions = sorted(
-        chain(buy_queryset, sale_queryset, capital_raise_queryset),
+        chain(
+            buy_queryset,
+            sale_queryset,
+            capital_raise_queryset,
+            security_deposit_queryset,
+        ),
         key=attrgetter('datetime'),
     )
     security_performance_visitor = SecurityPerformanceActionVisitor()

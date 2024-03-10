@@ -9,6 +9,7 @@ from rest_framework.test import APIClient
 
 from actions.buys.models import Buy
 from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
 
 
 @pytest.fixture(autouse=True)
@@ -106,6 +107,33 @@ class TestPortfolioStatisticsAPI:
             inoperative_price=100,
             volume=100,
             total_value=100 * 100,
+            security=determined_security,
+            datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
+        )
+        statistics_url = reverse(
+            'portfolios:statistics',
+            kwargs={'portfolio_uuid': single_portfolio.uuid},
+        )
+        response = api_client_with_auth_header.get(statistics_url)
+        snapshot.assert_match(response.content)
+
+    @mock.patch(
+        'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+    )
+    @pytest.mark.django_db()
+    def test_securityDepositExists_statisticsAPICalled_correctDataReturned(
+        self,
+        determined_security,
+        single_portfolio,
+        snapshot,
+        api_client_with_auth_header,
+    ):
+        SecurityDeposit.objects.create_manual(
+            portfolio=single_portfolio,
+            deposit_volume=100,
+            deposit_price=100,
+            total_paid_amount=100 * 100,
+            issuance_nav_per_unit=100,
             security=determined_security,
             datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
         )

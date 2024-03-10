@@ -17,3 +17,10 @@ class SecurityPerformanceActionVisitor:
 
     def visit_capital_raise(self, capital_raise):
         self.volume += capital_raise.get_issued_bonus_share_volume()
+
+    def visit_security_deposit(self, security_deposit):
+        self.cost += security_deposit.total_paid_amount
+        self.volume += security_deposit.deposit_volume
+
+    def visit_security_withdrawal(self, security_withdrawal):
+        self.volume -= security_withdrawal.withdrawal_volume

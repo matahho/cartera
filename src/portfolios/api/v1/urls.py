@@ -1,5 +1,5 @@
 from django.urls import path, include
-from rest_framework.routers import SimpleRouter
+from core.routers import NoPutRouter
 
 from portfolios.api.v1.views import PortfolioViewSet
 from portfolios.api.v1.views.portfolio_statistics import (
@@ -9,7 +9,7 @@ from portfolios.api.v1.views.portfolio_statistics import (
 
 app_name = 'v1.portfolio'
 
-router = SimpleRouter()
+router = NoPutRouter()
 
 router.register('', PortfolioViewSet, 'portfolio')
 
@@ -63,6 +63,16 @@ urlpatterns = [
         include(
             'actions.financial_costs.api.v1.urls',
             namespace='financial-costs',
+        ),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/security-deposits/',
+        include('actions.security_deposits.api.v1.urls', namespace='security-deposits'),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/security-withdrawals/',
+        include(
+            'actions.security_withdrawals.api.v1.urls', namespace='security-withdrawals'
         ),
     ),
     path(

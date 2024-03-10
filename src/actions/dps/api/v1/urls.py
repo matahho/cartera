@@ -1,10 +1,10 @@
-from rest_framework.routers import SimpleRouter
+from core.routers import NoPutRouter
 
 from actions.dps.api.v1.views import DPSViewSet
 
 app_name = 'v1.dps'
 
-router = SimpleRouter()
+router = NoPutRouter()
 
 router.register('', DPSViewSet, 'dps')
 

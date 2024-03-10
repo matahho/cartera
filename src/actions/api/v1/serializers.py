@@ -15,6 +15,10 @@ from actions.portfolio_manager_commissions.api.v1.serializers import (
     PortfolioManagerCommissionSerializer,
 )
 from actions.sales.api.v1.serializers import SaleCreateSerializer
+from actions.security_deposits.api.v1.serializers import SecurityDepositCreateSerializer
+from actions.security_withdrawals.api.v1.serializers import (
+    SecurityWithdrawalCreateSerializer,
+)
 from actions.stock_right_dismissals.api.v1.serializers import (
     StockRightDismissalSerializer,
 )
@@ -36,6 +40,8 @@ ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL: CheckoutAndWithdrawalSerializer,
     ActionTypeChoice.STOCK_RIGHT_USAGE: StockRightUsageSerializer,
     ActionTypeChoice.STOCK_RIGHT_DISMISSAL: StockRightDismissalSerializer,
+    ActionTypeChoice.SECURITY_DEPOSIT: SecurityDepositCreateSerializer,
+    ActionTypeChoice.SECURITY_WITHDRAWAL: SecurityWithdrawalCreateSerializer,
 }
 
 

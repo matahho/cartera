@@ -1,4 +1,4 @@
-from rest_framework.mixins import DestroyModelMixin, UpdateModelMixin, CreateModelMixin
+from rest_framework.mixins import DestroyModelMixin, CreateModelMixin, UpdateModelMixin
 from rest_framework.viewsets import GenericViewSet
 
 from actions.sales.api.v1.serializers import SaleCreateSerializer

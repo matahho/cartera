@@ -47,7 +47,7 @@ class TestWithdrawalActionAPI:
     ):
         before_update_count = Withdrawal.objects.all().count()
 
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:withdrawal:withdrawal-detail',
                 kwargs={
@@ -120,7 +120,7 @@ class TestWithdrawalActionAPI:
         self, withdrawal, api_client_with_auth_header, snapshot
     ):
         new_portfolio = baker.make('portfolios.portfolio')
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:withdrawal:withdrawal-detail',
                 kwargs={
@@ -149,7 +149,7 @@ class TestWithdrawalActionAPI:
             'portfolios.portfolio',
             portfolio_manager=user,
         )
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:withdrawal:withdrawal-detail',
                 kwargs={

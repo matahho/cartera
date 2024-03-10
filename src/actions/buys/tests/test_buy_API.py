@@ -162,7 +162,7 @@ class TestBuyActionAPI:
         portfolio_with_statistics_data,
     ):
         new_portfolio = baker.make('portfolios.Portfolio')
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:buy:buy-detail',
                 kwargs={
@@ -189,7 +189,7 @@ class TestBuyActionAPI:
         user,
     ):
         new_portfolio = baker.make('portfolios.Portfolio', portfolio_manager=user)
-        response = api_client_with_auth_header.put(
+        response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:buy:buy-detail',
                 kwargs={
@@ -206,3 +206,32 @@ class TestBuyActionAPI:
         )
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    @pytest.mark.django_db()
+    def test_buyActionExists_updateWithPUT_methodNotAllowed(
+        self,
+        buy,
+        api_client_with_auth_header,
+        determined_security,
+        portfolio_with_change_data,
+        snapshot,
+    ):
+        response = api_client_with_auth_header.put(
+            reverse(
+                'portfolios:buy:buy-detail',
+                kwargs={
+                    'uuid': buy.uuid,
+                    'portfolio_uuid': portfolio_with_change_data.uuid,
+                },
+            ),
+            data=dict(
+                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                inoperative_price=100,
+                total_value=100 * 200,
+                volume=200,
+                security_id=determined_security.enigma_id,
+            ),
+        )
+
+        assert response.status_code == status.HTTP_405_METHOD_NOT_ALLOWED
+        snapshot.assert_match(response.content)

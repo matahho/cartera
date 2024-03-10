@@ -1,4 +1,8 @@
+from django.db.models import F
+
 from actions.deposits.models import Deposit
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from portfolios.models.portfolio_statistics import PortfolioStatistics
 from portfolios.nav_calculator import NAVCalculator
@@ -38,13 +42,24 @@ class PortfolioCashFlowInterval:
         )
 
     def _get_end_of_interval_net_cash_flow(self):
-        withdraws = Withdrawal.objects.filter(
+        withdrawals = Withdrawal.objects.filter(
             datetime__date=self.end_date, portfolio=self.portfolio
-        )
+        ).annotate(total=F('redemption_nav_per_unit') * F('redeemed_units'))
         deposits = Deposit.objects.filter(
             datetime__date=self.end_date, portfolio=self.portfolio
+        ).annotate(total=F('issuance_nav_per_unit') * F('issued_units'))
+        security_withdrawals = SecurityWithdrawal.objects.filter(
+            datetime__date=self.end_date, portfolio=self.portfolio
+        ).annotate(total=F('withdrawal_volume') * F('withdrawal_price'))
+        security_deposits = SecurityDeposit.objects.filter(
+            datetime__date=self.end_date, portfolio=self.portfolio
+        ).annotate(total=F('deposit_volume') * F('deposit_price'))
+        return sum(
+            deposit.total for deposit in list(deposits) + list(security_deposits)
+        ) - sum(
+            withdrawal.total
+            for withdrawal in list(withdrawals) + list(security_withdrawals)
         )
-        return sum([c_flow.get_total_value() for c_flow in [*withdraws, *deposits]])
 
     def get_end_of_interval_total_nav_minus_commission(self):
         return self.nav_calculator.get_total_nav_minus_commission_for_a_date(

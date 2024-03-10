@@ -1,0 +1,67 @@
+from datetime import datetime
+
+import pytest
+
+from actions.security_deposits.models import SecurityDeposit
+from securities.models import SecurityChange
+from units.models import UnitsChange
+
+
+class TestSecurityDepositModel:
+    @pytest.mark.django_db()
+    def test_portfolioExists_createSecurityDeposit_securityChangeCreated(
+        self, portfolio_with_change_data, determined_security
+    ):
+        security_deposit = SecurityDeposit.objects.create_manual(
+            datetime=datetime.now(),
+            total_paid_amount=100 * 200,
+            deposit_volume=200,
+            deposit_price=100,
+            issuance_nav_per_unit=100,
+            security=determined_security,
+            portfolio=portfolio_with_change_data,
+        )
+        security_change = SecurityChange.objects.last()
+        unit_change = UnitsChange.objects.last()
+
+        assert security_change.volume_change == security_deposit.deposit_volume
+        assert security_change.volume_change >= 0
+
+        assert (
+            unit_change.volume_change
+            == security_deposit.deposit_volume
+            * security_deposit.deposit_price
+            / security_deposit.issuance_nav_per_unit
+        )
+        assert unit_change.volume_change >= 0
+
+    @pytest.mark.django_db()
+    def test_securityDepositExists_updateSecurityDeposit_checkChangesUpdatedCorrectly(
+        self, security_deposit
+    ):
+        security_change_before_update = SecurityChange.objects.all().count()
+        unit_change_before_update = UnitsChange.objects.all().count()
+
+        security_deposit.deposit_volume = 3000
+        security_deposit.save()
+
+        security_changes = SecurityChange.objects.all()
+        last_security_change = security_changes.last()
+
+        units_changes = UnitsChange.objects.all()
+        last_units_change = units_changes.last()
+
+        assert security_changes.count() - security_change_before_update == 0
+
+        assert last_security_change.volume_change == security_deposit.deposit_volume
+        assert last_security_change.volume_change >= 0
+
+        assert units_changes.count() - unit_change_before_update == 0
+
+        assert (
+            last_units_change.volume_change
+            == security_deposit.deposit_volume
+            * security_deposit.deposit_price
+            / security_deposit.issuance_nav_per_unit
+        )
+        assert last_units_change.volume_change >= 0

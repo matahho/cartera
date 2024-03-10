@@ -48,6 +48,8 @@ class ActionTypeChoice(models.TextChoices):
     CHECKOUT_AND_WITHDRAWAL = 'checkout_and_withdrawal', _('Checkout and Withdrawal')
     STOCK_RIGHT_USAGE = 'stock_right_usage', _('Stock Right Usage')
     STOCK_RIGHT_DISMISSAL = 'stock_right_dismissal', _('Stock Right Dismissal')
+    SECURITY_DEPOSIT = 'security_deposit', _('Security Deposit')
+    SECURITY_WITHDRAWAL = 'security_withdrawal', _('Security Withdrawal')
 
 
 ACTION_SUBCLASS_MAP = {
@@ -63,6 +65,8 @@ ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL: 'checkouts.CheckoutAndWithdrawal',
     ActionTypeChoice.STOCK_RIGHT_USAGE: 'stock_right_usages.StockRightUsage',
     ActionTypeChoice.STOCK_RIGHT_DISMISSAL: 'stock_right_dismissals.StockRightDismissal',
+    ActionTypeChoice.SECURITY_DEPOSIT: 'security_deposits.SecurityDeposit',
+    ActionTypeChoice.SECURITY_WITHDRAWAL: 'security_withdrawals.SecurityWithdrawal',
 }
 
 
@@ -94,7 +98,7 @@ class BaseAction(TimeStampedModel):
         _('Tracing Number'), max_length=50, null=True, blank=True, default=None
     )
 
-    objects = BaseActionManager()
+    objects: models.Manager = BaseActionManager()
 
     def set_actor(self, actor):
         self._actor = actor
