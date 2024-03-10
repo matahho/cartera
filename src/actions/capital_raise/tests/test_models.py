@@ -347,3 +347,39 @@ class TestCapitalRaiseModel:
         stock_right_security_aggregation.refresh_from_db()
         assert security_aggregation.total_volume == 500
         assert stock_right_security_aggregation.total_volume == 0
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_allPossibleCapitalRaiseAppliedToSecurityWithFractionShare_floorUsedToGiveBonusShare(
+        self, user, securities, security, single_portfolio, dummy_action
+    ):
+        stock_right_security = securities[1]
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            volume_change=1,
+            is_tradable=True,
+            security=security,
+            action=dummy_action,
+        )
+        CapitalRaise.objects.create_manual(
+            security=security,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            owned_share_count_before_raise=1,
+            capital_before_raise=10_000_000_000,
+            market_cap_before_raise=10_000_000_000,
+            outsiders_equity_amount=15_000_000_000,
+            revaluation_amount=3_000_000_000,
+            accumulated_profit_amount=3_000_000_000,
+            retained_earnings_amount=3_000_000_000,
+            share_premium_amount=3_000_000_000,
+            stock_right_security=stock_right_security,
+        )
+        security_aggregation = SecurityAggregation.objects.get(
+            portfolio=single_portfolio, security=security
+        )
+        stock_right_security_aggregation = SecurityAggregation.objects.get(
+            portfolio=single_portfolio, security=stock_right_security
+        )
+        assert security_aggregation.total_volume == 2
+        assert stock_right_security_aggregation.total_volume == 1
