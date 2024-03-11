@@ -26,6 +26,7 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             'mwrr',
             'twrr',
             'total_nav',
+            'total_nav_minus_commission',
             'value_of_securities',
             'value_of_securities_minus_commission',
             'gain',
@@ -52,6 +53,7 @@ class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):
         fields = (
             'aum',
             'total_nav',
+            'total_nav_minus_commission',
             'twrr',
             'monthly_twrr',
             'annual_twrr',

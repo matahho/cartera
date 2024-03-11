@@ -31,3 +31,10 @@ class PortfolioManagerStatistics(models.Model):
                 name='portfolio_manager_per_date_unique_constraint',
             ),
         )
+
+    def total_nav_minus_commission(self):
+        from securities.models import Security
+
+        return self.total_nav - (
+            self.value_of_securities * Security.STOCK_SALE_COMMISSION_RATE
+        )

@@ -54,6 +54,14 @@ class PortfolioStatistics(TimeStampedModel):
             or 0
         )
 
+    @property
+    def total_nav_minus_commission(self):
+        from securities.models import Security
+
+        return self.total_nav - (
+            (self.value_of_securities or 0) * Security.STOCK_SALE_COMMISSION_RATE
+        )
+
     class Meta:
         verbose_name_plural = 'Portfolio Statistics'
         ordering = ['date']

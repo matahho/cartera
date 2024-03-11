@@ -23,6 +23,7 @@ class PortfolioManagerStatisticsSerializer(
             'aum',
             'balance',
             'total_nav',
+            'total_nav_minus_commission',
             'value_of_securities',
             'value_of_securities_minus_commission',
             'twrr',
