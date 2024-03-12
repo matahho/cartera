@@ -22,4 +22,9 @@ class SecurityPerformanceSerializer(serializers.ModelSerializer):
             'held_security_profit',
             'total_profit',
             'average_sold_price',
+            'sold_volume_since_start',
+            'sold_value_since_start',
+            'sold_value_minus_commission_since_start',
+            'total_profit_since_start',
+            'profit_from_sold_securities_minus_commission_since_start',
         ]

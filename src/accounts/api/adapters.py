@@ -1,3 +1,5 @@
+from functools import cached_property
+
 from securities.models import SecurityPerformance
 
 
@@ -90,3 +92,35 @@ class AggregatedPerformanceAdapter:
         if sold_volume <= 0:
             return 0
         return self.sold_value / sold_volume
+
+    @property
+    def sold_volume_since_start(self) -> int:
+        return sum(
+            performance.sold_volume_since_start for performance in self.performances
+        )
+
+    @property
+    def sold_value_since_start(self) -> int:
+        return sum(
+            performance.sold_value_since_start for performance in self.performances
+        )
+
+    @property
+    def sold_value_minus_commission_since_start(self) -> int:
+        return sum(
+            performance.sold_value_minus_commission_since_start
+            for performance in self.performances
+        )
+
+    @property
+    def total_profit_since_start(self) -> int:
+        return sum(
+            performance.total_profit_since_start for performance in self.performances
+        )
+
+    @cached_property
+    def profit_from_sold_securities_minus_commission_since_start(self) -> int:
+        return sum(
+            performance.profit_from_sold_securities_minus_commission_since_start
+            for performance in self.performances
+        )

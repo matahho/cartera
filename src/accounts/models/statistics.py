@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from securities.models import Security
+
 
 class PortfolioManagerStatistics(models.Model):
     portfolio_manager = models.ForeignKey(
@@ -32,9 +34,14 @@ class PortfolioManagerStatistics(models.Model):
             ),
         )
 
+    @property
     def total_nav_minus_commission(self):
-        from securities.models import Security
+        return self.total_nav - self.securities_sale_commission
 
-        return self.total_nav - (
-            self.value_of_securities * Security.STOCK_SALE_COMMISSION_RATE
-        )
+    @property
+    def aum_minus_commission(self):
+        return self.aum - self.securities_sale_commission
+
+    @property
+    def securities_sale_commission(self):
+        return self.value_of_securities * Security.STOCK_SALE_COMMISSION_RATE
