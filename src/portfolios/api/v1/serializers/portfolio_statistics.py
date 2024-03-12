@@ -14,6 +14,7 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             'units',
             'nav_per_unit',
             'aum',
+            'aum_minus_commission',
             'industry_distribution',
             'security_distribution',
             'balance',

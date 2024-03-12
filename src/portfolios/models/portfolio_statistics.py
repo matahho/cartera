@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
 from balance.models import BalanceChange
+from securities.models import Security
 
 
 class PortfolioStatistics(TimeStampedModel):
@@ -56,11 +57,15 @@ class PortfolioStatistics(TimeStampedModel):
 
     @property
     def total_nav_minus_commission(self):
-        from securities.models import Security
+        return self.total_nav - self.securities_sale_commission
 
-        return self.total_nav - (
-            (self.value_of_securities or 0) * Security.STOCK_SALE_COMMISSION_RATE
-        )
+    @property
+    def aum_minus_commission(self):
+        return self.aum - self.securities_sale_commission
+
+    @property
+    def securities_sale_commission(self):
+        return (self.value_of_securities or 0) * Security.STOCK_SALE_COMMISSION_RATE
 
     class Meta:
         verbose_name_plural = 'Portfolio Statistics'

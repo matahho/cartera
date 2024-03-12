@@ -1,6 +1,11 @@
+from functools import cached_property
+
 from django.db import models
+from django.db.models import Sum
 from django.utils.translation import gettext_lazy as _
 
+from actions.buys.models import Buy
+from actions.sales.models import Sale
 from securities import price
 from securities.models import Security
 
@@ -85,3 +90,47 @@ class SecurityPerformance(models.Model):
         if self.sold_volume <= 0:
             return 0
         return self.sold_value / self.sold_volume
+
+    @property
+    def sold_volume_since_start(self) -> int:
+        return self.aggregated_sales.get('total_sold_volume') or 0
+
+    @property
+    def sold_value_since_start(self) -> int:
+        return self.aggregated_sales.get('total_sold_value') or 0
+
+    @property
+    def sold_value_minus_commission_since_start(self) -> int:
+        return self.sold_value_since_start * (1 - Security.STOCK_SALE_COMMISSION_RATE)
+
+    @property
+    def total_profit_since_start(self) -> int:
+        return (
+            self.held_security_profit
+            + self.profit_from_sold_securities_minus_commission_since_start
+        )
+
+    @cached_property
+    def profit_from_sold_securities_minus_commission_since_start(self) -> int:
+        total_spent = (
+            Buy.objects.filter(
+                portfolio=self.security_aggregation.portfolio,
+                security=self.security_aggregation.security,
+            ).aggregate(total_spent=Sum('total_value'))['total_spent']
+            or 0
+        )
+        return (
+            self.value
+            + self.sold_value_since_start
+            - total_spent
+            - self.held_security_profit
+        ) * (1 - Security.STOCK_SALE_COMMISSION_RATE)
+
+    @cached_property
+    def aggregated_sales(self):
+        return Sale.objects.filter(
+            portfolio=self.security_aggregation.portfolio,
+            security=self.security_aggregation.security,
+        ).aggregate(
+            total_sold_volume=Sum('volume'), total_sold_value=Sum('total_value')
+        )

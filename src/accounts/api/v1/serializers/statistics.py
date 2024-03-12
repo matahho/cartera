@@ -21,6 +21,7 @@ class PortfolioManagerStatisticsSerializer(
             'industry_distribution',
             'security_distribution',
             'aum',
+            'aum_minus_commission',
             'balance',
             'total_nav',
             'total_nav_minus_commission',
