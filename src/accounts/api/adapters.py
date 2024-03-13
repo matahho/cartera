@@ -124,3 +124,10 @@ class AggregatedPerformanceAdapter:
             performance.profit_from_sold_securities_minus_commission_since_start
             for performance in self.performances
         )
+
+    @property
+    def average_sold_price_since_start(self) -> int:
+        sold_volume_since_start = self.sold_volume_since_start
+        if sold_volume_since_start <= 0:
+            return 0
+        return int(self.sold_value_since_start / sold_volume_since_start)

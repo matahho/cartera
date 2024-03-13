@@ -126,7 +126,7 @@ class SecurityPerformance(models.Model):
             - self.held_security_profit
         ) * (1 - Security.STOCK_SALE_COMMISSION_RATE)
 
-    @cached_property
+    @property
     def aggregated_sales(self):
         return Sale.objects.filter(
             portfolio=self.security_aggregation.portfolio,
@@ -134,3 +134,10 @@ class SecurityPerformance(models.Model):
         ).aggregate(
             total_sold_volume=Sum('volume'), total_sold_value=Sum('total_value')
         )
+
+    @property
+    def average_sold_price_since_start(self) -> int:
+        sold_volume_since_start = self.sold_volume_since_start
+        if sold_volume_since_start <= 0:
+            return 0
+        return int(self.sold_value_since_start / sold_volume_since_start)
