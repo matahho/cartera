@@ -61,7 +61,7 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
                 security=sec_aggregation.security,
                 owned_share_count_before_raise=sec_aggregation.total_volume,
                 datetime=capital_raise_data['published_datetime'],
-                tracing_number=capital_raise_data['tracing_number'],
+                tracing_number=capital_raise_data['license_id'],
                 outsiders_equity_amount=outsider_amount,
                 accumulated_profit_amount=capital_raise_data[
                     'accumulated_profit_amount'

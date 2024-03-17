@@ -98,5 +98,13 @@ class TestDividendConsumers:
                 }
             )
         with pytest.raises(KeyError):
+            create_dps_for_respective_portfolios(
+                {
+                    'security_id': determined_security.enigma_id,
+                    'dps': '1000',
+                    'tracing_number': '71827398127398',
+                }
+            )
+        with pytest.raises(KeyError):
             create_dps_for_respective_portfolios({})
         assert not DPS.objects.exists()
