@@ -65,7 +65,9 @@ class PortfolioStatistics(TimeStampedModel):
 
     @property
     def securities_sale_commission(self):
-        return (self.value_of_securities or 0) * Security.STOCK_SALE_COMMISSION_RATE
+        return (
+            self.value_of_securities or 0
+        ) * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
 
     class Meta:
         verbose_name_plural = 'Portfolio Statistics'

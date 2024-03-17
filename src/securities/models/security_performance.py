@@ -26,7 +26,10 @@ class SecurityPerformance(models.Model):
         return (
             self.security_aggregation.total_volume
             * self.security_aggregation.security.get_live_price()
-            * (1 - self.security_aggregation.security.STOCK_SALE_COMMISSION_RATE)
+            * (
+                1
+                - self.security_aggregation.security.STOCK_SALE_DEFAULT_COMMISSION_RATE
+            )
         )
 
     @property
@@ -53,12 +56,12 @@ class SecurityPerformance(models.Model):
 
         return (
             self.value - (self.security_aggregation.total_volume * yesterday_price)
-        ) * (1 - self.security_aggregation.security.STOCK_SALE_COMMISSION_RATE)
+        ) * (1 - self.security_aggregation.security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
 
     @property
     def break_even_price(self):
         return self.cost_per_share / (
-            1 - self.security_aggregation.security.STOCK_SALE_COMMISSION_RATE
+            1 - self.security_aggregation.security.STOCK_SALE_DEFAULT_COMMISSION_RATE
         )
 
     @property
@@ -72,7 +75,7 @@ class SecurityPerformance(models.Model):
     @property
     def sold_value_minus_commission(self):
         return self.sold_value * (
-            1 - self.security_aggregation.security.STOCK_SALE_COMMISSION_RATE
+            1 - self.security_aggregation.security.STOCK_SALE_DEFAULT_COMMISSION_RATE
         )
 
     @property
@@ -101,7 +104,9 @@ class SecurityPerformance(models.Model):
 
     @property
     def sold_value_minus_commission_since_start(self) -> int:
-        return self.sold_value_since_start * (1 - Security.STOCK_SALE_COMMISSION_RATE)
+        return self.sold_value_since_start * (
+            1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
+        )
 
     @property
     def total_profit_since_start(self) -> int:
@@ -124,7 +129,7 @@ class SecurityPerformance(models.Model):
             + self.sold_value_since_start
             - total_spent
             - self.held_security_profit
-        ) * (1 - Security.STOCK_SALE_COMMISSION_RATE)
+        ) * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
 
     @property
     def aggregated_sales(self):

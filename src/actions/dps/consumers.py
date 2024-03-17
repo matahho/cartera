@@ -1,3 +1,4 @@
+import datetime
 import json
 import logging
 
@@ -48,6 +49,9 @@ def create_dps_for_respective_portfolios(dividend_data):
         Q(total_tradable_volume__gte=0) | Q(total_non_tradable_volume__gte=0),
         security__enigma_id=dividend_data['security_id'],
     )
+    published_datetime = datetime.datetime.strptime(
+        dividend_data['published_datetime'], '%Y-%m-%d %H:%M:%S'
+    )
     with transaction.atomic():
         for sec_aggregation in security_aggregations:
             DPS.objects.create_with_explicit_actor(
@@ -55,9 +59,11 @@ def create_dps_for_respective_portfolios(dividend_data):
                 portfolio=sec_aggregation.portfolio,
                 security=sec_aggregation.security,
                 share_count=sec_aggregation.total_volume,
-                datetime=dividend_data['published_datetime'],
+                datetime=published_datetime,
                 actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
                 tracing_number=dividend_data['tracing_number'],
+                payday=published_datetime
+                + datetime.timedelta(days=DPS.DPS_DEFAULT_PAYDAY_IN_DAYS),
             )
     logger.info(
         f"Register DPS with tracing number of {dividend_data['tracing_number']} to "

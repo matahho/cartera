@@ -6,9 +6,15 @@ from receivables.models import ReceivableChange, Receivable, ReceivableTypeChoic
 
 
 class DPS(BaseAction):
+    DPS_DEFAULT_PAYDAY_IN_DAYS = 8 * 30
     dividend_per_share = models.FloatField(_('Dividend Per Share'))
     share_count = models.FloatField(_('Share Count'))
     security = models.ForeignKey('securities.Security', on_delete=models.PROTECT)
+    payday = models.DateField(
+        _('Payday'),
+        null=True,
+        blank=True,
+    )
 
     def get_total_amount(self):
         return self.dividend_per_share * self.share_count
@@ -22,6 +28,7 @@ class DPS(BaseAction):
             action=self,
             datetime=self.datetime,
             portfolio=self.portfolio,
+            payday=self.payday,
         )
         Receivable.objects.create(
             type=ReceivableTypeChoice.dps,

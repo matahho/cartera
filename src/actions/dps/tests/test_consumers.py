@@ -1,7 +1,6 @@
 from unittest import mock
 
 import pytest
-from django.utils import timezone
 
 from actions.buys.models import Buy
 from actions.dps.consumers import create_dps_for_respective_portfolios
@@ -21,7 +20,7 @@ class TestDividendConsumers:
     def get_mocked_dividend_data(self, security):
         return {
             'security_id': security.enigma_id,
-            'published_datetime': timezone.now(),
+            'published_datetime': '2023-10-10 12:00:00',
             'tracing_number': '71827398127398',
             'dps': '1000',
         }
@@ -38,7 +37,7 @@ class TestDividendConsumers:
                 inoperative_price=100,
                 volume=100,
                 total_value=100 * 100,
-                datetime=timezone.now(),
+                datetime='2023-10-10 12:00:00',
             )
 
         create_dps_for_respective_portfolios(
@@ -70,13 +69,13 @@ class TestDividendConsumers:
                 inoperative_price=100,
                 volume=100,
                 total_value=100 * 100,
-                datetime=timezone.now(),
+                datetime='2023-10-10 12:00:00',
             )
         assert not DPS.objects.exists()
         create_dps_for_respective_portfolios(
             {
                 'security_id': 'asdasdad',
-                'published_datetime': timezone.now(),
+                'published_datetime': '2023-10-10 12:00:00',
                 'dps': '1000',
                 'tracing_number': '71827398127398',
             }
@@ -85,7 +84,7 @@ class TestDividendConsumers:
             create_dps_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'published_datetime': '2023-10-10 12:00:00',
                     'tracing_number': '71827398127398',
                 }
             )

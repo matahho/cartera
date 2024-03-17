@@ -44,4 +44,4 @@ class PortfolioManagerStatistics(models.Model):
 
     @property
     def securities_sale_commission(self):
-        return self.value_of_securities * Security.STOCK_SALE_COMMISSION_RATE
+        return self.value_of_securities * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE

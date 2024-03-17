@@ -1,3 +1,5 @@
+import datetime
+
 import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
@@ -28,13 +30,18 @@ class TestDPSAPI:
                 'portfolios:dps:dps-detail',
                 kwargs={'portfolio_uuid': single_portfolio.uuid, 'uuid': dps.uuid},
             ),
-            data={'dividend_per_share': 4_000, 'share_count': 2_000},
+            data={
+                'dividend_per_share': 4_000,
+                'share_count': 2_000,
+                'payday': '2023-09-09',
+            },
         )
         snapshot.assert_match(response.content)
         assert DPS.objects.count() == 1
         dps = DPS.objects.first()
         assert dps.dividend_per_share == 4_000
         assert dps.share_count == 2_000
+        assert dps.payday == datetime.date(2023, 9, 9)
 
     @pytest.mark.django_db()
     def test_dpsExistsAndUserIsNotOwnerOfPortfolio_deleteAndUpdateAPICalled_errorReturned(
