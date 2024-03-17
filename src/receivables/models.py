@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel, UUIDModel
 
 from actions.models import BaseAction
+from portfolios.preferences_utils import get_portfolio_preferences
 
 
 class ReceivableTypeChoice(models.TextChoices):
@@ -30,11 +31,25 @@ class ReceivableChange(TimeStampedModel):
     datetime = models.DateTimeField(
         _('Time of Change'),
     )
+    payday = models.DateField(
+        _('Payday'),
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         ordering = [
             'datetime',
         ]
+
+    def get_adjusted_total_value_change(self, date):
+        if self.payday is None or date > self.payday:
+            return self.total_value_change
+        remaining_days = (self.payday - date).days
+        interest_rate = get_portfolio_preferences(
+            portfolio=self.portfolio, date=date
+        ).interest_rate
+        return self.total_value_change / ((1 + interest_rate) ** (remaining_days / 365))
 
 
 class Receivable(TimeStampedModel, UUIDModel):

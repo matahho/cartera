@@ -1,11 +1,12 @@
 from django.urls import path, include
-from core.routers import NoPutRouter
 
+from core.routers import NoPutRouter
 from portfolios.api.v1.views import PortfolioViewSet
 from portfolios.api.v1.views.portfolio_statistics import (
     PortfolioStatisticsAPIView,
     PerformanceChartListAPIView,
 )
+from portfolios.api.v1.views.preferences import PortfolioPreferenceCreateRetrieveAPIView
 
 app_name = 'v1.portfolio'
 
@@ -93,6 +94,11 @@ urlpatterns = [
         '<uuid:portfolio_uuid>/performance-chart/',
         PerformanceChartListAPIView.as_view(),
         name='performance',
+    ),
+    path(
+        '<uuid:portfolio_uuid>/preferences/',
+        PortfolioPreferenceCreateRetrieveAPIView.as_view(),
+        name='preferences',
     ),
     path(
         '<uuid:portfolio_uuid>/securities/',

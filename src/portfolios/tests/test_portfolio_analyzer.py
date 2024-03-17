@@ -182,6 +182,40 @@ class TestPortfolioAnalyzer:
         assert analyzer.nav_calculator.value_of_receivables == 6_000_000
 
     @pytest.mark.django_db()
+    @mock.patch('django.utils.timezone.now')
+    def test_portfolioWithReceivableChangesWithPaydaysExists_checkIfReceivablesAreAdjustedCorrectly_allOK(
+        self, mocked_timezone, single_portfolio, dummy_action
+    ):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 2, 10, 50, 0)
+        baker.make(
+            'receivables.ReceivableChange',
+            total_value_change=10_000_000,
+            portfolio=single_portfolio,
+            action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            payday=datetime.date(2024, 1, 2),
+        )
+
+        baker.make(
+            'receivables.ReceivableChange',
+            total_value_change=-5_000_000,
+            portfolio=single_portfolio,
+            action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 1, 10, 30, 0),
+            payday=datetime.date(2024, 1, 2),
+        )
+        baker.make(
+            'receivables.ReceivableChange',
+            total_value_change=1_000_000,
+            portfolio=single_portfolio,
+            action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
+            payday=datetime.date(2024, 1, 2),
+        )
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert analyzer.nav_calculator.value_of_receivables == 4_800_000
+
+    @pytest.mark.django_db()
     def test_portfolioWithTotalNegativeReceivableChanges_checkIfReceivablesAreCalculatedCorrectly_allOK(
         self, single_portfolio, dummy_action
     ):

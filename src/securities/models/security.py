@@ -6,7 +6,7 @@ from securities.models.industry_choices import INDUSTRY_CHOICE
 
 
 class Security(TimeStampedModel):
-    STOCK_SALE_COMMISSION_RATE = 0.0088
+    STOCK_SALE_DEFAULT_COMMISSION_RATE = 0.0088
     SECURITY_NOMINAL_PRICE = 1_000
     name = models.CharField(max_length=256)
     symbol = models.CharField(max_length=256)

@@ -1,0 +1,2 @@
+class ModelNotEditableError(Exception):
+    pass

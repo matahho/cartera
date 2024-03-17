@@ -45,7 +45,9 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
         ).select_related('security')
 
     def get_value_of_securities_minus_commission(self, obj):
-        return obj.value_of_securities * (1 - Security.STOCK_SALE_COMMISSION_RATE)
+        return obj.value_of_securities * (
+            1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
+        )
 
 
 class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):

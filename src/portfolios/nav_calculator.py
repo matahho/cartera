@@ -44,11 +44,11 @@ class NAVCalculator:
 
     @cache
     def _get_receivables_total_value_for_a_date(self, date):
-        return (
-            ReceivableChange.objects.filter(
+        return sum(
+            receivable_change.get_adjusted_total_value_change(date)
+            for receivable_change in ReceivableChange.objects.filter(
                 datetime__date__lte=date, **self.filter_of_changes
-            ).aggregate(Sum('total_value_change'))['total_value_change__sum']
-            or 0
+            )
         )
 
     @cache
@@ -85,7 +85,7 @@ class NAVCalculator:
         receivables_total_value = self._get_receivables_total_value_for_a_date(date)
         value_of_securities = self._get_value_of_securities_for_a_date(date)
         return (
-            value_of_securities * (1 - Security.STOCK_SALE_COMMISSION_RATE)
+            value_of_securities * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
             + receivables_total_value
             + balance
         )
