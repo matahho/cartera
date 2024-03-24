@@ -1,3 +1,5 @@
+import datetime
+
 from django.db import transaction
 from rest_framework import serializers
 
@@ -7,6 +9,18 @@ from receivables.api.exceptions import AlreadyCheckedOutError
 from receivables.models import Receivable
 from receivables.visitors import ReceivableActionVisitor
 from securities.api.v1.serializers import SecurityMinimalSerializer
+
+
+def get_payday_of_receivable(receivable):
+    causal_action_child_class = receivable.causal_action.get_subclass_instance()
+    if (
+        hasattr(causal_action_child_class, 'payday')
+        and causal_action_child_class.payday is not None
+    ):
+        return datetime.datetime.combine(
+            causal_action_child_class.payday, datetime.time(12, 0, 0)
+        )
+    return causal_action_child_class.datetime
 
 
 class ReceivableShareCountAndAmountPerShareMixin(serializers.Serializer):
@@ -88,6 +102,7 @@ class CheckoutReceivableAndDepositSerializer(
             'id',
             'checkout_datetime',
             'portfolio',
+            'datetime',
         ]
 
     def get_is_checked_out(self, obj) -> bool:
@@ -115,7 +130,7 @@ class CheckoutReceivableAndDepositSerializer(
                 amount=receivable.amount,
                 security=receivable.security,
                 portfolio=receivable.portfolio,
-                datetime=self.validated_data['datetime'],
+                datetime=get_payday_of_receivable(receivable),
             )
             receivable.checkout_action = checkout
             receivable.save(update_fields=['checkout_action'])
@@ -153,6 +168,7 @@ class CheckoutReceivableAndWithdrawSerializer(
             'id',
             'checkout_datetime',
             'portfolio',
+            'datetime',
         ]
 
     def get_is_checked_out(self, obj) -> bool:
@@ -181,7 +197,7 @@ class CheckoutReceivableAndWithdrawSerializer(
                 security=receivable.security,
                 redemption_nav_per_unit=self.validated_data['redemption_nav_per_unit'],
                 portfolio=receivable.portfolio,
-                datetime=self.validated_data['datetime'],
+                datetime=get_payday_of_receivable(receivable),
             )
             receivable.checkout_action = checkout
             receivable.save(update_fields=['checkout_action'])

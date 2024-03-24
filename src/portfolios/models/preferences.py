@@ -12,7 +12,7 @@ class ReturnRateFormulaChoices(models.TextChoices):
 
 
 class PortfolioPreferencesLog(TimeStampedModel):
-    DEFAULT_ANNUAL_INTEREST_RATE = 0.25
+    DEFAULT_ANNUAL_INTEREST_RATE = 0.264
     portfolio = models.ForeignKey(
         'portfolios.Portfolio', on_delete=models.CASCADE, verbose_name=_('Portfolio')
     )

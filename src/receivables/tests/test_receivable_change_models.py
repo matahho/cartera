@@ -19,7 +19,7 @@ class TestReceivableChangeModel:
         )
         assert (
             receivable.get_adjusted_total_value_change(datetime.date(2023, 10, 11))
-            == 800
+            == 791.1392405063291
         )
 
     @pytest.mark.django_db()
@@ -35,5 +35,5 @@ class TestReceivableChangeModel:
         )
         assert (
             receivable.get_adjusted_total_value_change(datetime.date(2023, 10, 11))
-            == -800
+            == -791.1392405063291
         )

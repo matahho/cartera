@@ -1,4 +1,5 @@
 import datetime
+from unittest import mock
 
 import pytest
 from django.utils import timezone
@@ -125,6 +126,40 @@ class TestReceivableCheckoutAndDepositAPI:
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_receivableWithPaydayExists_checkoutAndDepositAPICalled_receivableIsNotNegative(
+        self,
+        mocked_timezone,
+        single_portfolio,
+        dps_with_payday,
+        api_client_with_auth_header,
+        snapshot,
+    ):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
+        receivable = Receivable.objects.get(causal_action=dps_with_payday)
+        response = api_client_with_auth_header.post(
+            reverse(
+                self.receivables_checkout_url_name,
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                    'pk': str(receivable.id),
+                },
+            ),
+            data={
+                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+            },
+        )
+        receivable.refresh_from_db()
+        response_json = response.json()
+        response_json.pop('id')
+        snapshot.assert_match(response_json)
+        calculator = NAVCalculator(
+            {'portfolio': single_portfolio}, target_date=timezone.now().date()
+        )
+        calculator.calculate_all()
+        assert calculator.value_of_receivables >= 0
+
 
 class TestReceivableCheckoutAndWithdrawAPI:
     receivables_checkout_and_withdraw_url_name = (
@@ -243,3 +278,38 @@ class TestReceivableCheckoutAndWithdrawAPI:
         )
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_receivableWithPaydayExists_checkoutAndDepositAPICalled_receivableIsNotNegative(
+        self,
+        mocked_timezone,
+        single_portfolio,
+        dps_with_payday,
+        api_client_with_auth_header,
+        snapshot,
+    ):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
+        receivable = Receivable.objects.get(causal_action=dps_with_payday)
+        response = api_client_with_auth_header.post(
+            reverse(
+                self.receivables_checkout_and_withdraw_url_name,
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                    'pk': str(receivable.id),
+                },
+            ),
+            data={
+                'redemption_nav_per_unit': 1000,
+                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+            },
+        )
+        receivable.refresh_from_db()
+        response_json = response.json()
+        response_json.pop('id')
+        snapshot.assert_match(response_json)
+        calculator = NAVCalculator(
+            {'portfolio': single_portfolio}, target_date=timezone.now().date()
+        )
+        calculator.calculate_all()
+        assert calculator.value_of_receivables >= 0
