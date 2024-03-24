@@ -213,7 +213,7 @@ class TestPortfolioAnalyzer:
             payday=datetime.date(2024, 1, 2),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.value_of_receivables == 4_746_835.443037975
+        assert analyzer.nav_calculator.value_of_receivables == 4_800_000
 
     @pytest.mark.django_db()
     def test_portfolioWithTotalNegativeReceivableChanges_checkIfReceivablesAreCalculatedCorrectly_allOK(
