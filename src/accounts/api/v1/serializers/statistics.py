@@ -1,10 +1,11 @@
-from django.db.models import Q
+from django.conf import settings
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
 from accounts.models import PortfolioManagerStatistics
+from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.serializers.mixins import DistributionMixin
-from securities.models import SecurityAggregation, Security
+from securities.models import SecurityAggregation, Security, SecurityChange
 from xtra.market_data import get_market_index_return_for_a_day
 
 
@@ -39,10 +40,31 @@ class PortfolioManagerStatisticsSerializer(
         )
 
     def _get_aggregation_queryset(self, **queryset_kwargs):
-        return SecurityAggregation.objects.filter(
-            Q(total_tradable_volume__gt=0) | Q(total_non_tradable_volume__gt=0),
+        max_datetime = get_timezone_adjusted_max_datetime_of_a_date(
+            self.instance.date.strftime(settings.DATE_STR_FORMAT)
+        )
+        changes = SecurityChange.objects.filter(
             portfolio__portfolio_manager=CurrentUserDefault()(self),
-        ).select_related('security')
+            datetime__lte=max_datetime,
+        ).distinct('security', 'portfolio')
+
+        return [
+            SecurityAggregation(
+                portfolio=change.portfolio,
+                security=change.security,
+                total_tradable_volume=SecurityAggregation.get_total_tradable_share_counts_for_a_date(
+                    security=change.security,
+                    portfolio=change.portfolio,
+                    target_datetime=max_datetime,
+                ),
+                total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_share_counts_for_a_date(
+                    security=change.security,
+                    portfolio=change.portfolio,
+                    target_datetime=max_datetime,
+                ),
+            )
+            for change in changes
+        ]
 
     def get_value_of_securities_minus_commission(self, obj):
         return obj.value_of_securities * (

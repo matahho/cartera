@@ -1,9 +1,10 @@
-from django.db.models import Q
+from django.conf import settings
 from rest_framework import serializers
 
+from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.serializers.mixins import DistributionMixin
 from portfolios.models import PortfolioStatistics
-from securities.models import SecurityAggregation, Security
+from securities.models import SecurityAggregation, Security, SecurityChange
 
 
 class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMixin):
@@ -39,10 +40,30 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
         model = PortfolioStatistics
 
     def _get_aggregation_queryset(self):
-        return SecurityAggregation.objects.filter(
-            Q(total_tradable_volume__gt=0) | Q(total_non_tradable_volume__gt=0),
-            portfolio=self.instance.portfolio,
-        ).select_related('security')
+        max_datetime = get_timezone_adjusted_max_datetime_of_a_date(
+            self.instance.date.strftime(settings.DATE_STR_FORMAT)
+        )
+        changes = SecurityChange.objects.filter(
+            portfolio=self.instance.portfolio, datetime__lte=max_datetime
+        ).distinct('security')
+
+        return [
+            SecurityAggregation(
+                portfolio=change.portfolio,
+                security=change.security,
+                total_tradable_volume=SecurityAggregation.get_total_tradable_share_counts_for_a_date(
+                    security=change.security,
+                    portfolio=change.portfolio,
+                    target_datetime=max_datetime,
+                ),
+                total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_share_counts_for_a_date(
+                    security=change.security,
+                    portfolio=change.portfolio,
+                    target_datetime=max_datetime,
+                ),
+            )
+            for change in changes
+        ]
 
     def get_value_of_securities_minus_commission(self, obj):
         return obj.value_of_securities * (

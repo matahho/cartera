@@ -1,3 +1,6 @@
+import datetime
+
+from django.conf import settings
 from django.utils import timezone
 from rest_framework.generics import RetrieveAPIView, ListAPIView
 
@@ -12,12 +15,20 @@ from accounts.models import PortfolioManagerStatistics
 class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
     serializer_class = PortfolioManagerStatisticsSerializer
     queryset = PortfolioManagerStatistics.objects.all()
+    target_date_kwarg = 'target_date'
 
     def get_object(self):
-        analyzer = PortfolioManagerPerformanceAnalyzer(self.request.user)
+        date = self.request.GET.get(self.target_date_kwarg, None)
+        if date is None:
+            date = timezone.now().date()
+        else:
+            date = datetime.datetime.strptime(date, settings.DATE_STR_FORMAT).date()
+        analyzer = PortfolioManagerPerformanceAnalyzer(
+            self.request.user, target_date=date
+        )
         obj = PortfolioManagerStatistics(
             portfolio_manager=analyzer.portfolio_manager,
-            date=timezone.now().date(),
+            date=date,
             twrr=analyzer.twrr,
             monthly_twrr=analyzer.monthly_twrr,
             annual_twrr=analyzer.annual_twrr,
