@@ -1,19 +1,38 @@
 from functools import cached_property
 
-from securities.models import SecurityPerformance
+from securities.models import SecurityPerformance, SecurityChange
+from securities.utils import get_security_performance_for_a_datetime
 
 
 class PortfolioManagerSecurityAdapter:
-    def __init__(self, portfolio_manager, security):
+    def __init__(self, portfolio_manager, security, target_datetime=None):
         self.security = security
         self.portfolio_manager = portfolio_manager
-        self.performances = SecurityPerformance.objects.filter(
-            security_aggregation__security=self.security,
-            security_aggregation__portfolio__portfolio_manager=self.portfolio_manager,
-        ).select_related('security_aggregation')
+        self.target_datetime = target_datetime
+        self.performances = self._generate_performances(self.target_datetime)
         self.aggregated_performance = AggregatedPerformanceAdapter(
             self.performances, self.security
         )
+
+    def _generate_performances(self, target_datetime):
+        if target_datetime is None:
+            return SecurityPerformance.objects.filter(
+                security_aggregation__security=self.security,
+                security_aggregation__portfolio__portfolio_manager=self.portfolio_manager,
+            ).select_related('security_aggregation')
+        security_changes = SecurityChange.objects.filter(
+            datetime__lte=target_datetime,
+            portfolio__portfolio_manager=self.portfolio_manager,
+            security=self.security,
+        ).distinct('security', 'portfolio')
+        return [
+            get_security_performance_for_a_datetime(
+                portfolio=item.portfolio,
+                security=item.security,
+                datetime=target_datetime,
+            )
+            for item in security_changes
+        ]
 
 
 class AggregatedPerformanceAdapter:

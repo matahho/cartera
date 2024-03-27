@@ -1,6 +1,9 @@
 from django.db import models
+from django.db.models import Sum
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
+
+from securities.models import SecurityChange
 
 
 class SecurityAggregation(TimeStampedModel):
@@ -30,3 +33,31 @@ class SecurityAggregation(TimeStampedModel):
     @property
     def total_volume(self):
         return self.total_tradable_volume + self.total_non_tradable_volume
+
+    @staticmethod
+    def get_total_tradable_share_counts_for_a_date(
+        security, target_datetime, portfolio
+    ):
+        return (
+            SecurityChange.objects.filter(
+                datetime__lte=target_datetime,
+                portfolio=portfolio,
+                security=security,
+                is_tradable=True,
+            ).aggregate(total=Sum('volume_change'))['total']
+            or 0
+        )
+
+    @staticmethod
+    def get_total_non_tradable_share_counts_for_a_date(
+        security, target_datetime, portfolio
+    ):
+        return (
+            SecurityChange.objects.filter(
+                datetime__lte=target_datetime,
+                portfolio=portfolio,
+                security=security,
+                is_tradable=False,
+            ).aggregate(total=Sum('volume_change'))['total']
+            or 0
+        )

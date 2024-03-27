@@ -1,11 +1,10 @@
-from django.db.models import Sum
 from rest_framework import serializers
 
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
+from securities import price
 from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.models import SecurityAggregation, Security
 from securities.models.industry_choices import get_industry_name
-from securities import price
 from securities.utils import is_stock_right_security
 
 
@@ -87,32 +86,22 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
         return obj.security.enigma_id
 
     def get_total_volume(self, obj) -> int:
-        total_volume = SecurityAggregation.objects.filter(
-            portfolio__portfolio_manager=obj.portfolio_manager,
-            security=obj.security,
-        ).aggregate(
-            total_tradable=Sum('total_tradable_volume'),
-            total_non_tradable=Sum('total_non_tradable_volume'),
+        return sum(
+            performance.security_aggregation.total_volume
+            for performance in obj.performances
         )
-        return total_volume['total_tradable'] + total_volume['total_non_tradable']
 
     def get_total_tradable_volume(self, obj) -> int:
-        total_volume = SecurityAggregation.objects.filter(
-            portfolio__portfolio_manager=obj.portfolio_manager,
-            security=obj.security,
-        ).aggregate(
-            total_tradable=Sum('total_tradable_volume'),
+        return sum(
+            performance.security_aggregation.total_tradable_volume
+            for performance in obj.performances
         )
-        return total_volume['total_tradable']
 
     def get_total_non_tradable_volume(self, obj) -> int:
-        total_volume = SecurityAggregation.objects.filter(
-            portfolio__portfolio_manager=obj.portfolio_manager,
-            security=obj.security,
-        ).aggregate(
-            total_non_tradable=Sum('total_non_tradable_volume'),
+        return sum(
+            performance.security_aggregation.total_non_tradable_volume
+            for performance in obj.performances
         )
-        return total_volume['total_non_tradable']
 
     def get_is_stock_right(self, obj) -> bool:
         return is_stock_right_security(obj.security)
