@@ -276,3 +276,158 @@ class TestPortfolioManagerSecurityAPI:
             )
         )
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerWithMultipleActions_securitiesAPICalledWithTargetDate_correctResponseReturned(
+        self, securities, portfolios, api_client_with_auth_header, snapshot
+    ):
+        SecurityDeposit.objects.create_manual(
+            portfolio=portfolios[1],
+            deposit_volume=2000,
+            deposit_price=2000,
+            total_paid_amount=2000 * 2000,
+            issuance_nav_per_unit=100,
+            security=securities[0],
+            datetime=timezone.now() - timezone.timedelta(days=5),
+        )
+        SecurityDeposit.objects.create_manual(
+            portfolio=portfolios[2],
+            deposit_volume=2000,
+            deposit_price=2000,
+            total_paid_amount=2000 * 2000,
+            issuance_nav_per_unit=100,
+            security=securities[0],
+            datetime=timezone.now() - timezone.timedelta(days=6),
+        )
+        SecurityDeposit.objects.create_manual(
+            portfolio=portfolios[0],
+            deposit_volume=2000,
+            deposit_price=2000,
+            total_paid_amount=2000 * 2000,
+            issuance_nav_per_unit=100,
+            security=securities[0],
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        CapitalRaise.objects.create_manual(
+            security=securities[0],
+            portfolio=portfolios[0],
+            owned_share_count_before_raise=2000,
+            capital_before_raise=10_000_000_000,
+            market_cap_before_raise=10_000_000_000,
+            accumulated_profit_amount=10_000_000_000,
+            datetime=timezone.now() - timezone.timedelta(days=2),
+        )
+        Sale.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=2000,
+            inoperative_price=900,
+            total_value=2000 * 900,
+            security=securities[0],
+            datetime=timezone.now() - timezone.timedelta(days=1),
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=securities[0],
+            datetime=timezone.now(),
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=securities[1],
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        CapitalRaise.objects.create_manual(
+            security=securities[1],
+            portfolio=portfolios[0],
+            owned_share_count_before_raise=2000,
+            capital_before_raise=10_000_000_000,
+            market_cap_before_raise=10_000_000_000,
+            accumulated_profit_amount=10_000_000_000,
+            datetime=timezone.now() - timezone.timedelta(days=2),
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=securities[2],
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        SecurityDeposit.objects.create_manual(
+            portfolio=portfolios[1],
+            deposit_volume=2000,
+            deposit_price=2000,
+            total_paid_amount=2000 * 2000,
+            issuance_nav_per_unit=100,
+            security=securities[0],
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        CapitalRaise.objects.create_manual(
+            security=securities[0],
+            portfolio=portfolios[1],
+            owned_share_count_before_raise=2000,
+            capital_before_raise=10_000_000_000,
+            market_cap_before_raise=10_000_000_000,
+            accumulated_profit_amount=10_000_000_000,
+            datetime=timezone.now() - timezone.timedelta(days=2),
+        )
+        Sale.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=2000,
+            inoperative_price=900,
+            total_value=2000 * 900,
+            security=securities[0],
+            datetime=timezone.now() - timezone.timedelta(days=1),
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=securities[0],
+            datetime=timezone.now(),
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=securities[1],
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        CapitalRaise.objects.create_manual(
+            security=securities[1],
+            portfolio=portfolios[1],
+            owned_share_count_before_raise=2000,
+            capital_before_raise=10_000_000_000,
+            market_cap_before_raise=10_000_000_000,
+            accumulated_profit_amount=10_000_000_000,
+            datetime=timezone.now() - timezone.timedelta(days=2),
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=securities[2],
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:securities',
+            )
+            + f'?target_date={(timezone.now() - timezone.timedelta(days=4)).date()}'
+        )
+        snapshot.assert_match(response.content)
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:securities',
+            )
+            + f'?target_date={(timezone.now() - timezone.timedelta(days=6)).date()}'
+        )
+        snapshot.assert_match(response.content)

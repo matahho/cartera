@@ -20,23 +20,24 @@ class SecurityPerformance(models.Model):
     cost = models.FloatField()
     sold_volume = models.IntegerField()
     sold_value = models.FloatField()
+    datetime = models.DateTimeField(
+        _('Datetime'),
+        auto_now=True,
+    )
 
     @property
     def value_minus_commission(self):
-        return (
-            self.security_aggregation.total_volume
-            * self.security_aggregation.security.get_live_price()
-            * (
-                1
-                - self.security_aggregation.security.STOCK_SALE_DEFAULT_COMMISSION_RATE
-            )
+        return self.value * (
+            1 - self.security_aggregation.security.STOCK_SALE_DEFAULT_COMMISSION_RATE
         )
 
     @property
     def value(self):
-        return (
-            self.security_aggregation.total_volume
-            * self.security_aggregation.security.get_live_price()
+        return self.security_aggregation.total_volume * (
+            price.get_price_of_security_for_a_date(
+                self.security_aggregation.security.enigma_id, self.datetime.date()
+            )
+            or Security.SECURITY_NOMINAL_PRICE
         )
 
     @property
@@ -121,6 +122,7 @@ class SecurityPerformance(models.Model):
             Buy.objects.filter(
                 portfolio=self.security_aggregation.portfolio,
                 security=self.security_aggregation.security,
+                datetime__lte=self.datetime,
             ).aggregate(total_spent=Sum('total_value'))['total_spent']
             or 0
         )
@@ -136,6 +138,7 @@ class SecurityPerformance(models.Model):
         return Sale.objects.filter(
             portfolio=self.security_aggregation.portfolio,
             security=self.security_aggregation.security,
+            datetime__lte=self.datetime,
         ).aggregate(
             total_sold_volume=Sum('volume'), total_sold_value=Sum('total_value')
         )

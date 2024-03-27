@@ -2,16 +2,20 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 
 from accounts.api.adapters import PortfolioManagerSecurityAdapter
+from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.api.v1.serializers.security import (
     SecurityForPortfolioManagerPerformanceSerializer,
 )
-from securities.models import SecurityAggregation
+from securities.models import SecurityAggregation, SecurityChange
 
 
 class PortfolioManagerSecurityAPIView(GenericAPIView):
     serializer_class = SecurityForPortfolioManagerPerformanceSerializer
+    target_date_kwarg = 'target_date'
 
     def get(self, request, *args, **kwargs):
+        if self.target_date_kwarg in self.request.GET:
+            return self.get_for_a_date(request, *args, **kwargs)
         owned_security_aggregations = (
             SecurityAggregation.objects.filter(
                 portfolio__portfolio_manager=self.request.user,
@@ -22,8 +26,35 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
 
         serializer = self.get_serializer(
             [
-                PortfolioManagerSecurityAdapter(self.request.user, aggregation.security)
+                PortfolioManagerSecurityAdapter(
+                    self.request.user,
+                    aggregation.security,
+                )
                 for aggregation in owned_security_aggregations
+            ],
+            many=True,
+        )
+
+        return Response(serializer.data)
+
+    def get_for_a_date(self, request, *args, **kwargs):
+        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(
+            self.request.GET[self.target_date_kwarg]
+        )
+        security_changes = (
+            SecurityChange.objects.filter(
+                datetime__lte=target_datetime,
+                portfolio__portfolio_manager=self.request.user,
+            )
+            .distinct('security')
+            .only('security')
+        )
+        serializer = self.get_serializer(
+            [
+                PortfolioManagerSecurityAdapter(
+                    self.request.user, change.security, target_datetime=target_datetime
+                )
+                for change in security_changes
             ],
             many=True,
         )
