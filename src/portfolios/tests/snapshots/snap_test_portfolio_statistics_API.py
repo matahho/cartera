@@ -8,6 +8,10 @@ from snapshottest import Snapshot
 snapshots = Snapshot()
 
 snapshots[
+    'TestPortfolioStatisticsAPI.test_portfolioWithDataExists_statisticsAPICalledWithTargetDate_correctDataReturned 1'
+] = b'{"units":2.0,"nav_per_unit":1000.0,"aum":2000.0,"aum_minus_commission":2000.0,"industry_distribution":[],"security_distribution":[],"balance":2000.0,"daily_twrr":null,"monthly_twrr":null,"annual_twrr":null,"monthly_mwrr":null,"annual_mwrr":null,"daily_mwrr":null,"mwrr":null,"twrr":null,"total_nav":2000.0,"total_nav_minus_commission":2000.0,"value_of_securities":0.0,"value_of_securities_minus_commission":0.0,"gain":0.0,"daily_gain":null,"monthly_gain":null,"annual_gain":null,"value_of_receivables":0.0}'
+
+snapshots[
     'TestPortfolioStatisticsAPI.test_portfolioWithSomeStatisticRecords_listAPICalled_listOfStatisticsReturned 1'
 ] = b'{"units":0.0,"nav_per_unit":1000.0,"aum":200000.0,"aum_minus_commission":198240.0,"industry_distribution":[{"industry_code":"1","value":1000000,"industry_name":"\xd8\xb2\xd8\xb1\xd8\xa7\xd8\xb9\xd8\xaa \xd9\x88 \xd8\xae\xd8\xaf\xd9\x85\xd8\xa7\xd8\xaa \xd9\x88\xd8\xa7\xd8\xa8\xd8\xb3\xd8\xaa\xd9\x87"},{"industry_code":"14","value":1000000,"industry_name":"\xd8\xa7\xd8\xb3\xd8\xaa\xd8\xae\xd8\xb1\xd8\xa7\xd8\xac \xd8\xb3\xd8\xa7\xdb\x8c\xd8\xb1 \xd9\x85\xd8\xb9\xd8\xa7\xd8\xaf\xd9\x86"}],"security_distribution":[{"total_value":1000000,"name":"sec1","symbol":"das","id":"6985"},{"total_value":1000000,"name":"sec2","symbol":"dast","id":"6986"}],"balance":0,"daily_twrr":0.0,"monthly_twrr":0.0,"annual_twrr":0.0,"monthly_mwrr":0.0,"annual_mwrr":0.0,"daily_mwrr":0.0,"mwrr":0.0,"twrr":0.0,"total_nav":200000.0,"total_nav_minus_commission":198240.0,"value_of_securities":200000.0,"value_of_securities_minus_commission":198240.0,"gain":0.0,"daily_gain":0.0,"monthly_gain":0.0,"annual_gain":0.0,"value_of_receivables":0.0}'
 

@@ -1,4 +1,8 @@
+import datetime
+
+from django.conf import settings
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 
 from portfolios.api.v1.serializers.portfolio_performance import (
@@ -17,10 +21,16 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
     lookup_field = 'portfolio__uuid'
     lookup_url_kwarg = 'portfolio_uuid'
     queryset = PortfolioStatistics.objects.all()
+    target_date_kwarg = 'target_date'
 
     def get_object(self):
         # Perform the lookup filtering.
         lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
+        date = self.request.GET.get(self.target_date_kwarg, None)
+        if date is None:
+            date = timezone.now().date()
+        else:
+            date = datetime.datetime.strptime(date, settings.DATE_STR_FORMAT).date()
 
         assert lookup_url_kwarg in self.kwargs, (
             'Expected view %s to be called with a URL keyword argument '
@@ -28,13 +38,15 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             'attribute on the view correctly.'
             % (self.__class__.__name__, lookup_url_kwarg)
         )
-        analyzer = PortfolioPerformanceAnalyzer(self.request.portfolio)
+        analyzer = PortfolioPerformanceAnalyzer(
+            self.request.portfolio, target_date=date
+        )
 
         self.check_object_permissions(self.request, self.request.portfolio)
 
         obj = PortfolioStatistics(
             portfolio=analyzer.portfolio,
-            date=timezone.now().date(),
+            date=date,
             units=analyzer.nav_calculator.units,
             total_nav=analyzer.nav_calculator.total_nav,
             nav_per_unit=analyzer.nav_calculator.nav_per_unit,
@@ -55,6 +67,20 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             value_of_receivables=analyzer.nav_calculator.value_of_receivables,
         )
         return obj
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name='target_date',
+                location=OpenApiParameter.QUERY,
+                description='Filter for a specific date',
+                required=False,
+                type=str,
+            ),
+        ],
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
 
 class PerformanceChartListAPIView(BasePortfolioViewMixin, ListAPIView):

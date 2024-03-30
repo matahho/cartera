@@ -1,4 +1,5 @@
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import get_object_or_404
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
@@ -24,6 +25,34 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
     )
     lookup_field = 'security__enigma_id'
     target_date_kwarg = 'target_date'
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name='target_date',
+                location=OpenApiParameter.QUERY,
+                description='Filter for a specific date',
+                required=False,
+                type=str,
+            ),
+        ],
+    )
+    def list(self, *args, **kwargs):
+        return super().list(*args, **kwargs)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name='target_date',
+                location=OpenApiParameter.QUERY,
+                description='Filter for a specific date',
+                required=False,
+                type=str,
+            ),
+        ],
+    )
+    def retrieve(self, *args, **kwargs):
+        return super().retrieve(*args, **kwargs)
 
     def get_queryset(self):
         if self.target_date_kwarg in self.request.GET:

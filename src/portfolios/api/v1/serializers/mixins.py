@@ -33,13 +33,14 @@ class DistributionMixin(metaclass=SerializerMetaclass):
         )
         industry_distribution_repr = []
         for industry_code, value in industry_distribution.items():
-            industry_distribution_repr.append(
-                IndustryDistribution(
-                    industry_code=industry_code,
-                    value=value,
-                    industry_name=get_industry_name(industry_code),
+            if value > 0:
+                industry_distribution_repr.append(
+                    IndustryDistribution(
+                        industry_code=industry_code,
+                        value=value,
+                        industry_name=get_industry_name(industry_code),
+                    )
                 )
-            )
         return industry_distribution_repr
 
     def _get_industry_distribution_of_portfolio(self, aggregations):
@@ -73,12 +74,13 @@ class DistributionMixin(metaclass=SerializerMetaclass):
         )
         industry_distribution_repr = []
         for security, total_value in security_distribution.items():
-            industry_distribution_repr.append(
-                SecurityDistribution(
-                    total_value=total_value,
-                    name=security.name,
-                    symbol=security.symbol,
-                    id=security.enigma_id,
+            if total_value > 0:
+                industry_distribution_repr.append(
+                    SecurityDistribution(
+                        total_value=total_value,
+                        name=security.name,
+                        symbol=security.symbol,
+                        id=security.enigma_id,
+                    )
                 )
-            )
         return industry_distribution_repr

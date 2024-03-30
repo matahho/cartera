@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 
@@ -13,6 +14,17 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
     serializer_class = SecurityForPortfolioManagerPerformanceSerializer
     target_date_kwarg = 'target_date'
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name='target_date',
+                location=OpenApiParameter.QUERY,
+                description='Filter for a specific date',
+                required=False,
+                type=str,
+            ),
+        ],
+    )
     def get(self, request, *args, **kwargs):
         if self.target_date_kwarg in self.request.GET:
             return self.get_for_a_date(request, *args, **kwargs)

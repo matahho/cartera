@@ -137,3 +137,75 @@ class TestPortfolioManagerStatisticsAPI:
         )
 
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerExists_portfolioManagerStatisticsAPICalledWithTargetDate_correctResponseReturned(
+        self,
+        industry_one_security,
+        industry_two_security,
+        portfolios,
+        api_client_with_auth_header,
+        dummy_action,
+        snapshot,
+    ):
+        SecurityChange.objects.create(
+            security=industry_one_security,
+            volume_change=1000,
+            portfolio=portfolios[0],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            action=dummy_action,
+        )
+        SecurityChange.objects.create(
+            security=industry_one_security,
+            volume_change=-1000,
+            portfolio=portfolios[1],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            action=dummy_action,
+        )
+        SecurityChange.objects.create(
+            security=industry_two_security,
+            volume_change=700,
+            portfolio=portfolios[1],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            action=dummy_action,
+        )
+        SecurityChange.objects.create(
+            security=industry_two_security,
+            volume_change=500,
+            portfolio=portfolios[2],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            action=dummy_action,
+        )
+
+        BalanceChange.objects.create(
+            portfolio=portfolios[0],
+            change_amount=1000,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            action=dummy_action,
+        )
+        BalanceChange.objects.create(
+            portfolio=portfolios[0],
+            change_amount=2000,
+            datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
+            action=dummy_action,
+        )
+        BalanceChange.objects.create(
+            portfolio=portfolios[1],
+            change_amount=1000,
+            datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
+            action=dummy_action,
+        )
+        BalanceChange.objects.create(
+            portfolio=portfolios[1],
+            change_amount=-8000,
+            datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
+            action=dummy_action,
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:investment-statistics',
+            )
+            + '?target_date=2023-01-01'
+        )
+        snapshot.assert_match(response.json())
