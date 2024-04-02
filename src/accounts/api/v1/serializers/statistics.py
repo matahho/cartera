@@ -1,3 +1,5 @@
+from typing import Union
+
 from django.conf import settings
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
@@ -75,21 +77,35 @@ class PortfolioManagerStatisticsSerializer(
 class PortfolioManagerPerformanceSerializer(serializers.ModelSerializer):
     market_index_return = serializers.SerializerMethodField()
     twrr = serializers.DecimalField(max_digits=36, decimal_places=2)
+    twrr_of_period = serializers.SerializerMethodField()
 
     class Meta:
         model = PortfolioManagerStatistics
-        fields = ('date', 'market_index_return', 'aum', 'twrr', 'total_nav')
+        fields = (
+            'date',
+            'market_index_return',
+            'aum',
+            'twrr',
+            'total_nav',
+            'twrr_of_period',
+        )
 
     def get_market_index_return(self, obj):
-        portfolio_start_date = self._get_portfolio_investment_start_date(
-            obj.portfolio_manager
-        )
+        portfolio_start_date = self._get_start_date_of_chart(obj.portfolio_manager)
         return round(
             get_market_index_return_for_a_day(portfolio_start_date, obj.date), 2
         )
 
-    def _get_portfolio_investment_start_date(self, portfolio_manager):
+    def _get_start_date_of_chart(self, portfolio_manager):
+        if self.context.get('start_date'):
+            return self.context.get('start_date')
         first_stat = PortfolioManagerStatistics.objects.filter(
             portfolio_manager=portfolio_manager
         ).first()
         return first_stat.date if first_stat else portfolio_manager.created
+
+    def get_twrr_of_period(self, obj) -> Union[float, None]:
+        if obj.twrr is None:
+            return None
+        twrr = obj.twrr - self.context.get('start_twrr', 0)
+        return round(twrr, 2)

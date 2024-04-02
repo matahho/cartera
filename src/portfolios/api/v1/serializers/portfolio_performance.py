@@ -1,3 +1,5 @@
+from typing import Union
+
 from rest_framework import serializers
 
 from portfolios.models import PortfolioStatistics
@@ -8,6 +10,8 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
     market_index_return = serializers.SerializerMethodField()
     twrr = serializers.DecimalField(max_digits=36, decimal_places=2)
     mwrr = serializers.DecimalField(max_digits=36, decimal_places=2)
+    twrr_of_period = serializers.SerializerMethodField()
+    mwrr_of_period = serializers.SerializerMethodField()
 
     class Meta:
         model = PortfolioStatistics
@@ -20,14 +24,30 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
             'mwrr',
             'units',
             'total_nav',
+            'twrr_of_period',
+            'mwrr_of_period',
         )
 
     def get_market_index_return(self, obj):
-        portfolio_start_date = self._get_portfolio_investment_start_date(obj.portfolio)
+        portfolio_start_date = self._get_start_date_of_chart(obj.portfolio)
         return round(
             get_market_index_return_for_a_day(portfolio_start_date, obj.date), 2
         )
 
-    def _get_portfolio_investment_start_date(self, portfolio):
+    def _get_start_date_of_chart(self, portfolio):
+        if self.context.get('start_date'):
+            return self.context.get('start_date')
         first_stat = PortfolioStatistics.objects.filter(portfolio=portfolio).first()
         return first_stat.date if first_stat else portfolio.created
+
+    def get_mwrr_of_period(self, obj) -> Union[float, None]:
+        if obj.mwrr is None:
+            return None
+        mwrr = obj.mwrr - self.context.get('start_mwrr', 0)
+        return round(mwrr, 2)
+
+    def get_twrr_of_period(self, obj) -> Union[float, None]:
+        if obj.twrr is None:
+            return None
+        twrr = obj.twrr - self.context.get('start_twrr', 0)
+        return round(twrr, 2)

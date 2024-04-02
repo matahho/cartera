@@ -2,9 +2,11 @@ import datetime
 
 from django.conf import settings
 from django.utils import timezone
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 
+from portfolios.api.v1.filters.portfolio import PortfolioPerformanceChartFilter
 from portfolios.api.v1.serializers.portfolio_performance import (
     PortfolioPerformanceSerializer,
 )
@@ -86,3 +88,19 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
 class PerformanceChartListAPIView(BasePortfolioViewMixin, ListAPIView):
     serializer_class = PortfolioPerformanceSerializer
     queryset = PortfolioStatistics.objects.all()
+    start_date_kwarg = 'start_date'
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = PortfolioPerformanceChartFilter
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        start_date_performance = self.filter_queryset(self.get_queryset()).first()
+        if start_date_performance:
+            context.update(
+                {
+                    'start_date': start_date_performance.date,
+                    'start_mwrr': (start_date_performance.mwrr or 0),
+                    'start_twrr': (start_date_performance.twrr or 0),
+                }
+            )
+        return context
