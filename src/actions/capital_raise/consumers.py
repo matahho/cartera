@@ -3,7 +3,6 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
 
 from actions.capital_raise.models import CapitalRaise
 from actions.models import ActorChoice
@@ -41,7 +40,7 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
     security = Security.objects.get(enigma_id=capital_raise_data['security_id'])
     stock_right_security = None
     security_aggregations = SecurityAggregation.objects.filter(
-        Q(total_tradable_volume__gt=0) | Q(total_non_tradable_volume__gt=0),
+        total_tradable_volume__gt=0,
         security=security,
     )
     outsider_amount = float(
@@ -59,7 +58,7 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
                 capital_before_raise=capital_raise_data['capital_before_raise'],
                 portfolio=sec_aggregation.portfolio,
                 security=sec_aggregation.security,
-                owned_share_count_before_raise=sec_aggregation.total_volume,
+                owned_share_count_before_raise=sec_aggregation.total_tradable_volume,
                 datetime=capital_raise_data['published_datetime'],
                 tracing_number=capital_raise_data['license_id'],
                 outsiders_equity_amount=outsider_amount,
