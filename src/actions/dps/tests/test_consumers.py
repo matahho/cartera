@@ -1,3 +1,4 @@
+import datetime
 from unittest import mock
 
 import pytest
@@ -6,6 +7,7 @@ from actions.buys.models import Buy
 from actions.dps.consumers import create_dps_for_respective_portfolios
 from actions.dps.models import DPS
 from actions.models import ActorChoice
+from securities.models import SecurityChange
 
 
 @pytest.fixture(autouse=True)
@@ -107,3 +109,57 @@ class TestDividendConsumers:
         with pytest.raises(KeyError):
             create_dps_for_respective_portfolios({})
         assert not DPS.objects.exists()
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningNontradableVolumes_dividendEventPublished_noDPSCreated(
+        self, single_portfolio, determined_security, dummy_action
+    ):
+        assert not DPS.objects.exists()
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            security=determined_security,
+            action=dummy_action,
+            volume_change=1000,
+            is_tradable=False,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+
+        create_dps_for_respective_portfolios(
+            self.get_mocked_dividend_data(determined_security)
+        )
+
+        assert not DPS.objects.exists()
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningBothTradableNonTradableShares_dividendEventPublished_someDPSCreated(
+        self, single_portfolio, determined_security, dummy_action
+    ):
+        assert not DPS.objects.exists()
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            security=determined_security,
+            action=dummy_action,
+            volume_change=1000,
+            is_tradable=False,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime='2023-10-10 12:00:00',
+        )
+
+        create_dps_for_respective_portfolios(
+            self.get_mocked_dividend_data(determined_security)
+        )
+
+        dps = DPS.objects.get(portfolio=single_portfolio)
+        buy = Buy.objects.get(portfolio=single_portfolio)
+
+        assert dps.security == determined_security
+        assert dps.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
+        assert dps.share_count == buy.volume

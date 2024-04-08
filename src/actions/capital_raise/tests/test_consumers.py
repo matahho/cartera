@@ -1,3 +1,4 @@
+import datetime
 from unittest import mock
 
 import pytest
@@ -10,6 +11,7 @@ from actions.capital_raise.consumers import (
 )
 from actions.capital_raise.models import CapitalRaise
 from actions.models import ActorChoice
+from securities.models import SecurityChange
 
 
 @pytest.fixture(autouse=True)
@@ -126,6 +128,26 @@ class TestCapitalRaiseConsumers:
                     'market_cap_before_raise': '300_000',
                 }
             )
+        assert not CapitalRaise.objects.exists()
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningNontradableVolumes_capitalRaiseEventPublished_noCapitalRaisesCreated(
+        self, single_portfolio, determined_security, dummy_action
+    ):
+        assert not CapitalRaise.objects.exists()
+
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            security=determined_security,
+            action=dummy_action,
+            volume_change=1000,
+            is_tradable=False,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+
+        create_capital_raise_for_respective_portfolios(
+            self.get_mocked_capital_raise_data(determined_security)
+        )
         assert not CapitalRaise.objects.exists()
 
     @pytest.mark.django_db()
@@ -390,3 +412,41 @@ class TestCapitalRaiseConsumers:
                 }
             )
         assert not CapitalRaise.objects.exists()
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningBothTradableNonTradableShares_capitalRaiseEventPublished_someCapitalRaisesCreated(
+        self,
+        single_portfolio,
+        determined_security,
+        dummy_action,
+        stock_right_security_with_original_security,
+    ):
+        assert not CapitalRaise.objects.exists()
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            security=determined_security,
+            action=dummy_action,
+            volume_change=1000,
+            is_tradable=False,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            inoperative_price=100,
+            volume=250,
+            total_value=100 * 100,
+            datetime=timezone.now(),
+        )
+
+        create_capital_raise_for_respective_portfolios(
+            self.get_mocked_capital_raise_data(determined_security)
+        )
+
+        capital_raise = CapitalRaise.objects.get(portfolio=single_portfolio)
+        buy = Buy.objects.get(portfolio=single_portfolio)
+
+        assert capital_raise.security == determined_security
+        assert capital_raise.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
+        assert capital_raise.owned_share_count_before_raise == buy.volume

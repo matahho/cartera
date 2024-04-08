@@ -4,7 +4,6 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
 
 from actions.dps.models import DPS
 from actions.models import ActorChoice
@@ -46,7 +45,7 @@ def create_dps_for_respective_portfolios(dividend_data):
         )
         return
     security_aggregations = SecurityAggregation.objects.filter(
-        Q(total_tradable_volume__gte=0) | Q(total_non_tradable_volume__gte=0),
+        total_tradable_volume__gt=0,
         security__enigma_id=dividend_data['security_id'],
     )
     published_datetime = datetime.datetime.strptime(
@@ -58,7 +57,7 @@ def create_dps_for_respective_portfolios(dividend_data):
                 dividend_per_share=dividend_data['dps'],
                 portfolio=sec_aggregation.portfolio,
                 security=sec_aggregation.security,
-                share_count=sec_aggregation.total_volume,
+                share_count=sec_aggregation.total_tradable_volume,
                 datetime=published_datetime,
                 actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
                 tracing_number=dividend_data['tracing_number'],
