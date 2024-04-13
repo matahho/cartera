@@ -2,6 +2,7 @@ from django.forms import DateField
 from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import mixins
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -31,6 +32,24 @@ class PortfolioViewSet(
     def get_queryset(self):
         return Portfolio.objects.filter(portfolio_manager=self.request.user)
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name='start_date',
+                location=OpenApiParameter.QUERY,
+                description='Specify start of target interval',
+                required=True,
+                type=str,
+            ),
+            OpenApiParameter(
+                name='end_date',
+                location=OpenApiParameter.QUERY,
+                description='Specify end of target interval',
+                required=True,
+                type=str,
+            ),
+        ],
+    )
     @action(
         detail=True,
         url_path='codal-export',
