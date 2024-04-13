@@ -269,7 +269,7 @@ ENIGMA_CORE_INTERNAL_AUTH_PATH = environ.get(
 )
 
 ENIGMA_CORE_MARKET_DATA_HISTORY_PATH = environ.get(
-    'ENIGMA_CORE_SECURITY_LIST_URL', 'securities/securities_for_date'
+    'ENIGMA_CORE_SECURITY_LIST_URL', 'securities/securities_for_a_date'
 )
 
 CACHES = {
