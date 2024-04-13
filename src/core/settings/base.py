@@ -268,6 +268,10 @@ ENIGMA_CORE_INTERNAL_AUTH_PATH = environ.get(
     'ENIGMA_CORE_INTERNAL_AUTH_PATH', 'account/internal_auth'
 )
 
+ENIGMA_CORE_MARKET_DATA_HISTORY_PATH = environ.get(
+    'ENIGMA_CORE_SECURITY_LIST_URL', 'securities/securities_for_date'
+)
+
 CACHES = {
     'default': {
         'BACKEND': environ.get('CACHE_BACKEND', 'django_redis.cache.RedisCache'),

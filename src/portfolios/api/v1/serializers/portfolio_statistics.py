@@ -51,12 +51,12 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             SecurityAggregation(
                 portfolio=change.portfolio,
                 security=change.security,
-                total_tradable_volume=SecurityAggregation.get_total_tradable_share_counts_for_a_date(
+                total_tradable_volume=SecurityAggregation.get_total_tradable_shares_count_for_a_date(
                     security=change.security,
                     portfolio=change.portfolio,
                     target_datetime=max_datetime,
                 ),
-                total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_share_counts_for_a_date(
+                total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_shares_count_for_a_date(
                     security=change.security,
                     portfolio=change.portfolio,
                     target_datetime=max_datetime,
