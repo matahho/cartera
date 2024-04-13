@@ -2,12 +2,14 @@ from typing import Union
 
 from rest_framework import serializers
 
+from actions.models import BaseAction
 from portfolios.models import PortfolioStatistics
 from xtra.market_data import get_market_index_return_for_a_day
 
 
 class PortfolioPerformanceSerializer(serializers.ModelSerializer):
     market_index_return = serializers.SerializerMethodField()
+    market_index_return_of_period = serializers.SerializerMethodField()
     twrr = serializers.DecimalField(max_digits=36, decimal_places=2)
     mwrr = serializers.DecimalField(max_digits=36, decimal_places=2)
     twrr_of_period = serializers.SerializerMethodField()
@@ -18,6 +20,7 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
         fields = (
             'date',
             'market_index_return',
+            'market_index_return_of_period',
             'nav_per_unit',
             'aum',
             'twrr',
@@ -29,7 +32,7 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
         )
 
     def get_market_index_return(self, obj):
-        portfolio_start_date = self._get_start_date_of_chart(obj.portfolio)
+        portfolio_start_date = self._get_start_date_of_portfolio(obj.portfolio)
         return round(
             get_market_index_return_for_a_day(portfolio_start_date, obj.date), 2
         )
@@ -37,8 +40,20 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
     def _get_start_date_of_chart(self, portfolio):
         if self.context.get('start_date'):
             return self.context.get('start_date')
+        return self._get_start_date_of_portfolio(portfolio)
+
+    def get_market_index_return_of_period(self, obj):
+        start_of_period = self._get_start_date_of_chart(obj.portfolio)
+        return round(get_market_index_return_for_a_day(start_of_period, obj.date), 2)
+
+    def _get_start_date_of_portfolio(self, portfolio):
         first_stat = PortfolioStatistics.objects.filter(portfolio=portfolio).first()
-        return first_stat.date if first_stat else portfolio.created
+        if first_stat:
+            return first_stat.date
+        first_action = BaseAction.objects.filter(portfolio=portfolio).first()
+        return (
+            first_action.datetime.date() if first_action else portfolio.created.date()
+        )
 
     def get_mwrr_of_period(self, obj) -> Union[float, None]:
         if obj.mwrr is None:
