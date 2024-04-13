@@ -82,10 +82,10 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
             SecurityAggregation(
                 portfolio=self.request.portfolio,
                 security=security,
-                total_tradable_volume=SecurityAggregation.get_total_tradable_share_counts_for_a_date(
+                total_tradable_volume=SecurityAggregation.get_total_tradable_shares_count_for_a_date(
                     security, target_datetime, self.request.portfolio
                 ),
-                total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_share_counts_for_a_date(
+                total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_shares_count_for_a_date(
                     security, target_datetime, self.request.portfolio
                 ),
             )

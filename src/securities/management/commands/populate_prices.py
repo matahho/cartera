@@ -21,7 +21,7 @@ def populate_all_prices():
 
 
 def add_all_prices_of_a_security_to_cache(security):
-    url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/securities/{security.enigma_id}/market-data-history/'
+    url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/securities/{security.enigma_id}/market_data_history/'
     has_next = True
     page = 1
     while has_next:

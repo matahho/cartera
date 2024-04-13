@@ -1,3 +1,6 @@
+import requests
+from django.conf import settings
+
 from securities.analyzer import SecurityAnalyzer
 from securities.exceptions import (
     NotStockRightSecurityError,
@@ -34,10 +37,10 @@ def get_security_performance_for_a_datetime(portfolio, security, datetime):
     aggregation_for_a_date = SecurityAggregation(
         portfolio=portfolio,
         security=security,
-        total_tradable_volume=SecurityAggregation.get_total_tradable_share_counts_for_a_date(
+        total_tradable_volume=SecurityAggregation.get_total_tradable_shares_count_for_a_date(
             security, datetime, portfolio
         ),
-        total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_share_counts_for_a_date(
+        total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_shares_count_for_a_date(
             security, datetime, portfolio
         ),
     )
@@ -55,3 +58,14 @@ def get_security_performance_for_a_datetime(portfolio, security, datetime):
         security_aggregation=aggregation_for_a_date,
         datetime=datetime,
     )
+
+
+def get_market_data_of_securities_for_a_date_from_core(security_list, date):
+    response = requests.post(
+        f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_MARKET_DATA_HISTORY_PATH}/',
+        headers={'authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'},
+        data={'security_ids': [sec.enigma_id for sec in security_list], 'date': date},
+    )
+
+    response.raise_for_status()
+    return {item['security_id']: item for item in response.json()['data']}

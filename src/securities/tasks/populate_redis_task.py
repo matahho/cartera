@@ -20,7 +20,7 @@ def populate_daily_prices_task():
     total = securities.count()
     progress = 1
     for security in securities:
-        url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/securities/{security.enigma_id}/market-data-history/'
+        url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/securities/{security.enigma_id}/market_data_history/'
         response = requests.get(
             url,
             headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'},

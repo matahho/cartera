@@ -1,9 +1,17 @@
+from django.forms import DateField
+from django.http import HttpResponse
+from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins
+from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.viewsets import GenericViewSet
 
+from core.utils.jalali import jalali_date
+from portfolios.api.permissions import IsManagerOfThePortfolio
 from portfolios.api.v1.filters.portfolio import PortfolioFilter
 from portfolios.api.v1.serializers import PortfolioSerializer
+from portfolios.codal_exporter import PortfolioCodalExporter
 from portfolios.models import Portfolio
 
 
@@ -22,3 +30,31 @@ class PortfolioViewSet(
 
     def get_queryset(self):
         return Portfolio.objects.filter(portfolio_manager=self.request.user)
+
+    @action(
+        detail=True,
+        url_path='codal-export',
+        url_name='codal-export',
+        permission_classes=[IsManagerOfThePortfolio],
+    )
+    def codal_export(self, request, *args, **kwargs):
+        start_date_str = request.GET.get('start_date', '').strip()
+        if start_date_str == '':
+            raise ValidationError(_('start_date query param is required'))
+        start_date = DateField().to_python(start_date_str)
+        end_date_str = request.GET.get('end_date', '').strip()
+        if end_date_str == '':
+            raise ValidationError(_('end_date query param is required'))
+        end_date = DateField().to_python(end_date_str)
+
+        exporter = PortfolioCodalExporter(
+            portfolio=self.get_object(), start_date=start_date, end_date=end_date
+        )
+        output = exporter.generate_excel()
+        response = HttpResponse(
+            output.read(),
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        filename = f'Codal-Export-from({jalali_date(start_date)})-to({jalali_date(end_date)}).xlsx'
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        return response

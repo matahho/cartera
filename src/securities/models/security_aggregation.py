@@ -35,7 +35,7 @@ class SecurityAggregation(TimeStampedModel):
         return self.total_tradable_volume + self.total_non_tradable_volume
 
     @staticmethod
-    def get_total_tradable_share_counts_for_a_date(
+    def get_total_tradable_shares_count_for_a_date(
         security, target_datetime, portfolio
     ):
         return (
@@ -49,7 +49,7 @@ class SecurityAggregation(TimeStampedModel):
         )
 
     @staticmethod
-    def get_total_non_tradable_share_counts_for_a_date(
+    def get_total_non_tradable_shares_count_for_a_date(
         security, target_datetime, portfolio
     ):
         return (
@@ -58,6 +58,17 @@ class SecurityAggregation(TimeStampedModel):
                 portfolio=portfolio,
                 security=security,
                 is_tradable=False,
+            ).aggregate(total=Sum('volume_change'))['total']
+            or 0
+        )
+
+    @staticmethod
+    def get_total_shares_count_for_a_date(security, target_datetime, portfolio):
+        return (
+            SecurityChange.objects.filter(
+                datetime__lte=target_datetime,
+                portfolio=portfolio,
+                security=security,
             ).aggregate(total=Sum('volume_change'))['total']
             or 0
         )
