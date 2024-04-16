@@ -3,6 +3,7 @@ import datetime
 import pytest
 
 from accounts.analyzer import PortfolioManagerPerformanceAnalyzer
+from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.withdrawals.models import Withdrawal
 from receivables.models import ReceivableChange
@@ -120,7 +121,7 @@ class TestPortfolioManagerAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithMoreThanOneYearOfDataExists_analyzerCreated_gainsCaluculatedCorrectly(
-        self, portfolios, dummy_action, user
+        self, portfolios, dummy_action, user, determined_security
     ):
         target_date = datetime.datetime(2024, 1, 1, 12, 0, 0)
         Deposit.objects.create_manual(
@@ -141,11 +142,12 @@ class TestPortfolioManagerAnalyzer:
             portfolio=portfolios[1],
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
-        Withdrawal.objects.create_manual(
+        CheckoutAndWithdrawal.objects.create_manual(
             portfolio=portfolios[1],
-            redemption_nav_per_unit=0.2923,
-            redeemed_units=72638,
+            redemption_nav_per_unit=1,
+            amount=72638 * 0.2923,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+            security=determined_security,
         )
         ReceivableChange.objects.create(
             total_value_change=-65801,
@@ -167,7 +169,7 @@ class TestPortfolioManagerAnalyzer:
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date.date())
-        assert p.gain == -162387
+        assert p.gain == pytest.approx(-162387, abs=1e-2)
         assert p.daily_gain == -2222.0
         assert p.monthly_gain == -2222.0
-        assert p.annual_gain == -162387
+        assert p.annual_gain == pytest.approx(-162387, abs=1e-2)

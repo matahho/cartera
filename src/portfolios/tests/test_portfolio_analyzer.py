@@ -4,6 +4,7 @@ from unittest import mock
 import pytest
 from model_bakery import baker
 
+from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.models import ActorChoice
 from actions.security_deposits.models import SecurityDeposit
@@ -1165,7 +1166,7 @@ class TestPortfolioAnalyzer:
     )
     @pytest.mark.django_db()
     def test_portfolioWithDataExists_portfolioAnalyzedForADate_gainCalculatedCorrectly(
-        self, single_portfolio, dummy_action
+        self, single_portfolio, dummy_action, determined_security
     ):
         start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
         target_date = start_date + datetime.timedelta(days=365)
@@ -1200,11 +1201,12 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
-        Withdrawal.objects.create_manual(
+        CheckoutAndWithdrawal.objects.create_manual(
             portfolio=single_portfolio,
-            redemption_nav_per_unit=0.2628,
-            redeemed_units=135643,
+            redemption_nav_per_unit=1,
+            amount=135643 * 0.2628,
             datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+            security=determined_security,
         )
         ReceivableChange.objects.create(
             total_value_change=-2222,
@@ -1218,3 +1220,55 @@ class TestPortfolioAnalyzer:
         assert p.daily_gain == -2222.0
         assert p.monthly_gain == -2222.0
         assert p.annual_gain == -162387
+
+    @mock.patch('django.utils.timezone.now')
+    @mock.patch(
+        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
+        mocked_start_date,
+    )
+    @pytest.mark.django_db()
+    def test_mwrrWithCheckoutAndWithdrawal(
+        self, mocked_timezone, single_portfolio, dummy_action, determined_security
+    ):
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        end_date = start_date + datetime.timedelta(days=60)
+        mocked_timezone.return_value = end_date
+        start_date = start_date.date()
+        end_date = end_date.date()
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=313550,
+            datetime=start_date,
+        )
+        SecurityDeposit.objects.create_manual(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            deposit_volume=234.24,
+            deposit_price=100,
+            total_paid_amount=234.24 * 100,
+            security=determined_security,
+            datetime=start_date + datetime.timedelta(days=16),
+        )
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=66334,
+            datetime=start_date + datetime.timedelta(days=43),
+        )
+
+        CheckoutAndWithdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            amount=23422,
+            security=determined_security,
+            datetime=start_date + datetime.timedelta(days=59),
+        )
+        ReceivableChange.objects.create(
+            portfolio=single_portfolio,
+            action=dummy_action,
+            datetime=end_date,
+            total_value_change=-334493,
+        )
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert p.mwrr == pytest.approx(-0.96, abs=1e-02)
