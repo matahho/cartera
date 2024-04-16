@@ -3,12 +3,13 @@ from functools import cache
 
 from django.utils import timezone
 
-from accounts.cash_flow_interval import PortfolioManagerCashFlowInterval
+from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.models import BaseAction
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
+from portfolios.cash_flow_interval import CashFlowInterval
 from portfolios.nav_calculator import NAVCalculator
 
 
@@ -126,6 +127,11 @@ class PortfolioManagerPerformanceAnalyzer:
             datetime__date__gte=start_date,
             datetime__date__lte=self.target_date,
         )
+        checkout_and_withdrawals = CheckoutAndWithdrawal.objects.filter(
+            portfolio__portfolio_manager=self.portfolio_manager,
+            datetime__date__gte=start_date,
+            datetime__date__lte=self.target_date,
+        )
         deposits = Deposit.objects.filter(
             portfolio__portfolio_manager=self.portfolio_manager,
             datetime__date__gte=start_date,
@@ -146,6 +152,7 @@ class PortfolioManagerPerformanceAnalyzer:
             + list(deposits)
             + list(security_deposits)
             + list(security_withdrawals)
+            + list(checkout_and_withdrawals)
         )
         cash_flow_dates = set([cash_flow.datetime.date() for cash_flow in cash_flows])
         cash_flow_dates = sorted([*cash_flow_dates])
@@ -154,28 +161,34 @@ class PortfolioManagerPerformanceAnalyzer:
         if cash_flow_dates:
             for i in range(len(cash_flow_dates) - 1):
                 cash_flow_intervals.append(
-                    PortfolioManagerCashFlowInterval(
-                        self.portfolio_manager,
+                    CashFlowInterval(
+                        {'portfolio__portfolio_manager': self.portfolio_manager},
                         cash_flow_dates[i],
                         cash_flow_dates[i + 1],
                     )
                 )
             if self.target_date > cash_flow_dates[-1]:
                 cash_flow_intervals.append(
-                    PortfolioManagerCashFlowInterval(
-                        self.portfolio_manager, cash_flow_dates[-1], self.target_date
+                    CashFlowInterval(
+                        {'portfolio__portfolio_manager': self.portfolio_manager},
+                        cash_flow_dates[-1],
+                        self.target_date,
                     )
                 )
             if start_date < cash_flow_dates[0]:
                 cash_flow_intervals = [
-                    PortfolioManagerCashFlowInterval(
-                        self.portfolio_manager, start_date, cash_flow_dates[0]
+                    CashFlowInterval(
+                        {'portfolio__portfolio_manager': self.portfolio_manager},
+                        start_date,
+                        cash_flow_dates[0],
                     )
                 ] + cash_flow_intervals
         else:
             cash_flow_intervals = [
-                PortfolioManagerCashFlowInterval(
-                    self.portfolio_manager, start_date, self.target_date
+                CashFlowInterval(
+                    {'portfolio__portfolio_manager': self.portfolio_manager},
+                    start_date,
+                    self.target_date,
                 )
             ]
 
