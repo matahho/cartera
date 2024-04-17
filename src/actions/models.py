@@ -14,6 +14,9 @@ from portfolios.statistics_management import (
     add_date_to_portfolio_statistics_recalculation,
 )
 
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+
 
 class BaseActionManager(models.Manager):
     def create(self, *args, **kwargs):
@@ -182,3 +185,23 @@ class BaseAction(TimeStampedModel):
             ),
         ]
         ordering = ['datetime']
+
+
+@receiver(post_delete, sender=BaseAction)
+def update_portfolio_statistics_after_action_deletion(sender, instance, **kwargs):
+    deleted_action_date = instance.datetime.date()
+    portfolio = instance.portfolio
+    add_date_to_portfolio_statistics_recalculation(
+        portfolio_uuid=portfolio.uuid, date=deleted_action_date
+    )
+
+
+@receiver(post_delete, sender=BaseAction)
+def update_portfolio_manager_statistics_after_action_deletion(
+    sender, instance, **kwargs
+):
+    deleted_action_date = instance.datetime.date()
+    portfolio = instance.portfolio
+    add_date_to_portfolio_manager_statistics_recalculation(
+        user_enigma_id=portfolio.portfolio_manager.enigma_id, date=deleted_action_date
+    )

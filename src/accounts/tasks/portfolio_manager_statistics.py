@@ -80,7 +80,7 @@ def calculate_portfolio_manager_statistics_for_a_date(portfolio_manager_id, date
 )
 def recalculate_portfolio_manager_statistics(portfolio_manager_enigma_id):
     portfolio_manager = User.objects.get(enigma_id=portfolio_manager_enigma_id)
-    dates = statistics_management.get_and_pop_portfolio_manager_recalculation_dates(
+    dates = statistics_management.get_and_flush_portfolio_manager_recalculation_dates(
         portfolio_manager.enigma_id
     )
     start_date = min(dates)

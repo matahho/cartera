@@ -71,7 +71,7 @@ def portfolio_with_change_data(single_portfolio, securities, dummy_action):
 
 
 @pytest.fixture
-def portfolio_with_statistics_data(
+def portfolio_with_security_change_data(
     single_portfolio, industry_one_security, industry_two_security, dummy_action
 ):
     SecurityChange.objects.create(

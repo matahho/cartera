@@ -7,6 +7,7 @@ from core.redis import redis_db
 from portfolios import statistics_management
 from portfolios.models import PortfolioStatistics
 from portfolios.tasks import recalculate_all_portfolios_statistics
+from portfolios.statistics_management import get_and_flush_portfolio_recalculation_dates
 
 
 class TestStatisticsRecalculation:
@@ -17,7 +18,7 @@ class TestStatisticsRecalculation:
     def test_portfolioExists_actionCreated_recalculationDateAddedToCache(
         self, single_portfolio, dummy_action
     ):
-        dates = statistics_management.get_and_pop_portfolio_recalculation_dates(
+        dates = statistics_management.get_and_flush_portfolio_recalculation_dates(
             single_portfolio.uuid
         )
         assert len(dates) == 1
@@ -39,12 +40,29 @@ class TestStatisticsRecalculation:
         self, mocked_timezone, single_portfolio, dummy_action
     ):
         mocked_timezone.return_value = datetime.datetime(2023, 1, 5, 12, 0, 0)
-        dates = statistics_management.get_and_pop_portfolio_recalculation_dates(
+        dates = statistics_management.get_and_flush_portfolio_recalculation_dates(
             single_portfolio.uuid
         )
         assert len(dates) == 1
         recalculate_all_portfolios_statistics.run()
-        dates = statistics_management.get_and_pop_portfolio_recalculation_dates(
+        dates = statistics_management.get_and_flush_portfolio_recalculation_dates(
             single_portfolio.uuid
         )
         assert len(dates) == 0
+
+    @pytest.mark.django_db()
+    def test_portfolioWithActionExist_deleteTheAction_recalculateStatisticsSinceTheDeletedActionDate(
+        self, dummy_action
+    ):
+        portfolio = dummy_action.portfolio
+        action_date = dummy_action.datetime.date()
+
+        get_and_flush_portfolio_recalculation_dates(portfolio.uuid)
+        assert len(get_and_flush_portfolio_recalculation_dates(portfolio.uuid)) == 0
+
+        dummy_action.delete()
+        recalculation_dates = get_and_flush_portfolio_recalculation_dates(
+            portfolio.uuid
+        )
+        assert len(recalculation_dates) == 1
+        assert min(recalculation_dates) == action_date

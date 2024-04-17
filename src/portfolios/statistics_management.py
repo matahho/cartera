@@ -16,7 +16,7 @@ def get_portfolio_statistics_recalculation_redis_key(portfolio_uuid):
     return f'portfolio-stats-recalculate-{portfolio_uuid}'
 
 
-def get_and_pop_portfolio_recalculation_dates(portfolio_uuid):
+def get_and_flush_portfolio_recalculation_dates(portfolio_uuid):
     portfolio_key = get_portfolio_statistics_recalculation_redis_key(portfolio_uuid)
     try:
         redis_list = redis_db.lpop(portfolio_key, redis_db.llen(portfolio_key)) or []

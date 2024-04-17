@@ -104,14 +104,14 @@ class TestPortfolioManagerCommissionAPI:
 
     @pytest.mark.django_db()
     def test_createPortfolioManagerCommission_managerNotOwnerOfPortfolio_permissionErrorReturned(
-        self, snapshot, portfolio_with_statistics_data
+        self, snapshot, portfolio_with_security_change_data
     ):
         new_user = baker.make('accounts.User')
         api_client = APIClient()
         api_client.force_authenticate(user=new_user)
         url = reverse(
             self.portfolio_manager_commission_list_url_name,
-            kwargs={'portfolio_uuid': portfolio_with_statistics_data.uuid},
+            kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
         )
         response = api_client.post(
             url,
