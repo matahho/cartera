@@ -51,8 +51,6 @@ class PortfolioCodalExporter:
 
         self._setup_template(worksheet)
 
-        worksheet._current_row = 4
-
         for item in data:
             worksheet.append(self._get_security_data_row_for_worksheet(item))
 
@@ -231,6 +229,8 @@ class PortfolioCodalExporter:
 
         worksheet.merge_cells('O2:O3')
         worksheet.cell(2, 15, 'افزایش(کاهش)')
+
+        worksheet._current_row = 3
 
     def _set_borders(self, worksheet):
         def style_column(ws, column_number):
