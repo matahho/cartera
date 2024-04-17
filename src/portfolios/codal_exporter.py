@@ -51,6 +51,8 @@ class PortfolioCodalExporter:
 
         self._setup_template(worksheet)
 
+        worksheet._current_row = 4
+
         for item in data:
             worksheet.append(self._get_security_data_row_for_worksheet(item))
 
