@@ -77,7 +77,7 @@ def update_all_portfolio_statistics():
 )
 def recalculate_portfolio_statistics(portfolio_id):
     portfolio = Portfolio.objects.get(id=portfolio_id)
-    dates = statistics_management.get_and_pop_portfolio_recalculation_dates(
+    dates = statistics_management.get_and_flush_portfolio_recalculation_dates(
         portfolio.uuid
     )
     start_date = min(dates)

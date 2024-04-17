@@ -104,14 +104,14 @@ class TestSecurityDepositAPI:
 
     @pytest.mark.django_db()
     def test_createSecurityDeposit_managerNotOwnerOfPortfolio_permissionErrorReturned(
-        self, snapshot, portfolio_with_statistics_data
+        self, snapshot, portfolio_with_security_change_data
     ):
         new_user = baker.make('accounts.User')
         api_client = APIClient()
         api_client.force_authenticate(user=new_user)
         statistics_url = reverse(
             'portfolios:security-deposits:security-deposits-list',
-            kwargs={'portfolio_uuid': portfolio_with_statistics_data.uuid},
+            kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
         )
         response = api_client.post(
             statistics_url,
@@ -163,7 +163,7 @@ class TestSecurityDepositAPI:
         security_deposit,
         api_client_with_auth_header,
         snapshot,
-        portfolio_with_statistics_data,
+        portfolio_with_security_change_data,
     ):
         new_portfolio = baker.make('portfolios.Portfolio')
         response = api_client_with_auth_header.patch(

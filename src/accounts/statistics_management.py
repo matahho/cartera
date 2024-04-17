@@ -18,7 +18,7 @@ def get_portfolio_manager_statistics_recalculation_redis_key(user_enigma_id):
     return f'portfolio-manager-stats-recalculate-{user_enigma_id}'
 
 
-def get_and_pop_portfolio_manager_recalculation_dates(user_enigma_id):
+def get_and_flush_portfolio_manager_recalculation_dates(user_enigma_id):
     portfolio_manager_key = get_portfolio_manager_statistics_recalculation_redis_key(
         user_enigma_id
     )
