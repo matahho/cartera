@@ -8,6 +8,7 @@ from securities.api.v1.serializers.security import (
     SecurityForPortfolioManagerPerformanceSerializer,
 )
 from securities.models import SecurityAggregation, SecurityChange
+from securities import price
 
 
 class PortfolioManagerSecurityAPIView(GenericAPIView):
@@ -70,5 +71,11 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
             ],
             many=True,
         )
+        response_data = serializer.data
 
-        return Response(serializer.data)
+        for item in response_data:
+            item['close_price'] = price.get_price_of_security_for_a_date(
+                item['id'], target_datetime.date()
+            )
+
+        return Response(response_data)
