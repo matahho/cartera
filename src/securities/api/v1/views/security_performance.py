@@ -1,19 +1,19 @@
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import get_object_or_404
+from rest_framework.response import Response
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
-from securities.analyzer import SecurityAnalyzer
 from securities.api.v1.serializers import (
     SecuritySerializer,
 )
 from securities.models import (
     SecurityAggregation,
     SecurityChange,
-    SecurityPerformance,
 )
+from securities import price
 from securities.utils import get_security_performance_for_a_datetime
 
 
@@ -37,8 +37,28 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
             ),
         ],
     )
-    def list(self, *args, **kwargs):
-        return super().list(*args, **kwargs)
+    def list(self, request, *args, **kwargs):
+        if self.target_date_kwarg in self.request.GET:
+            return self.list_for_a_date(request, *args, **kwargs)
+        return super().list(request, *args, **kwargs)
+
+    def list_for_a_date(self, request, *args, **kwargs):
+        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(
+            self.request.GET[self.target_date_kwarg]
+        )
+        queryset = self.filter_queryset(self.get_queryset())
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(queryset, many=True)
+        response_data = serializer.data
+        for item in response_data:
+            item['close_price'] = price.get_price_of_security_for_a_date(
+                item['id'], target_datetime.date()
+            )
+        return Response(response_data)
 
     @extend_schema(
         parameters=[
@@ -51,8 +71,22 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
             ),
         ],
     )
-    def retrieve(self, *args, **kwargs):
-        return super().retrieve(*args, **kwargs)
+    def retrieve(self, request, *args, **kwargs):
+        if self.target_date_kwarg in self.request.GET:
+            return self.retrieve_for_a_date(request, *args, **kwargs)
+        return super().retrieve(request, *args, **kwargs)
+
+    def retrieve_for_a_date(self, request, *args, **kwargs):
+        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(
+            self.request.GET[self.target_date_kwarg]
+        )
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        response_data = serializer.data
+        response_data['close_price'] = price.get_price_of_security_for_a_date(
+            response_data['id'], target_datetime.date()
+        )
+        return Response(response_data)
 
     def get_queryset(self):
         if self.target_date_kwarg in self.request.GET:
@@ -78,34 +112,18 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
         ).distinct('security')
         owned_securities = [change.security for change in security_changes]
 
-        aggregations = [
-            SecurityAggregation(
-                portfolio=self.request.portfolio,
-                security=security,
-                total_tradable_volume=SecurityAggregation.get_total_tradable_shares_count_for_a_date(
-                    security, target_datetime, self.request.portfolio
-                ),
-                total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_shares_count_for_a_date(
-                    security, target_datetime, self.request.portfolio
-                ),
+        security_performances = [
+            get_security_performance_for_a_datetime(
+                self.request.portfolio, security, target_datetime
             )
             for security in owned_securities
         ]
-        for item in aggregations:
-            analyzer = SecurityAnalyzer(
-                target_datetime=target_datetime,
-                security=item.security,
-                portfolio=item.portfolio,
-            )
-            analyzer.calculate_all()
-            performance = SecurityPerformance(
-                cost=analyzer.cost,
-                sold_value=analyzer.sold_value,
-                sold_volume=analyzer.sold_volume,
-                security_aggregation=item,
-                datetime=target_datetime,
-            )
-            item.security_performance = performance
+
+        aggregations = [
+            security_performance.security_aggregation
+            for security_performance in security_performances
+        ]
+
         return aggregations
 
     def get_object_for_a_date(self, target_datetime):
@@ -118,5 +136,4 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
             datetime=target_datetime,
         )
         aggregation_for_a_date = security_performance.security_aggregation
-        aggregation_for_a_date.security_performance = security_performance
         return aggregation_for_a_date

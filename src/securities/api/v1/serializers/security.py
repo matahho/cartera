@@ -51,7 +51,6 @@ class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
 
 class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
     id = serializers.SerializerMethodField()
-    last_price = serializers.IntegerField(source='security.live_last_price')
     close_price = serializers.IntegerField(source='security.live_close_price')
     performance = SecurityPerformanceSerializer(source='aggregated_performance')
     children = SecurityPerformanceWithPortfolioSerializer(
@@ -74,7 +73,6 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
             'industry_name',
             'industry_code',
             'id',
-            'last_price',
             'close_price',
             'total_tradable_volume',
             'total_non_tradable_volume',
@@ -132,7 +130,6 @@ class SecuritySerializer(serializers.ModelSerializer):
     id = serializers.CharField(source='security.enigma_id')
     name = serializers.CharField(source='security.name')
     symbol = serializers.CharField(source='security.symbol')
-    last_price = serializers.IntegerField(source='security.live_last_price')
     close_price = serializers.IntegerField(source='security.live_close_price')
     performance = SecurityPerformanceSerializer(source='security_performance')
     industry_code = serializers.CharField(source='security.industry_code')
@@ -146,7 +143,6 @@ class SecuritySerializer(serializers.ModelSerializer):
             'id',
             'name',
             'symbol',
-            'last_price',
             'close_price',
             'total_volume',
             'performance',

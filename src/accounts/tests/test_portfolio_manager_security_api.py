@@ -1,3 +1,4 @@
+import datetime
 from unittest import mock
 
 import pytest
@@ -20,6 +21,10 @@ def mocked_security_change_on_commit():
 
 
 class TestPortfolioManagerSecurityAPI:
+    @mock.patch(
+        'securities.price.get_price_of_security_for_a_date',
+        new=lambda x, y: 4578,
+    )
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultiplePortfolioExists_portfolioManagerSecuritiesAPICalled_correctResponseReturned(
         self,
@@ -84,6 +89,10 @@ class TestPortfolioManagerSecurityAPI:
         )
         snapshot.assert_match(response.content)
 
+    @mock.patch(
+        'securities.price.get_price_of_security_for_a_date',
+        new=lambda x, y: 4578,
+    )
     @pytest.mark.django_db()
     def test_portfolioManagerWithNetZeroSecurityAggregationExists_portfolioManagerSecuritiesAPICalled_noError(
         self,
@@ -148,6 +157,10 @@ class TestPortfolioManagerSecurityAPI:
         )
         snapshot.assert_match(response.content)
 
+    @mock.patch(
+        'securities.price.get_price_of_security_for_a_date',
+        new=lambda x, y: 4578,
+    )
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultipleActions_securitiesAPICalled_correctResponseReturned(
         self, securities, portfolios, api_client_with_auth_header, snapshot
@@ -277,6 +290,10 @@ class TestPortfolioManagerSecurityAPI:
         )
         snapshot.assert_match(response.content)
 
+    @mock.patch(
+        'securities.price.get_price_of_security_for_a_date',
+        new=lambda x, y: 4578,
+    )
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultipleActions_securitiesAPICalledWithTargetDate_correctResponseReturned(
         self, securities, portfolios, api_client_with_auth_header, snapshot
@@ -429,5 +446,47 @@ class TestPortfolioManagerSecurityAPI:
                 'accounts:securities',
             )
             + f'?target_date={(timezone.now() - timezone.timedelta(days=6)).date()}'
+        )
+        snapshot.assert_match(response.content)
+
+    @mock.patch(
+        'securities.price.get_price_of_security_for_a_date',
+        new=lambda x, y: 1000 * y.day,
+    )
+    @pytest.mark.django_db()
+    def test_portfolioManagerWithMultipleActions_securitiesAPICalledWithTargetDate_correctClosePricedReturned(
+        self,
+        api_client_with_auth_header,
+        snapshot,
+        portfolios,
+        securities,
+    ):
+        target_datetime = datetime.datetime(2024, 1, 1, 12, 0, 0) - timezone.timedelta(
+            days=5
+        )
+        SecurityDeposit.objects.create_manual(
+            portfolio=portfolios[0],
+            deposit_volume=2000,
+            deposit_price=2000,
+            total_paid_amount=2000 * 2000,
+            issuance_nav_per_unit=100,
+            security=securities[0],
+            datetime=target_datetime,
+        )
+        SecurityDeposit.objects.create_manual(
+            portfolio=portfolios[1],
+            deposit_volume=2000,
+            deposit_price=2000,
+            total_paid_amount=2000 * 2000,
+            issuance_nav_per_unit=100,
+            security=securities[0],
+            datetime=target_datetime,
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:securities',
+            )
+            + f'?target_date={target_datetime.date()}'
         )
         snapshot.assert_match(response.content)
