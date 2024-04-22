@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
@@ -76,6 +78,9 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
         for item in response_data:
             item['close_price'] = price.get_price_of_security_for_a_date(
                 item['id'], target_datetime.date()
+            )
+            item['yesterday_price'] = price.get_price_of_security_for_a_date(
+                item['id'], (target_datetime - timedelta(days=1)).date()
             )
 
         return Response(response_data)

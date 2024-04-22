@@ -107,19 +107,14 @@ class TestSecurityPerformanceAPI:
     @mock.patch(
         'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
     )
-    @mock.patch(
-        'securities.price.get_yesterday_price_of_a_security',
-    )
     @pytest.mark.django_db()
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_listPortfolioPerformance_allOK(
         self,
-        yesterday_price,
         actions_for_performance,
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
     ):
-        yesterday_price.return_value = 1999
         response = api_client_with_auth_header.get(
             reverse(
                 'portfolios:securities:security-list',
@@ -133,20 +128,15 @@ class TestSecurityPerformanceAPI:
     @mock.patch(
         'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
     )
-    @mock.patch(
-        'securities.price.get_yesterday_price_of_a_security',
-    )
     @pytest.mark.django_db()
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_RetrievePortfolioPerformance_allOK(
         self,
-        yesterday_price,
         actions_for_performance,
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
         securities,
     ):
-        yesterday_price.return_value = 1999
         response = api_client_with_auth_header.get(
             reverse(
                 'portfolios:securities:security-detail',
@@ -162,19 +152,14 @@ class TestSecurityPerformanceAPI:
     @mock.patch(
         'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
     )
-    @mock.patch(
-        'securities.price.get_yesterday_price_of_a_security',
-    )
     @pytest.mark.django_db()
     def test_portfolioNetZeroSecurityAggregationExists_listPortfolioPerformance_noErrorHappens(
         self,
-        yesterday_price,
         net_zero_security_actions,
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
     ):
-        yesterday_price.return_value = 1999
         response = api_client_with_auth_header.get(
             reverse(
                 'portfolios:securities:security-list',
@@ -189,20 +174,15 @@ class TestSecurityPerformanceAPI:
     @mock.patch(
         'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
     )
-    @mock.patch(
-        'securities.price.get_yesterday_price_of_a_security',
-    )
     @pytest.mark.django_db()
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_listPortfolioPerformanceWithDate_allOK(
         self,
-        yesterday_price,
         actions_for_performance,
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
         securities,
     ):
-        yesterday_price.return_value = 1999
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
             deposit_volume=2000,
@@ -227,20 +207,15 @@ class TestSecurityPerformanceAPI:
     @mock.patch(
         'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
     )
-    @mock.patch(
-        'securities.price.get_yesterday_price_of_a_security',
-    )
     @pytest.mark.django_db()
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_getPortfolioPerformanceWithDate_allOK(
         self,
-        yesterday_price,
         actions_for_performance,
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
         securities,
     ):
-        yesterday_price.return_value = 1999
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
             deposit_volume=2000,
@@ -267,18 +242,15 @@ class TestSecurityPerformanceAPI:
         'securities.price.get_price_of_security_for_a_date',
         new=lambda x, y: 1000 * y.day,
     )
-    @mock.patch('securities.price.get_yesterday_price_of_a_security')
     @pytest.mark.django_db()
     def test_portfolioWithMultipleActionsOnMultipleSecurities_getPortfolioPerformanceByDate_correctClosePricedReturned(
         self,
-        yesterday_price,
         actions_for_performance,
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
         securities,
     ):
-        yesterday_price.return_value = 1999
         target_datetime = datetime.datetime(2024, 1, 1, 12, 0, 0) - timezone.timedelta(
             days=5
         )
@@ -310,20 +282,15 @@ class TestSecurityPerformanceAPI:
         'securities.price.get_price_of_security_for_a_date',
         new=lambda x, y: 1000 * y.day,
     )
-    @mock.patch(
-        'securities.price.get_yesterday_price_of_a_security',
-    )
     @pytest.mark.django_db()
     def test_portfolioWithMultipleActionsOnMultipleSecurities_listPortfolioPerformanceByDate_correctClosePricedReturned(
         self,
-        yesterday_price,
         actions_for_performance,
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
         securities,
     ):
-        yesterday_price.return_value = 1999
         target_datetime = datetime.datetime(2024, 1, 1, 12, 0, 0) - timezone.timedelta(
             days=5
         )

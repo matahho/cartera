@@ -6,10 +6,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from core.redis import redis_db
-from securities.price import (
-    get_price_of_security_for_a_date,
-    get_yesterday_price_of_a_security,
-)
+from securities.price import get_price_of_security_for_a_date
 
 
 class TestSecurityPrice:
@@ -67,4 +64,7 @@ class TestSecurityPrice:
             the_day_before_yesterday.strftime(settings.DATE_STR_FORMAT),
             169,
         )
-        assert get_yesterday_price_of_a_security(determined_security) == 169
+        assert (
+            get_price_of_security_for_a_date(determined_security.enigma_id, yesterday)
+            == 169
+        )
