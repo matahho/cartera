@@ -1,3 +1,4 @@
+import datetime
 from functools import cached_property
 
 from django.db import models
@@ -51,7 +52,10 @@ class SecurityPerformance(models.Model):
     @property
     def today_profit(self):
         yesterday_price = (
-            price.get_yesterday_price_of_a_security(self.security_aggregation.security)
+            price.get_price_of_security_for_a_date(
+                self.security_aggregation.security.enigma_id,
+                (self.datetime - datetime.timedelta(days=1)).date(),
+            )
             or Security.SECURITY_NOMINAL_PRICE
         )
 

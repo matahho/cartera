@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import get_object_or_404
@@ -58,6 +60,9 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
             item['close_price'] = price.get_price_of_security_for_a_date(
                 item['id'], target_datetime.date()
             )
+            item['yesterday_price'] = price.get_price_of_security_for_a_date(
+                item['id'], (target_datetime - timedelta(days=1)).date()
+            )
         return Response(response_data)
 
     @extend_schema(
@@ -85,6 +90,9 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
         response_data = serializer.data
         response_data['close_price'] = price.get_price_of_security_for_a_date(
             response_data['id'], target_datetime.date()
+        )
+        response_data['yesterday_price'] = price.get_price_of_security_for_a_date(
+            response_data['id'], (target_datetime - timedelta(days=1)).date()
         )
         return Response(response_data)
 

@@ -1,14 +1,6 @@
 import datetime
-
 from django.conf import settings
-from django.utils import timezone
-
 from core.redis import redis_db
-
-
-def get_yesterday_price_of_a_security(security):
-    yesterday = (timezone.now() - datetime.timedelta(days=1)).date()
-    return get_price_of_security_for_a_date(security.enigma_id, yesterday)
 
 
 def get_price_of_security_for_a_date(security_enigma_id, date):
