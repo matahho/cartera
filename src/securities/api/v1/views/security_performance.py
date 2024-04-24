@@ -1,4 +1,5 @@
-from datetime import timedelta
+from datetime import timedelta, datetime
+from django.conf import settings
 
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
@@ -40,14 +41,16 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
         ],
     )
     def list(self, request, *args, **kwargs):
-        if self.target_date_kwarg in self.request.GET:
-            return self.list_for_a_date(request, *args, **kwargs)
-        return super().list(request, *args, **kwargs)
+        date = self.request.GET.get(self.target_date_kwarg, None)
+        if date is None:
+            date = timezone.now().date()
+        else:
+            date = datetime.strptime(date, settings.DATE_STR_FORMAT).date()
 
-    def list_for_a_date(self, request, *args, **kwargs):
-        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(
-            self.request.GET[self.target_date_kwarg]
-        )
+        return self.list_for_a_date(request, date, *args, **kwargs)
+
+    def list_for_a_date(self, request, date, *args, **kwargs):
+        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
         queryset = self.filter_queryset(self.get_queryset())
 
         page = self.paginate_queryset(queryset)
@@ -61,7 +64,7 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
                 item['id'], target_datetime.date()
             )
             item['yesterday_price'] = price.get_price_of_security_for_a_date(
-                item['id'], (target_datetime - timedelta(days=1)).date()
+                item['id'], date - timedelta(days=1)
             )
         return Response(response_data)
 
@@ -77,14 +80,16 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
         ],
     )
     def retrieve(self, request, *args, **kwargs):
-        if self.target_date_kwarg in self.request.GET:
-            return self.retrieve_for_a_date(request, *args, **kwargs)
-        return super().retrieve(request, *args, **kwargs)
+        date = self.request.GET.get(self.target_date_kwarg, None)
+        if date is None:
+            date = timezone.now().date()
+        else:
+            date = datetime.strptime(date, settings.DATE_STR_FORMAT).date()
 
-    def retrieve_for_a_date(self, request, *args, **kwargs):
-        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(
-            self.request.GET[self.target_date_kwarg]
-        )
+        return self.retrieve_for_a_date(request, date, *args, **kwargs)
+
+    def retrieve_for_a_date(self, request, date, *args, **kwargs):
+        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         response_data = serializer.data
@@ -92,7 +97,7 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
             response_data['id'], target_datetime.date()
         )
         response_data['yesterday_price'] = price.get_price_of_security_for_a_date(
-            response_data['id'], (target_datetime - timedelta(days=1)).date()
+            response_data['id'], date - timedelta(days=1)
         )
         return Response(response_data)
 
