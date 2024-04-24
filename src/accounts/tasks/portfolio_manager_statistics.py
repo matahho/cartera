@@ -8,6 +8,7 @@ from accounts import statistics_management
 from accounts.analyzer import PortfolioManagerPerformanceAnalyzer
 from accounts.models import User
 from accounts.models.statistics import PortfolioManagerStatistics
+from actions.models import BaseAction
 from core.celery_config import app
 from core.redis import redis_db
 
@@ -91,6 +92,16 @@ def recalculate_portfolio_manager_statistics(portfolio_manager_enigma_id):
             portfolio_manager_enigma_id, day.strftime(settings.DATE_STR_FORMAT)
         )
         day += datetime.timedelta(days=1)
+
+    first_action = (
+        BaseAction.objects.filter(portfolio__portfolio_manager=portfolio_manager)
+        .order_by('datetime')
+        .first()
+    )
+
+    PortfolioManagerStatistics.objects.filter(
+        portfolio_manager=portfolio_manager, date__lt=first_action.datetime.date()
+    ).delete()
 
 
 @app.task(

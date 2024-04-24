@@ -3,6 +3,7 @@ import datetime
 from django.conf import settings
 from django.utils import timezone
 
+from actions.models import BaseAction
 from core.celery_config import app
 from core.redis import redis_db
 from portfolios import statistics_management
@@ -88,6 +89,15 @@ def recalculate_portfolio_statistics(portfolio_id):
             portfolio.id, day.strftime(settings.DATE_STR_FORMAT)
         )
         day += datetime.timedelta(days=1)
+
+    first_action = (
+        BaseAction.objects.filter(portfolio_id=portfolio_id)
+        .order_by('datetime')
+        .first()
+    )
+    PortfolioStatistics.objects.filter(
+        portfolio_id=portfolio_id, date__lt=first_action.datetime.date()
+    ).delete()
 
 
 @app.task(
