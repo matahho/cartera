@@ -3,6 +3,7 @@ from unittest import mock
 
 import pytest
 
+from actions.models import BaseAction
 from core.redis import redis_db
 from portfolios import statistics_management
 from portfolios.models import PortfolioStatistics
@@ -66,3 +67,25 @@ class TestStatisticsRecalculation:
         )
         assert len(recalculation_dates) == 1
         assert min(recalculation_dates) == action_date
+
+    @pytest.mark.django_db()
+    @mock.patch('portfolios.tasks.portfolio_statistics.timezone.now')
+    def test_portfolioWithOldStatisticsAndSomeAction_recalculatePortfolioStatistics_statisticsBeforeFirstActionDeleted(
+        self, mocked_timezone, portfolio_with_a_lot_of_statistics_data, all_actions
+    ):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 5, 12, 0, 0)
+
+        first_action = BaseAction.objects.all().first()
+        assert (
+            PortfolioStatistics.objects.filter(
+                date__lt=first_action.datetime.date()
+            ).count()
+            != 0
+        )
+        recalculate_all_portfolios_statistics.run()
+        assert (
+            PortfolioStatistics.objects.filter(
+                date__lt=first_action.datetime.date()
+            ).count()
+            == 0
+        )

@@ -9,6 +9,7 @@ from accounts.statistics_management import (
     get_and_flush_portfolio_manager_recalculation_dates,
 )
 from accounts.tasks import recalculate_all_portfolio_managers_statistics
+from actions.models import BaseAction
 from core.redis import redis_db
 
 
@@ -81,3 +82,28 @@ class TestPortfolioManagerStatisticsRecalculation:
         )
         assert len(recalculation_dates) == 1
         assert min(recalculation_dates) == action_date
+
+    @pytest.mark.django_db()
+    @mock.patch('accounts.tasks.portfolio_manager_statistics.timezone.now')
+    def test_portfolioManagerWithOldStatisticsAndSomeAction_recalculationTaskRun_statisticsBeforeFirstActionDeleted(
+        self,
+        mocked_timezone,
+        portfolio_manager_with_a_lot_of_statistics_data,
+        all_actions,
+    ):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 5, 12, 0, 0)
+
+        first_action = BaseAction.objects.all().first()
+        assert (
+            PortfolioManagerStatistics.objects.filter(
+                date__lt=first_action.datetime.date()
+            ).count()
+            != 0
+        )
+        recalculate_all_portfolio_managers_statistics.run()
+        assert (
+            PortfolioManagerStatistics.objects.filter(
+                date__lt=first_action.datetime.date()
+            ).count()
+            == 0
+        )
