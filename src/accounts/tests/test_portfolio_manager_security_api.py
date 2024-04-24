@@ -9,7 +9,6 @@ from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
-from securities.models import SecurityAggregation, SecurityPerformance
 
 
 @pytest.fixture(autouse=True)
@@ -35,51 +34,65 @@ class TestPortfolioManagerSecurityAPI:
         dummy_action,
         snapshot,
     ):
-        agg_1 = SecurityAggregation.objects.create(
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=1000,
+            inoperative_price=2000,
+            total_value=1000 * 100,
             security=industry_one_security,
-            total_tradable_volume=1000,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[0],
-        )
-        SecurityPerformance.objects.create(
-            security_aggregation=agg_1, cost=1000 * 100, sold_volume=0, sold_value=0
-        )
-        agg_2 = SecurityAggregation.objects.create(
-            security=industry_two_security,
-            total_tradable_volume=1000,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[0],
-        )
-        SecurityPerformance.objects.create(
-            security_aggregation=agg_2,
-            cost=2000 * 100,
-            sold_volume=1000,
-            sold_value=1000 * 110,
+            datetime=timezone.now() - timezone.timedelta(days=3),
         )
 
-        agg_3 = SecurityAggregation.objects.create(
-            security=industry_one_security,
-            total_tradable_volume=700,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[1],
-        )
-        SecurityPerformance.objects.create(
-            security_aggregation=agg_3,
-            cost=2000 * 100,
-            sold_volume=500,
-            sold_value=500 * 80,
-        )
-        agg_4 = SecurityAggregation.objects.create(
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 100,
             security=industry_two_security,
-            total_tradable_volume=500,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[1],
+            datetime=timezone.now() - timezone.timedelta(days=3),
         )
-        SecurityPerformance.objects.create(
-            security_aggregation=agg_4,
-            cost=2000 * 100,
-            sold_volume=1000,
-            sold_value=500 * 200,
+
+        Sale.objects.create_manual(
+            portfolio=portfolios[0],
+            inoperative_price=100,
+            volume=1000,
+            total_value=1000 * 110,
+            security=industry_two_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=1200,
+            inoperative_price=2000,
+            total_value=2000 * 100,
+            security=industry_one_security,
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+
+        Sale.objects.create_manual(
+            portfolio=portfolios[1],
+            inoperative_price=100,
+            volume=500,
+            total_value=500 * 80,
+            security=industry_one_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=1500,
+            inoperative_price=2000,
+            total_value=2000 * 100,
+            security=industry_two_security,
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        Sale.objects.create_manual(
+            portfolio=portfolios[1],
+            inoperative_price=100,
+            volume=1000,
+            total_value=1000 * 100,
+            security=industry_two_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
         )
 
         response = api_client_with_auth_header.get(
@@ -103,51 +116,72 @@ class TestPortfolioManagerSecurityAPI:
         dummy_action,
         snapshot,
     ):
-        agg_1 = SecurityAggregation.objects.create(
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=1000,
+            inoperative_price=2000,
+            total_value=1000 * 100,
             security=industry_one_security,
-            total_tradable_volume=0,
-            total_non_tradable_volume=0,
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        Sale.objects.create_manual(
             portfolio=portfolios[0],
-        )
-        SecurityPerformance.objects.create(
-            security_aggregation=agg_1, cost=1000 * 100, sold_volume=0, sold_value=0
-        )
-        agg_2 = SecurityAggregation.objects.create(
-            security=industry_two_security,
-            total_tradable_volume=0,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[0],
-        )
-        SecurityPerformance.objects.create(
-            security_aggregation=agg_2,
-            cost=2000 * 100,
-            sold_volume=1000,
-            sold_value=1000 * 110,
+            inoperative_price=100,
+            volume=1000,
+            total_value=1000 * 100,
+            security=industry_one_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
         )
 
-        agg_3 = SecurityAggregation.objects.create(
-            security=industry_one_security,
-            total_tradable_volume=0,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[1],
-        )
-        SecurityPerformance.objects.create(
-            security_aggregation=agg_3,
-            cost=2000 * 100,
-            sold_volume=500,
-            sold_value=500 * 80,
-        )
-        agg_4 = SecurityAggregation.objects.create(
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=1000,
+            inoperative_price=2000,
+            total_value=2000 * 100,
             security=industry_two_security,
-            total_tradable_volume=0,
-            total_non_tradable_volume=0,
-            portfolio=portfolios[1],
+            datetime=timezone.now() - timezone.timedelta(days=3),
         )
-        SecurityPerformance.objects.create(
-            security_aggregation=agg_4,
-            cost=2000 * 100,
-            sold_volume=1000,
-            sold_value=500 * 200,
+        Sale.objects.create_manual(
+            portfolio=portfolios[0],
+            inoperative_price=100,
+            volume=1000,
+            total_value=1000 * 110,
+            security=industry_two_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=500,
+            inoperative_price=2000,
+            total_value=2000 * 100,
+            security=industry_one_security,
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        Sale.objects.create_manual(
+            portfolio=portfolios[1],
+            inoperative_price=100,
+            volume=500,
+            total_value=500 * 80,
+            security=industry_one_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=1000,
+            inoperative_price=2000,
+            total_value=2000 * 100,
+            security=industry_two_security,
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        Sale.objects.create_manual(
+            portfolio=portfolios[1],
+            inoperative_price=100,
+            volume=1000,
+            total_value=500 * 200,
+            security=industry_two_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
         )
 
         response = api_client_with_auth_header.get(

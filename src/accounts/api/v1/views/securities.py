@@ -1,4 +1,7 @@
-from datetime import timedelta
+from datetime import timedelta, datetime
+from django.utils import timezone
+from django.conf import settings
+
 
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import GenericAPIView
@@ -9,7 +12,7 @@ from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.api.v1.serializers.security import (
     SecurityForPortfolioManagerPerformanceSerializer,
 )
-from securities.models import SecurityAggregation, SecurityChange
+from securities.models import SecurityChange
 from securities import price
 
 
@@ -29,33 +32,16 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
         ],
     )
     def get(self, request, *args, **kwargs):
-        if self.target_date_kwarg in self.request.GET:
-            return self.get_for_a_date(request, *args, **kwargs)
-        owned_security_aggregations = (
-            SecurityAggregation.objects.filter(
-                portfolio__portfolio_manager=self.request.user,
-            )
-            .distinct('security')
-            .only('security')
-        )
+        date = self.request.GET.get(self.target_date_kwarg, None)
+        if date is None:
+            date = timezone.now().date()
+        else:
+            date = datetime.strptime(date, settings.DATE_STR_FORMAT).date()
 
-        serializer = self.get_serializer(
-            [
-                PortfolioManagerSecurityAdapter(
-                    self.request.user,
-                    aggregation.security,
-                )
-                for aggregation in owned_security_aggregations
-            ],
-            many=True,
-        )
+        return self.get_for_a_date(request, date, *args, **kwargs)
 
-        return Response(serializer.data)
-
-    def get_for_a_date(self, request, *args, **kwargs):
-        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(
-            self.request.GET[self.target_date_kwarg]
-        )
+    def get_for_a_date(self, request, date: datetime.date, *args, **kwargs):
+        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
         security_changes = (
             SecurityChange.objects.filter(
                 datetime__lte=target_datetime,
@@ -80,7 +66,7 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
                 item['id'], target_datetime.date()
             )
             item['yesterday_price'] = price.get_price_of_security_for_a_date(
-                item['id'], (target_datetime - timedelta(days=1)).date()
+                item['id'], date - timedelta(days=1)
             )
 
         return Response(response_data)
