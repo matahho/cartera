@@ -7,7 +7,10 @@ from actions.models import BaseAction
 from core.redis import redis_db
 from portfolios import statistics_management
 from portfolios.models import PortfolioStatistics
-from portfolios.tasks import recalculate_all_portfolios_statistics
+from portfolios.tasks import (
+    recalculate_all_portfolios_statistics,
+    recalculate_portfolio_statistics,
+)
 from portfolios.statistics_management import get_and_flush_portfolio_recalculation_dates
 
 
@@ -89,3 +92,12 @@ class TestStatisticsRecalculation:
             ).count()
             == 0
         )
+
+    @pytest.mark.django_db()
+    def test_portfolioExists_recalculatePortfolioStatisticsButRecalculationDatesIsEmpty_noCalculationOccur(
+        self, single_portfolio
+    ):
+        assert PortfolioStatistics.objects.count() == 0
+        get_and_flush_portfolio_recalculation_dates(single_portfolio.uuid)
+        recalculate_portfolio_statistics.run(single_portfolio.id)
+        assert PortfolioStatistics.objects.count() == 0
