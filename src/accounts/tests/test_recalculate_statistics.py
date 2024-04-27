@@ -8,7 +8,10 @@ from accounts.models import PortfolioManagerStatistics
 from accounts.statistics_management import (
     get_and_flush_portfolio_manager_recalculation_dates,
 )
-from accounts.tasks import recalculate_all_portfolio_managers_statistics
+from accounts.tasks import (
+    recalculate_all_portfolio_managers_statistics,
+    recalculate_portfolio_manager_statistics,
+)
 from actions.models import BaseAction
 from core.redis import redis_db
 
@@ -107,3 +110,16 @@ class TestPortfolioManagerStatisticsRecalculation:
             ).count()
             == 0
         )
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerExists_recalculatePortfolioManagerStatisticButRecalculationDatesIsEmpty_noCalculationOccur(
+        self, single_portfolio
+    ):
+        assert PortfolioManagerStatistics.objects.count() == 0
+        get_and_flush_portfolio_manager_recalculation_dates(
+            single_portfolio.portfolio_manager.enigma_id
+        )
+        recalculate_portfolio_manager_statistics.run(
+            single_portfolio.portfolio_manager.enigma_id
+        )
+        assert PortfolioManagerStatistics.objects.count() == 0

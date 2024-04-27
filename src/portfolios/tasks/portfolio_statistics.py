@@ -81,6 +81,8 @@ def recalculate_portfolio_statistics(portfolio_id):
     dates = statistics_management.get_and_flush_portfolio_recalculation_dates(
         portfolio.uuid
     )
+    if not dates:
+        return
     start_date = min(dates)
     day = start_date
     today = timezone.now().date()

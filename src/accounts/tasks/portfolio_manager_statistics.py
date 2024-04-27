@@ -84,6 +84,8 @@ def recalculate_portfolio_manager_statistics(portfolio_manager_enigma_id):
     dates = statistics_management.get_and_flush_portfolio_manager_recalculation_dates(
         portfolio_manager.enigma_id
     )
+    if not dates:
+        return
     start_date = min(dates)
     day = start_date
     today = timezone.now().date()
