@@ -24,3 +24,7 @@ class SecurityPerformanceActionVisitor:
 
     def visit_security_withdrawal(self, security_withdrawal):
         self.volume -= security_withdrawal.withdrawal_volume
+
+    def visit_stock_right_usage(self, stock_right_usage):
+        self.volume += stock_right_usage.used_volume
+        self.cost += abs(stock_right_usage.get_balance_change_amount())

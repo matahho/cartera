@@ -5,10 +5,12 @@ import pytest
 from django.utils import timezone
 from rest_framework.reverse import reverse
 
+from accounts.api.adapters import PortfolioManagerSecurityAdapter
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
+from actions.stock_right_usages.models import StockRightUsage
 
 
 @pytest.fixture(autouse=True)
@@ -524,3 +526,57 @@ class TestPortfolioManagerSecurityAPI:
             + f'?target_date={target_datetime.date()}'
         )
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_emptyPortfolio_stocksRightUsageCreated_securitiesportfolioManagerPerformanceCalculatedCorrectly(
+        self,
+        determined_security,
+        stock_right_security_with_original_security,
+        portfolios,
+    ):
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=1000,
+            inoperative_price=2000,
+            total_value=1000 * 2000,
+            security=determined_security,
+            datetime=datetime.datetime(2023, 10, 9, 12, 0, 0),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=determined_security,
+            datetime=datetime.datetime(2023, 10, 9, 12, 0, 0),
+        )
+
+        StockRightUsage.objects.create_manual(
+            original_security=determined_security,
+            stock_right_security=stock_right_security_with_original_security,
+            used_volume=2000,
+            portfolio=portfolios[0],
+            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
+        )
+
+        StockRightUsage.objects.create_manual(
+            original_security=determined_security,
+            stock_right_security=stock_right_security_with_original_security,
+            used_volume=3000,
+            portfolio=portfolios[1],
+            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
+        )
+
+        portfolio_manger_adaptor = PortfolioManagerSecurityAdapter(
+            portfolio_manager=portfolios[0].portfolio_manager,
+            security=determined_security,
+        )
+
+        security_performance = portfolio_manger_adaptor.aggregated_performance
+        assert (
+            security_performance.cost
+            == 2000 * 2000 + 1000 * 2000 + 2000 * 1000 + 3000 * 1000
+        )
+        assert security_performance.sold_volume == 0
+        assert security_performance.cost_per_share == 11_000_000 / 8_000

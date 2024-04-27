@@ -5,6 +5,7 @@ from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
+from actions.stock_right_usages.models import StockRightUsage
 from securities.visitors import SecurityPerformanceActionVisitor
 
 
@@ -25,6 +26,7 @@ class SecurityAnalyzer:
         sale_queryset = []
         capital_raise_queryset = []
         security_deposit_queryset = []
+        stock_right_usage_queryset = []
         if last_opened_position_datetime:
             buy_queryset = Buy.objects.filter(
                 datetime__gte=last_opened_position_datetime,
@@ -50,6 +52,12 @@ class SecurityAnalyzer:
                 portfolio=self.portfolio,
                 datetime__lte=self.target_datetime,
             )
+            stock_right_usage_queryset = StockRightUsage.objects.filter(
+                datetime__gt=last_opened_position_datetime,
+                original_security=self.security,
+                portfolio=self.portfolio,
+                datetime__lte=self.target_datetime,
+            )
 
         actions = sorted(
             chain(
@@ -57,6 +65,7 @@ class SecurityAnalyzer:
                 sale_queryset,
                 capital_raise_queryset,
                 security_deposit_queryset,
+                stock_right_usage_queryset,
             ),
             key=attrgetter('datetime'),
         )
