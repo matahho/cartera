@@ -26,8 +26,8 @@ class CashFlowInterval:
         return (
             (
                 float(
-                    (end_of_interval_total_nav - self.net_cash_flow)
-                    / start_of_interval_total_nav
+                    end_of_interval_total_nav
+                    / (start_of_interval_total_nav + self.net_cash_flow)
                 )
                 - 1
             )
