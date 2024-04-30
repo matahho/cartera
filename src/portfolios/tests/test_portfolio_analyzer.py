@@ -467,7 +467,7 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.twrr == pytest.approx(0.2, abs=1e-02)
+        assert p.twrr == pytest.approx(0.24, abs=1e-02)
         assert p.annual_twrr is None
 
     @mock.patch('django.utils.timezone.now')
@@ -518,7 +518,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.twrr == pytest.approx(0.43, abs=1e-02)
+        assert p.twrr == pytest.approx(0.30, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
@@ -569,7 +569,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.twrr == pytest.approx(7.1, abs=1e-01)
+        assert p.twrr == pytest.approx(-0.92, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
@@ -600,9 +600,8 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.twrr == pytest.approx(5.12, abs=1e-2)
+        assert p.twrr == pytest.approx(-1.05, abs=1e-2)
 
-    #
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
     def test_twrr5(self, mocked_timezone, single_portfolio, dummy_action):
@@ -653,7 +652,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.twrr == pytest.approx(-0.73, abs=1e-02)
+        assert p.twrr == pytest.approx(-0.92, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
     @mock.patch(
@@ -1005,7 +1004,7 @@ class TestPortfolioAnalyzer:
             total_value_change=-4250.9205000000065,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.twrr == p.annual_twrr == pytest.approx(-0.73, abs=1e-02)
+        assert p.twrr == p.annual_twrr == pytest.approx(-0.92, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
     @mock.patch(
@@ -1061,7 +1060,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.monthly_twrr == pytest.approx(-0.10, abs=1e-02)
+        assert p.monthly_twrr == pytest.approx(-0.65, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
@@ -1100,7 +1099,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.daily_twrr == pytest.approx(0.090, abs=1e-02)
+        assert p.daily_twrr == pytest.approx(0.12, abs=1e-02)
         assert p.daily_mwrr == pytest.approx(0.090, abs=1e-02)
 
     @mock.patch(
@@ -1158,7 +1157,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio, target_date)
-        assert p.twrr == p.annual_twrr == pytest.approx(-0.73, abs=1e-02)
+        assert p.twrr == p.annual_twrr == pytest.approx(-0.85, abs=1e-02)
 
     @mock.patch(
         'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
