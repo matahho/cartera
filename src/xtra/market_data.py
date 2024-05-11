@@ -1,32 +1,70 @@
 import datetime
+import json
 import random
+from functools import cache
+
 
 from dateutil.rrule import rrule, DAILY
+from django.conf import settings
+
 from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import ValidationError
+from core.redis import redis_db
+
+MARKET_INDICES_REDIS_KEY = 'market_indices'
 
 
 class MarketData:
-    def __init__(self, date, index_value):
-        self.date, self.index_value = date, index_value
+    def __init__(self, date: datetime.date, overall_index: int):
+        self.date, self.overall_index = date, overall_index
 
 
+@cache
 def get_market_data():
-    def _generate_random_market_data():
-        start_date = datetime.date(2020, 1, 1)
-        end_date = datetime.datetime.today()
-        generated_market_data = MarketData(start_date, 7_000)
-        market_date = []
-        for date_time in rrule(DAILY, dtstart=start_date, until=end_date):
-            generated_market_data = MarketData(
-                date_time.date(),
-                generated_market_data.index_value
-                * (1 + random.randint(-20, 25) / 1000),
-            )
-            market_date.append(generated_market_data)
-        return market_date
+    if settings.GENERATE_RANDOM_MARKET_INDICES:
+        return generate_random_market_indices()
+    return get_market_indices_from_cache()
 
-    return _generate_random_market_data()
+
+def generate_random_market_indices():
+    start_date = datetime.date(2020, 1, 1)
+    end_date = datetime.datetime.today()
+    generated_market_data = MarketData(start_date, 7_000)
+    market_indices = []
+    for date_time in rrule(DAILY, dtstart=start_date, until=end_date):
+        generated_market_data = MarketData(
+            date_time.date(),
+            int(
+                generated_market_data.overall_index
+                * (1 + random.randint(-20, 25) / 1000)
+            ),
+        )
+        market_indices.append(generated_market_data)
+    return market_indices
+
+
+def get_market_indices_from_cache():
+    cached_market_indices = redis_db.lrange(MARKET_INDICES_REDIS_KEY, 0, -1)
+    market_indices = []
+    for market_data_json in cached_market_indices:
+        market_data_dict = json.loads(market_data_json)
+        market_data = MarketData(
+            date=market_data_dict['report_date'],
+            overall_index=market_data_dict['overall_index'],
+        )
+        market_indices.append(market_data)
+    return market_indices
+
+
+def clear_all_market_indices_from_cache():
+    redis_db.delete(MARKET_INDICES_REDIS_KEY)
+
+
+def replace_market_indices_to_cache(all_indices: list[dict]):
+    clear_all_market_indices_from_cache()
+    all_indices.sort(key=lambda x: x['report_date'])
+    for market_index in all_indices:
+        redis_db.rpush('market_indices', json.dumps(market_index))
 
 
 def get_market_index_return_for_a_day(start_date, target_date):
@@ -44,5 +82,5 @@ def get_market_index_return_for_a_day(start_date, target_date):
     except StopIteration:
         raise ValidationError(_('Wrong target date for market index return'))
     return (
-        target_date_market_data.index_value - start_date_market_data.index_value
-    ) / target_date_market_data.index_value
+        target_date_market_data.overall_index - start_date_market_data.overall_index
+    ) / target_date_market_data.overall_index

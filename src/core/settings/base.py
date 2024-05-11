@@ -28,6 +28,8 @@ CSRF_TRUSTED_ORIGINS = environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
 
 # determines if server is the test environment or not
 IS_TEST_ENVIRONMENT = False
+GENERATE_RANDOM_MARKET_INDICES = True
+
 
 # Application definition
 
@@ -271,6 +273,13 @@ ENIGMA_CORE_INTERNAL_AUTH_PATH = environ.get(
 ENIGMA_CORE_MARKET_DATA_HISTORY_PATH = environ.get(
     'ENIGMA_CORE_SECURITY_LIST_URL', 'securities/securities_for_a_date'
 )
+PRESTO_BASE_URL = environ.get('PRESTO_BASE_URL')
+
+
+PRESTO_MARKET_INDICES_PATH = environ.get(
+    'PRESTO_MARKET_INDICES_PATH', 'market_watch/market_indices'
+)
+
 
 CACHES = {
     'default': {
