@@ -26,7 +26,7 @@ class TestCapitalRaiseConsumers:
     def get_mocked_capital_raise_data(self, security):
         return {
             'security_id': security.enigma_id,
-            'published_datetime': timezone.now(),
+            'decision_date': str(datetime.date(2023, 1, 2)),
             'tracing_number': '71827398127398',
             'license_id': '71827398127398',
             'capital_before_raise': '300_000',
@@ -98,7 +98,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -115,7 +115,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -169,7 +169,7 @@ class TestCapitalRaiseConsumers:
         create_capital_raise_for_respective_portfolios(
             {
                 'security_id': determined_security.enigma_id,
-                'published_datetime': timezone.now(),
+                'decision_date': str(datetime.date(2023, 1, 2)),
                 'tracing_number': '71827398127398',
                 'license_id': '71827398127398',
                 'capital_before_raise': '300_000',
@@ -208,7 +208,7 @@ class TestCapitalRaiseConsumers:
         with pytest.raises(KeyError):
             create_capital_raise_for_respective_portfolios(
                 {
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -241,7 +241,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'capital_before_raise': '300_000',
                     'outsiders_equity_amount': '50_000',
                     'outsiders_equity_with_stock_right_denial_amount': '50_000',
@@ -256,8 +256,8 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
                     'tracing_number': '71827398127398',
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'license_id': '71827398127398',
                     'outsiders_equity_amount': '50_000',
                     'outsiders_equity_with_stock_right_denial_amount': '50_000',
@@ -272,7 +272,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -288,7 +288,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -304,7 +304,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -320,7 +320,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -336,7 +336,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -352,7 +352,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -368,7 +368,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -384,7 +384,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'license_id': '71827398127398',
                     'capital_before_raise': '300_000',
@@ -400,7 +400,7 @@ class TestCapitalRaiseConsumers:
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': timezone.now(),
+                    'decision_date': str(datetime.date(2023, 1, 2)),
                     'tracing_number': '71827398127398',
                     'capital_before_raise': '300_000',
                     'outsiders_equity_amount': '50_000',
@@ -450,3 +450,40 @@ class TestCapitalRaiseConsumers:
         assert capital_raise.security == determined_security
         assert capital_raise.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
         assert capital_raise.owned_share_count_before_raise == buy.volume
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningTheSecurityExists_capitalRaiseEventPublished_capitalRaisesCreatedWithCorrectDecisionDate(
+        self,
+        portfolios,
+        determined_security,
+        stock_right_security_with_original_security,
+    ):
+        assert not CapitalRaise.objects.exists()
+        for item in portfolios:
+            Buy.objects.create_manual(
+                portfolio=item,
+                security=determined_security,
+                inoperative_price=100,
+                volume=100,
+                total_value=100 * 100,
+                datetime=timezone.now(),
+            )
+
+        create_capital_raise_for_respective_portfolios(
+            self.get_mocked_capital_raise_data(determined_security)
+        )
+        expected_decision_datetime = datetime.datetime.combine(
+            datetime.datetime.strptime(
+                self.get_mocked_capital_raise_data(determined_security)[
+                    'decision_date'
+                ],
+                '%Y-%m-%d',
+            ),
+            datetime.time(12, 0, 0),
+            datetime.timezone.utc,
+        )
+        for item in portfolios:
+            capital_raise = CapitalRaise.objects.get(portfolio=item)
+            assert capital_raise.datetime == expected_decision_datetime
+            assert capital_raise.security == determined_security
+            assert capital_raise.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
