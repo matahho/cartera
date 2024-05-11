@@ -48,8 +48,11 @@ def create_dps_for_respective_portfolios(dividend_data):
         total_tradable_volume__gt=0,
         security__enigma_id=dividend_data['security_id'],
     )
-    published_datetime = datetime.datetime.strptime(
-        dividend_data['published_datetime'], '%Y-%m-%d %H:%M:%S'
+    decision_date = datetime.datetime.strptime(
+        dividend_data['decision_date'], '%Y-%m-%d'
+    )
+    decision_datetime = datetime.datetime.combine(
+        decision_date, datetime.time(12, 0, 0), datetime.timezone.utc
     )
     with transaction.atomic():
         for sec_aggregation in security_aggregations:
@@ -58,10 +61,10 @@ def create_dps_for_respective_portfolios(dividend_data):
                 portfolio=sec_aggregation.portfolio,
                 security=sec_aggregation.security,
                 share_count=sec_aggregation.total_tradable_volume,
-                datetime=published_datetime,
+                datetime=decision_datetime,
                 actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
                 tracing_number=dividend_data['tracing_number'],
-                payday=published_datetime
+                payday=decision_datetime
                 + datetime.timedelta(days=DPS.DPS_DEFAULT_PAYDAY_IN_DAYS),
             )
     logger.info(

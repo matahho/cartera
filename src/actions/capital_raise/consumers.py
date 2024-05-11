@@ -1,5 +1,6 @@
 import json
 import logging
+import datetime
 
 from django.conf import settings
 from django.db import transaction
@@ -47,6 +48,13 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
         capital_raise_data['outsiders_equity_amount']
         + capital_raise_data['outsiders_equity_with_stock_right_denial_amount']
     )
+    decision_date = datetime.datetime.strptime(
+        capital_raise_data['decision_date'], '%Y-%m-%d'
+    )
+    decision_datetime = datetime.datetime.combine(
+        decision_date, datetime.time(12, 0, 0), datetime.timezone.utc
+    )
+
     if outsider_amount > 0:
         stock_right_security = Security.objects.filter(
             symbol=security.symbol + 'ح'
@@ -59,7 +67,7 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
                 portfolio=sec_aggregation.portfolio,
                 security=sec_aggregation.security,
                 owned_share_count_before_raise=sec_aggregation.total_tradable_volume,
-                datetime=capital_raise_data['published_datetime'],
+                datetime=decision_datetime,
                 tracing_number=capital_raise_data['license_id'],
                 outsiders_equity_amount=outsider_amount,
                 accumulated_profit_amount=capital_raise_data[

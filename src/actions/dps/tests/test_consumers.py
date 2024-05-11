@@ -22,7 +22,7 @@ class TestDividendConsumers:
     def get_mocked_dividend_data(self, security):
         return {
             'security_id': security.enigma_id,
-            'published_datetime': '2023-10-10 12:00:00',
+            'decision_date': '2023-01-02',
             'tracing_number': '71827398127398',
             'dps': '1000',
         }
@@ -77,7 +77,7 @@ class TestDividendConsumers:
         create_dps_for_respective_portfolios(
             {
                 'security_id': 'asdasdad',
-                'published_datetime': '2023-10-10 12:00:00',
+                'decision_date': '2023-01-02',
                 'dps': '1000',
                 'tracing_number': '71827398127398',
             }
@@ -86,8 +86,16 @@ class TestDividendConsumers:
             create_dps_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'published_datetime': '2023-10-10 12:00:00',
+                    'decision_date': '2023-01-02',
                     'tracing_number': '71827398127398',
+                }
+            )
+        with pytest.raises(KeyError):
+            create_dps_for_respective_portfolios(
+                {
+                    'security_id': determined_security.enigma_id,
+                    'dps': '1000',
+                    'decision_date': '2023-01-02',
                 }
             )
         with pytest.raises(KeyError):
@@ -101,7 +109,7 @@ class TestDividendConsumers:
         with pytest.raises(KeyError):
             create_dps_for_respective_portfolios(
                 {
-                    'security_id': determined_security.enigma_id,
+                    'decision_date': '2023-01-02',
                     'dps': '1000',
                     'tracing_number': '71827398127398',
                 }
@@ -163,3 +171,42 @@ class TestDividendConsumers:
         assert dps.security == determined_security
         assert dps.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
         assert dps.share_count == buy.volume
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningTheSecurityExists_dividendEventPublished_DPSesCreatedWithCorrectDesionDate(
+        self, portfolios, determined_security
+    ):
+        assert not DPS.objects.exists()
+        for item in portfolios:
+            Buy.objects.create_manual(
+                portfolio=item,
+                security=determined_security,
+                inoperative_price=100,
+                volume=100,
+                total_value=100 * 100,
+                datetime='2023-10-10 12:00:00',
+            )
+
+        create_dps_for_respective_portfolios(
+            self.get_mocked_dividend_data(determined_security)
+        )
+        expected_decision_datetime = datetime.datetime.combine(
+            datetime.datetime.strptime(
+                self.get_mocked_dividend_data(determined_security)['decision_date'],
+                '%Y-%m-%d',
+            ),
+            datetime.time(12, 0, 0),
+            datetime.timezone.utc,
+        )
+        for item in portfolios:
+            dps = DPS.objects.get(portfolio=item)
+            assert dps.datetime == expected_decision_datetime
+            assert dps.security == determined_security
+            assert (
+                dps.payday
+                == (
+                    expected_decision_datetime
+                    + datetime.timedelta(days=DPS.DPS_DEFAULT_PAYDAY_IN_DAYS)
+                ).date()
+            )
+            assert dps.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
