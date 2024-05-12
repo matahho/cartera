@@ -49,7 +49,7 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
         + capital_raise_data['outsiders_equity_with_stock_right_denial_amount']
     )
     decision_date = datetime.datetime.strptime(
-        capital_raise_data['decision_date'], '%Y-%m-%d'
+        capital_raise_data['decision_date'], settings.DATE_STR_FORMAT
     )
     decision_datetime = datetime.datetime.combine(
         decision_date, datetime.time(12, 0, 0), datetime.timezone.utc
@@ -80,6 +80,6 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
                 stock_right_security=stock_right_security,
             )
     logger.info(
-        f"Register capital raise with tracing number of {capital_raise_data['tracing_number']} to "
+        f"Created capital raise with tracing number of {capital_raise_data['tracing_number']} to "
         f'{len(security_aggregations)} portfolios'
     )

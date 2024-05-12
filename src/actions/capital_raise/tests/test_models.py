@@ -4,7 +4,7 @@ from unittest import mock
 import pytest
 from django.core.exceptions import ValidationError
 
-from actions.capital_raise.models import CapitalRaise
+from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from securities.models import SecurityChange, SecurityAggregation
 
 
@@ -383,3 +383,30 @@ class TestCapitalRaiseModel:
         )
         assert security_aggregation.total_volume == 2
         assert stock_right_security_aggregation.total_volume == 1
+
+
+class TestCapitalRaiseRegistrationModel:
+    @pytest.mark.django_db()
+    def test_portfolioWithSecurityExists_capitalRaiseRegistrationCreated_sharesBecomeTradable(
+        self, single_portfolio, security, dummy_action
+    ):
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            volume_change=500,
+            is_tradable=False,
+            security=security,
+            action=dummy_action,
+        )
+        agg = SecurityAggregation.objects.first()
+        assert agg.total_tradable_volume == 0
+        assert agg.total_non_tradable_volume == 500
+        CapitalRaiseRegistration.objects.create_manual(
+            portfolio=single_portfolio,
+            security=security,
+            datetime=datetime.datetime(2023, 1, 2, 13, 00, 00),
+            registered_bonus_share_counts=500,
+        )
+        agg = SecurityAggregation.objects.first()
+        assert agg.total_tradable_volume == 500
+        assert agg.total_non_tradable_volume == 0

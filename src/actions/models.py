@@ -53,6 +53,9 @@ class ActionTypeChoice(models.TextChoices):
     STOCK_RIGHT_DISMISSAL = 'stock_right_dismissal', _('Stock Right Dismissal')
     SECURITY_DEPOSIT = 'security_deposit', _('Security Deposit')
     SECURITY_WITHDRAWAL = 'security_withdrawal', _('Security Withdrawal')
+    CAPITAL_RAISE_REGISTRATION = 'capital_raise_registration', _(
+        'Capital Raise Registration'
+    )
 
 
 ACTION_SUBCLASS_MAP = {
@@ -70,6 +73,7 @@ ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.STOCK_RIGHT_DISMISSAL: 'stock_right_dismissals.StockRightDismissal',
     ActionTypeChoice.SECURITY_DEPOSIT: 'security_deposits.SecurityDeposit',
     ActionTypeChoice.SECURITY_WITHDRAWAL: 'security_withdrawals.SecurityWithdrawal',
+    ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: 'capital_raise.CapitalRaiseRegistration',
 }
 
 
@@ -180,8 +184,8 @@ class BaseAction(TimeStampedModel):
                 name='check_tracing_number_provided',
             ),
             models.UniqueConstraint(
-                fields=['tracing_number', 'portfolio'],
-                name='unique_tracing_number_per_portfolio_constraint',
+                fields=['tracing_number', 'portfolio', 'action_type'],
+                name='unique_tracing_number_per_portfolio_per_action_constraint',
             ),
         ]
         ordering = ['datetime']

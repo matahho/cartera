@@ -2,14 +2,18 @@ import datetime
 from unittest import mock
 
 import pytest
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from actions.buys.models import Buy
-from actions.capital_raise.consumers import (
+from actions.capital_raise.consumers.capital_raise import (
     create_capital_raise_for_respective_portfolios,
 )
-from actions.capital_raise.models import CapitalRaise
+from actions.capital_raise.consumers.capital_raise_registration import (
+    create_capital_raise_registration_for_respective_portfolios,
+)
+from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.models import ActorChoice
 from securities.models import SecurityChange
 
@@ -477,7 +481,7 @@ class TestCapitalRaiseConsumers:
                 self.get_mocked_capital_raise_data(determined_security)[
                     'decision_date'
                 ],
-                '%Y-%m-%d',
+                settings.DATE_STR_FORMAT,
             ),
             datetime.time(12, 0, 0),
             datetime.timezone.utc,
@@ -487,3 +491,101 @@ class TestCapitalRaiseConsumers:
             assert capital_raise.datetime == expected_decision_datetime
             assert capital_raise.security == determined_security
             assert capital_raise.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
+
+
+class TestCapitalRaiseRegistrationConsumer:
+    def get_mocked_capital_raise_registration_data(self, security):
+        return {
+            'security_id': security.enigma_id,
+            'decision_date': str(datetime.date(2023, 1, 2)),
+            'license_id': 'a-trace-num',
+        }
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningCapitalRaiseExists_capitalRaiseRegistrationEventPublished_capitalRaisesRegistrationCreated(
+        self,
+        portfolios,
+        determined_security,
+        stock_right_security_with_original_security,
+    ):
+        assert not CapitalRaiseRegistration.objects.exists()
+        for item in portfolios:
+            CapitalRaise.objects.create_with_explicit_actor(
+                portfolio=item,
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+                tracing_number='a-trace-num',
+                security=determined_security,
+                stock_right_security=stock_right_security_with_original_security,
+                market_cap_before_raise=300_000,
+                capital_before_raise=100_000,
+                outsiders_equity_amount=50_000,
+                retained_earnings_amount=50_000,
+                owned_share_count_before_raise=100,
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            )
+
+        create_capital_raise_registration_for_respective_portfolios(
+            self.get_mocked_capital_raise_registration_data(determined_security)
+        )
+        for item in portfolios:
+            capital_raise_registration = CapitalRaiseRegistration.objects.get(
+                portfolio=item
+            )
+            assert capital_raise_registration.security == determined_security
+            assert (
+                capital_raise_registration.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
+            )
+
+    @pytest.mark.django_db()
+    def test_portfoliosWithCapitalRaiseExists_capitalRaiseRegistrationEventWithInvalidDataPublished_errorRaised(
+        self,
+        portfolios,
+        determined_security,
+        stock_right_security_with_original_security,
+    ):
+        for item in portfolios:
+            Buy.objects.create_manual(
+                portfolio=item,
+                security=determined_security,
+                inoperative_price=100,
+                volume=100,
+                total_value=100 * 100,
+                datetime=timezone.now(),
+            )
+        assert not CapitalRaise.objects.exists()
+        with pytest.raises(KeyError):
+            create_capital_raise_registration_for_respective_portfolios(
+                {
+                    'decision_date': str(datetime.date(2023, 1, 2)),
+                    'license_id': '71827398127398',
+                }
+            )
+        with pytest.raises(KeyError):
+            create_capital_raise_registration_for_respective_portfolios(
+                {
+                    'security_id': determined_security.enigma_id,
+                    'license_id': '71827398127398',
+                }
+            )
+        with pytest.raises(KeyError):
+            create_capital_raise_registration_for_respective_portfolios(
+                {
+                    'security_id': determined_security.enigma_id,
+                    'decision_date': str(datetime.date(2023, 1, 2)),
+                }
+            )
+
+        assert not CapitalRaise.objects.exists()
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningTheCapitalRaiseDoesNotExists_capitalRaiseRegistrationEventPublished_noRegistrationCreated(
+        self,
+        portfolios,
+        determined_security,
+        stock_right_security_with_original_security,
+    ):
+        assert not CapitalRaiseRegistration.objects.exists()
+        create_capital_raise_registration_for_respective_portfolios(
+            self.get_mocked_capital_raise_registration_data(determined_security)
+        )
+        assert not CapitalRaiseRegistration.objects.exists()

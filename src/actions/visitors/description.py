@@ -1,7 +1,7 @@
 from django.utils.translation import gettext_lazy as _
 
 from actions.buys.models import Buy
-from actions.capital_raise.models import CapitalRaise
+from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
 from actions.deposits.models import Deposit
 from actions.dps.models import DPS
@@ -151,4 +151,14 @@ class DescriptionActionVisitor:
             security=str(security_withdrawal.security),
             total_value=security_withdrawal.withdrawal_volume
             * security_withdrawal.withdrawal_price,
+        )
+
+    def visit_capital_raise_registration(
+        self, capital_raise_registration: CapitalRaiseRegistration
+    ):
+        return _(
+            'Total volume of {share_count} made tradable by registration of capital raise of security {security}'
+        ).format(
+            share_count=capital_raise_registration.registered_bonus_share_counts,
+            security=str(capital_raise_registration.security),
         )

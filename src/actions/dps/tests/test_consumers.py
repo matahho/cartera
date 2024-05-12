@@ -2,6 +2,7 @@ import datetime
 from unittest import mock
 
 import pytest
+from django.conf import settings
 
 from actions.buys.models import Buy
 from actions.dps.consumers import create_dps_for_respective_portfolios
@@ -193,7 +194,7 @@ class TestDividendConsumers:
         expected_decision_datetime = datetime.datetime.combine(
             datetime.datetime.strptime(
                 self.get_mocked_dividend_data(determined_security)['decision_date'],
-                '%Y-%m-%d',
+                settings.DATE_STR_FORMAT,
             ),
             datetime.time(12, 0, 0),
             datetime.timezone.utc,

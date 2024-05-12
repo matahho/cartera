@@ -4,7 +4,7 @@ import pytest
 from model_bakery import baker
 
 from actions.buys.models import Buy
-from actions.capital_raise.models import CapitalRaise
+from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.dps.models import DPS
@@ -149,5 +149,12 @@ def all_actions(single_portfolio, determined_security, industry_one_security):
             redemption_nav_per_unit=100,
             datetime=datetime.datetime(2023, 1, 11, 14, 0, 0),
             uuid='892dccda-18d5-4e8e-8616-a3d64a9bf3db',
+        ),
+        CapitalRaiseRegistration.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
+            registered_bonus_share_counts=120,
+            uuid='812dccda-12a5-4e8e-8b16-a3d64a9bf2db',
         ),
     ]
