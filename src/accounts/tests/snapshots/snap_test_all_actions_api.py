@@ -44,7 +44,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalled_correctResponseReturned 1'
 ] = {
-    'count': 14,
+    'count': 15,
     'next': None,
     'previous': None,
     'results': [
@@ -145,6 +145,21 @@ snapshots[
             'portfolio': {
                 'name': 'porfto3',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
+            },
+        },
+        {
+            'action_type': 'capital_raise_registration',
+            'datetime': '2023-01-06T12:00:00Z',
+            'description': 'Total volume of 100 made tradable by registration of capital raise of security foo (bar)',
+            'details': {
+                'action_type': 'capital_raise_registration',
+                'registered_bonus_share_counts': 100,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+            },
+            'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf6fb',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
         },
         {
@@ -271,7 +286,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPIWithFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 14,
+    'count': 15,
     'next': None,
     'previous': None,
     'results': [
@@ -372,6 +387,21 @@ snapshots[
             'portfolio': {
                 'name': 'porfto3',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
+            },
+        },
+        {
+            'action_type': 'capital_raise_registration',
+            'datetime': '2023-01-06T12:00:00Z',
+            'description': 'Total volume of 100 made tradable by registration of capital raise of security foo (bar)',
+            'details': {
+                'action_type': 'capital_raise_registration',
+                'registered_bonus_share_counts': 100,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+            },
+            'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf6fb',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
         },
         {
@@ -498,7 +528,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 14,
+    'count': 15,
     'next': None,
     'previous': None,
     'results': [
@@ -599,6 +629,21 @@ snapshots[
             'portfolio': {
                 'name': 'porfto3',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
+            },
+        },
+        {
+            'action_type': 'capital_raise_registration',
+            'datetime': '2023-01-06T12:00:00Z',
+            'description': 'Total volume of 100 made tradable by registration of capital raise of security foo (bar)',
+            'details': {
+                'action_type': 'capital_raise_registration',
+                'registered_bonus_share_counts': 100,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+            },
+            'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf6fb',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
         },
         {

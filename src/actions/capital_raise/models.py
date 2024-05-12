@@ -120,3 +120,39 @@ class CapitalRaise(BaseAction):
         return (
             f'Capital Raise of security {self.security} for portfolio {self.portfolio}'
         )
+
+
+class CapitalRaiseRegistration(BaseAction):
+    security = models.ForeignKey(
+        to='securities.Security',
+        on_delete=models.PROTECT,
+        verbose_name=_('Security'),
+        related_name='capital_raise_registrations',
+    )
+    registered_bonus_share_counts = models.IntegerField(
+        _('registered_bonus_share_counts'),
+    )
+
+    def _set_type(self):
+        self.action_type = ActionTypeChoice.CAPITAL_RAISE_REGISTRATION
+
+    def __str__(self):
+        return f'Capital Raise Registration of security {self.security} for portfolio {self.portfolio}'
+
+    def _apply_changes(self):
+        SecurityChange.objects.create(
+            security=self.security,
+            volume_change=self.registered_bonus_share_counts * -1,
+            portfolio=self.portfolio,
+            datetime=self.datetime,
+            action=self,
+            is_tradable=False,
+        )
+        SecurityChange.objects.create(
+            security=self.security,
+            volume_change=self.registered_bonus_share_counts,
+            portfolio=self.portfolio,
+            datetime=self.datetime,
+            action=self,
+            is_tradable=True,
+        )

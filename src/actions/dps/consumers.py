@@ -49,7 +49,7 @@ def create_dps_for_respective_portfolios(dividend_data):
         security__enigma_id=dividend_data['security_id'],
     )
     decision_date = datetime.datetime.strptime(
-        dividend_data['decision_date'], '%Y-%m-%d'
+        dividend_data['decision_date'], settings.DATE_STR_FORMAT
     )
     decision_datetime = datetime.datetime.combine(
         decision_date, datetime.time(12, 0, 0), datetime.timezone.utc

@@ -3,7 +3,7 @@ import datetime
 import pytest
 
 from actions.buys.models import Buy
-from actions.capital_raise.models import CapitalRaise
+from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.dps.models import DPS
@@ -135,5 +135,12 @@ def all_portfolio_manager_actions(
             redemption_nav_per_unit=100,
             datetime=datetime.datetime(2023, 1, 11, 14, 0, 0),
             uuid='192dccda-18d5-4e8e-8616-a3d64a9bf3db',
+        ),
+        CapitalRaiseRegistration.objects.create_manual(
+            portfolio=portfolios[1],
+            security=determined_security,
+            datetime=datetime.datetime(2023, 1, 6, 12, 0, 0),
+            registered_bonus_share_counts=100,
+            uuid='812dccda-12a5-4e8e-8b16-a3d64a9bf6fb',
         ),
     ]

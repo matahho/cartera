@@ -46,7 +46,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalled_correctResponseReturned 1'
 ] = {
-    'count': 14,
+    'count': 15,
     'next': None,
     'previous': None,
     'results': [
@@ -124,6 +124,19 @@ snapshots[
             'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
             'details': {'amount': 150.0},
             'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'remaining_balance': 7650.0,
+        },
+        {
+            'action_type': 'capital_raise_registration',
+            'balance_change': 0,
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Total volume of 120 made tradable by registration of capital raise of security foo (bar)',
+            'details': {
+                'action_type': 'capital_raise_registration',
+                'registered_bonus_share_counts': 120,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+            },
+            'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf2db',
             'remaining_balance': 7650.0,
         },
         {
@@ -245,7 +258,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPIWithFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 14,
+    'count': 15,
     'next': None,
     'previous': None,
     'results': [
@@ -323,6 +336,19 @@ snapshots[
             'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
             'details': {'amount': 150.0},
             'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'remaining_balance': 7650.0,
+        },
+        {
+            'action_type': 'capital_raise_registration',
+            'balance_change': 0,
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Total volume of 120 made tradable by registration of capital raise of security foo (bar)',
+            'details': {
+                'action_type': 'capital_raise_registration',
+                'registered_bonus_share_counts': 120,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+            },
+            'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf2db',
             'remaining_balance': 7650.0,
         },
         {
@@ -444,7 +470,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 14,
+    'count': 15,
     'next': None,
     'previous': None,
     'results': [
@@ -522,6 +548,19 @@ snapshots[
             'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
             'details': {'amount': 150.0},
             'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+            'remaining_balance': 7650.0,
+        },
+        {
+            'action_type': 'capital_raise_registration',
+            'balance_change': 0,
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Total volume of 120 made tradable by registration of capital raise of security foo (bar)',
+            'details': {
+                'action_type': 'capital_raise_registration',
+                'registered_bonus_share_counts': 120,
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+            },
+            'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf2db',
             'remaining_balance': 7650.0,
         },
         {

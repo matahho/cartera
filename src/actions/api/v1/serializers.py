@@ -2,7 +2,10 @@ from django.db.models import Q, Sum
 from rest_framework import serializers
 
 from actions.buys.api.v1.serializers import BuyCreateSerializer
-from actions.capital_raise.api.v1.serializers import CapitalRaiseSerializer
+from actions.capital_raise.api.v1.serializers import (
+    CapitalRaiseSerializer,
+    CapitalRaiseRegistrationSerializer,
+)
 from actions.checkouts.serializers import (
     CheckoutAndWithdrawalSerializer,
     CheckoutAndDepositSerializer,
@@ -42,6 +45,7 @@ ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.STOCK_RIGHT_DISMISSAL: StockRightDismissalSerializer,
     ActionTypeChoice.SECURITY_DEPOSIT: SecurityDepositCreateSerializer,
     ActionTypeChoice.SECURITY_WITHDRAWAL: SecurityWithdrawalCreateSerializer,
+    ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: CapitalRaiseRegistrationSerializer,
 }
 
 

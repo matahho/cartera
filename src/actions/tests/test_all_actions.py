@@ -4,6 +4,7 @@ import os
 from unittest import mock
 
 import pytest
+from django.conf import settings
 from model_bakery import baker
 
 from actions.buys.models import Buy
@@ -144,7 +145,9 @@ class TestAllActions:
         expected_nav,
     ):
         for item in expected_nav:
-            date = datetime.datetime.strptime(item['date'], '%Y-%m-%d').date()
+            date = datetime.datetime.strptime(
+                item['date'], settings.DATE_STR_FORMAT
+            ).date()
             analyzer = PortfolioPerformanceAnalyzer(single_portfolio, target_date=date)
             assert int(item['nav_last'].replace(',', '')) == pytest.approx(
                 analyzer.nav_calculator.nav_per_unit, abs=1e4

@@ -2,7 +2,8 @@ import datetime
 
 import pytest
 
-from actions.capital_raise.models import CapitalRaise
+from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
+from actions.models import ActorChoice
 
 
 @pytest.fixture
@@ -20,4 +21,20 @@ def capital_raise(
         owned_share_count_before_raise=100,
         datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         uuid='bd4d6db5-c7e6-469d-a033-578d4445c2fb',
+    )
+
+
+@pytest.fixture
+def capital_raise_registration(
+    single_portfolio,
+    determined_security,
+):
+    return CapitalRaiseRegistration.objects.create_with_explicit_actor(
+        actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        tracing_number='asdadadad',
+        portfolio=single_portfolio,
+        security=determined_security,
+        registered_bonus_share_counts=1000,
+        datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        uuid='bd4d6db5-c7e6-469d-a033-578d4445c2ab',
     )
