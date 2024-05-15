@@ -173,3 +173,58 @@ class TestPortfolioManagerAnalyzer:
         assert p.daily_gain == -2222.0
         assert p.monthly_gain == -2222.0
         assert p.annual_gain == pytest.approx(-162387, abs=1e-2)
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerWithDataExists_portfolioManagerAnalyzedForADateThatIsBeforeFirstActionDate_gainIsNone(
+        self, portfolios, dummy_action, user, determined_security
+    ):
+        target_date = datetime.datetime(1914, 1, 1, 12, 0, 0)
+        Deposit.objects.create_manual(
+            portfolio=portfolios[0],
+            issuance_nav_per_unit=1,
+            issued_units=233518,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=portfolios[0],
+            redemption_nav_per_unit=0.5959,
+            redeemed_units=16781,
+            datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
+        )
+        ReceivableChange.objects.create(
+            action=dummy_action,
+            total_value_change=-94364,
+            portfolio=portfolios[1],
+            datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
+        )
+        CheckoutAndWithdrawal.objects.create_manual(
+            portfolio=portfolios[1],
+            redemption_nav_per_unit=1,
+            amount=72638 * 0.2923,
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+            security=determined_security,
+        )
+        ReceivableChange.objects.create(
+            total_value_change=-65801,
+            portfolio=portfolios[1],
+            action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=portfolios[1],
+            redemption_nav_per_unit=0.2628,
+            redeemed_units=135643,
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+        )
+        ReceivableChange.objects.create(
+            total_value_change=-2222,
+            portfolio=portfolios[2],
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+            action=dummy_action,
+        )
+
+        p = PortfolioManagerPerformanceAnalyzer(user, target_date.date())
+        assert p.gain is None
+        assert p.daily_gain is None
+        assert p.monthly_gain is None
+        assert p.annual_gain is None

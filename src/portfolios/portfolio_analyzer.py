@@ -22,7 +22,25 @@ class PortfolioPerformanceAnalyzer:
             {'portfolio': self.portfolio}, self.target_date
         )
         self.nav_calculator.calculate_all()
+        self.portfolio_start_date = None
+        self.twrr = None
+        self.mwrr = None
+        self.daily_twrr = None
+        self.monthly_twrr = None
+        self.annual_twrr = None
+        self.monthly_mwrr = None
+        self.annual_mwrr = None
+        self.daily_mwrr = None
+        self.gain = None
+        self.daily_gain = None
+        self.monthly_gain = None
+        self.annual_gain = None
+        self._calculate_all()
+
+    def _calculate_all(self):
         self.portfolio_start_date = self._get_portfolio_start_date()
+        if self.target_date < self.portfolio_start_date:
+            return
         self.twrr = self._calculate_twrr()
         self.mwrr = self._calculate_mwrr()
         self.daily_twrr = self._calculate_daily_twrr()
