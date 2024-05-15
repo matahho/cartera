@@ -39,6 +39,9 @@ class PortfolioManagerPerformanceAnalyzer:
         if not first_action:
             return
         self.start_date = first_action.datetime.date()
+        if self.target_date < self.start_date:
+            return
+
         self.twrr = self._calculate_twrr()
         self.daily_twrr = self._calculate_daily_twrr()
         self.monthly_twrr = self._calculate_monthly_twrr()
