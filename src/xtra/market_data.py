@@ -63,6 +63,7 @@ def clear_all_market_indices_from_cache():
 def replace_market_indices_to_cache(all_indices: list[dict]):
     clear_all_market_indices_from_cache()
     all_indices.sort(key=lambda x: x['report_date'])
+    fill_missing_days_market_indices(all_indices)
     for market_index in all_indices:
         redis_db.rpush('market_indices', json.dumps(market_index))
 
@@ -84,3 +85,39 @@ def get_market_index_return_for_a_day(start_date, target_date):
     return (
         target_date_market_data.overall_index - start_date_market_data.overall_index
     ) / target_date_market_data.overall_index
+
+
+def fill_missing_days_market_indices(all_indices: list[dict]):
+    start_date = datetime.datetime.strptime(
+        all_indices[0]['report_date'], settings.DATE_STR_FORMAT
+    ).date()
+    end_date = datetime.datetime.strptime(
+        all_indices[-1]['report_date'], settings.DATE_STR_FORMAT
+    ).date()
+
+    index_by_date = {
+        datetime.datetime.strptime(
+            index['report_date'], settings.DATE_STR_FORMAT
+        ).date(): index['overall_index']
+        for index in all_indices
+    }
+
+    missing_dates = [
+        date
+        for date in rrule(DAILY, dtstart=start_date, until=end_date)
+        if date.date() not in index_by_date
+    ]
+
+    for date in missing_dates:
+        previous_date = (date - datetime.timedelta(days=1)).date()
+        while previous_date not in index_by_date:
+            previous_date -= datetime.timedelta(days=1)
+        closest_previous_index = index_by_date[previous_date]
+        all_indices.append(
+            {
+                'report_date': date.strftime(settings.DATE_STR_FORMAT),
+                'overall_index': closest_previous_index,
+            }
+        )
+
+    all_indices.sort(key=lambda index: index['report_date'])
