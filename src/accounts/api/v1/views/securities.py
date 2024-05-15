@@ -1,19 +1,18 @@
-from datetime import timedelta, datetime
-from django.utils import timezone
+from datetime import datetime
+
 from django.conf import settings
-
-
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 
 from accounts.api.adapters import PortfolioManagerSecurityAdapter
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
+from securities import price
 from securities.api.v1.serializers.security import (
     SecurityForPortfolioManagerPerformanceSerializer,
 )
 from securities.models import SecurityChange
-from securities import price
 
 
 class PortfolioManagerSecurityAPIView(GenericAPIView):
@@ -63,10 +62,10 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
 
         for item in response_data:
             item['close_price'] = price.get_price_of_security_for_a_date(
-                item['id'], target_datetime.date()
+                item['id'], date
             )
-            item['yesterday_price'] = price.get_price_of_security_for_a_date(
-                item['id'], date - timedelta(days=1)
+            item['yesterday_price'] = price.get_yesterday_price_of_security_for_a_date(
+                item['id'], date
             )
 
         return Response(response_data)

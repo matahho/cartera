@@ -1,6 +1,6 @@
-from datetime import timedelta, datetime
-from django.conf import settings
+from datetime import datetime
 
+from django.conf import settings
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import get_object_or_404
@@ -9,6 +9,7 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
+from securities import price
 from securities.api.v1.serializers import (
     SecuritySerializer,
 )
@@ -16,7 +17,6 @@ from securities.models import (
     SecurityAggregation,
     SecurityChange,
 )
-from securities import price
 from securities.utils import get_security_performance_for_a_datetime
 
 
@@ -50,7 +50,6 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
         return self.list_for_a_date(request, date, *args, **kwargs)
 
     def list_for_a_date(self, request, date, *args, **kwargs):
-        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
         queryset = self.filter_queryset(self.get_queryset())
 
         page = self.paginate_queryset(queryset)
@@ -61,10 +60,10 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
         response_data = serializer.data
         for item in response_data:
             item['close_price'] = price.get_price_of_security_for_a_date(
-                item['id'], target_datetime.date()
+                item['id'], date
             )
-            item['yesterday_price'] = price.get_price_of_security_for_a_date(
-                item['id'], date - timedelta(days=1)
+            item['yesterday_price'] = price.get_yesterday_price_of_security_for_a_date(
+                item['id'], date
             )
         return Response(response_data)
 
@@ -89,16 +88,15 @@ class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):
         return self.retrieve_for_a_date(request, date, *args, **kwargs)
 
     def retrieve_for_a_date(self, request, date, *args, **kwargs):
-        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         response_data = serializer.data
         response_data['close_price'] = price.get_price_of_security_for_a_date(
-            response_data['id'], target_datetime.date()
+            response_data['id'], date
         )
-        response_data['yesterday_price'] = price.get_price_of_security_for_a_date(
-            response_data['id'], date - timedelta(days=1)
-        )
+        response_data[
+            'yesterday_price'
+        ] = price.get_yesterday_price_of_security_for_a_date(response_data['id'], date)
         return Response(response_data)
 
     def get_queryset(self):
