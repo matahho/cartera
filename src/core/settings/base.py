@@ -76,6 +76,7 @@ APPS = [
     'actions.stock_right_dismissals',
     'actions.security_deposits',
     'actions.security_withdrawals',
+    'xtra',
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS
