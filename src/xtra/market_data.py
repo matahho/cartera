@@ -2,13 +2,11 @@ import datetime
 import json
 import random
 from functools import cache
-
+from typing import Optional
 
 from dateutil.rrule import rrule, DAILY
 from django.conf import settings
 
-from django.utils.translation import gettext_lazy as _
-from rest_framework.exceptions import ValidationError
 from core.redis import redis_db
 
 MARKET_INDICES_REDIS_KEY = 'market_indices'
@@ -49,7 +47,9 @@ def get_market_indices_from_cache():
     for market_data_json in cached_market_indices:
         market_data_dict = json.loads(market_data_json)
         market_data = MarketData(
-            date=market_data_dict['report_date'],
+            date=datetime.datetime.strptime(
+                market_data_dict['report_date'], settings.DATE_STR_FORMAT
+            ).date(),
             overall_index=market_data_dict['overall_index'],
         )
         market_indices.append(market_data)
@@ -69,19 +69,27 @@ def replace_market_indices_to_cache(all_indices: list[dict]):
 
 
 def get_market_index_return_for_a_day(start_date, target_date):
+    def get_market_index_for_a_date(
+        target_date: datetime.date, market_data: list[MarketData]
+    ) -> Optional[MarketData]:
+        if not (market_data and target_date):
+            return None
+        available_market_data = []
+        for item in market_data:
+            if item.date <= target_date:
+                available_market_data.append(item)
+        if not available_market_data:
+            return None
+        closest_date_market_data = max(available_market_data, key=lambda x: x.date)
+
+        return closest_date_market_data
+
     market_data = get_market_data()
-    try:
-        start_date_market_data = next(
-            (item for item in market_data if item.date == start_date)
-        )
-    except StopIteration:
-        raise ValidationError(_('Wrong start date for market index return'))
-    try:
-        target_date_market_data = next(
-            (item for item in market_data if item.date == target_date)
-        )
-    except StopIteration:
-        raise ValidationError(_('Wrong target date for market index return'))
+    start_date_market_data = get_market_index_for_a_date(start_date, market_data)
+    target_date_market_data = get_market_index_for_a_date(target_date, market_data)
+
+    if not (start_date_market_data and target_date_market_data):
+        return None
     return (
         target_date_market_data.overall_index - start_date_market_data.overall_index
     ) / target_date_market_data.overall_index

@@ -6,7 +6,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from core.redis import redis_db
-from securities.price import get_price_of_security_for_a_date
+from portfolios.nav_calculator import get_price_of_security_for_a_date
 
 
 class TestSecurityPrice:
