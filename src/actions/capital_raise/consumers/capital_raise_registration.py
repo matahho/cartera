@@ -15,7 +15,7 @@ logger = logging.getLogger('django')
 
 def consume_capital_raise_registrations():
     consumer = CarteraKafkaConsumer()
-    consumer.subscribe([settings.KAFKA_CAPITAL_RAISE_TOPIC_NAME])
+    consumer.subscribe([settings.KAFKA_CAPITAL_RAISE_REGISTRATION_TOPIC_NAME])
 
     while True:
         msg = consumer.poll(1.0)
