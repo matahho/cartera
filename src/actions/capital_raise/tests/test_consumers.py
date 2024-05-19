@@ -497,7 +497,7 @@ class TestCapitalRaiseRegistrationConsumer:
     def get_mocked_capital_raise_registration_data(self, security):
         return {
             'security_id': security.enigma_id,
-            'decision_date': str(datetime.date(2023, 1, 2)),
+            'registration_date': str(datetime.date(2023, 1, 2)),
             'license_id': 'a-trace-num',
         }
 
@@ -556,7 +556,7 @@ class TestCapitalRaiseRegistrationConsumer:
         with pytest.raises(KeyError):
             create_capital_raise_registration_for_respective_portfolios(
                 {
-                    'decision_date': str(datetime.date(2023, 1, 2)),
+                    'registration_date': str(datetime.date(2023, 1, 2)),
                     'license_id': '71827398127398',
                 }
             )
@@ -571,7 +571,7 @@ class TestCapitalRaiseRegistrationConsumer:
             create_capital_raise_registration_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
-                    'decision_date': str(datetime.date(2023, 1, 2)),
+                    'registration_date': str(datetime.date(2023, 1, 2)),
                 }
             )
 

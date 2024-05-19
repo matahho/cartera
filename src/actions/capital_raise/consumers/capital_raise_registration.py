@@ -47,7 +47,7 @@ def create_capital_raise_registration_for_respective_portfolios(
     )
     cr_action_tracing_number = capital_raise_registration_data['license_id']
     decision_date = datetime.datetime.strptime(
-        capital_raise_registration_data['decision_date'], settings.DATE_STR_FORMAT
+        capital_raise_registration_data['registration_date'], settings.DATE_STR_FORMAT
     )
     decision_datetime = datetime.datetime.combine(
         decision_date, datetime.time(12, 0, 0), datetime.timezone.utc
