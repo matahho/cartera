@@ -24,6 +24,8 @@ elif [ "$PROCESS_TYPE" = "dps_consumer" ]; then
 
 elif [ "$PROCESS_TYPE" = "capital_raise_consumer" ]; then
     python /app/src/manage.py consume_capital_raise
+elif [ "$PROCESS_TYPE" = "capital_raise_registration_consumer" ]; then
+    python /app/src/manage.py consume_capital_raise_registrations
 fi
 
 
