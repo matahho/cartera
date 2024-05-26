@@ -52,6 +52,7 @@ THIRD_PARTIES = [
     'django_celery_beat',
     'drf_spectacular',
     'django_filters',
+    'django_extensions',
 ]
 
 APPS = [

@@ -7,12 +7,6 @@ REST_FRAMEWORK.update(
 )
 
 DEBUG = True
-if DEBUG:
-    INSTALLED_APPS += [
-        # Dev extensions
-        'django_extensions',
-    ]
-
 
 DEFAULT_FILE_STORAGE = environ.get('DEFAULT_FILE_STORAGE', '')
 AWS_S3_CUSTOM_DOMAIN = environ.get('AWS_S3_CUSTOM_DOMAIN', '')
