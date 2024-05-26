@@ -31,20 +31,22 @@ urlpatterns = [
     path('market-admin/', market_admin_site.urls),
 ]
 
+urlpatterns.extend(
+    [
+        path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+        path(
+            'api/schema/swagger-ui/',
+            SpectacularSwaggerView.as_view(url_name='schema'),
+            name='swagger-ui',
+        ),
+    ]
+)
+
 if settings.DEBUG:
     try:
         import debug_toolbar
 
         urlpatterns.append(path('__debug__/', include(debug_toolbar.urls)))
-        urlpatterns.extend(
-            [
-                path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
-                path(
-                    'api/schema/swagger-ui/',
-                    SpectacularSwaggerView.as_view(url_name='schema'),
-                    name='swagger-ui',
-                ),
-            ]
-        )
+
     except ModuleNotFoundError:
         pass
