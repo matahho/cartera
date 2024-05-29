@@ -32,15 +32,38 @@ def populate_price_of_a_security(security_id, start_date):
         )
 
 
+def populate_all_security_prices(start_date, end_date, security_batch_size=100):
+    securities = list(Security.objects.all())
+    batched_securities = [
+        securities[index : index + security_batch_size]  # Noqa
+        for index in range(0, len(securities), security_batch_size)
+    ]
+    for date_time in rrule(DAILY, dtstart=start_date, until=end_date):
+        date_str = date_time.strftime(settings.DATE_STR_FORMAT)
+        for security_batch in batched_securities:
+            response = get_market_data_of_securities_for_a_date_from_core(
+                security_batch, date_time.date()
+            )
+            for security_enigma_id, price_data in response.items():
+                price.set_cache_close_price_of_a_security_for_a_date(
+                    security_enigma_id, date_str, price_data['close_price']
+                )
+                price.set_cache_yesterday_price_of_a_security_for_a_date(
+                    security_enigma_id,
+                    date_str,
+                    price_data['yesterday_price'],
+                )
+        logger.info(f'Updated prices for date {date_time.date()}')
+
+
 class Command(BaseCommand):
-    help = 'Example Usage: python manage.py populate_prices {SECURITY_ID} {START_DATE}'
+    help = 'Example Usage: python manage.py populate_prices {START_DATE}'
 
     def handle(self, *args, **options):
         if args:
-            security_id = args[0]
-            start_date_str = args[1]
+            start_date_str = args[0]
             start_date = datetime.datetime.strptime(
                 start_date_str, settings.DATE_STR_FORMAT
             )
-            populate_price_of_a_security(security_id, start_date)
-        print('Provide security_id and start date')
+            populate_all_security_prices(start_date, timezone.now().date())
+        print('Provide start date')

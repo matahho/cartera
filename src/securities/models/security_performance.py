@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 
 from actions.buys.models import Buy
 from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
 from securities import price
 from securities.models import Security
 
@@ -121,7 +122,7 @@ class SecurityPerformance(models.Model):
 
     @cached_property
     def profit_from_sold_securities_minus_commission_since_start(self) -> int:
-        total_spent = (
+        bought_value = (
             Buy.objects.filter(
                 portfolio=self.security_aggregation.portfolio,
                 security=self.security_aggregation.security,
@@ -129,12 +130,24 @@ class SecurityPerformance(models.Model):
             ).aggregate(total_spent=Sum('total_value'))['total_spent']
             or 0
         )
+
+        deposit_value = (
+            SecurityDeposit.objects.filter(
+                portfolio=self.security_aggregation.portfolio,
+                security=self.security_aggregation.security,
+                datetime__lte=self.datetime,
+            ).aggregate(total_spent=Sum('total_paid_amount'))['total_spent']
+            or 0
+        )
+
+        total_spent = bought_value + deposit_value
+
         return (
-            self.value
+            self.value_minus_commission
             + self.sold_value_since_start
             - total_spent
             - self.held_security_profit
-        ) * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
+        )
 
     @property
     def aggregated_sales(self):
