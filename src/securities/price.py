@@ -50,15 +50,19 @@ def get_closest_date_price_for_a_security(security_enigma_id, target_date):
     price = redis_db.hget(
         security_enigma_id, closest_date.strftime(settings.DATE_STR_FORMAT)
     )
-    return int(price.decode('utf-8'))
+    price = price.decode('utf-8')
+    if not price:
+        return None
+    return int(price)
 
 
 def fetch_security_price_from_cache(security_enigma_id, date: datetime.date):
     date_str = date.strftime(settings.DATE_STR_FORMAT)
     cached_price = redis_db.hget(security_enigma_id, date_str)
     if cached_price is not None:
-        cached_price = int(cached_price.decode('utf-8'))
-    return cached_price
+        cached_price = cached_price.decode('utf-8')
+        return int(cached_price)
+    return None
 
 
 def fetch_security_yesterday_price_from_cache(security_enigma_id, date: datetime.date):
@@ -67,7 +71,9 @@ def fetch_security_yesterday_price_from_cache(security_enigma_id, date: datetime
         get_yesterday_price_cache_key_of_security(security_enigma_id), date_str
     )
     if cached_price is not None:
-        return int(cached_price.decode('utf-8'))
+        cached_price = cached_price.decode('utf-8')
+        if cached_price:
+            return int(cached_price)
     if not redis_db.hexists(
         get_yesterday_price_cache_key_of_security(security_enigma_id), date_str
     ):
@@ -86,12 +92,16 @@ def get_yesterday_price_cache_key_of_security(security_enigma_id):
 def set_cache_close_price_of_a_security_for_a_date(
     security_enigma_id, date_str, close_price
 ):
+    if not close_price:
+        close_price = ''
     redis_db.hset(security_enigma_id, date_str, close_price)
 
 
 def set_cache_yesterday_price_of_a_security_for_a_date(
     security_enigma_id, date_str, yesterday_price
 ):
+    if not yesterday_price:
+        yesterday_price = ''
     redis_db.hset(
         get_yesterday_price_cache_key_of_security(security_enigma_id),
         date_str,
