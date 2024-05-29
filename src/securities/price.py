@@ -71,7 +71,7 @@ def fetch_security_yesterday_price_from_cache(security_enigma_id, date: datetime
     if not redis_db.hexists(
         get_yesterday_price_cache_key_of_security(security_enigma_id), date_str
     ):
-        logger.critical(
+        logger.warning(
             f'Yesterday price with cache key of {get_yesterday_price_cache_key_of_security(security_enigma_id)} '
             f'for date of {date_str} does not exists'
         )
