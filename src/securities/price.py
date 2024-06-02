@@ -61,7 +61,8 @@ def fetch_security_price_from_cache(security_enigma_id, date: datetime.date):
     cached_price = redis_db.hget(security_enigma_id, date_str)
     if cached_price is not None:
         cached_price = cached_price.decode('utf-8')
-        return int(cached_price)
+        if cached_price:
+            return int(cached_price)
     return None
 
 
