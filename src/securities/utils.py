@@ -1,13 +1,16 @@
 import requests
 from django.conf import settings
 
-from securities.analyzer import SecurityAnalyzer
 from securities.exceptions import (
     NotStockRightSecurityError,
     OriginalSecurityDoesNotExistsError,
     InvalidSecurityIDError,
 )
-from securities.models import Security, SecurityAggregation, SecurityPerformance
+from securities.models import Security
+
+CALL_SYMBOL_FIRST_CHAR = 'ض'
+PUT_SYMBOL_FIRST_CHAR = 'ط'
+STOCK_RIGHT_SYMBOL_LAST_CHAR = 'ح'
 
 
 def get_original_security_of_a_stock_right(security):
@@ -21,7 +24,19 @@ def get_original_security_of_a_stock_right(security):
 
 
 def is_stock_right_security(security):
-    return security.symbol.endswith('ح')
+    return security.symbol.endswith(STOCK_RIGHT_SYMBOL_LAST_CHAR)
+
+
+def is_call_option(security):
+    return security.symbol.startswith(CALL_SYMBOL_FIRST_CHAR)
+
+
+def is_put_option(security):
+    return security.symbol.startswith(PUT_SYMBOL_FIRST_CHAR)
+
+
+def is_option(security):
+    return is_call_option(security) or is_put_option(security)
 
 
 def validate_stock_right_security_id(security_id):
@@ -31,33 +46,6 @@ def validate_stock_right_security_id(security_id):
     if not is_stock_right_security(stock_right_security):
         raise NotStockRightSecurityError
     return stock_right_security
-
-
-def get_security_performance_for_a_datetime(portfolio, security, datetime):
-    aggregation_for_a_date = SecurityAggregation(
-        portfolio=portfolio,
-        security=security,
-        total_tradable_volume=SecurityAggregation.get_total_tradable_shares_count_for_a_date(
-            security, datetime, portfolio
-        ),
-        total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_shares_count_for_a_date(
-            security, datetime, portfolio
-        ),
-    )
-
-    analyzer = SecurityAnalyzer(
-        target_datetime=datetime,
-        security=aggregation_for_a_date.security,
-        portfolio=aggregation_for_a_date.portfolio,
-    )
-    analyzer.calculate_all()
-    return SecurityPerformance(
-        cost=analyzer.cost,
-        sold_value=analyzer.sold_value,
-        sold_volume=analyzer.sold_volume,
-        security_aggregation=aggregation_for_a_date,
-        datetime=datetime,
-    )
 
 
 def get_market_data_of_securities_for_a_date_from_core(security_list, date):

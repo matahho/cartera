@@ -1,6 +1,6 @@
 from functools import cache
 
-from django.db.models import Sum, F
+from django.db.models import Sum, F, Q
 
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
@@ -9,13 +9,17 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
 from receivables.models import ReceivableChange
-from securities.models import SecurityChange, Security
+from securities import utils as security_utils
+from securities.models import SecurityChange, Security, OptionValueChange
 from securities.price import get_price_of_security_for_a_date
 from units.models import UnitsChange
 
 
 class NAVCalculator:
     INITIAL_NAV_PER_UNIT = 1000
+    OPTION_QUERY_FILTER = Q(
+        security__symbol__startswith=security_utils.CALL_SYMBOL_FIRST_CHAR
+    ) | Q(security__symbol__startswith=security_utils.PUT_SYMBOL_FIRST_CHAR)
 
     def __init__(self, filter_of_changes, target_date=None):
         self.filter_of_changes = filter_of_changes
@@ -23,6 +27,8 @@ class NAVCalculator:
         self.units = None
         self.balance = None
         self.value_of_receivables = None
+        self.value_of_stocks = None
+        self.value_of_derivatives = None
         self.value_of_securities = None
         self.total_nav = None
         self.aum = None
@@ -53,11 +59,12 @@ class NAVCalculator:
         )
 
     @cache
-    def _get_value_of_securities_for_a_date(self, date):
+    def _get_value_of_stocks_for_a_date(self, date):
         security_changes = (
             SecurityChange.objects.filter(
                 datetime__date__lte=date, **self.filter_of_changes
             )
+            .exclude(self.OPTION_QUERY_FILTER)
             .values('security__enigma_id')
             .annotate(total_volume=Sum('volume_change'))
             .order_by('security__enigma_id')
@@ -71,6 +78,21 @@ class NAVCalculator:
             )
             * security_change['total_volume']
             for security_change in security_changes
+        )
+
+    @cache
+    def _get_value_of_derivatives_for_a_date(self, date):
+        return (
+            OptionValueChange.objects.filter(
+                datetime__date__lte=date, **self.filter_of_changes
+            ).aggregate(total_value=Sum('value_change'))['total_value']
+            or 0
+        )
+
+    @cache
+    def _get_value_of_securities_for_a_date(self, date):
+        return (self._get_value_of_stocks_for_a_date(date) or 0) + (
+            self._get_value_of_derivatives_for_a_date(date) or 0
         )
 
     @cache
@@ -145,8 +167,14 @@ class NAVCalculator:
         self.value_of_receivables = self._get_receivables_total_value_for_a_date(
             self.target_date
         )
-        self.value_of_securities = self._get_value_of_securities_for_a_date(
-            self.target_date
+        self.value_of_stocks = (
+            self._get_value_of_stocks_for_a_date(self.target_date) or 0
+        )
+        self.value_of_derivatives = (
+            self._get_value_of_derivatives_for_a_date(self.target_date) or 0
+        )
+        self.value_of_securities = (
+            self._get_value_of_securities_for_a_date(self.target_date) or 0
         )
         self.total_nav = self.get_total_nav_for_a_date(self.target_date)
         self.aum = self._get_aum_for_a_date(self.target_date)

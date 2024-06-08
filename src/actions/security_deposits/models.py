@@ -3,7 +3,8 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from actions.models import BaseAction, ActionTypeChoice
-from securities.models import SecurityChange
+from securities import utils as security_utils
+from securities.models import SecurityChange, OptionValueChange
 from units.models import UnitsChange
 
 
@@ -32,12 +33,22 @@ class SecurityDeposit(BaseAction):
             datetime=self.datetime,
             volume_change=self._get_unit_change_volume(),
         )
+        if security_utils.is_option(self.security):
+            OptionValueChange.objects.create(
+                portfolio=self.portfolio,
+                action=self,
+                value_change=self._get_total_value(),
+                datetime=self.datetime,
+            )
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.SECURITY_DEPOSIT
 
     def _get_unit_change_volume(self):
-        return self.deposit_volume * self.deposit_price / self.issuance_nav_per_unit
+        return self._get_total_value() / self.issuance_nav_per_unit
+
+    def _get_total_value(self):
+        return self.deposit_volume * self.deposit_price
 
     class Meta:
         constraints = [

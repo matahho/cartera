@@ -1,7 +1,7 @@
 from functools import cached_property
 
 from securities.models import SecurityPerformance, SecurityChange
-from securities.utils import get_security_performance_for_a_datetime
+from securities.performance_utils import get_security_performance_for_a_datetime
 
 
 class PortfolioManagerSecurityAdapter:

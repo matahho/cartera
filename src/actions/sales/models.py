@@ -3,7 +3,8 @@ from django.utils.translation import gettext_lazy as _
 
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
-from securities.models import Security, SecurityChange
+from securities import utils as security_utils
+from securities.models import Security, SecurityChange, OptionValueChange
 
 
 class Sale(BaseAction):
@@ -33,6 +34,13 @@ class Sale(BaseAction):
             datetime=self.datetime,
             action=self,
         )
+        if security_utils.is_option(self.security):
+            OptionValueChange.objects.create(
+                portfolio=self.portfolio,
+                value_change=self.total_value * -1,
+                action=self,
+                datetime=self.datetime,
+            )
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.SALE
