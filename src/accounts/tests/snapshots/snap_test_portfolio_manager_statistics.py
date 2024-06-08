@@ -40,4 +40,4 @@ snapshots[
 
 snapshots[
     'TestPortfolioManagerStatisticsAPI.test_portfolioManagerWithZeroShareCountOfASecurityExists_statisticsAPICalled_listOfStatisticsReturned 1'
-] = b'{"industry_distribution":[],"security_distribution":[],"aum":0.0,"aum_minus_commission":0.0,"balance":0.0,"total_nav":0.0,"total_nav_minus_commission":0.0,"value_of_securities":0.0,"value_of_securities_minus_commission":0.0,"twrr":null,"daily_twrr":null,"monthly_twrr":null,"annual_twrr":null,"gain":176.0,"daily_gain":0.0,"monthly_gain":0.0,"annual_gain":0.0,"value_of_receivables":0.0}'
+] = b'{"industry_distribution":[],"security_distribution":[],"aum":0.0,"aum_minus_commission":0.0,"balance":0.0,"total_nav":0.0,"total_nav_minus_commission":0.0,"value_of_securities":0.0,"value_of_securities_minus_commission":0.0,"twrr":-1.0,"daily_twrr":null,"monthly_twrr":null,"annual_twrr":null,"gain":176.0,"daily_gain":0.0,"monthly_gain":0.0,"annual_gain":0.0,"value_of_receivables":0.0}'

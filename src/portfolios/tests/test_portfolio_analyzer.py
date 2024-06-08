@@ -7,6 +7,7 @@ from model_bakery import baker
 from actions.buys.models import Buy
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
+from actions.dps.models import DPS
 from actions.models import ActorChoice
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
@@ -1382,3 +1383,34 @@ class TestPortfolioAnalyzer:
         assert p.daily_gain is None
         assert p.monthly_gain is None
         assert p.annual_gain is None
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_portfolioWithDataExist_denominatorOfTWRRIsZero_TWRRIsNone(
+        self, mocked_timezone, single_portfolio, determined_security
+    ):
+        mocked_timezone.return_value = datetime.datetime(2023, 1, 4, 12, 0, 0)
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=110,
+            redeemed_units=1,
+            datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+        )
+        DPS.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
+            security=determined_security,
+            dividend_per_share=11,
+            share_count=10,
+        )
+        DPS.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
+            security=determined_security,
+            dividend_per_share=11,
+            share_count=10,
+        )
+
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert p.twrr is None
+        assert p.annual_twrr is None
