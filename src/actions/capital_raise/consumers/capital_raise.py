@@ -1,6 +1,6 @@
+import datetime
 import json
 import logging
-import datetime
 
 from django.conf import settings
 from django.db import transaction
@@ -8,6 +8,7 @@ from django.db import transaction
 from actions.capital_raise.models import CapitalRaise
 from actions.models import ActorChoice
 from core.consumer import CarteraKafkaConsumer
+from securities import utils as security_util
 from securities.models import SecurityAggregation, Security
 
 logger = logging.getLogger('django')
@@ -57,7 +58,7 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
 
     if outsider_amount > 0:
         stock_right_security = Security.objects.filter(
-            symbol=security.symbol + 'ح'
+            symbol=security.symbol + security_util.STOCK_RIGHT_SYMBOL_LAST_CHAR
         ).first()
     with transaction.atomic():
         for sec_aggregation in security_aggregations:

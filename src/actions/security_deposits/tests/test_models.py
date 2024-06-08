@@ -3,7 +3,7 @@ from datetime import datetime
 import pytest
 
 from actions.security_deposits.models import SecurityDeposit
-from securities.models import SecurityChange
+from securities.models import SecurityChange, OptionValueChange
 from units.models import UnitsChange
 
 
@@ -34,6 +34,41 @@ class TestSecurityDepositModel:
             / security_deposit.issuance_nav_per_unit
         )
         assert unit_change.volume_change >= 0
+        assert OptionValueChange.objects.exists() is False
+
+    @pytest.mark.django_db()
+    def test_portfolioExists_createOptionSecurityDeposit_ChangesCreated(
+        self, portfolio_with_change_data, call_security
+    ):
+        security_deposit = SecurityDeposit.objects.create_manual(
+            datetime=datetime.now(),
+            total_paid_amount=100 * 200,
+            deposit_volume=200,
+            deposit_price=100,
+            issuance_nav_per_unit=100,
+            security=call_security,
+            portfolio=portfolio_with_change_data,
+        )
+        security_change = SecurityChange.objects.last()
+        unit_change = UnitsChange.objects.last()
+        option_value_change = OptionValueChange.objects.last()
+
+        assert security_change.volume_change == security_deposit.deposit_volume
+        assert security_change.volume_change >= 0
+
+        assert (
+            unit_change.volume_change
+            == security_deposit.deposit_volume
+            * security_deposit.deposit_price
+            / security_deposit.issuance_nav_per_unit
+        )
+        assert unit_change.volume_change >= 0
+
+        assert (
+            option_value_change.value_change
+            == security_deposit.deposit_volume * security_deposit.deposit_price
+        )
+        assert option_value_change.value_change > 0
 
     @pytest.mark.django_db()
     def test_securityDepositExists_updateSecurityDeposit_checkChangesUpdatedCorrectly(

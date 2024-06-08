@@ -17,7 +17,7 @@ from securities.models import (
     SecurityAggregation,
     SecurityChange,
 )
-from securities.utils import get_security_performance_for_a_datetime
+from securities.performance_utils import get_security_performance_for_a_datetime
 
 
 class SecurityViewSet(BasePortfolioViewMixin, ReadOnlyModelViewSet):

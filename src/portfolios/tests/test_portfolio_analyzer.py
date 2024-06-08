@@ -4,9 +4,11 @@ from unittest import mock
 import pytest
 from model_bakery import baker
 
+from actions.buys.models import Buy
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.models import ActorChoice
+from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
@@ -36,6 +38,56 @@ class TestPortfolioAnalyzer:
         assert p.nav_calculator.value_of_securities == 0
         assert p.twrr is None
         assert p.mwrr is None
+
+    @pytest.mark.django_db()
+    def test_portfolioOwningOption_portfolioAnalyzed_valueOfOptionsCalculatedCorrectly(
+        self, single_portfolio, put_security, call_security
+    ):
+        Buy.objects.create_manual(
+            security=put_security,
+            volume=100,
+            inoperative_price=1000,
+            total_value=100 * 1000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+        Sale.objects.create_manual(
+            security=call_security,
+            volume=200,
+            inoperative_price=1000,
+            total_value=200 * 1000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert (
+            p.nav_calculator.value_of_securities
+            == p.nav_calculator.value_of_derivatives
+            == -100 * 1000
+        )
+        assert p.nav_calculator.aum == 0
+        assert p.nav_calculator.total_nav == 0
+
+    @pytest.mark.django_db()
+    def test_portfolioOwingOption_portfolioAnalyzed_aumCalculatedCorrectly(
+        self, single_portfolio, put_security, call_security
+    ):
+        Sale.objects.create_manual(
+            security=call_security,
+            volume=200,
+            inoperative_price=1000,
+            total_value=200 * 1000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert (
+            p.nav_calculator.value_of_securities
+            == p.nav_calculator.value_of_derivatives
+            == -200 * 1000
+        )
+        assert p.nav_calculator.aum == 0
+        assert p.nav_calculator.total_nav == 0
 
     @pytest.mark.django_db()
     def test_portfolioWithBalanceChanges_checkIfBalanceIsCalculatedCorrectly_allOK(

@@ -1,5 +1,6 @@
 import pytest
 from model_bakery import baker
+from securities import utils as security_utils
 
 
 @pytest.fixture
@@ -54,7 +55,7 @@ def stock_right_security_with_original_security(determined_security):
     return baker.make(
         'securities.Security',
         enigma_id='9090',
-        symbol=determined_security.symbol + 'ح',
+        symbol=determined_security.symbol + security_utils.STOCK_RIGHT_SYMBOL_LAST_CHAR,
         industry_code=14,
         name='sec2-stock-right',
     )
@@ -65,7 +66,29 @@ def stock_right_security_without_original_security():
     return baker.make(
         'securities.Security',
         enigma_id='9091',
-        symbol='unluck' + 'ح',
+        symbol='unluck' + security_utils.STOCK_RIGHT_SYMBOL_LAST_CHAR,
         industry_code=1,
         name='poor-lonely-stock-right',
+    )
+
+
+@pytest.fixture()
+def put_security():
+    return baker.make(
+        'securities.Security',
+        enigma_id='9089',
+        symbol=security_utils.PUT_SYMBOL_FIRST_CHAR + 'unluck',
+        industry_code=1,
+        name='putin-stock',
+    )
+
+
+@pytest.fixture()
+def call_security():
+    return baker.make(
+        'securities.Security',
+        enigma_id='9029',
+        symbol=security_utils.CALL_SYMBOL_FIRST_CHAR + 'unluck',
+        industry_code=1,
+        name='pullout-stock',
     )
