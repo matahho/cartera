@@ -35,6 +35,7 @@ class StockRightUsage(BaseAction):
             portfolio=self.portfolio,
             action=self,
             datetime=self.datetime,
+            is_tradable=False,
         )
         BalanceChange.objects.create(
             change_amount=self.get_balance_change_amount(),
