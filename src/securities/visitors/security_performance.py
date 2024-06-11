@@ -23,7 +23,16 @@ class SecurityPerformanceActionVisitor:
         self.volume += security_deposit.deposit_volume
 
     def visit_security_withdrawal(self, security_withdrawal):
+        self.cost *= (
+            (1 - (security_withdrawal.withdrawal_volume / self.volume))
+            if self.volume
+            else 1
+        )
         self.volume -= security_withdrawal.withdrawal_volume
+        self.sold_volume += security_withdrawal.withdrawal_volume
+        self.sold_value += (
+            security_withdrawal.withdrawal_volume * security_withdrawal.withdrawal_price
+        )
 
     def visit_stock_right_usage(self, stock_right_usage):
         self.volume += stock_right_usage.used_volume

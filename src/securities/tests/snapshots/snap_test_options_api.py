@@ -1,0 +1,24 @@
+# -*- coding: utf-8 -*-
+# snapshottest: v1 - https://goo.gl/zC4yUc
+from __future__ import unicode_literals
+
+from snapshottest import Snapshot
+
+
+snapshots = Snapshot()
+
+snapshots[
+    'TestOptionPerformanceAPI.test_portfolioNetZeroOptionExists_listPortfolioPerformance_emptyResponseReturned 1'
+] = b'[{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","option_type":"call","volume":0,"cost":0,"cost_per_share":0,"value":0,"close_price":2000}]'
+
+snapshots[
+    'TestOptionPerformanceAPI.test_portfolioOwningMultipleOptions_optionListAPICalled_allOK 1'
+] = b'[{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck","option_type":"put","volume":4000,"cost":8000000,"cost_per_share":2000.0,"value":727120000,"close_price":181780},{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","option_type":"call","volume":2000,"cost":6200000,"cost_per_share":3100.0,"value":361160000,"close_price":180580}]'
+
+snapshots[
+    'TestOptionPerformanceAPI.test_portfolioWithMultipleActionsOnMultipleSecurities_getPortfolioPerformanceByDate_correctClosePricedReturned 1'
+] = b'[{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","option_type":"call","volume":2000,"cost":4000000,"cost_per_share":2000.0,"value":54000000,"close_price":27000}]'
+
+snapshots[
+    'TestOptionPerformanceAPI.test_portfolioWithMultipleOptionsExists_listPortfolioPerformanceWithDate_allOK 1'
+] = b'[{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","option_type":"call","volume":2000,"cost":4000000,"cost_per_share":2000.0,"value":4000000,"close_price":2000}]'

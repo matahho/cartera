@@ -1,0 +1,94 @@
+import datetime
+
+from django.conf import settings
+from django.db.models import Q
+from django.utils import timezone
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework.generics import GenericAPIView
+from rest_framework.response import Response
+
+from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
+from portfolios.view_mixins import BasePortfolioViewMixin
+from securities.analyzer import SecurityAnalyzer
+from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
+from securities.models import SecurityChange
+from securities.utils import PUT_SYMBOL_FIRST_CHAR, CALL_SYMBOL_FIRST_CHAR
+from securities.visitors import OptionPerformanceActionVisitor
+
+
+class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
+    serializer_class = OptionAnalyzerSerializer
+    option_filter = Q(security__symbol__startswith=PUT_SYMBOL_FIRST_CHAR) | Q(
+        security__symbol__startswith=CALL_SYMBOL_FIRST_CHAR
+    )
+    target_date_kwarg = 'target_date'
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name='target_date',
+                location=OpenApiParameter.QUERY,
+                description='Filter for a specific date',
+                required=False,
+                type=str,
+            ),
+        ],
+    )
+    def get(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def get_target_date_str(self):
+        if (
+            self.target_date_kwarg in self.request.GET
+            and self.request.GET[self.target_date_kwarg]
+        ):
+            return self.request.GET[self.target_date_kwarg]
+        return None
+
+    def get_target_datetime(self):
+        target_date_str = self.get_target_date_str()
+        if target_date_str:
+            return get_timezone_adjusted_max_datetime_of_a_date(target_date_str)
+        return timezone.now()
+
+    def get_queryset(self):
+        target_datetime = self.get_target_datetime()
+        security_changes = (
+            SecurityChange.objects.filter(
+                self.option_filter,
+                datetime__lte=target_datetime,
+                portfolio=self.request.portfolio,
+            )
+            .distinct('security')
+            .select_related('security')
+        )
+
+        owned_options = [change.security for change in security_changes]
+
+        option_analyzers = [
+            SecurityAnalyzer(
+                target_datetime=target_datetime,
+                security=security,
+                portfolio=self.request.portfolio,
+                visitor_class=OptionPerformanceActionVisitor,
+            )
+            for security in owned_options
+        ]
+        for analyzer in option_analyzers:
+            analyzer.calculate_all()
+        return option_analyzers
+
+    def get_serializer_context(self):
+        target_date = timezone.now().date()
+        target_date_str = self.get_target_date_str()
+        if target_date_str:
+            target_date = datetime.datetime.strptime(
+                target_date_str, settings.DATE_STR_FORMAT
+            ).date()
+        context = super().get_serializer_context()
+
+        context.update({'target_date': target_date})
+        return context

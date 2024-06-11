@@ -90,16 +90,22 @@ class PortfolioCodalExporter:
                 portfolio=self.portfolio,
             )
             end_analyzer.calculate_all()
-            start_shares_count = SecurityAggregation.get_total_shares_count_for_a_date(
-                security=security,
-                target_datetime=start_datetime,
-                portfolio=self.portfolio,
+            start_shares_count = (
+                SecurityAggregation.get_total_shares_count_for_a_datetime(
+                    security=security,
+                    target_datetime=start_datetime,
+                    portfolio=self.portfolio,
+                )
             )
-            end_shares_count = SecurityAggregation.get_total_shares_count_for_a_date(
-                security=security,
-                target_datetime=end_datetime,
-                portfolio=self.portfolio,
+
+            end_shares_count = (
+                SecurityAggregation.get_total_shares_count_for_a_datetime(
+                    security=security,
+                    target_datetime=end_datetime,
+                    portfolio=self.portfolio,
+                )
             )
+
             end_capital = market_data.get('shares_count')
             data = {
                 'security_name': str(security),

@@ -32,6 +32,10 @@ class PortfolioStatistics(TimeStampedModel):
     value_of_securities = models.FloatField(
         verbose_name=_('Value of Securities'), null=True
     )
+    value_of_stocks = models.FloatField(verbose_name=_('Value of Stocks'), null=True)
+    value_of_derivatives = models.FloatField(
+        verbose_name=_('Value of Derivatives'), null=True
+    )
     mwrr = models.FloatField(verbose_name=_('Money Weighted Return Rate'), null=True)
     twrr = models.FloatField(verbose_name=_('Time Weighted Return Rate'), null=True)
     daily_twrr = models.FloatField(verbose_name=_('Daily TWRR'), null=True)
@@ -57,17 +61,15 @@ class PortfolioStatistics(TimeStampedModel):
 
     @property
     def total_nav_minus_commission(self):
-        return self.total_nav - self.securities_sale_commission
+        return self.total_nav - self.stocks_sale_commission
 
     @property
     def aum_minus_commission(self):
-        return self.aum - self.securities_sale_commission
+        return self.aum - self.stocks_sale_commission
 
     @property
-    def securities_sale_commission(self):
-        return (
-            self.value_of_securities or 0
-        ) * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
+    def stocks_sale_commission(self):
+        return (self.value_of_stocks or 0) * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
 
     class Meta:
         verbose_name_plural = 'Portfolio Statistics'

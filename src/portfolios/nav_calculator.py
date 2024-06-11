@@ -106,9 +106,13 @@ class NAVCalculator:
     def get_total_nav_minus_commission_for_a_date(self, date):
         balance = self._get_balance_for_a_date(date)
         receivables_total_value = self._get_receivables_total_value_for_a_date(date)
-        value_of_securities = self._get_value_of_securities_for_a_date(date)
+        value_of_stocks_minus_commission = self._get_value_of_stocks_for_a_date(
+            date
+        ) * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
+        value_of_derivatives = self._get_value_of_derivatives_for_a_date(date)
         return (
-            value_of_securities * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
+            value_of_stocks_minus_commission
+            + value_of_derivatives
             + receivables_total_value
             + balance
         )
