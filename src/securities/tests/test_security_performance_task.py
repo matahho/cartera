@@ -9,6 +9,7 @@ from actions.capital_raise.models import CapitalRaise
 from actions.deposits.models import Deposit
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from securities.models import SecurityPerformance, SecurityAggregation
 from actions.stock_right_usages.models import StockRightUsage
 
@@ -83,11 +84,11 @@ class TestSecurityPerformanceTask:
             accumulated_profit_amount=10_000_000_000,
             datetime=timezone.now() - timezone.timedelta(days=2),
         )
-        Sale.objects.create_manual(
+        SecurityWithdrawal.objects.create_manual(
             portfolio=single_portfolio,
-            volume=2000,
-            inoperative_price=900,
-            total_value=2000 * 900,
+            withdrawal_volume=2000,
+            redemption_nav_per_unit=900,
+            withdrawal_price=900,
             security=securities[0],
             datetime=timezone.now() - timezone.timedelta(days=1),
         )

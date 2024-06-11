@@ -54,6 +54,8 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             nav_per_unit=analyzer.nav_calculator.nav_per_unit,
             aum=analyzer.nav_calculator.aum,
             value_of_securities=analyzer.nav_calculator.value_of_securities,
+            value_of_stocks=analyzer.nav_calculator.value_of_stocks,
+            value_of_derivatives=analyzer.nav_calculator.value_of_derivatives,
             twrr=analyzer.twrr,
             mwrr=analyzer.mwrr,
             monthly_mwrr=analyzer.monthly_mwrr,
