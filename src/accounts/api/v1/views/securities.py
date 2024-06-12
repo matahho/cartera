@@ -64,10 +64,10 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
 
         for item in response_data:
             item['close_price'] = price.get_price_of_security_for_a_date(
-                item['id'], date or target_datetime
+                item['id'], date or target_datetime.date()
             )
             item['yesterday_price'] = price.get_yesterday_price_of_security_for_a_date(
-                item['id'], date or target_datetime
+                item['id'], date or target_datetime.date()
             )
 
         return Response(response_data)
