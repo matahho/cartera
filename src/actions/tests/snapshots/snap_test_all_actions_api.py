@@ -46,7 +46,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalled_correctResponseReturned 1'
 ] = {
-    'count': 15,
+    'count': 16,
     'next': None,
     'previous': None,
     'results': [
@@ -250,6 +250,18 @@ snapshots[
             },
             'id': '892dccda-18d5-4e8e-8616-a3d64a9bf3db',
             'remaining_balance': 4700.0,
+        },
+        {
+            'action_type': 'investment_yield',
+            'balance_change': 10000.0,
+            'datetime': '2023-10-04T12:00:00Z',
+            'description': 'Earned 10000 Rials as yield of foo (bar) security .',
+            'details': {
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'total_value': 10000,
+            },
+            'id': '1f23ccde-489f-4f6c-be9d-471dd42862c5',
+            'remaining_balance': 14700.0,
         },
     ],
     'total_pages': 1,
@@ -258,7 +270,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPIWithFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 15,
+    'count': 16,
     'next': None,
     'previous': None,
     'results': [
@@ -462,6 +474,18 @@ snapshots[
             },
             'id': '892dccda-18d5-4e8e-8616-a3d64a9bf3db',
             'remaining_balance': 4700.0,
+        },
+        {
+            'action_type': 'investment_yield',
+            'balance_change': 10000.0,
+            'datetime': '2023-10-04T12:00:00Z',
+            'description': 'Earned 10000 Rials as yield of foo (bar) security .',
+            'details': {
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'total_value': 10000,
+            },
+            'id': '1f23ccde-489f-4f6c-be9d-471dd42862c5',
+            'remaining_balance': 14700.0,
         },
     ],
     'total_pages': 1,
@@ -470,7 +494,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 15,
+    'count': 16,
     'next': None,
     'previous': None,
     'results': [
@@ -674,6 +698,18 @@ snapshots[
             },
             'id': '892dccda-18d5-4e8e-8616-a3d64a9bf3db',
             'remaining_balance': 4700.0,
+        },
+        {
+            'action_type': 'investment_yield',
+            'balance_change': 10000.0,
+            'datetime': '2023-10-04T12:00:00Z',
+            'description': 'Earned 10000 Rials as yield of foo (bar) security .',
+            'details': {
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'total_value': 10000,
+            },
+            'id': '1f23ccde-489f-4f6c-be9d-471dd42862c5',
+            'remaining_balance': 14700.0,
         },
     ],
     'total_pages': 1,

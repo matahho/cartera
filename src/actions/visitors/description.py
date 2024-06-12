@@ -13,6 +13,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.withdrawals.models import Withdrawal
+from actions.investment_yields.models import InvestmentYield
 
 
 class DescriptionActionVisitor:
@@ -161,4 +162,12 @@ class DescriptionActionVisitor:
         ).format(
             share_count=capital_raise_registration.registered_bonus_share_counts,
             security=str(capital_raise_registration.security),
+        )
+
+    def visit_investment_yield(self, investment_yield: InvestmentYield):
+        return _(
+            'Earned {total_value} Rials as yield of {yield_name} security .'
+        ).format(
+            total_value=investment_yield.total_value,
+            yield_name=investment_yield.security,
         )

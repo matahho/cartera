@@ -133,7 +133,7 @@ class TestBuyActionAPI:
 
         response = api_client_with_auth_header.post(
             reverse(
-                'portfolios:sale:sale-list',
+                'portfolios:buy:buy-list',
                 kwargs={
                     'portfolio_uuid': portfolio_with_change_data.uuid,
                 },

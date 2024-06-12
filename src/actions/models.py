@@ -56,6 +56,7 @@ class ActionTypeChoice(models.TextChoices):
     CAPITAL_RAISE_REGISTRATION = 'capital_raise_registration', _(
         'Capital Raise Registration'
     )
+    INVESTMENT_YIELD = 'investment_yield', _('Investment Yield')
 
 
 ACTION_SUBCLASS_MAP = {
@@ -74,6 +75,7 @@ ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.SECURITY_DEPOSIT: 'security_deposits.SecurityDeposit',
     ActionTypeChoice.SECURITY_WITHDRAWAL: 'security_withdrawals.SecurityWithdrawal',
     ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: 'capital_raise.CapitalRaiseRegistration',
+    ActionTypeChoice.INVESTMENT_YIELD: 'investment_yields.InvestmentYield',
 }
 
 

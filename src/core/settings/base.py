@@ -77,6 +77,7 @@ APPS = [
     'actions.stock_right_dismissals',
     'actions.security_deposits',
     'actions.security_withdrawals',
+    'actions.investment_yields',
     'xtra',
 ]
 

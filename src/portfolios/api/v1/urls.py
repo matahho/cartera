@@ -108,4 +108,8 @@ urlpatterns = [
         '<uuid:portfolio_uuid>/receivables/',
         include('receivables.api.v1.urls', namespace='receivables'),
     ),
+    path(
+        '<uuid:portfolio_uuid>/yields/',
+        include('actions.investment_yields.api.v1.urls', namespace='yield'),
+    ),
 ] + router.urls
