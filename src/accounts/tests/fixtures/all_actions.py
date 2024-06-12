@@ -15,6 +15,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.withdrawals.models import Withdrawal
+from actions.investment_yields.models import InvestmentYield
 
 
 @pytest.fixture()
@@ -142,5 +143,12 @@ def all_portfolio_manager_actions(
             datetime=datetime.datetime(2023, 1, 6, 12, 0, 0),
             registered_bonus_share_counts=100,
             uuid='812dccda-12a5-4e8e-8b16-a3d64a9bf6fb',
+        ),
+        InvestmentYield.objects.create_manual(
+            portfolio=portfolios[1],
+            security=determined_security,
+            datetime=datetime.datetime(2023, 1, 19, 12, 0, 0),
+            total_value=81_000_000,
+            uuid='5b2ce62c-8431-4f28-be44-a8174fbf6d18',
         ),
     ]

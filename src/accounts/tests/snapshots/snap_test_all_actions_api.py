@@ -44,7 +44,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalled_correctResponseReturned 1'
 ] = {
-    'count': 15,
+    'count': 16,
     'next': None,
     'previous': None,
     'results': [
@@ -274,6 +274,20 @@ snapshots[
                 'withdrawal_volume': 50,
             },
             'id': '192dccda-18d5-4e8e-8616-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'investment_yield',
+            'datetime': '2023-01-19T12:00:00Z',
+            'description': 'Earned 81000000 Rials as yield of foo (bar) security .',
+            'details': {
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'total_value': 81000000,
+            },
+            'id': '5b2ce62c-8431-4f28-be44-a8174fbf6d18',
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
@@ -286,7 +300,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPIWithFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 15,
+    'count': 16,
     'next': None,
     'previous': None,
     'results': [
@@ -516,6 +530,20 @@ snapshots[
                 'withdrawal_volume': 50,
             },
             'id': '192dccda-18d5-4e8e-8616-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'investment_yield',
+            'datetime': '2023-01-19T12:00:00Z',
+            'description': 'Earned 81000000 Rials as yield of foo (bar) security .',
+            'details': {
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'total_value': 81000000,
+            },
+            'id': '5b2ce62c-8431-4f28-be44-a8174fbf6d18',
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
@@ -528,7 +556,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 15,
+    'count': 16,
     'next': None,
     'previous': None,
     'results': [
@@ -758,6 +786,20 @@ snapshots[
                 'withdrawal_volume': 50,
             },
             'id': '192dccda-18d5-4e8e-8616-a3d64a9bf3db',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'investment_yield',
+            'datetime': '2023-01-19T12:00:00Z',
+            'description': 'Earned 81000000 Rials as yield of foo (bar) security .',
+            'details': {
+                'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
+                'total_value': 81000000,
+            },
+            'id': '5b2ce62c-8431-4f28-be44-a8174fbf6d18',
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',

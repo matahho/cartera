@@ -6,6 +6,7 @@ from actions.capital_raise.api.v1.serializers import (
     CapitalRaiseSerializer,
     CapitalRaiseRegistrationSerializer,
 )
+from actions.investment_yields.api.v1.serializers import YieldSerializer
 from actions.checkouts.serializers import (
     CheckoutAndWithdrawalSerializer,
     CheckoutAndDepositSerializer,
@@ -47,6 +48,7 @@ ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.SECURITY_DEPOSIT: SecurityDepositCreateSerializer,
     ActionTypeChoice.SECURITY_WITHDRAWAL: SecurityWithdrawalCreateSerializer,
     ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: CapitalRaiseRegistrationSerializer,
+    ActionTypeChoice.INVESTMENT_YIELD: YieldSerializer,
 }
 
 
