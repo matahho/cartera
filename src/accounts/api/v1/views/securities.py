@@ -32,15 +32,15 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
     )
     def get(self, request, *args, **kwargs):
         date = self.request.GET.get(self.target_date_kwarg, None)
-        if date is None:
-            date = timezone.now().date()
-        else:
+        if date is not None:
             date = datetime.strptime(date, settings.DATE_STR_FORMAT).date()
 
         return self.get_for_a_date(request, date, *args, **kwargs)
 
     def get_for_a_date(self, request, date: datetime.date, *args, **kwargs):
-        target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
+        target_datetime = timezone.now()
+        if date is not None:
+            target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
         security_changes = (
             SecurityChange.objects.filter(
                 datetime__lte=target_datetime,
@@ -52,7 +52,9 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
         serializer = self.get_serializer(
             [
                 PortfolioManagerSecurityAdapter(
-                    self.request.user, change.security, target_datetime=target_datetime
+                    self.request.user,
+                    change.security,
+                    target_datetime=target_datetime if date else None,
                 )
                 for change in security_changes
             ],
@@ -62,10 +64,10 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
 
         for item in response_data:
             item['close_price'] = price.get_price_of_security_for_a_date(
-                item['id'], date
+                item['id'], date or target_datetime
             )
             item['yesterday_price'] = price.get_yesterday_price_of_security_for_a_date(
-                item['id'], date
+                item['id'], date or target_datetime
             )
 
         return Response(response_data)
