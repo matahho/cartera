@@ -34,7 +34,6 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
         date = self.request.GET.get(self.target_date_kwarg, None)
         if date is not None:
             date = datetime.strptime(date, settings.DATE_STR_FORMAT).date()
-
         return self.get_for_a_date(request, date, *args, **kwargs)
 
     def get_for_a_date(self, request, date: datetime.date, *args, **kwargs):
