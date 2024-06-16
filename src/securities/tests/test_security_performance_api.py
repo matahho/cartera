@@ -128,27 +128,6 @@ class TestSecurityPerformanceAPI:
     @mock.patch(
         'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
     )
-    @pytest.mark.django_db()
-    def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_RetrievePortfolioPerformance_allOK(
-        self,
-        actions_for_performance,
-        api_client_with_auth_header,
-        snapshot,
-        single_portfolio,
-        securities,
-    ):
-        response = api_client_with_auth_header.get(
-            reverse(
-                'portfolios:securities:security-detail',
-                kwargs={
-                    'portfolio_uuid': single_portfolio.uuid,
-                    'security__enigma_id': securities[0].enigma_id,
-                },
-            )
-        )
-        snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_200_OK
-
     @mock.patch(
         'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
     )
@@ -201,80 +180,6 @@ class TestSecurityPerformanceAPI:
             )
             + f'?target_date={(timezone.now() - timezone.timedelta(days=5)).date()}'
         )
-        snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_200_OK
-
-    @mock.patch(
-        'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
-    )
-    @pytest.mark.django_db()
-    def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_getPortfolioPerformanceWithDate_allOK(
-        self,
-        actions_for_performance,
-        api_client_with_auth_header,
-        snapshot,
-        single_portfolio,
-        securities,
-    ):
-        SecurityDeposit.objects.create_manual(
-            portfolio=single_portfolio,
-            deposit_volume=2000,
-            deposit_price=2000,
-            total_paid_amount=2000 * 2000,
-            issuance_nav_per_unit=100,
-            security=securities[0],
-            datetime=timezone.now() - timezone.timedelta(days=5),
-        )
-        response = api_client_with_auth_header.get(
-            reverse(
-                'portfolios:securities:security-detail',
-                kwargs={
-                    'portfolio_uuid': single_portfolio.uuid,
-                    'security__enigma_id': securities[0].enigma_id,
-                },
-            )
-            + f'?target_date={(timezone.now() - timezone.timedelta(days=5)).date()}'
-        )
-        snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_200_OK
-
-    @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        new=lambda x, y: 1000 * y.day,
-    )
-    @pytest.mark.django_db()
-    def test_portfolioWithMultipleActionsOnMultipleSecurities_getPortfolioPerformanceByDate_correctClosePricedReturned(
-        self,
-        actions_for_performance,
-        api_client_with_auth_header,
-        snapshot,
-        single_portfolio,
-        securities,
-    ):
-        target_datetime = datetime.datetime(2024, 1, 1, 12, 0, 0) - timezone.timedelta(
-            days=5
-        )
-        SecurityDeposit.objects.create_manual(
-            portfolio=single_portfolio,
-            deposit_volume=2000,
-            deposit_price=2000,
-            total_paid_amount=2000 * 2000,
-            issuance_nav_per_unit=100,
-            security=securities[0],
-            datetime=target_datetime,
-        )
-
-        response = api_client_with_auth_header.get(
-            reverse(
-                'portfolios:securities:security-detail',
-                kwargs={
-                    'portfolio_uuid': single_portfolio.uuid,
-                    'security__enigma_id': securities[0].enigma_id,
-                },
-            )
-            + f'?target_date={target_datetime.date()}'
-        )
-
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK
 

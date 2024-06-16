@@ -7,6 +7,7 @@ from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_usages.models import StockRightUsage
+from securities import price
 from securities.visitors import SecurityPerformanceActionVisitor
 
 
@@ -54,7 +55,7 @@ class SecurityAnalyzer:
                 datetime__gte=last_opened_position_datetime,
                 security=self.security,
                 portfolio=self.portfolio,
-                datetime__date__lte=self.target_datetime,
+                datetime__lte=self.target_datetime,
             )
             security_deposit_queryset = SecurityDeposit.objects.filter(
                 datetime__gte=last_opened_position_datetime,
@@ -69,7 +70,7 @@ class SecurityAnalyzer:
                 datetime__lte=self.target_datetime,
             )
             stock_right_usage_queryset = StockRightUsage.objects.filter(
-                datetime__gt=last_opened_position_datetime,
+                datetime__gte=last_opened_position_datetime,
                 original_security=self.security,
                 portfolio=self.portfolio,
                 datetime__lte=self.target_datetime,
@@ -120,3 +121,9 @@ class SecurityAnalyzer:
             return
 
         return last_buy_security_changes[0].datetime
+
+    @property
+    def value(self):
+        return self.volume * price.get_price_of_security_for_a_date(
+            self.security.enigma_id, self.target_datetime.date()
+        )
