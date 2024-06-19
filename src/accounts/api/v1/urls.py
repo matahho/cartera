@@ -20,14 +20,14 @@ urlpatterns = [
         name='investment-statistics',
     ),
     path(
+        'self/securities/options/',
+        PortfolioManagerOptionsAPIView.as_view(),
+        name='options',
+    ),
+    path(
         'self/securities/',
         PortfolioManagerSecurityAPIView.as_view(),
         name='securities',
-    ),
-    path(
-        'self/options/',
-        PortfolioManagerOptionsAPIView.as_view(),
-        name='options',
     ),
     path(
         'self/receivables/',
