@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
-from actions.api.v1.serializers import ACTION_SERIALIZER_MAP
+from actions.api.v1.serializers.general_action_serializers import (
+    ACTION_SERIALIZER_MAP,
+)
 from actions.models import BaseAction
 from actions.visitors import DescriptionActionVisitor
 from portfolios.api.v1.serializers import PortfolioMinimalSerializer

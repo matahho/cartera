@@ -32,6 +32,7 @@ class SecurityDepositCreateSerializer(ManualActionModelSerializer):
 
     def validate_security_id(self, value):
         security = Security.objects.filter(enigma_id=value).first()
+
         if not security:
             raise ValidationError(_('Security does not exist'))
 
