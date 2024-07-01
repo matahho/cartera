@@ -4,15 +4,15 @@ from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
 
-from balance.models import BalanceChange
+from actions.deposits.models import Deposit
 from portfolios.models import Portfolio
 from portfolios.models.portfolio import PortfolioStatusChoice
 
 
 class TestPortfolioAPI:
     @pytest.mark.django_db()
-    def test_getPortfolioList_noCondition_shouldPass(
-        self, api_client_with_auth_header, portfolios, snapshot, dummy_action
+    def test_getLivePortfolioList_noCondition_shouldPass(
+        self, api_client_with_auth_header, portfolios, snapshot
     ):
         baker.make(
             'portfolios.PortfolioStatistics',
@@ -24,11 +24,11 @@ class TestPortfolioAPI:
             units=10,
             total_nav=1990,
         )
-        BalanceChange.objects.create(
+        Deposit.objects.create_manual(
             portfolio=portfolios[0],
-            change_amount=1000,
             datetime=timezone.now(),
-            action=dummy_action,
+            issuance_nav_per_unit=100,
+            issued_units=90,
         )
         response = api_client_with_auth_header.get(reverse('portfolios:portfolio-list'))
         assert response.status_code == 200
