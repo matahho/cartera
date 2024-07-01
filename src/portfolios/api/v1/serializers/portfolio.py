@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 from rest_framework.validators import UniqueTogetherValidator
@@ -5,7 +6,8 @@ from rest_framework.validators import UniqueTogetherValidator
 from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsMinimalSerializer,
 )
-from portfolios.models import Portfolio
+from portfolios.models import Portfolio, PortfolioStatistics
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 
 
 class PortfolioMinimalSerializer(serializers.ModelSerializer):
@@ -18,9 +20,7 @@ class PortfolioSerializer(serializers.ModelSerializer):
     portfolio_manager = serializers.HiddenField(
         default=CurrentUserDefault(),
     )
-    statistics = PortfolioStatisticsMinimalSerializer(
-        source='statistics.last', read_only=True
-    )
+    statistics = serializers.SerializerMethodField()
 
     class Meta:
         model = Portfolio
@@ -41,3 +41,31 @@ class PortfolioSerializer(serializers.ModelSerializer):
                 fields=['name', 'portfolio_manager'],
             )
         ]
+
+    def get_statistics(self, obj) -> PortfolioStatisticsMinimalSerializer:
+        analyzer = PortfolioPerformanceAnalyzer(obj)
+        live_data = {
+            'aum': analyzer.nav_calculator.aum,
+            'units': analyzer.nav_calculator.units,
+            'total_nav': analyzer.nav_calculator.total_nav,
+            'nav_per_unit': analyzer.nav_calculator.nav_per_unit,
+            'value_of_securities': analyzer.nav_calculator.value_of_securities,
+            'value_of_stocks': analyzer.nav_calculator.value_of_stocks,
+            'value_of_derivatives': analyzer.nav_calculator.value_of_derivatives,
+            'twrr': analyzer.twrr,
+            'mwrr': analyzer.mwrr,
+            'monthly_twrr': analyzer.monthly_twrr,
+            'monthly_mwrr': analyzer.monthly_mwrr,
+            'annual_twrr': analyzer.annual_twrr,
+            'annual_mwrr': analyzer.annual_mwrr,
+            'daily_twrr': analyzer.daily_twrr,
+            'daily_mwrr': analyzer.daily_mwrr,
+            'gain': analyzer.gain,
+            'daily_gain': analyzer.daily_gain,
+            'monthly_gain': analyzer.monthly_gain,
+            'annual_gain': analyzer.annual_gain,
+            'value_of_receivables': analyzer.nav_calculator.value_of_receivables,
+            'date': timezone.now(),
+        }
+        statistics = PortfolioStatistics(**live_data)
+        return PortfolioStatisticsMinimalSerializer(instance=statistics).data
