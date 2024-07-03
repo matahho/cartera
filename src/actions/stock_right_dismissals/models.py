@@ -14,7 +14,7 @@ class StockRightDismissal(BaseAction):
         related_name='+',
     )
     dismissed_volume = models.PositiveIntegerField(_('Dismissed Volume'))
-    receivable_amount_per_share = models.FloatField(_('Receivable Amount per Share'))
+    total_receivable_amount = models.PositiveIntegerField(_('Total Receivable Amount'))
 
     def _apply_changes(self):
         SecurityChange.objects.create(
@@ -25,7 +25,7 @@ class StockRightDismissal(BaseAction):
             datetime=self.datetime,
         )
         ReceivableChange.objects.create(
-            total_value_change=self.dismissed_volume * self.receivable_amount_per_share,
+            total_value_change=self.total_receivable_amount,
             portfolio=self.portfolio,
             action=self,
             datetime=self.datetime,
@@ -34,7 +34,7 @@ class StockRightDismissal(BaseAction):
             portfolio=self.portfolio,
             causal_action=self,
             datetime=self.datetime,
-            amount=self.dismissed_volume * self.receivable_amount_per_share,
+            amount=self.total_receivable_amount,
             security=self.stock_right_security,
             type=ReceivableTypeChoice.dismissed_stock_right,
         )

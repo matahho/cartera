@@ -31,7 +31,7 @@ snapshots[
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalledWithAnotherSecurityFilter_correctResponseReturned 1'
-] = b'{"count":3,"next":null,"previous":null,"results":[{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"owned_share_count_before_raise":10.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of sec1 (das) to foo (bar) for a total value of 3000 Rials by using the stock securities of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_dismissal","dismissed_volume":2,"receivable_amount_per_share":100.0},"description":"Earned 200.0 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}}],"total_pages":1}'
+] = b'{"count":3,"next":null,"previous":null,"results":[{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"owned_share_count_before_raise":10.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of sec1 (das) to foo (bar) for a total value of 3000 Rials by using the stock securities of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das"},"action_type":"stock_right_dismissal","dismissed_volume":2,"total_receivable_amount":200},"description":"Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}}],"total_pages":1}'
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalledWithSecurityFilter_correctResponseReturned 1'
@@ -233,12 +233,12 @@ snapshots[
         {
             'action_type': 'stock_right_dismissal',
             'datetime': '2023-01-09T14:00:00Z',
-            'description': 'Earned 200.0 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities',
+            'description': 'Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities',
             'details': {
                 'action_type': 'stock_right_dismissal',
                 'dismissed_volume': 2,
-                'receivable_amount_per_share': 100.0,
                 'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
+                'total_receivable_amount': 200,
             },
             'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
@@ -489,12 +489,12 @@ snapshots[
         {
             'action_type': 'stock_right_dismissal',
             'datetime': '2023-01-09T14:00:00Z',
-            'description': 'Earned 200.0 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities',
+            'description': 'Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities',
             'details': {
                 'action_type': 'stock_right_dismissal',
                 'dismissed_volume': 2,
-                'receivable_amount_per_share': 100.0,
                 'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
+                'total_receivable_amount': 200,
             },
             'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
@@ -745,12 +745,12 @@ snapshots[
         {
             'action_type': 'stock_right_dismissal',
             'datetime': '2023-01-09T14:00:00Z',
-            'description': 'Earned 200.0 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities',
+            'description': 'Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities',
             'details': {
                 'action_type': 'stock_right_dismissal',
                 'dismissed_volume': 2,
-                'receivable_amount_per_share': 100.0,
                 'stock_right_security': {'id': '6985', 'name': 'sec1', 'symbol': 'das'},
+                'total_receivable_amount': 200,
             },
             'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
