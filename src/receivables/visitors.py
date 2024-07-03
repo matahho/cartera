@@ -15,4 +15,4 @@ class ReceivableActionVisitor:
 
     def visit_stock_right_dismissal(self, stock_right_dismissal: StockRightDismissal):
         self.share_count = stock_right_dismissal.dismissed_volume
-        self.amount_per_share = stock_right_dismissal.receivable_amount_per_share
+        self.amount_per_share = stock_right_dismissal.total_receivable_amount

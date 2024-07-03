@@ -129,7 +129,7 @@ def all_actions(single_portfolio, determined_security, industry_one_security):
             stock_right_security=industry_one_security,
             dismissed_volume=2,
             datetime=datetime.datetime(2023, 1, 9, 14, 0, 0),
-            receivable_amount_per_share=100,
+            total_receivable_amount=200,
             uuid='892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
         ),
         SecurityDeposit.objects.create_manual(

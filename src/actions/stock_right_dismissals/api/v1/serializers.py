@@ -34,7 +34,7 @@ class StockRightDismissalCreateSerializer(ManualActionModelSerializer):
         model = StockRightDismissal
         fields = (
             'dismissed_volume',
-            'receivable_amount_per_share',
+            'total_receivable_amount',
             'stock_right_security',
             'datetime',
             'stock_right_security_id',
@@ -53,7 +53,7 @@ class StockRightDismissalUpdateSerializer(ManualActionModelSerializer):
         model = StockRightDismissal
         fields = (
             'dismissed_volume',
-            'receivable_amount_per_share',
+            'total_receivable_amount',
             'stock_right_security',
             'datetime',
         )

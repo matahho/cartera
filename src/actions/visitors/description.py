@@ -129,7 +129,7 @@ class DescriptionActionVisitor:
             'lost {volume} number of {name} for dismissal of'
             ' stock right securities'
         ).format(
-            amount=dismissal.dismissed_volume * dismissal.receivable_amount_per_share,
+            amount=dismissal.total_receivable_amount,
             volume=dismissal.dismissed_volume,
             name=str(dismissal.stock_right_security),
         )
