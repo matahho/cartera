@@ -1,7 +1,9 @@
 from django.urls import path, include
-
 from core.routers import NoPutRouter
 from portfolios.api.v1.views import PortfolioViewSet
+from portfolios.api.v1.views.portfolio_with_statistics import (
+    PortfolioWithStatisticsListAPIView,
+)
 from portfolios.api.v1.views.portfolio_statistics import (
     PortfolioStatisticsAPIView,
     PerformanceChartListAPIView,
@@ -15,6 +17,11 @@ router = NoPutRouter()
 router.register('', PortfolioViewSet, 'portfolio')
 
 urlpatterns = [
+    path(
+        'with-statistics/',
+        PortfolioWithStatisticsListAPIView.as_view(),
+        name='with-statistics-list',
+    ),
     path(
         '<uuid:portfolio_uuid>/statistics/',
         PortfolioStatisticsAPIView.as_view(),

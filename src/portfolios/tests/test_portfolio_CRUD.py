@@ -11,25 +11,9 @@ from portfolios.models.portfolio import PortfolioStatusChoice
 
 class TestPortfolioAPI:
     @pytest.mark.django_db()
-    def test_getLivePortfolioList_noCondition_shouldPass(
+    def test_getPortfolioList_noCondition_shouldPass(
         self, api_client_with_auth_header, portfolios, snapshot
     ):
-        baker.make(
-            'portfolios.PortfolioStatistics',
-            portfolio=portfolios[0],
-            aum=1000,
-            monthly_twrr=0.1,
-            annual_twrr=0.2,
-            nav_per_unit=199,
-            units=10,
-            total_nav=1990,
-        )
-        Deposit.objects.create_manual(
-            portfolio=portfolios[0],
-            datetime=timezone.now(),
-            issuance_nav_per_unit=100,
-            issued_units=90,
-        )
         response = api_client_with_auth_header.get(reverse('portfolios:portfolio-list'))
         assert response.status_code == 200
         snapshot.assert_match(response.content)
@@ -167,7 +151,6 @@ class TestPortfolioAPI:
         )
         assert response.status_code == status.HTTP_200_OK
         assert len(response.json()) == 1
-
         snapshot.assert_match(response.content)
 
         response = api_client_with_auth_header.get(
@@ -176,5 +159,32 @@ class TestPortfolioAPI:
         )
         assert response.status_code == status.HTTP_200_OK
         assert len(response.json()) == len(portfolios) - 1
+        snapshot.assert_match(response.content)
 
+
+class TestPortfolioWithStatisticsAPI:
+    @pytest.mark.django_db()
+    def test_getLivePortfolioList_noCondition_shouldPass(
+        self, api_client_with_auth_header, portfolios, snapshot
+    ):
+        baker.make(
+            'portfolios.PortfolioStatistics',
+            portfolio=portfolios[0],
+            aum=1000,
+            monthly_twrr=0.1,
+            annual_twrr=0.2,
+            nav_per_unit=199,
+            units=10,
+            total_nav=1990,
+        )
+        Deposit.objects.create_manual(
+            portfolio=portfolios[0],
+            datetime=timezone.now(),
+            issuance_nav_per_unit=100,
+            issued_units=90,
+        )
+        response = api_client_with_auth_header.get(
+            reverse('portfolios:with-statistics-list')
+        )
+        assert response.status_code == 200
         snapshot.assert_match(response.content)
