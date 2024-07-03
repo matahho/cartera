@@ -20,7 +20,6 @@ class PortfolioSerializer(serializers.ModelSerializer):
     portfolio_manager = serializers.HiddenField(
         default=CurrentUserDefault(),
     )
-    statistics = serializers.SerializerMethodField()
 
     class Meta:
         model = Portfolio
@@ -28,7 +27,6 @@ class PortfolioSerializer(serializers.ModelSerializer):
             'uuid',
             'name',
             'portfolio_manager',
-            'statistics',
             'status',
             'bourse_code',
         ]
@@ -41,6 +39,13 @@ class PortfolioSerializer(serializers.ModelSerializer):
                 fields=['name', 'portfolio_manager'],
             )
         ]
+
+
+class PortfolioWithStatisticsSerializer(PortfolioSerializer):
+    statistics = serializers.SerializerMethodField()
+
+    class Meta(PortfolioSerializer.Meta):
+        fields = PortfolioSerializer.Meta.fields + ['statistics']
 
     def get_statistics(self, obj) -> PortfolioStatisticsMinimalSerializer:
         analyzer = PortfolioPerformanceAnalyzer(obj)
