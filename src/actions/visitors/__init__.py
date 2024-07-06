@@ -1,1 +1,1 @@
-from .description import DescriptionActionVisitor
+from .description_visitor import DescriptionActionVisitor

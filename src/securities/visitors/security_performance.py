@@ -1,4 +1,8 @@
-class SecurityPerformanceActionVisitor:
+from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
+from actions.visitors.base_visitor import BaseVisitor
+
+
+class SecurityPerformanceActionVisitor(BaseVisitor):
     def __init__(self):
         self.cost = 0
         self.volume = 0
@@ -15,8 +19,38 @@ class SecurityPerformanceActionVisitor:
         self.sold_volume += sale.volume
         self.sold_value += sale.total_value
 
+    def visit_deposit(self, deposit):
+        pass
+
+    def visit_withdrawal(self, withdrawal):
+        pass
+
     def visit_capital_raise(self, capital_raise):
         self.volume += capital_raise.get_issued_bonus_share_volume()
+
+    def visit_portfolio_manager_commission(
+        self, pm_commission: PortfolioManagerCommission
+    ):
+        pass
+
+    def visit_financial_cost(self, f_cost):
+        pass
+
+    def visit_dps(self, dps):
+        pass
+
+    def visit_checkout_and_withdrawal(self, c_and_withdraw):
+        pass
+
+    def visit_checkout_and_deposit(self, c_and_deposit):
+        pass
+
+    def visit_stock_right_usage(self, stock_right_usage):
+        self.volume += stock_right_usage.used_volume
+        self.cost += abs(stock_right_usage.get_balance_change_amount())
+
+    def visit_stock_right_dismissal(self, dismissal):
+        pass
 
     def visit_security_deposit(self, security_deposit):
         self.cost += security_deposit.total_paid_amount
@@ -34,6 +68,8 @@ class SecurityPerformanceActionVisitor:
             security_withdrawal.withdrawal_volume * security_withdrawal.withdrawal_price
         )
 
-    def visit_stock_right_usage(self, stock_right_usage):
-        self.volume += stock_right_usage.used_volume
-        self.cost += abs(stock_right_usage.get_balance_change_amount())
+    def visit_capital_raise_registration(self, capital_raise_registration):
+        pass
+
+    def visit_investment_yield(self, investment_yield):
+        pass
