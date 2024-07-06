@@ -16,7 +16,8 @@ def portfolio_manager_receivables(portfolios, determined_security):
             security=determined_security,
             share_count=100 + i,
             dividend_per_share=100 + i,
-            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
+            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0)
+            + datetime.timedelta(seconds=10) * i,
         )
         receivables.append(Receivable.objects.get(causal_action=dps))
     return receivables

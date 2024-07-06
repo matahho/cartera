@@ -3,6 +3,7 @@ import datetime
 import pytest
 
 from actions.dps.models import DPS
+from actions.stock_right_dismissals.models import StockRightDismissal
 from receivables.models import Receivable, ReceivableTypeChoice
 
 
@@ -36,13 +37,28 @@ def receivable(single_portfolio, dummy_dps_action, determined_security):
 def receivables(single_portfolio, determined_security):
     receivables = []
     for i in range(10):
-        dps = DPS.objects.create_manual(
-            portfolio=single_portfolio,
-            security=determined_security,
-            share_count=100 + i,
-            dividend_per_share=100 + i,
-            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
-        )
-        receivables.append(Receivable.objects.get(causal_action=dps))
+        if i % 2 == 0:
+            dps = DPS.objects.create_manual(
+                portfolio=single_portfolio,
+                security=determined_security,
+                share_count=100 + i,
+                dividend_per_share=100 + i,
+                datetime=datetime.datetime(2023, 10, 10, 12, 0, 0)
+                + datetime.timedelta(seconds=10) * i,
+            )
+            receivables.append(Receivable.objects.get(causal_action=dps))
+
+        else:
+            stock_right_dismissal = StockRightDismissal.objects.create_manual(
+                portfolio=single_portfolio,
+                stock_right_security=determined_security,
+                dismissed_volume=100 + i,
+                total_receivable_amount=(100 + i) * (100 + i),
+                datetime=datetime.datetime(2023, 10, 10, 12, 0, 0)
+                + datetime.timedelta(seconds=10) * i,
+            )
+            receivables.append(
+                Receivable.objects.get(causal_action=stock_right_dismissal)
+            )
 
     return receivables

@@ -38,3 +38,6 @@ LOGGING = {
         },
     },
 }
+
+
+STATICFILES_LOCATION = 'static'

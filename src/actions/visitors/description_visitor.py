@@ -14,9 +14,10 @@ from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.withdrawals.models import Withdrawal
 from actions.investment_yields.models import InvestmentYield
+from actions.visitors.base_visitor import BaseVisitor
 
 
-class DescriptionActionVisitor:
+class DescriptionActionVisitor(BaseVisitor):
     def visit_buy(self, buy: Buy):
         return _(
             'Buy {volume} number of {security_name} security for a price of {price} Rials per share '
