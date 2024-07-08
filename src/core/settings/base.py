@@ -78,6 +78,7 @@ APPS = [
     'actions.security_deposits',
     'actions.security_withdrawals',
     'actions.investment_yields',
+    'actions.option_settlements',
     'xtra',
 ]
 
@@ -269,7 +270,11 @@ ENIGMA_API_KEY = environ.get('ENIGMA_API_KEY')
 ENIGMA_SECURITY_CORE_BASE_URL = environ.get('ENIGMA_SECURITY_CORE_BASE_URL')
 ENIGMA_SECURITY_API_KEY = environ.get('ENIGMA_SECURITY_API_KEY')
 ENIGMA_CORE_SECURITY_LIST_PATH = environ.get(
-    'ENIGMA_CORE_SECURITY_LIST_URL', 'securities/internal_list'
+    'ENIGMA_CORE_SECURITY_LIST_PATH', 'securities/internal_list'
+)
+
+ENIGMA_CORE_OPTION_DETAILS_LIST_PATH = environ.get(
+    'ENIGMA_CORE_OPTION_DETAILS_LIST_PATH', 'securities/option_details'
 )
 
 ENIGMA_CORE_INTERNAL_AUTH_PATH = environ.get(
@@ -277,7 +282,7 @@ ENIGMA_CORE_INTERNAL_AUTH_PATH = environ.get(
 )
 
 ENIGMA_CORE_MARKET_DATA_HISTORY_PATH = environ.get(
-    'ENIGMA_CORE_SECURITY_LIST_URL', 'securities/securities_for_a_date'
+    'ENIGMA_CORE_MARKET_DATA_HISTORY_PATH', 'securities/securities_for_a_date'
 )
 PRESTO_BASE_URL = environ.get('PRESTO_BASE_URL')
 

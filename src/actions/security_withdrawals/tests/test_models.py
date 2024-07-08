@@ -3,7 +3,7 @@ from datetime import datetime
 import pytest
 
 from actions.security_withdrawals.models import SecurityWithdrawal
-from securities.models import SecurityChange, OptionValueChange
+from securities.models import SecurityChange
 from units.models import UnitsChange
 
 
@@ -35,23 +35,21 @@ class TestSecurityWithdrawalModel:
             * -1
         )
         assert unit_change.volume_change <= 0
-        assert OptionValueChange.objects.exists() is False
 
     @pytest.mark.django_db()
     def test_portfolioExists_createOptionSecurityWithdrawal_ChangesCreated(
-        self, portfolio_with_change_data, put_security
+        self, portfolio_with_change_data, put_security_900
     ):
         security_withdrawal = SecurityWithdrawal.objects.create_manual(
             datetime=datetime.now(),
             withdrawal_volume=200,
             withdrawal_price=100,
-            security=put_security,
+            security=put_security_900,
             portfolio=portfolio_with_change_data,
             redemption_nav_per_unit=100,
         )
         security_change = SecurityChange.objects.last()
         unit_change = UnitsChange.objects.last()
-        option_value_change = OptionValueChange.objects.last()
 
         assert (
             security_change.volume_change == security_withdrawal.withdrawal_volume * -1
@@ -66,12 +64,6 @@ class TestSecurityWithdrawalModel:
             * -1
         )
         assert unit_change.volume_change <= 0
-        assert (
-            option_value_change.value_change
-            == -security_withdrawal.withdrawal_volume
-            * security_withdrawal.withdrawal_price
-        )
-        assert option_value_change.value_change < 0
 
     @pytest.mark.django_db()
     def test_securityWithdrawalExists_updateSecurityDeposit_checkChangesUpdatedCorrectly(

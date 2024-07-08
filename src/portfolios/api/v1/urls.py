@@ -98,6 +98,13 @@ urlpatterns = [
         ),
     ),
     path(
+        '<uuid:portfolio_uuid>/option-settlements/',
+        include(
+            'actions.option_settlements.api.v1.urls',
+            namespace='option-settlements',
+        ),
+    ),
+    path(
         '<uuid:portfolio_uuid>/performance-chart/',
         PerformanceChartListAPIView.as_view(),
         name='performance',

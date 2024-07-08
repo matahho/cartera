@@ -81,13 +81,13 @@ class PortfolioCodalExporter:
             start_analyzer = SecurityAnalyzer(
                 target_datetime=start_datetime,
                 security=security,
-                portfolio=self.portfolio,
+                filter_kwargs={'portfolio': self.portfolio},
             )
             start_analyzer.calculate_all()
             end_analyzer = SecurityAnalyzer(
                 target_datetime=end_datetime,
                 security=security,
-                portfolio=self.portfolio,
+                filter_kwargs={'portfolio': self.portfolio},
             )
             end_analyzer.calculate_all()
             start_shares_count = (

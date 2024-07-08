@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from portfolios.api.v1.serializers import PortfolioMinimalSerializer
 from securities import utils as security_utils
-from securities.utils import OptionTypeChoice
+from securities.models.option_details import OptionTypeChoices, OptionPositionChoices
 
 
 class OptionAnalyzerSerializer(serializers.Serializer):
@@ -14,6 +14,7 @@ class OptionAnalyzerSerializer(serializers.Serializer):
     cost = serializers.IntegerField()
     cost_per_share = serializers.SerializerMethodField()
     value = serializers.IntegerField()
+    position = serializers.SerializerMethodField()
 
     class Meta:
         fields = [
@@ -25,20 +26,32 @@ class OptionAnalyzerSerializer(serializers.Serializer):
             'cost_per_share',
         ]
 
-    def get_option_type(self, obj) -> OptionTypeChoice:
+    def get_option_type(self, obj) -> OptionTypeChoices:
         return security_utils.get_option_type(obj.security)
 
     def get_cost_per_share(self, obj):
         return obj.cost / obj.volume if obj.volume else 0
 
+    def get_position(self, obj) -> OptionPositionChoices.choices:
+        if obj.volume < 0:
+            return OptionPositionChoices.Short
+        return OptionPositionChoices.Long
+
 
 class OptionAnalyzerWithPortfolioSerializer(OptionAnalyzerSerializer):
-    portfolio = PortfolioMinimalSerializer()
+    portfolio = serializers.SerializerMethodField()
 
     class Meta(OptionAnalyzerSerializer.Meta):
         fields = OptionAnalyzerSerializer.Meta.fields + [
             'portfolio',
         ]
+
+    def get_portfolio(self, obj) -> PortfolioMinimalSerializer:
+        if 'portfolio' in obj.filter_kwargs:
+            portfolio = obj.filter_kwargs['portfolio']
+            serializer = PortfolioMinimalSerializer(portfolio)
+            return serializer.data
+        return {}
 
 
 class OptionForPortfolioManagerSerializer(OptionAnalyzerSerializer):
@@ -59,3 +72,8 @@ class OptionForPortfolioManagerSerializer(OptionAnalyzerSerializer):
 
     class Meta(OptionAnalyzerSerializer.Meta):
         fields = OptionAnalyzerSerializer.Meta.fields + ['children']
+
+    def get_position(self, obj) -> OptionPositionChoices.choices:
+        if obj.aggregated_performance.volume < 0:
+            return OptionPositionChoices.Short
+        return OptionPositionChoices.Long

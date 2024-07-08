@@ -1,6 +1,5 @@
 import requests
 from django.conf import settings
-from django.db import models
 
 from securities.exceptions import (
     NotStockRightSecurityError,
@@ -8,24 +7,15 @@ from securities.exceptions import (
     InvalidSecurityIDError,
 )
 from securities.models import Security
+from securities.models.security import SecurityTypeChoices
 
-CALL_SYMBOL_FIRST_CHAR = 'ض'
-PUT_SYMBOL_FIRST_CHAR = 'ط'
 STOCK_RIGHT_SYMBOL_LAST_CHAR = 'ح'
 
 
-class OptionTypeChoice(models.TextChoices):
-    CALL = ('call', 'Call')
-    PUT = ('put', 'Put')
-
-
 def get_option_type(security):
-    if is_call_option(security):
-        return OptionTypeChoice.CALL
-    if is_put_option(security):
-        return OptionTypeChoice.PUT
-
-    return None
+    if security.security_type != SecurityTypeChoices.OPTION:
+        return None
+    return security.option_detail.option_type
 
 
 def get_original_security_of_a_stock_right(security):
@@ -40,18 +30,6 @@ def get_original_security_of_a_stock_right(security):
 
 def is_stock_right_security(security):
     return security.symbol.endswith(STOCK_RIGHT_SYMBOL_LAST_CHAR)
-
-
-def is_call_option(security):
-    return security.symbol.startswith(CALL_SYMBOL_FIRST_CHAR)
-
-
-def is_put_option(security):
-    return security.symbol.startswith(PUT_SYMBOL_FIRST_CHAR)
-
-
-def is_option(security):
-    return is_call_option(security) or is_put_option(security)
 
 
 def validate_stock_right_security_id(security_id):

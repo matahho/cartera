@@ -81,3 +81,6 @@ class ReceivableActionVisitor(BaseVisitor):
 
     def visit_investment_yield(self, investment_yield: InvestmentYield):
         pass
+
+    def visit_option_settlement(self, option_settlement):
+        pass

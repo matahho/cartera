@@ -3,8 +3,7 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from actions.models import BaseAction, ActionTypeChoice
-from securities import utils as security_utils
-from securities.models import SecurityChange, OptionValueChange
+from securities.models import SecurityChange
 from units.models import UnitsChange
 
 
@@ -32,13 +31,6 @@ class SecurityWithdrawal(BaseAction):
             datetime=self.datetime,
             volume_change=self._get_unit_change_volume() * -1,
         )
-        if security_utils.is_option(self.security):
-            OptionValueChange.objects.create(
-                portfolio=self.portfolio,
-                action=self,
-                datetime=self.datetime,
-                value_change=self._get_total_value() * -1,
-            )
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.SECURITY_WITHDRAWAL

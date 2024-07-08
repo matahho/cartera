@@ -7,6 +7,7 @@ from securities import price
 from securities.exceptions import InvalidIndustryException
 from securities.models import Security
 from securities.models.industry_choices import INDUSTRY_CHOICE
+from securities.models.security import SecurityTypeChoices
 
 
 @app.task(
@@ -35,6 +36,9 @@ def update_security_list_task():
             'live_last_price': security_from_response.get('latest_last_price'),
             'live_close_price': security_from_response.get('latest_close_price'),
             'yesterday_price': security_from_response.get('yesterday_price'),
+            'security_type': _map_core_security_type_to_cartera(
+                (security_from_response.get('security_type'))
+            ),
         }
 
     all_securities = fetch_security_list_from_core()
@@ -61,6 +65,7 @@ def update_security_list_task():
             'industry_code',
             'live_last_price',
             'live_close_price',
+            'security_type',
         ],
     )
     for security_data in securities_data:
@@ -94,3 +99,21 @@ def fetch_security_list_from_core():
         page += 1
 
     return all_securities
+
+
+def _map_core_security_type_to_cartera(security_type_number):
+    security_type_map = {
+        1: SecurityTypeChoices.STOCK,
+        2: SecurityTypeChoices.OUT_OF_EXCHANGE_STOCK,
+        3: SecurityTypeChoices.BOND,
+        4: SecurityTypeChoices.OPTION,
+        5: SecurityTypeChoices.FUND,
+        6: SecurityTypeChoices.FUTURE,
+        7: SecurityTypeChoices.COMMODITY,
+        8: SecurityTypeChoices.LOAN,
+        9: SecurityTypeChoices.INTANGIBLE,
+        10: SecurityTypeChoices.STOCK_RIGHT,
+        11: SecurityTypeChoices.OUT_OF_EXCHANGE_FUND,
+        12: SecurityTypeChoices.INSURER_OPTION,
+    }
+    return security_type_map[security_type_number]

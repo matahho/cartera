@@ -46,7 +46,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalled_correctResponseReturned 1'
 ] = {
-    'count': 16,
+    'count': 17,
     'next': None,
     'previous': None,
     'results': [
@@ -262,6 +262,30 @@ snapshots[
             },
             'id': '1f23ccde-489f-4f6c-be9d-471dd42862c5',
             'remaining_balance': 14700.0,
+        },
+        {
+            'action_type': 'option_settlement',
+            'balance_change': -200000000.0,
+            'datetime': '2023-10-10T13:00:00Z',
+            'description': 'Balance change of  -200000000 Rials, -330 change in number of putin-stock (طunluck) option contracts and 200000 change in number of foo (bar)',
+            'details': {
+                'cash_settlement_volume': 100,
+                'contract_size': 1000,
+                'dismissed_volume': 30,
+                'option_type': 'call',
+                'physical_settlement_volume': 200,
+                'position': 'long',
+                'security': {'id': '9089', 'name': 'putin-stock', 'symbol': 'طunluck'},
+                'strike_price': 900,
+                'underlying_asset': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'symbol': 'bar',
+                },
+                'underlying_asset_price': 700,
+            },
+            'id': '5b2ce62c-8431-4f28-be44-a8174fbf2d18',
+            'remaining_balance': -199985300.0,
         },
     ],
     'total_pages': 1,
@@ -270,7 +294,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPIWithFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 16,
+    'count': 17,
     'next': None,
     'previous': None,
     'results': [
@@ -486,6 +510,30 @@ snapshots[
             },
             'id': '1f23ccde-489f-4f6c-be9d-471dd42862c5',
             'remaining_balance': 14700.0,
+        },
+        {
+            'action_type': 'option_settlement',
+            'balance_change': -200000000.0,
+            'datetime': '2023-10-10T13:00:00Z',
+            'description': 'Balance change of  -200000000 Rials, -330 change in number of putin-stock (طunluck) option contracts and 200000 change in number of foo (bar)',
+            'details': {
+                'cash_settlement_volume': 100,
+                'contract_size': 1000,
+                'dismissed_volume': 30,
+                'option_type': 'call',
+                'physical_settlement_volume': 200,
+                'position': 'long',
+                'security': {'id': '9089', 'name': 'putin-stock', 'symbol': 'طunluck'},
+                'strike_price': 900,
+                'underlying_asset': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'symbol': 'bar',
+                },
+                'underlying_asset_price': 700,
+            },
+            'id': '5b2ce62c-8431-4f28-be44-a8174fbf2d18',
+            'remaining_balance': -199985300.0,
         },
     ],
     'total_pages': 1,
@@ -494,7 +542,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 16,
+    'count': 17,
     'next': None,
     'previous': None,
     'results': [
@@ -710,6 +758,30 @@ snapshots[
             },
             'id': '1f23ccde-489f-4f6c-be9d-471dd42862c5',
             'remaining_balance': 14700.0,
+        },
+        {
+            'action_type': 'option_settlement',
+            'balance_change': -200000000.0,
+            'datetime': '2023-10-10T13:00:00Z',
+            'description': 'Balance change of  -200000000 Rials, -330 change in number of putin-stock (طunluck) option contracts and 200000 change in number of foo (bar)',
+            'details': {
+                'cash_settlement_volume': 100,
+                'contract_size': 1000,
+                'dismissed_volume': 30,
+                'option_type': 'call',
+                'physical_settlement_volume': 200,
+                'position': 'long',
+                'security': {'id': '9089', 'name': 'putin-stock', 'symbol': 'طunluck'},
+                'strike_price': 900,
+                'underlying_asset': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'symbol': 'bar',
+                },
+                'underlying_asset_price': 700,
+            },
+            'id': '5b2ce62c-8431-4f28-be44-a8174fbf2d18',
+            'remaining_balance': -199985300.0,
         },
     ],
     'total_pages': 1,

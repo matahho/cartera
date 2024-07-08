@@ -3,6 +3,8 @@ import uuid
 from django.apps import apps as django_apps
 from django.db import models, transaction
 from django.db.models import Q
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
@@ -13,9 +15,6 @@ from core.utils.string_utils import camel_case_to_snake_case
 from portfolios.statistics_management import (
     add_date_to_portfolio_statistics_recalculation,
 )
-
-from django.db.models.signals import post_delete
-from django.dispatch import receiver
 
 
 class BaseActionManager(models.Manager):
@@ -57,6 +56,7 @@ class ActionTypeChoice(models.TextChoices):
         'Capital Raise Registration'
     )
     INVESTMENT_YIELD = 'investment_yield', _('Investment Yield')
+    OPTION_SETTLEMENT = 'option_settlement', _('Option Settlement')
 
 
 ACTION_SUBCLASS_MAP = {
@@ -76,6 +76,7 @@ ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.SECURITY_WITHDRAWAL: 'security_withdrawals.SecurityWithdrawal',
     ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: 'capital_raise.CapitalRaiseRegistration',
     ActionTypeChoice.INVESTMENT_YIELD: 'investment_yields.InvestmentYield',
+    ActionTypeChoice.OPTION_SETTLEMENT: 'option_settlements.OptionSettlement',
 }
 
 
