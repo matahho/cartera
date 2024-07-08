@@ -6,7 +6,6 @@ from actions.capital_raise.api.v1.serializers import (
     CapitalRaiseSerializer,
     CapitalRaiseRegistrationSerializer,
 )
-from actions.investment_yields.api.v1.serializers import YieldSerializer
 from actions.checkouts.serializers import (
     CheckoutAndWithdrawalSerializer,
     CheckoutAndDepositSerializer,
@@ -14,7 +13,11 @@ from actions.checkouts.serializers import (
 from actions.deposits.api.v1.serializers import DepositSerializer
 from actions.dps.api.v1.serializers import DPSSerializer
 from actions.financial_costs.api.v1.serializers import FinancialCostSerializer
+from actions.investment_yields.api.v1.serializers import YieldSerializer
 from actions.models import BaseAction, ActionTypeChoice
+from actions.option_settlements.api.v1.serializers import (
+    OptionSettlementRetrieveSerializer,
+)
 from actions.portfolio_manager_commissions.api.v1.serializers import (
     PortfolioManagerCommissionSerializer,
 )
@@ -48,6 +51,7 @@ ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.SECURITY_WITHDRAWAL: SecurityWithdrawalCreateSerializer,
     ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: CapitalRaiseRegistrationSerializer,
     ActionTypeChoice.INVESTMENT_YIELD: YieldSerializer,
+    ActionTypeChoice.OPTION_SETTLEMENT: OptionSettlementRetrieveSerializer,
 }
 
 

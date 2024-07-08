@@ -1,6 +1,11 @@
+import datetime
+
 import pytest
 from model_bakery import baker
+
 from securities import utils as security_utils
+from securities.models.option_details import OptionTypeChoices
+from securities.models.security import SecurityTypeChoices
 
 
 @pytest.fixture
@@ -12,6 +17,7 @@ def securities():
             symbol=f'sec-{index}',
             enigma_id=f'I_have_{index}_dogs',
             industry_code=1,
+            security_type=SecurityTypeChoices.STOCK,
         )
         for index in range(5)
     ]
@@ -25,6 +31,7 @@ def determined_security():
         symbol='bar',
         enigma_id='an_id_is_here',
         industry_code=1,
+        security_type=SecurityTypeChoices.STOCK,
     )
 
 
@@ -36,6 +43,7 @@ def industry_one_security():
         symbol='das',
         industry_code=1,
         name='sec1',
+        security_type=SecurityTypeChoices.STOCK,
     )
 
 
@@ -47,6 +55,7 @@ def industry_two_security():
         symbol='dast',
         industry_code=14,
         name='sec2',
+        security_type=SecurityTypeChoices.STOCK,
     )
 
 
@@ -58,6 +67,7 @@ def stock_right_security_with_original_security(determined_security):
         symbol=determined_security.symbol + security_utils.STOCK_RIGHT_SYMBOL_LAST_CHAR,
         industry_code=14,
         name='sec2-stock-right',
+        security_type=SecurityTypeChoices.STOCK_RIGHT,
     )
 
 
@@ -69,26 +79,49 @@ def stock_right_security_without_original_security():
         symbol='unluck' + security_utils.STOCK_RIGHT_SYMBOL_LAST_CHAR,
         industry_code=1,
         name='poor-lonely-stock-right',
+        security_type=SecurityTypeChoices.STOCK_RIGHT,
     )
 
 
 @pytest.fixture()
-def put_security():
-    return baker.make(
+def put_security_900(determined_security):
+    sec = baker.make(
         'securities.Security',
         enigma_id='9089',
-        symbol=security_utils.PUT_SYMBOL_FIRST_CHAR + 'unluck',
+        symbol='ط' + 'unluck',
         industry_code=1,
         name='putin-stock',
+        security_type=SecurityTypeChoices.OPTION,
     )
+    baker.make(
+        'securities.OptionDetail',
+        security=sec,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2024, 1, 1),
+        strike_price=900,
+        option_type=OptionTypeChoices.PUT,
+    )
+    return sec
 
 
 @pytest.fixture()
-def call_security():
-    return baker.make(
+def call_security_1100(determined_security):
+    sec = baker.make(
         'securities.Security',
         enigma_id='9029',
-        symbol=security_utils.CALL_SYMBOL_FIRST_CHAR + 'unluck',
+        symbol='ض' + 'unluck',
         industry_code=1,
         name='pullout-stock',
+        security_type=SecurityTypeChoices.OPTION,
     )
+    baker.make(
+        'securities.OptionDetail',
+        security=sec,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2024, 1, 1),
+        strike_price=1100,
+        option_type=OptionTypeChoices.CALL,
+    )
+    return sec

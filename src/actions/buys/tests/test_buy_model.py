@@ -5,7 +5,7 @@ import pytest
 from actions.buys.models import Buy
 from actions.models import ActorChoice
 from balance.models import BalanceChange
-from securities.models import SecurityChange, OptionValueChange
+from securities.models import SecurityChange
 
 
 class TestBuyActionModel:
@@ -24,7 +24,6 @@ class TestBuyActionModel:
         )
         balance_change = BalanceChange.objects.last()
         security_change = SecurityChange.objects.last()
-        option_value_change = OptionValueChange.objects.first()
 
         assert balance_change.change_amount == -buy.total_value
         assert balance_change.change_amount <= 0
@@ -32,11 +31,9 @@ class TestBuyActionModel:
         assert security_change.volume_change == buy.volume
         assert security_change.volume_change >= 0
 
-        assert option_value_change is None
-
     @pytest.mark.django_db()
     def test_createBuyForOption_checkIfChangesCreatedWithCorrectValues_allOK(
-        self, portfolio_with_change_data, call_security
+        self, portfolio_with_change_data, call_security_1100
     ):
         buy = Buy.objects.create_with_explicit_actor(
             actor=ActorChoice.MANUAL,
@@ -44,21 +41,17 @@ class TestBuyActionModel:
             total_value=100 * 200,
             volume=200,
             inoperative_price=100,
-            security=call_security,
+            security=call_security_1100,
             portfolio=portfolio_with_change_data,
         )
         balance_change = BalanceChange.objects.last()
         security_change = SecurityChange.objects.last()
-        option_value_change = OptionValueChange.objects.last()
 
         assert balance_change.change_amount == -buy.total_value
         assert balance_change.change_amount <= 0
 
         assert security_change.volume_change == buy.volume
         assert security_change.volume_change >= 0
-
-        assert option_value_change.value_change == buy.total_value
-        assert option_value_change.value_change > 0
 
     @pytest.mark.django_db()
     def test_updateBuy_checkIfNewChangeCreatedAndLastChangeDeleted_allOK(self, buy):

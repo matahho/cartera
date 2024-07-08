@@ -23,7 +23,7 @@ class PortfolioManagerOptionAdapter:
         ).distinct('security', 'portfolio')
         analyzers = [
             SecurityAnalyzer(
-                portfolio=item.portfolio,
+                filter_kwargs={'portfolio': item.portfolio},
                 security=item.security,
                 target_datetime=target_datetime,
                 visitor_class=OptionPerformanceActionVisitor,

@@ -14,15 +14,13 @@ from securities.api.v1.serializers.option_analyzer import (
     OptionForPortfolioManagerSerializer,
 )
 from securities.models import SecurityChange
-from securities.utils import PUT_SYMBOL_FIRST_CHAR, CALL_SYMBOL_FIRST_CHAR
+from securities.models.security import SecurityTypeChoices
 
 
 class PortfolioManagerOptionsAPIView(GenericAPIView):
     serializer_class = OptionForPortfolioManagerSerializer
     target_date_kwarg = 'target_date'
-    option_filter = Q(security__symbol__startswith=PUT_SYMBOL_FIRST_CHAR) | Q(
-        security__symbol__startswith=CALL_SYMBOL_FIRST_CHAR
-    )
+    option_filter = Q(security__security_type=SecurityTypeChoices.OPTION)
 
     @extend_schema(
         parameters=[

@@ -13,15 +13,13 @@ from securities import price
 from securities.analyzer import SecurityAnalyzer
 from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
 from securities.models import SecurityChange
-from securities.utils import PUT_SYMBOL_FIRST_CHAR, CALL_SYMBOL_FIRST_CHAR
+from securities.models.security import SecurityTypeChoices
 from securities.visitors import OptionPerformanceActionVisitor
 
 
 class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
     serializer_class = OptionAnalyzerSerializer
-    option_filter = Q(security__symbol__startswith=PUT_SYMBOL_FIRST_CHAR) | Q(
-        security__symbol__startswith=CALL_SYMBOL_FIRST_CHAR
-    )
+    option_filter = Q(security__security_type=SecurityTypeChoices.OPTION)
     target_date_kwarg = 'target_date'
 
     @extend_schema(
@@ -78,8 +76,8 @@ class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
             SecurityAnalyzer(
                 target_datetime=target_datetime,
                 security=security,
-                portfolio=self.request.portfolio,
                 visitor_class=OptionPerformanceActionVisitor,
+                filter_kwargs={'portfolio': self.request.portfolio},
             )
             for security in owned_options
         ]

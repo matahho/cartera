@@ -44,7 +44,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalled_correctResponseReturned 1'
 ] = {
-    'count': 16,
+    'count': 17,
     'next': None,
     'previous': None,
     'results': [
@@ -291,6 +291,36 @@ snapshots[
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'option_settlement',
+            'datetime': '2023-10-10T13:00:00Z',
+            'description': 'Balance change of  -200000000 Rials, -330 change in number of pullout-stock (ضunluck) option contracts and 200000 change in number of foo (bar)',
+            'details': {
+                'cash_settlement_volume': 100,
+                'contract_size': 1000,
+                'dismissed_volume': 30,
+                'option_type': 'call',
+                'physical_settlement_volume': 200,
+                'position': 'long',
+                'security': {
+                    'id': '9029',
+                    'name': 'pullout-stock',
+                    'symbol': 'ضunluck',
+                },
+                'strike_price': 1100,
+                'underlying_asset': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'symbol': 'bar',
+                },
+                'underlying_asset_price': 1300,
+            },
+            'id': '5b2ce62c-8431-4f28-be44-a8174fbf9d18',
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
         },
     ],
@@ -300,7 +330,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPIWithFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 16,
+    'count': 17,
     'next': None,
     'previous': None,
     'results': [
@@ -547,6 +577,36 @@ snapshots[
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'option_settlement',
+            'datetime': '2023-10-10T13:00:00Z',
+            'description': 'Balance change of  -200000000 Rials, -330 change in number of pullout-stock (ضunluck) option contracts and 200000 change in number of foo (bar)',
+            'details': {
+                'cash_settlement_volume': 100,
+                'contract_size': 1000,
+                'dismissed_volume': 30,
+                'option_type': 'call',
+                'physical_settlement_volume': 200,
+                'position': 'long',
+                'security': {
+                    'id': '9029',
+                    'name': 'pullout-stock',
+                    'symbol': 'ضunluck',
+                },
+                'strike_price': 1100,
+                'underlying_asset': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'symbol': 'bar',
+                },
+                'underlying_asset_price': 1300,
+            },
+            'id': '5b2ce62c-8431-4f28-be44-a8174fbf9d18',
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
         },
     ],
@@ -556,7 +616,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 16,
+    'count': 17,
     'next': None,
     'previous': None,
     'results': [
@@ -803,6 +863,36 @@ snapshots[
             'portfolio': {
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'option_settlement',
+            'datetime': '2023-10-10T13:00:00Z',
+            'description': 'Balance change of  -200000000 Rials, -330 change in number of pullout-stock (ضunluck) option contracts and 200000 change in number of foo (bar)',
+            'details': {
+                'cash_settlement_volume': 100,
+                'contract_size': 1000,
+                'dismissed_volume': 30,
+                'option_type': 'call',
+                'physical_settlement_volume': 200,
+                'position': 'long',
+                'security': {
+                    'id': '9029',
+                    'name': 'pullout-stock',
+                    'symbol': 'ضunluck',
+                },
+                'strike_price': 1100,
+                'underlying_asset': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'symbol': 'bar',
+                },
+                'underlying_asset_price': 1300,
+            },
+            'id': '5b2ce62c-8431-4f28-be44-a8174fbf9d18',
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
         },
     ],
