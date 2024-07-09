@@ -1,5 +1,6 @@
 from django.db.models import Sum
 from rest_framework import serializers
+
 from balance.models import BalanceChange
 from portfolios.models.portfolio import Portfolio
 
@@ -33,7 +34,7 @@ class AggregatedDebtorCreditorSerializer(serializers.ModelSerializer):
             ).aggregate(Sum('change_amount'))['change_amount__sum']
             or 0
         )
-        return creator_balance
+        return abs(creator_balance)
 
     def get_remaining_balance(self, obj: Portfolio):
         remaining_balance = (
