@@ -35,6 +35,30 @@ def determined_security():
     )
 
 
+@pytest.fixture
+def out_of_exchange_stock_security():
+    return baker.make(
+        'securities.Security',
+        name='foo_out_stock',
+        symbol='bar_out_stock',
+        enigma_id='an_id_is_here_out_stock',
+        industry_code=1,
+        security_type=SecurityTypeChoices.OUT_OF_EXCHANGE_STOCK,
+    )
+
+
+@pytest.fixture
+def out_of_exchange_fund_security():
+    return baker.make(
+        'securities.Security',
+        name='foo_out_fund',
+        symbol='bar_out_fund',
+        enigma_id='an_id_is_here_out_fund',
+        industry_code=1,
+        security_type=SecurityTypeChoices.OUT_OF_EXCHANGE_FUND,
+    )
+
+
 @pytest.fixture()
 def industry_one_security():
     return baker.make(

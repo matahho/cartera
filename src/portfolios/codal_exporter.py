@@ -11,10 +11,18 @@ from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities import price
 from securities.analyzer import SecurityAnalyzer
 from securities.models import SecurityChange, SecurityAggregation, Security
+from securities.models.security import SecurityTypeChoices
 from securities.utils import get_market_data_of_securities_for_a_date_from_core
 
 
 class PortfolioCodalExporter:
+    security_change_queryset = SecurityChange.objects.exclude(
+        security__security_type__in=[
+            SecurityTypeChoices.OUT_OF_EXCHANGE_FUND,
+            SecurityTypeChoices.OUT_OF_EXCHANGE_STOCK,
+        ]
+    )
+
     def __init__(self, portfolio, start_date, end_date):
         self.portfolio = portfolio
         self.start_date = start_date
@@ -154,7 +162,7 @@ class PortfolioCodalExporter:
             self.end_date.strftime(settings.DATE_STR_FORMAT)
         )
         start_owned_security_ids = list(
-            SecurityChange.objects.filter(
+            self.security_change_queryset.filter(
                 datetime__lte=start_datetime,
                 portfolio=self.portfolio,
             )
@@ -165,7 +173,7 @@ class PortfolioCodalExporter:
             .values_list('security', flat=True)
         )
         end_owned_security_ids = list(
-            SecurityChange.objects.filter(
+            self.security_change_queryset.filter(
                 datetime__lte=end_datetime,
                 portfolio=self.portfolio,
             )

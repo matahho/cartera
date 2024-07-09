@@ -12,6 +12,7 @@ from actions.deposits.models import Deposit
 from actions.sales.models import Sale
 from actions.withdrawals.models import Withdrawal
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
+from securities.models.security import SecurityTypeChoices
 
 security_prices = {}
 security_a_id = 'sec-a'
@@ -57,12 +58,20 @@ def set_security_prices():
 
 @pytest.fixture()
 def security_a():
-    return baker.make('securities.Security', enigma_id=security_a_id)
+    return baker.make(
+        'securities.Security',
+        enigma_id=security_a_id,
+        security_type=SecurityTypeChoices.STOCK,
+    )
 
 
 @pytest.fixture()
 def security_b():
-    return baker.make('securities.Security', enigma_id=security_b_id)
+    return baker.make(
+        'securities.Security',
+        enigma_id=security_b_id,
+        security_type=SecurityTypeChoices.STOCK,
+    )
 
 
 @pytest.fixture()
