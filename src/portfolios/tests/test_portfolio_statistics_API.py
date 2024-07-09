@@ -45,7 +45,9 @@ class TestPortfolioStatisticsAPI:
     )
     @pytest.mark.django_db()
     def test_userIsNotManagerOfPortfolio_listAPICalled_permissionErrorReturned(
-        self, snapshot, portfolio_with_security_change_data
+        self,
+        snapshot,
+        portfolio_with_security_change_data,
     ):
         new_user = baker.make('accounts.User')
         api_client = APIClient()

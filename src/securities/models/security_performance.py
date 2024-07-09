@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from actions.buys.models import Buy
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities import price
 from securities.models import Security
 
@@ -26,11 +27,17 @@ class SecurityPerformance(models.Model):
         auto_now=True,
     )
 
+    def _get_commission_rate(self):
+        if hasattr(self, '_cached_commission_rate') and self._cached_commission_rate:
+            return self._cached_commission_rate
+        self._cached_commission_rate = get_portfolio_preferences(
+            portfolio=self.security_aggregation.portfolio, date=self.datetime.date()
+        ).stock_sale_commission_rate
+        return self._cached_commission_rate
+
     @property
     def value_minus_commission(self):
-        return self.value * (
-            1 - self.security_aggregation.security.STOCK_SALE_DEFAULT_COMMISSION_RATE
-        )
+        return self.value * (1 - self._get_commission_rate())
 
     @property
     def value(self):
@@ -61,13 +68,11 @@ class SecurityPerformance(models.Model):
 
         return (
             self.value - (self.security_aggregation.total_volume * yesterday_price)
-        ) * (1 - self.security_aggregation.security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
+        ) * (1 - self._get_commission_rate())
 
     @property
     def break_even_price(self):
-        return self.cost_per_share / (
-            1 - self.security_aggregation.security.STOCK_SALE_DEFAULT_COMMISSION_RATE
-        )
+        return self.cost_per_share / (1 - self._get_commission_rate())
 
     @property
     def held_security_profit(self):
@@ -79,9 +84,7 @@ class SecurityPerformance(models.Model):
 
     @property
     def sold_value_minus_commission(self):
-        return self.sold_value * (
-            1 - self.security_aggregation.security.STOCK_SALE_DEFAULT_COMMISSION_RATE
-        )
+        return self.sold_value * (1 - self._get_commission_rate())
 
     @property
     def profit_from_sold_securities(self):
@@ -109,9 +112,7 @@ class SecurityPerformance(models.Model):
 
     @property
     def sold_value_minus_commission_since_start(self) -> int:
-        return self.sold_value_since_start * (
-            1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
-        )
+        return self.sold_value_since_start * (1 - self._get_commission_rate())
 
     @property
     def total_profit_since_start(self) -> int:

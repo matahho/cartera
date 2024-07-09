@@ -5,6 +5,7 @@ from model_bakery import baker
 
 from balance.models import BalanceChange
 from portfolios.models import PortfolioStatistics
+from portfolios.models.preferences import PortfolioPreferencesLog
 from securities.models import SecurityChange
 from units.models import UnitsChange
 
@@ -107,4 +108,23 @@ def portfolio_with_a_lot_of_statistics_data(single_portfolio):
             twrr=(1 + i * 0.01),
             mwrr=(1 + i * 0.01),
         )
+    return single_portfolio
+
+
+@pytest.fixture
+def portfolios_with_preferences(portfolios):
+    for portfolio in portfolios:
+        PortfolioPreferencesLog.objects.create(
+            portfolio=portfolio,
+            stock_sale_commission_rate=0.01,
+        )
+    return portfolios
+
+
+@pytest.fixture
+def single_portfolio_with_preferences(single_portfolio):
+    PortfolioPreferencesLog.objects.create(
+        portfolio=single_portfolio,
+        stock_sale_commission_rate=0.01,
+    )
     return single_portfolio

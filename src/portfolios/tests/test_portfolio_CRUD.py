@@ -164,7 +164,7 @@ class TestPortfolioAPI:
 
 class TestPortfolioWithStatisticsAPI:
     @pytest.mark.django_db()
-    def test_getLivePortfolioList_noCondition_shouldPass(
+    def test_getPortfolioWithStatisticsList_noCondition_shouldPass(
         self, api_client_with_auth_header, portfolios, snapshot
     ):
         baker.make(

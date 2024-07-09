@@ -199,7 +199,11 @@ class TestPortfolioManagerSecurityAPI:
     )
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultipleActions_securitiesAPICalled_correctResponseReturned(
-        self, securities, portfolios, api_client_with_auth_header, snapshot
+        self,
+        securities,
+        portfolios,
+        api_client_with_auth_header,
+        snapshot,
     ):
         SecurityDeposit.objects.create_manual(
             portfolio=portfolios[0],
@@ -332,7 +336,11 @@ class TestPortfolioManagerSecurityAPI:
     )
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultipleActions_securitiesAPICalledWithTargetDate_correctResponseReturned(
-        self, securities, portfolios, api_client_with_auth_header, snapshot
+        self,
+        securities,
+        portfolios,
+        api_client_with_auth_header,
+        snapshot,
     ):
         SecurityDeposit.objects.create_manual(
             portfolio=portfolios[1],

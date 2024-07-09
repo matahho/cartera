@@ -135,6 +135,38 @@ class TestPortfolioAnalyzer:
         )
 
     @pytest.mark.django_db()
+    def test_portfolioWithPrefOwningOptionAndSecurityExists_portfolioAnalyzed_NavMinusCommissionCalculatedCorrectly(
+        self, call_security_1100, determined_security, single_portfolio_with_preferences
+    ):
+        Deposit.objects.create_manual(
+            issuance_nav_per_unit=10_000,
+            issued_units=10_000,
+            portfolio=single_portfolio_with_preferences,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+        Buy.objects.create_manual(
+            security=determined_security,
+            portfolio=single_portfolio_with_preferences,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            inoperative_price=100,
+            volume=1_000,
+            total_value=100_000,
+        )
+        Sale.objects.create_manual(
+            security=call_security_1100,
+            volume=200,
+            inoperative_price=1000,
+            total_value=200 * 1000,
+            portfolio=single_portfolio_with_preferences,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+        p = PortfolioPerformanceAnalyzer(single_portfolio_with_preferences)
+
+        assert p.nav_calculator.get_total_nav_minus_commission_for_a_date(
+            timezone.now().date()
+        ) == 10_000 * 10_000 - (1_000 * 100 * 0.01)
+
+    @pytest.mark.django_db()
     def test_portfolioWithBalanceChanges_checkIfBalanceIsCalculatedCorrectly_allOK(
         self, single_portfolio, dummy_action
     ):

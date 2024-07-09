@@ -2,9 +2,8 @@ from django.db import models
 from django.db.models import Sum
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
-
+from django.utils import timezone
 from balance.models import BalanceChange
-from securities.models import Security
 
 
 class PortfolioStatistics(TimeStampedModel):
@@ -69,7 +68,12 @@ class PortfolioStatistics(TimeStampedModel):
 
     @property
     def stocks_sale_commission(self):
-        return (self.value_of_stocks or 0) * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
+        from portfolios.preferences_utils import get_portfolio_preferences
+
+        return (self.value_of_stocks or 0) * get_portfolio_preferences(
+            portfolio=self.portfolio,
+            date=timezone.now().date(),
+        ).stock_sale_commission_rate
 
     class Meta:
         verbose_name_plural = 'Portfolio Statistics'

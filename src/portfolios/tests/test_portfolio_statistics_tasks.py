@@ -19,7 +19,8 @@ from securities.models import SecurityChange
 class TestPortfolioStatisticsTasks:
     @pytest.mark.django_db()
     def test_portfolioWithSecurities_portfolioStatisticsTaskRan_statisticsCalcualtedCorrectly(
-        self, portfolio_with_change_data
+        self,
+        portfolio_with_change_data,
     ):
         calculate_today_portfolio_statistics_task.run(portfolio_with_change_data.id)
         statistics = PortfolioStatistics.objects.first()
@@ -29,7 +30,10 @@ class TestPortfolioStatisticsTasks:
 
     @pytest.mark.django_db()
     def test_portfolioWithSecurities_portfolioStatisticsTaskRanTwice_statisticsUpdatedCorrectly(
-        self, portfolio_with_change_data, dummy_action, securities
+        self,
+        portfolio_with_change_data,
+        dummy_action,
+        securities,
     ):
         calculate_today_portfolio_statistics_task.run(portfolio_with_change_data.id)
         statistics = PortfolioStatistics.objects.first()

@@ -22,7 +22,12 @@ class NAVCalculator:
     INITIAL_NAV_PER_UNIT = 1000
     OPTION_QUERY_FILTER = Q(security__security_type=SecurityTypeChoices.OPTION)
 
-    def __init__(self, filter_of_changes, target_date=None):
+    def __init__(
+        self,
+        filter_of_changes,
+        target_date=None,
+        stock_sale_commission_rate=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
+    ):
         self.filter_of_changes = filter_of_changes
         self.target_date = target_date
         self.units = None
@@ -34,6 +39,7 @@ class NAVCalculator:
         self.total_nav = None
         self.aum = None
         self.nav_per_unit = None
+        self.stock_sale_commission_rate = stock_sale_commission_rate
 
     def _get_units_for_a_date(self, date):
         return (
@@ -117,7 +123,7 @@ class NAVCalculator:
         receivables_total_value = self._get_receivables_total_value_for_a_date(date)
         value_of_stocks_minus_commission = self._get_value_of_stocks_for_a_date(
             date
-        ) * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
+        ) * (1 - self.stock_sale_commission_rate)
         value_of_derivatives = self._get_value_of_derivatives_for_a_date(date)
         return (
             value_of_stocks_minus_commission
