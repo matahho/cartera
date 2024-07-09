@@ -31,7 +31,10 @@ class TestStatisticsRecalculation:
     @pytest.mark.django_db()
     @mock.patch('portfolios.tasks.portfolio_statistics.timezone.now')
     def test_recalculationDateExists_recalculationTaskRun_statisticsCalculatedCorrectly(
-        self, mocked_timezone, single_portfolio, dummy_action
+        self,
+        mocked_timezone,
+        single_portfolio,
+        dummy_action,
     ):
         mocked_timezone.return_value = datetime.datetime(2023, 1, 5, 12, 0, 0)
         assert PortfolioStatistics.objects.count() == 0
@@ -41,7 +44,10 @@ class TestStatisticsRecalculation:
     @pytest.mark.django_db()
     @mock.patch('accounts.tasks.portfolio_manager_statistics.timezone.now')
     def test_recalculationDateExists_recalculationTaskRun_datesClearedAfterWard(
-        self, mocked_timezone, single_portfolio, dummy_action
+        self,
+        mocked_timezone,
+        single_portfolio,
+        dummy_action,
     ):
         mocked_timezone.return_value = datetime.datetime(2023, 1, 5, 12, 0, 0)
         dates = statistics_management.get_and_flush_portfolio_recalculation_dates(

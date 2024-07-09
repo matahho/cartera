@@ -10,6 +10,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from portfolios.cash_flow_interval import CashFlowInterval
 from portfolios.nav_calculator import NAVCalculator
+from portfolios.preferences_utils import get_portfolio_preferences
 
 
 class PortfolioPerformanceAnalyzer:
@@ -19,7 +20,11 @@ class PortfolioPerformanceAnalyzer:
         if not self.target_date:
             self.target_date = timezone.now().date()
         self.nav_calculator = NAVCalculator(
-            {'portfolio': self.portfolio}, self.target_date
+            {'portfolio': self.portfolio},
+            self.target_date,
+            stock_sale_commission_rate=get_portfolio_preferences(
+                portfolio=self.portfolio, date=self.target_date
+            ).stock_sale_commission_rate,
         )
         self.nav_calculator.calculate_all()
         self.portfolio_start_date = None

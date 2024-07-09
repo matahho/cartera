@@ -3,6 +3,7 @@ from django.utils import timezone
 
 from balance.models import BalanceChange
 from portfolios.nav_calculator import NAVCalculator
+from portfolios.preferences_utils import get_portfolio_preferences
 from receivables.models import ReceivableChange
 from units.models import UnitsChange
 
@@ -37,7 +38,11 @@ class TestCheckoutAndDepositModel:
         assert BalanceChange.objects.count() == 1
         assert ReceivableChange.objects.count() == 0
         calculator = NAVCalculator(
-            {'portfolio': single_portfolio}, target_date=timezone.now().date()
+            {'portfolio': single_portfolio},
+            target_date=timezone.now().date(),
+            stock_sale_commission_rate=get_portfolio_preferences(
+                portfolio=single_portfolio, date=timezone.now().date()
+            ).stock_sale_commission_rate,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables == 0
@@ -54,7 +59,11 @@ class TestCheckoutAndWithdrawAPI:
         assert BalanceChange.objects.count() == 1
         assert ReceivableChange.objects.count() == 0
         calculator = NAVCalculator(
-            {'portfolio': single_portfolio}, target_date=timezone.now().date()
+            {'portfolio': single_portfolio},
+            target_date=timezone.now().date(),
+            stock_sale_commission_rate=get_portfolio_preferences(
+                portfolio=single_portfolio, date=timezone.now().date()
+            ).stock_sale_commission_rate,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables == 0
