@@ -1,6 +1,7 @@
 from functools import cache
 
-from django.db.models import Sum, F, Q
+from django.db.models import Sum, F, Q, BigIntegerField
+from django.db.models.functions import Cast
 
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
@@ -160,12 +161,18 @@ class NAVCalculator:
             datetime__date__gt=start_date,
             datetime__date__lte=self.target_date,
             **self.filter_of_changes
-        ).annotate(total=F('withdrawal_volume') * F('withdrawal_price'))
+        ).annotate(
+            total=Cast('withdrawal_volume', output_field=BigIntegerField())
+            * Cast('withdrawal_price', output_field=BigIntegerField())
+        )
         security_deposits = SecurityDeposit.objects.filter(
             datetime__date__gt=start_date,
             datetime__date__lte=self.target_date,
             **self.filter_of_changes
-        ).annotate(total=F('deposit_volume') * F('deposit_price'))
+        ).annotate(
+            total=Cast('deposit_volume', output_field=BigIntegerField())
+            * Cast('deposit_price', output_field=BigIntegerField())
+        )
         return sum(
             deposit.total for deposit in list(deposits) + list(security_deposits)
         ) - sum(
