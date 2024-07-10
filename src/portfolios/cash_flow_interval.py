@@ -1,4 +1,5 @@
-from django.db.models import F
+from django.db.models import F, BigIntegerField
+from django.db.models.functions import Cast
 
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
@@ -50,10 +51,16 @@ class CashFlowInterval:
 
         security_withdrawals = SecurityWithdrawal.objects.filter(
             datetime__date=self.end_date, **self.filter_kwargs
-        ).annotate(total=F('withdrawal_volume') * F('withdrawal_price'))
+        ).annotate(
+            total=Cast('withdrawal_volume', output_field=BigIntegerField())
+            * Cast('withdrawal_price', output_field=BigIntegerField())
+        )
         security_deposits = SecurityDeposit.objects.filter(
             datetime__date=self.end_date, **self.filter_kwargs
-        ).annotate(total=F('deposit_volume') * F('deposit_price'))
+        ).annotate(
+            total=Cast('deposit_volume', output_field=BigIntegerField())
+            * Cast('deposit_price', output_field=BigIntegerField())
+        )
         return sum(
             deposit.total for deposit in list(deposits) + list(security_deposits)
         ) - sum(
