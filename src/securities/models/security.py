@@ -5,11 +5,31 @@ from model_utils.models import TimeStampedModel
 from securities.models.industry_choices import INDUSTRY_CHOICE
 
 
+class SecurityTypeChoices(models.TextChoices):
+    STOCK = ('stock', 'Stock')
+    OUT_OF_EXCHANGE_STOCK = ('out_of_exchange_stock', 'Out of exchange stock')
+    BOND = ('bond', 'Bond')
+    OPTION = ('option', 'Option')
+    FUND = ('fund', 'Fund')
+    FUTURE = ('future', 'Future')
+    COMMODITY = ('commodity', 'Commodity')
+    LOAN = ('loan', 'Loan')
+    INTANGIBLE = ('intangible', 'Intangible')
+    STOCK_RIGHT = ('stock_right', 'Stock right')
+    OUT_OF_EXCHANGE_FUND = ('out_of_exchange_fund', 'Out of exchange fund')
+    INSURER_OPTION = ('insurer_option', 'Insurer option')
+
+
 class Security(TimeStampedModel):
     STOCK_SALE_DEFAULT_COMMISSION_RATE = 0.0088
     SECURITY_NOMINAL_PRICE = 1_000
     name = models.CharField(max_length=256)
     symbol = models.CharField(max_length=256)
+    security_type = models.CharField(
+        _('Security Type'),
+        choices=SecurityTypeChoices.choices,
+        max_length=30,
+    )
     industry_code = models.CharField(
         choices=INDUSTRY_CHOICE, max_length=100, null=True, blank=True, default=None
     )

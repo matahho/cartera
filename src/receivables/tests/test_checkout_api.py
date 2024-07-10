@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 
 from portfolios.models import Portfolio
 from portfolios.nav_calculator import NAVCalculator
+from portfolios.preferences_utils import get_portfolio_preferences
 from receivables.models import Receivable
 
 
@@ -20,7 +21,11 @@ class TestReceivableCheckoutAndDepositAPI:
 
     @pytest.mark.django_db()
     def test_receivableExists_checkoutAndDepositAPICalled_receivableCheckedOutCorrectly(
-        self, single_portfolio, dps, api_client_with_auth_header, snapshot
+        self,
+        single_portfolio,
+        dps,
+        api_client_with_auth_header,
+        snapshot,
     ):
         receivable = Receivable.objects.get(causal_action=dps)
         response = api_client_with_auth_header.post(
@@ -40,7 +45,11 @@ class TestReceivableCheckoutAndDepositAPI:
         response_json.pop('id')
         snapshot.assert_match(response_json)
         calculator = NAVCalculator(
-            {'portfolio': single_portfolio}, target_date=timezone.now().date()
+            {'portfolio': single_portfolio},
+            target_date=timezone.now().date(),
+            stock_sale_commission_rate=get_portfolio_preferences(
+                portfolio=single_portfolio, date=timezone.now().date()
+            ).stock_sale_commission_rate,
         )
         calculator.calculate_all()
         assert calculator.nav_per_unit == 1000
@@ -155,7 +164,11 @@ class TestReceivableCheckoutAndDepositAPI:
         response_json.pop('id')
         snapshot.assert_match(response_json)
         calculator = NAVCalculator(
-            {'portfolio': single_portfolio}, target_date=timezone.now().date()
+            {'portfolio': single_portfolio},
+            target_date=timezone.now().date(),
+            stock_sale_commission_rate=get_portfolio_preferences(
+                portfolio=single_portfolio, date=timezone.now().date()
+            ).stock_sale_commission_rate,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables >= 0
@@ -189,7 +202,11 @@ class TestReceivableCheckoutAndWithdrawAPI:
         response_json.pop('id')
         snapshot.assert_match(response_json)
         calculator = NAVCalculator(
-            {'portfolio': single_portfolio}, target_date=timezone.now().date()
+            {'portfolio': single_portfolio},
+            target_date=timezone.now().date(),
+            stock_sale_commission_rate=get_portfolio_preferences(
+                portfolio=single_portfolio, date=timezone.now().date()
+            ).stock_sale_commission_rate,
         )
         calculator.calculate_all()
         assert calculator.nav_per_unit == 0
@@ -309,7 +326,11 @@ class TestReceivableCheckoutAndWithdrawAPI:
         response_json.pop('id')
         snapshot.assert_match(response_json)
         calculator = NAVCalculator(
-            {'portfolio': single_portfolio}, target_date=timezone.now().date()
+            {'portfolio': single_portfolio},
+            target_date=timezone.now().date(),
+            stock_sale_commission_rate=get_portfolio_preferences(
+                portfolio=single_portfolio, date=timezone.now().date()
+            ).stock_sale_commission_rate,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables >= 0

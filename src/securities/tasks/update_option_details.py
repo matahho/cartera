@@ -1,0 +1,58 @@
+import requests
+from django.conf import settings
+
+from core.celery_config import app
+from securities.models.option_details import OptionDetail
+
+
+@app.task(
+    name='update_option_details_task',
+    routing_key=settings.SECURITIES_ROUTING_KEY,
+)
+def update_option_details_task():
+    def _extract_option_detail_data(option_detail_from_response):
+        return {
+            'security__enigma_id': option_detail_from_response.get('security_id'),
+            'underlying_asset__enigma_id': option_detail_from_response.get(
+                'underlying_asset_id'
+            ),
+            'contract_size': option_detail_from_response.get('contract_size'),
+            'expiration_date': option_detail_from_response.get('expiration_date'),
+            'strike_price': option_detail_from_response.get('strike_price'),
+            'option_type': option_detail_from_response.get('option_type'),
+        }
+
+    all_option_details = fetch_option_details_from_core()
+    option_details_data = [
+        _extract_option_detail_data(security_from_response)
+        for security_from_response in all_option_details
+    ]
+    option_detail_objects = []
+    for item in option_details_data:
+        option_detail_objects.append(OptionDetail(**item))
+    OptionDetail.objects.bulk_create(
+        option_detail_objects,
+        update_conflicts=True,
+        unique_fields=[
+            'enigma_id',
+        ],
+        update_fields=['contract_size', 'strike_price'],
+    )
+
+
+def fetch_option_details_from_core():
+    page = 1
+    has_next_page = True
+    all_securities = []
+    while has_next_page:
+        url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_SECURITY_LIST_PATH}/?page={page}'
+        response = requests.get(
+            url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}
+        )
+        response.raise_for_status()
+        response_data = response.json().get('data')
+        all_securities.extend(response_data.get('results'))
+        has_next_page = response_data.get('next')
+        page += 1
+
+    return all_securities

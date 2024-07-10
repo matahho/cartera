@@ -8,6 +8,8 @@ from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.dps.models import DPS
 from actions.financial_costs.models import FinancialCost
+from actions.investment_yields.models import InvestmentYield
+from actions.option_settlements.models import OptionSettlement
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
@@ -15,12 +17,12 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.withdrawals.models import Withdrawal
-from actions.investment_yields.models import InvestmentYield
+from securities.models.option_details import OptionTypeChoices
 
 
 @pytest.fixture()
 def all_portfolio_manager_actions(
-    portfolios, determined_security, industry_one_security
+    portfolios, determined_security, industry_one_security, call_security_1100
 ):
     return [
         Deposit.objects.create_manual(
@@ -150,5 +152,19 @@ def all_portfolio_manager_actions(
             datetime=datetime.datetime(2023, 1, 19, 12, 0, 0),
             total_value=81_000_000,
             uuid='5b2ce62c-8431-4f28-be44-a8174fbf6d18',
+        ),
+        OptionSettlement.objects.create_manual(
+            portfolio=portfolios[2],
+            security=call_security_1100,
+            underlying_asset=determined_security,
+            strike_price=1100,
+            underlying_asset_price=1300,
+            cash_settlement_volume=100,
+            physical_settlement_volume=200,
+            dismissed_volume=30,
+            contract_size=1000,
+            option_type=OptionTypeChoices.CALL,
+            datetime=datetime.datetime(2023, 10, 10, 13, 0, 0),
+            uuid='5b2ce62c-8431-4f28-be44-a8174fbf9d18',
         ),
     ]

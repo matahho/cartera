@@ -4,7 +4,7 @@ import pytest
 
 from actions.sales.models import Sale
 from balance.models import BalanceChange
-from securities.models import SecurityChange, OptionValueChange
+from securities.models import SecurityChange
 
 
 class TestSaleActionModel:
@@ -22,7 +22,6 @@ class TestSaleActionModel:
         )
         balance_change = BalanceChange.objects.last()
         security_change = SecurityChange.objects.last()
-        option_value_change = OptionValueChange.objects.first()
 
         assert balance_change.change_amount == sale.total_value
         assert balance_change.change_amount >= 0
@@ -30,32 +29,26 @@ class TestSaleActionModel:
         assert security_change.volume_change == -sale.volume
         assert security_change.volume_change <= 0
 
-        assert option_value_change is None
-
     @pytest.mark.django_db()
     def test_createSaleForOption_checkIfChangesCreatedWithCorrectValues_allOK(
-        self, portfolio_with_change_data, put_security
+        self, portfolio_with_change_data, put_security_900
     ):
         sale = Sale.objects.create_manual(
             datetime=datetime.now(),
             inoperative_price=100,
             volume=200,
             total_value=100 * 200,
-            security=put_security,
+            security=put_security_900,
             portfolio=portfolio_with_change_data,
         )
         balance_change = BalanceChange.objects.last()
         security_change = SecurityChange.objects.last()
-        option_value_change = OptionValueChange.objects.last()
 
         assert balance_change.change_amount == sale.total_value
         assert balance_change.change_amount >= 0
 
         assert security_change.volume_change == -sale.volume
         assert security_change.volume_change <= 0
-
-        assert option_value_change.value_change == -sale.total_value
-        assert option_value_change.value_change < 0
 
     @pytest.mark.django_db()
     def test_updateSale_checkIfNewChangeCreatedAndLastChangeDeleted_allOK(self, sale):

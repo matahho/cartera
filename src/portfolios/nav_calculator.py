@@ -8,20 +8,26 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
+from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from receivables.models import ReceivableChange
-from securities import utils as security_utils
-from securities.models import SecurityChange, Security, OptionValueChange
+from securities.analyzer import SecurityAnalyzer
+from securities.models import SecurityChange, Security
+from securities.models.security import SecurityTypeChoices
 from securities.price import get_price_of_security_for_a_date
+from securities.visitors import OptionPerformanceActionVisitor
 from units.models import UnitsChange
 
 
 class NAVCalculator:
     INITIAL_NAV_PER_UNIT = 1000
-    OPTION_QUERY_FILTER = Q(
-        security__symbol__startswith=security_utils.CALL_SYMBOL_FIRST_CHAR
-    ) | Q(security__symbol__startswith=security_utils.PUT_SYMBOL_FIRST_CHAR)
+    OPTION_QUERY_FILTER = Q(security__security_type=SecurityTypeChoices.OPTION)
 
-    def __init__(self, filter_of_changes, target_date=None):
+    def __init__(
+        self,
+        filter_of_changes,
+        target_date=None,
+        stock_sale_commission_rate=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
+    ):
         self.filter_of_changes = filter_of_changes
         self.target_date = target_date
         self.units = None
@@ -33,6 +39,7 @@ class NAVCalculator:
         self.total_nav = None
         self.aum = None
         self.nav_per_unit = None
+        self.stock_sale_commission_rate = stock_sale_commission_rate
 
     def _get_units_for_a_date(self, date):
         return (
@@ -82,12 +89,20 @@ class NAVCalculator:
 
     @cache
     def _get_value_of_derivatives_for_a_date(self, date):
-        return (
-            OptionValueChange.objects.filter(
-                datetime__date__lte=date, **self.filter_of_changes
-            ).aggregate(total_value=Sum('value_change'))['total_value']
-            or 0
-        )
+        total_value = 0
+        owned_options = SecurityChange.objects.filter(
+            self.OPTION_QUERY_FILTER, datetime__date__lte=date, **self.filter_of_changes
+        ).distinct('security')
+        for security_change in owned_options:
+            analyzer = SecurityAnalyzer(
+                security=security_change.security,
+                target_datetime=get_timezone_adjusted_max_datetime_of_a_date(date),
+                visitor_class=OptionPerformanceActionVisitor,
+                filter_kwargs=self.filter_of_changes,
+            )
+            analyzer.calculate_all()
+            total_value += analyzer.cost
+        return total_value
 
     @cache
     def _get_value_of_securities_for_a_date(self, date):
@@ -108,7 +123,7 @@ class NAVCalculator:
         receivables_total_value = self._get_receivables_total_value_for_a_date(date)
         value_of_stocks_minus_commission = self._get_value_of_stocks_for_a_date(
             date
-        ) * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
+        ) * (1 - self.stock_sale_commission_rate)
         value_of_derivatives = self._get_value_of_derivatives_for_a_date(date)
         return (
             value_of_stocks_minus_commission

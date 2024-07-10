@@ -1,5 +1,5 @@
-from securities.models import SecurityAggregation, SecurityPerformance
 from securities.analyzer import SecurityAnalyzer
+from securities.models import SecurityAggregation, SecurityPerformance
 
 
 def get_security_performance_for_a_datetime(portfolio, security, datetime):
@@ -17,7 +17,7 @@ def get_security_performance_for_a_datetime(portfolio, security, datetime):
     analyzer = SecurityAnalyzer(
         target_datetime=datetime,
         security=aggregation_for_a_date.security,
-        portfolio=aggregation_for_a_date.portfolio,
+        filter_kwargs={'portfolio': aggregation_for_a_date.portfolio},
     )
     analyzer.calculate_all()
     return SecurityPerformance(

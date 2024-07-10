@@ -71,6 +71,7 @@ class PortfolioWithStatisticsSerializer(PortfolioSerializer):
             'annual_gain': analyzer.annual_gain,
             'value_of_receivables': analyzer.nav_calculator.value_of_receivables,
             'date': timezone.now(),
+            'portfolio': obj,
         }
         statistics = PortfolioStatistics(**live_data)
         return PortfolioStatisticsMinimalSerializer(instance=statistics).data

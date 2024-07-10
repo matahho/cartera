@@ -73,3 +73,19 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
 
     def visit_investment_yield(self, investment_yield):
         pass
+
+    def visit_option_settlement(self, option_settlement):
+        underlying_asset_volume_change = option_settlement.get_underlying_asset_change()
+        if underlying_asset_volume_change >= 0:
+            self.cost += underlying_asset_volume_change * option_settlement.strike_price
+        else:
+            self.cost *= (
+                1 - (underlying_asset_volume_change * -1 / self.volume)
+                if self.volume
+                else 1
+            )
+            self.sold_volume -= underlying_asset_volume_change
+            self.sold_value -= (
+                underlying_asset_volume_change * option_settlement.strike_price
+            )
+        self.volume += underlying_asset_volume_change

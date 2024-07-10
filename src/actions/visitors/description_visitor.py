@@ -6,15 +6,16 @@ from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
 from actions.deposits.models import Deposit
 from actions.dps.models import DPS
 from actions.financial_costs.models import FinancialCost
+from actions.investment_yields.models import InvestmentYield
+from actions.option_settlements.models import OptionSettlement
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
-from actions.withdrawals.models import Withdrawal
-from actions.investment_yields.models import InvestmentYield
 from actions.visitors.base_visitor import BaseVisitor
+from actions.withdrawals.models import Withdrawal
 
 
 class DescriptionActionVisitor(BaseVisitor):
@@ -171,4 +172,16 @@ class DescriptionActionVisitor(BaseVisitor):
         ).format(
             total_value=investment_yield.total_value,
             yield_name=investment_yield.security,
+        )
+
+    def visit_option_settlement(self, option_settlement: OptionSettlement):
+        return _(
+            'Balance change of  {total_value} Rials, {option_change} change in number of {option_security_name} option'
+            ' contracts and {underlying_asset_change} change in number of {underlying_asset_security_name}'
+        ).format(
+            total_value=option_settlement.get_total_balance_change(),
+            option_change=option_settlement.get_option_volume_change(),
+            option_security_name=str(option_settlement.security),
+            underlying_asset_change=option_settlement.get_underlying_asset_change(),
+            underlying_asset_security_name=str(option_settlement.underlying_asset),
         )

@@ -20,14 +20,16 @@ def mocked_security_change_on_commit():
 
 
 @pytest.fixture()
-def actions_for_option_performance(put_security, call_security, single_portfolio):
+def actions_for_option_performance(
+    put_security_900, call_security_1100, single_portfolio
+):
     SecurityDeposit.objects.create_manual(
         portfolio=single_portfolio,
         deposit_volume=2000,
         deposit_price=2000,
         total_paid_amount=2000 * 2000,
         issuance_nav_per_unit=100,
-        security=put_security,
+        security=put_security_900,
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
     Sale.objects.create_manual(
@@ -35,7 +37,7 @@ def actions_for_option_performance(put_security, call_security, single_portfolio
         volume=2000,
         inoperative_price=900,
         total_value=2000 * 900,
-        security=call_security,
+        security=call_security_1100,
         datetime=timezone.now() - timezone.timedelta(days=1),
     )
     Buy.objects.create_manual(
@@ -43,7 +45,7 @@ def actions_for_option_performance(put_security, call_security, single_portfolio
         volume=2000,
         inoperative_price=2000,
         total_value=2000 * 2000,
-        security=put_security,
+        security=put_security_900,
         datetime=timezone.now(),
     )
     Buy.objects.create_manual(
@@ -51,7 +53,7 @@ def actions_for_option_performance(put_security, call_security, single_portfolio
         volume=2000,
         inoperative_price=2000,
         total_value=2000 * 2000,
-        security=call_security,
+        security=call_security_1100,
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
     Buy.objects.create_manual(
@@ -59,19 +61,19 @@ def actions_for_option_performance(put_security, call_security, single_portfolio
         volume=2000,
         inoperative_price=2000,
         total_value=2000 * 2000,
-        security=call_security,
+        security=call_security_1100,
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
 
 
 @pytest.fixture
-def net_zero_security_actions(single_portfolio, call_security):
+def net_zero_security_actions(single_portfolio, call_security_1100):
     Buy.objects.create_manual(
         portfolio=single_portfolio,
         volume=2000,
         inoperative_price=2000,
         total_value=2000 * 2000,
-        security=call_security,
+        security=call_security_1100,
         datetime=timezone.now() - timezone.timedelta(days=3),
     )
     Sale.objects.create_manual(
@@ -79,7 +81,7 @@ def net_zero_security_actions(single_portfolio, call_security):
         volume=2000,
         inoperative_price=2000,
         total_value=2000 * 2000,
-        security=call_security,
+        security=call_security_1100,
         datetime=timezone.now() - timezone.timedelta(days=2),
     )
 
@@ -141,7 +143,7 @@ class TestOptionPerformanceAPI:
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
-        call_security,
+        call_security_1100,
     ):
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -149,7 +151,7 @@ class TestOptionPerformanceAPI:
             deposit_price=2000,
             total_paid_amount=2000 * 2000,
             issuance_nav_per_unit=100,
-            security=call_security,
+            security=call_security_1100,
             datetime=timezone.now() - timezone.timedelta(days=5),
         )
         response = api_client_with_auth_header.get(
@@ -175,7 +177,7 @@ class TestOptionPerformanceAPI:
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
-        call_security,
+        call_security_1100,
     ):
         target_datetime = datetime.datetime(2024, 1, 1, 12, 0, 0) - timezone.timedelta(
             days=5
@@ -186,7 +188,7 @@ class TestOptionPerformanceAPI:
             deposit_price=2000,
             total_paid_amount=2000 * 2000,
             issuance_nav_per_unit=100,
-            security=call_security,
+            security=call_security_1100,
             datetime=target_datetime,
         )
 

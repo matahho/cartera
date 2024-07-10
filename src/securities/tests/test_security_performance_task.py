@@ -10,8 +10,9 @@ from actions.deposits.models import Deposit
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
-from securities.models import SecurityPerformance, SecurityAggregation
 from actions.stock_right_usages.models import StockRightUsage
+from portfolios.preferences_utils import get_portfolio_preferences
+from securities.models import SecurityPerformance, SecurityAggregation, Security
 
 
 @pytest.fixture(autouse=True)
@@ -204,6 +205,49 @@ class TestSecurityPerformanceTask:
         assert performance.sold_volume == 0
         assert performance.cost_per_share == 5_000_000 / 3000
         assert performance.break_even_price == 5_000_000 / (
-            3000 * (1 - determined_security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
+            3000 * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
         )
         assert security_aggregation.total_volume == 3_000
+
+    @pytest.mark.django_db()
+    def test_emptyPortfolioWithPreferences_stockRightUsageCreated_securityPerformanceCalculatedCorrectly(
+        self,
+        stock_right_security_with_original_security,
+        determined_security,
+        single_portfolio_with_preferences,
+    ):
+        StockRightUsage.objects.create_manual(
+            original_security=determined_security,
+            stock_right_security=stock_right_security_with_original_security,
+            used_volume=1000,
+            portfolio=single_portfolio_with_preferences,
+            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=single_portfolio_with_preferences,
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=determined_security,
+            datetime=datetime.datetime(2023, 10, 9, 12, 0, 0),
+        )
+
+        security_aggregation = SecurityAggregation.objects.get(
+            portfolio=single_portfolio_with_preferences,
+            security=determined_security,
+        )
+
+        performance = SecurityPerformance.objects.get(
+            security_aggregation=security_aggregation
+        )
+        assert performance.break_even_price == 5_000_000 / (
+            3000
+            * (
+                1
+                - get_portfolio_preferences(
+                    portfolio=single_portfolio_with_preferences,
+                    date=timezone.now().date(),
+                ).stock_sale_commission_rate
+            )
+        )

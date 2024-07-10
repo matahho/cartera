@@ -253,3 +253,54 @@ class TestPortfolioCodalExporter:
         )
         data = exporter.get_securities_data()
         snapshot.assert_match(data)
+
+    @pytest.mark.django_db()
+    def test_portfolioOwningOutOfExchangeSecurities_getOwnedSecuritiesMethodCalled_outOfExchangeSecuritiesExcluded(
+        self,
+        determined_security,
+        out_of_exchange_stock_security,
+        out_of_exchange_fund_security,
+        single_portfolio,
+    ):
+        from portfolios.codal_exporter import PortfolioCodalExporter
+
+        Buy.objects.create_manual(
+            security=determined_security,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+            inoperative_price=1500,
+            volume=10_000,
+            total_value=1500 * 10_000,
+        )
+        Buy.objects.create_manual(
+            security=determined_security,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 1, 10, 12, 0, 0),
+            inoperative_price=1500,
+            volume=10_000,
+            total_value=1500 * 10_000,
+        )
+        Buy.objects.create_manual(
+            security=out_of_exchange_stock_security,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 1, 5, 12, 0, 0),
+            inoperative_price=1500,
+            volume=10_000,
+            total_value=1500 * 10_000,
+        )
+        Buy.objects.create_manual(
+            security=out_of_exchange_fund_security,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 1, 6, 12, 0, 0),
+            inoperative_price=1500,
+            volume=10_000,
+            total_value=1500 * 10_000,
+        )
+        exporter = PortfolioCodalExporter(
+            portfolio=single_portfolio,
+            start_date=datetime.date(2024, 1, 2),
+            end_date=datetime.date(2024, 2, 2),
+        )
+        securities = exporter.get_owned_securities_in_interval()
+        assert len(securities) == 1
+        assert securities[0] == determined_security

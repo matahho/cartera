@@ -4,7 +4,8 @@ from rest_framework import serializers
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.serializers.mixins import DistributionMixin
 from portfolios.models import PortfolioStatistics
-from securities.models import SecurityAggregation, Security, SecurityChange
+from portfolios.preferences_utils import get_portfolio_preferences
+from securities.models import SecurityAggregation, SecurityChange
 
 
 class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMixin):
@@ -67,7 +68,10 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
 
     def get_value_of_securities_minus_commission(self, obj):
         return obj.value_of_securities * (
-            1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
+            1
+            - get_portfolio_preferences(
+                portfolio=self.instance.portfolio, date=self.instance.date
+            ).stock_sale_commission_rate
         )
 
 

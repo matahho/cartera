@@ -1,3 +1,6 @@
+import datetime
+import logging
+
 import requests
 from django.conf import settings
 from django.utils import timezone
@@ -7,6 +10,10 @@ from securities import price
 from securities.exceptions import InvalidIndustryException
 from securities.models import Security
 from securities.models.industry_choices import INDUSTRY_CHOICE
+from securities.models.option_details import OptionTypeChoices, OptionDetail
+from securities.models.security import SecurityTypeChoices
+
+logger = logging.getLogger('django')
 
 
 @app.task(
@@ -35,6 +42,9 @@ def update_security_list_task():
             'live_last_price': security_from_response.get('latest_last_price'),
             'live_close_price': security_from_response.get('latest_close_price'),
             'yesterday_price': security_from_response.get('yesterday_price'),
+            # 'security_type': _map_core_security_type_to_cartera(
+            #     (security_from_response.get('security_type'))
+            # ),
         }
 
     all_securities = fetch_security_list_from_core()
@@ -61,6 +71,8 @@ def update_security_list_task():
             'industry_code',
             'live_last_price',
             'live_close_price',
+            # 'security_type',
+            # TODO revert this
         ],
     )
     for security_data in securities_data:
@@ -76,6 +88,7 @@ def update_security_list_task():
                 timezone.now().date().strftime(settings.DATE_STR_FORMAT),
                 security_data['yesterday_price'],
             )
+    _add_some_options()
 
 
 def fetch_security_list_from_core():
@@ -94,3 +107,92 @@ def fetch_security_list_from_core():
         page += 1
 
     return all_securities
+
+
+def _map_core_security_type_to_cartera(security_type_number):
+    security_type_map = {
+        1: SecurityTypeChoices.STOCK,
+        2: SecurityTypeChoices.OUT_OF_EXCHANGE_STOCK,
+        3: SecurityTypeChoices.BOND,
+        4: SecurityTypeChoices.OPTION,
+        5: SecurityTypeChoices.FUND,
+        6: SecurityTypeChoices.FUTURE,
+        7: SecurityTypeChoices.COMMODITY,
+        8: SecurityTypeChoices.LOAN,
+        9: SecurityTypeChoices.INTANGIBLE,
+        10: SecurityTypeChoices.STOCK_RIGHT,
+        11: SecurityTypeChoices.OUT_OF_EXCHANGE_FUND,
+        12: SecurityTypeChoices.INSURER_OPTION,
+    }
+    return security_type_map[security_type_number]
+
+
+def _add_some_options():
+    try:
+        underlying_asset = Security.objects.filter(symbol='فولاد').first()
+        CHOSEN_SECURITIES = {
+            # CALLS
+            'ستران': {
+                'option_type': OptionTypeChoices.CALL,
+                'strike_price': 3_500,
+                'expiration_date': datetime.date(2024, 8, 21),
+                'underlying_asset': underlying_asset,
+            },
+            'سفارس': {
+                'option_type': OptionTypeChoices.CALL,
+                'strike_price': 3_750,
+                'expiration_date': datetime.date(2024, 8, 21),
+                'underlying_asset': underlying_asset,
+            },
+            'سیدکو': {
+                'option_type': OptionTypeChoices.CALL,
+                'strike_price': 4_000,
+                'expiration_date': datetime.date(2024, 8, 21),
+                'underlying_asset': underlying_asset,
+            },
+            'سیتا': {
+                'option_type': OptionTypeChoices.CALL,
+                'strike_price': 4_500,
+                'expiration_date': datetime.date(2024, 8, 21),
+                'underlying_asset': underlying_asset,
+            },
+            # PUTS
+            'سپاها': {
+                'option_type': OptionTypeChoices.PUT,
+                'strike_price': 3_500,
+                'expiration_date': datetime.date(2024, 8, 21),
+                'underlying_asset': underlying_asset,
+            },
+            'سجام': {
+                'option_type': OptionTypeChoices.PUT,
+                'strike_price': 3_750,
+                'expiration_date': datetime.date(2024, 8, 21),
+                'underlying_asset': underlying_asset,
+            },
+            'سشرق': {
+                'option_type': OptionTypeChoices.PUT,
+                'strike_price': 4_000,
+                'expiration_date': datetime.date(2024, 8, 21),
+                'underlying_asset': underlying_asset,
+            },
+            'سرود': {
+                'option_type': OptionTypeChoices.PUT,
+                'strike_price': 4_500,
+                'expiration_date': datetime.date(2024, 8, 21),
+                'underlying_asset': underlying_asset,
+            },
+        }
+        for symbol, option_detail in CHOSEN_SECURITIES.items():
+            option = Security.objects.get(symbol=symbol)
+            option.security_type = SecurityTypeChoices.OPTION
+            option.save(update_fields=['security_type'])
+            OptionDetail.objects.create(
+                security=option,
+                underlying_asset=underlying_asset,
+                contract_size=1000,
+                expiration_date=option_detail['expiration_date'],
+                strike_price=option_detail['strike_price'],
+                option_type=option_detail['option_type'],
+            )
+    except Exception as e:
+        logger.exception(e)

@@ -16,13 +16,13 @@ class SecurityAnalyzer:
         self,
         target_datetime,
         security,
-        portfolio,
+        filter_kwargs,
         visitor_class=SecurityPerformanceActionVisitor,
     ):
         self.visitor_class = visitor_class
         self.target_datetime = target_datetime
         self.security = security
-        self.portfolio = portfolio
+        self.filter_kwargs = filter_kwargs
         self.cost = None
         self.sold_value = None
         self.sold_volume = None
@@ -42,38 +42,38 @@ class SecurityAnalyzer:
             buy_queryset = Buy.objects.filter(
                 datetime__gte=last_opened_position_datetime,
                 security=self.security,
-                portfolio=self.portfolio,
                 datetime__lte=self.target_datetime,
+                **self.filter_kwargs
             )
             sale_queryset = Sale.objects.filter(
                 datetime__gte=last_opened_position_datetime,
                 security=self.security,
-                portfolio=self.portfolio,
                 datetime__lte=self.target_datetime,
+                **self.filter_kwargs
             )
             capital_raise_queryset = CapitalRaise.objects.filter(
                 datetime__gte=last_opened_position_datetime,
                 security=self.security,
-                portfolio=self.portfolio,
                 datetime__lte=self.target_datetime,
+                **self.filter_kwargs
             )
             security_deposit_queryset = SecurityDeposit.objects.filter(
                 datetime__gte=last_opened_position_datetime,
                 security=self.security,
-                portfolio=self.portfolio,
                 datetime__lte=self.target_datetime,
+                **self.filter_kwargs
             )
             security_withdrawal_queryset = SecurityWithdrawal.objects.filter(
                 datetime__gte=last_opened_position_datetime,
                 security=self.security,
-                portfolio=self.portfolio,
                 datetime__lte=self.target_datetime,
+                **self.filter_kwargs
             )
             stock_right_usage_queryset = StockRightUsage.objects.filter(
                 datetime__gte=last_opened_position_datetime,
                 original_security=self.security,
-                portfolio=self.portfolio,
                 datetime__lte=self.target_datetime,
+                **self.filter_kwargs
             )
 
         actions = sorted(
@@ -102,8 +102,8 @@ class SecurityAnalyzer:
         security_changes = (
             SecurityChange.objects.filter(
                 security=self.security,
-                portfolio=self.portfolio,
                 datetime__lte=self.target_datetime,
+                **self.filter_kwargs
             )
             .order_by('datetime')
             .select_related('action')

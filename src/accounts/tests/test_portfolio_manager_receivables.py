@@ -68,7 +68,6 @@ class TestPortfolioMangerReceivableAPI:
     def test_portfolioManagerWithReceivablesExists_receivablesListAPICalledWithNotCheckedOutFilter_okResponseReturned(
         self,
         snapshot,
-        single_portfolio,
         receivables,
         api_client_with_auth_header,
         dummy_action,
