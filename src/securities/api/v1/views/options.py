@@ -14,7 +14,6 @@ from securities.analyzer import SecurityAnalyzer
 from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
 from securities.models import SecurityChange
 from securities.models.security import SecurityTypeChoices
-from securities.visitors import OptionPerformanceActionVisitor
 
 
 class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
@@ -76,7 +75,6 @@ class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
             SecurityAnalyzer(
                 target_datetime=target_datetime,
                 security=security,
-                visitor_class=OptionPerformanceActionVisitor,
                 filter_kwargs={'portfolio': self.request.portfolio},
             )
             for security in owned_options

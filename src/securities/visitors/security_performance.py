@@ -46,8 +46,8 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
         pass
 
     def visit_stock_right_usage(self, stock_right_usage):
-        self.volume += stock_right_usage.used_volume
         self.cost += abs(stock_right_usage.get_balance_change_amount())
+        self.volume += stock_right_usage.used_volume
 
     def visit_stock_right_dismissal(self, dismissal):
         pass
