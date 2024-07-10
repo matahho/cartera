@@ -1,0 +1,216 @@
+from django.utils import timezone
+import pytest
+
+from actions.buys.models import Buy
+from actions.capital_raise.models import CapitalRaise
+from actions.option_settlements.models import OptionSettlement
+from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
+from actions.stock_right_dismissals.models import StockRightDismissal
+from actions.stock_right_usages.models import StockRightUsage
+from securities.analyzer import SecurityAnalyzer
+from securities.analyzer.strategies.option_strategy import OptionStrategy
+from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
+from securities.models.option_details import OptionTypeChoices
+from securities.visitors import OptionPerformanceActionVisitor
+from securities.visitors.stock_right_performance import (
+    StockRightPerformanceActionVisitor,
+)
+
+
+@pytest.fixture
+def option_performance_actions(put_security_900, single_portfolio, determined_security):
+    Buy.objects.create_manual(
+        datetime=timezone.now(),
+        inoperative_price=100,
+        volume=200,
+        total_value=100 * 200,
+        security=put_security_900,
+        portfolio=single_portfolio,
+    )
+    Sale.objects.create_manual(
+        datetime=timezone.now(),
+        inoperative_price=100,
+        volume=100,
+        total_value=100 * 100,
+        security=put_security_900,
+        portfolio=single_portfolio,
+    )
+    OptionSettlement.objects.create_manual(
+        portfolio=single_portfolio,
+        security=put_security_900,
+        underlying_asset=determined_security,
+        strike_price=900,
+        underlying_asset_price=800,
+        cash_settlement_volume=20,
+        physical_settlement_volume=20,
+        dismissed_volume=20,
+        contract_size=1000,
+        option_type=OptionTypeChoices.CALL,
+        datetime=timezone.now(),
+    )
+    SecurityDeposit.objects.create_manual(
+        portfolio=single_portfolio,
+        security=put_security_900,
+        deposit_price=50,
+        deposit_volume=100,
+        total_paid_amount=100 * 50,
+        issuance_nav_per_unit=100,
+        datetime=timezone.now(),
+    ),
+    SecurityWithdrawal.objects.create_manual(
+        portfolio=single_portfolio,
+        security=put_security_900,
+        withdrawal_price=50,
+        withdrawal_volume=50,
+        redemption_nav_per_unit=100,
+        datetime=timezone.now(),
+    )
+
+
+@pytest.fixture
+def stock_right_performance_actions(
+    stock_right_security_with_original_security, single_portfolio, determined_security
+):
+    Buy.objects.create_manual(
+        datetime=timezone.now(),
+        inoperative_price=100,
+        volume=200,
+        total_value=100 * 200,
+        security=stock_right_security_with_original_security,
+        portfolio=single_portfolio,
+    )
+    Sale.objects.create_manual(
+        datetime=timezone.now(),
+        inoperative_price=100,
+        volume=100,
+        total_value=100 * 100,
+        security=stock_right_security_with_original_security,
+        portfolio=single_portfolio,
+    )
+    CapitalRaise.objects.create_manual(
+        portfolio=single_portfolio,
+        security=determined_security,
+        datetime=timezone.now(),
+        owned_share_count_before_raise=100,
+        capital_before_raise=100_000,
+        market_cap_before_raise=100_000,
+        outsiders_equity_amount=50_000,
+        share_premium_amount=50_000,
+        stock_right_security=stock_right_security_with_original_security,
+    )
+    StockRightUsage.objects.create_manual(
+        portfolio=single_portfolio,
+        stock_right_security=stock_right_security_with_original_security,
+        original_security=determined_security,
+        used_volume=20,
+        datetime=timezone.now(),
+    )
+    StockRightDismissal.objects.create_manual(
+        portfolio=single_portfolio,
+        stock_right_security=stock_right_security_with_original_security,
+        dismissed_volume=30,
+        datetime=timezone.now(),
+        total_receivable_amount=200,
+    )
+
+
+class TestSecurityAnalyzer:
+    @pytest.mark.django_db()
+    def test_optionSecurityExists_optionSecurityGotPassedToSecurityAnalyzer_performanceStrategyRetreivedCorrectly(
+        self, option_performance_actions, put_security_900, single_portfolio
+    ):
+        analyzer = SecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=put_security_900,
+            filter_kwargs={'portfolio': single_portfolio},
+        )
+
+        assert analyzer._get_strategy_class(put_security_900) is OptionStrategy
+
+    @pytest.mark.django_db()
+    def test_optionSecurityExists_optionSecurityGotPassedToSecurityAnalyzer_performanceVisitorRetreivedCorrectly(
+        self, option_performance_actions, put_security_900, single_portfolio
+    ):
+        analyzer = SecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=put_security_900,
+            filter_kwargs={'portfolio': single_portfolio},
+        )
+
+        assert (
+            analyzer.security_performance_strategy.get_performance_visitor()
+            is OptionPerformanceActionVisitor
+        )
+
+    @pytest.mark.django_db()
+    def test_someActionsExist_optionSecurityGotPassedToSecurityAnalyzer_optionStrategyCalculateAllCorrectly(
+        self, option_performance_actions, put_security_900, single_portfolio
+    ):
+        analyzer = SecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=put_security_900,
+            filter_kwargs={'portfolio': single_portfolio},
+        )
+
+        analyzer.calculate_all()
+        assert int(analyzer.cost) == int((20000 - 10000 - 6000 + 5000) * (9 / 14))
+        assert analyzer.volume == 200 - 100 - 60 + 100 - 50
+        assert analyzer.sold_value == 12500
+        assert analyzer.sold_volume == 100 + 50
+
+    @pytest.mark.django_db()
+    def test_stockRightSecurityExists_stockRightSecurityPassedToSecurityAnalyzer_performanceStrategyRetreivedCorrectly(
+        self,
+        single_portfolio,
+        stock_right_security_with_original_security,
+        stock_right_performance_actions,
+    ):
+        analyzer = SecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=stock_right_security_with_original_security,
+            filter_kwargs={'portfolio': single_portfolio},
+        )
+
+        assert (
+            analyzer._get_strategy_class(stock_right_security_with_original_security)
+            is StockRightStrategy
+        )
+
+    @pytest.mark.django_db()
+    def test_stockRightSecurityExists_stockRightSecurityPassedToSecurityAnalyzer_performanceVisitorRetreivedCorrectly(
+        self,
+        option_performance_actions,
+        stock_right_security_with_original_security,
+        single_portfolio,
+    ):
+        analyzer = SecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=stock_right_security_with_original_security,
+            filter_kwargs={'portfolio': single_portfolio},
+        )
+
+        assert (
+            analyzer.security_performance_strategy.get_performance_visitor()
+            is StockRightPerformanceActionVisitor
+        )
+
+    @pytest.mark.django_db()
+    def test_someActionsExist_stockRightSecurityGotPassedToSecurityAnalyzer_stockRightStrategyCalculateAllCorrectly(
+        self,
+        stock_right_performance_actions,
+        stock_right_security_with_original_security,
+        single_portfolio,
+    ):
+        analyzer = SecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=stock_right_security_with_original_security,
+            filter_kwargs={'portfolio': single_portfolio},
+        )
+
+        analyzer.calculate_all()
+        assert int(analyzer.cost) == int((20000 - 10000) * (13 / 15) * (10 / 13))
+        assert analyzer.volume == 200 - 100 + 50 - 20 - 30
+        assert analyzer.sold_value == 10_000
+        assert analyzer.sold_volume == 100

@@ -14,7 +14,6 @@ from securities.analyzer import SecurityAnalyzer
 from securities.models import SecurityChange, Security
 from securities.models.security import SecurityTypeChoices
 from securities.price import get_price_of_security_for_a_date
-from securities.visitors import OptionPerformanceActionVisitor
 from units.models import UnitsChange
 
 
@@ -97,7 +96,6 @@ class NAVCalculator:
             analyzer = SecurityAnalyzer(
                 security=security_change.security,
                 target_datetime=get_timezone_adjusted_max_datetime_of_a_date(date),
-                visitor_class=OptionPerformanceActionVisitor,
                 filter_kwargs=self.filter_of_changes,
             )
             analyzer.calculate_all()

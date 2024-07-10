@@ -2,7 +2,6 @@ from django.utils import timezone
 
 from securities.analyzer import SecurityAnalyzer
 from securities.models import SecurityChange
-from securities.visitors import OptionPerformanceActionVisitor
 
 
 class PortfolioManagerOptionAdapter:
@@ -26,7 +25,6 @@ class PortfolioManagerOptionAdapter:
                 filter_kwargs={'portfolio': item.portfolio},
                 security=item.security,
                 target_datetime=target_datetime,
-                visitor_class=OptionPerformanceActionVisitor,
             )
             for item in security_changes
         ]
