@@ -1,5 +1,6 @@
-from operator import attrgetter
 from itertools import chain
+from operator import attrgetter
+
 from actions.option_settlements.models import OptionSettlement
 from securities.analyzer.strategies.base import BaseStrategy
 from securities.visitors import OptionPerformanceActionVisitor
@@ -25,5 +26,5 @@ class OptionStrategy(BaseStrategy):
         )
         return actions
 
-    def get_performance_visitor(self):
+    def _initialize_performance_visitor(self):
         return OptionPerformanceActionVisitor()
