@@ -63,11 +63,8 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
         stock_right_analyzer.calculate_all()
         if stock_right_analyzer.volume:
             cost_per_share = stock_right_analyzer.cost / stock_right_analyzer.volume
-            self.cost += (
-                abs(stock_right_usage.get_balance_change_amount())
-                + cost_per_share
-                * (stock_right_usage.used_volume / stock_right_analyzer.volume)
-                * stock_right_usage.used_volume
+            self.cost += abs(stock_right_usage.get_balance_change_amount()) + (
+                cost_per_share * stock_right_usage.used_volume
             )
         else:
             self.cost += abs(stock_right_usage.get_balance_change_amount())

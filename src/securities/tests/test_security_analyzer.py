@@ -243,7 +243,7 @@ class TestSecurityAnalyzer:
         stock_right_usage = StockRightUsage.objects.create_manual(
             original_security=determined_security,
             stock_right_security=stock_right_security_with_original_security,
-            used_volume=2000,
+            used_volume=1000,
             portfolio=single_portfolio,
             datetime=datetime.datetime(2024, 1, 2, 10, 10, 10),
         )
@@ -251,9 +251,8 @@ class TestSecurityAnalyzer:
         analyzer.calculate_all()
         assert analyzer.volume == stock_right_usage.used_volume
         assert analyzer.cost != abs(stock_right_usage.get_balance_change_amount())
-        assert (
-            analyzer.cost
-            == abs(stock_right_usage.get_balance_change_amount()) + buy.total_value
+        assert analyzer.cost == abs(stock_right_usage.get_balance_change_amount()) + (
+            buy.total_value / 2
         )
 
     @pytest.mark.django_db()
@@ -281,7 +280,7 @@ class TestSecurityAnalyzer:
         stock_right_usage = StockRightUsage.objects.create_manual(
             original_security=determined_security,
             stock_right_security=stock_right_security_with_original_security,
-            used_volume=2000,
+            used_volume=500,
             portfolio=portfolios[1],
             datetime=datetime.datetime(2024, 1, 2, 10, 10, 10),
         )
@@ -291,5 +290,5 @@ class TestSecurityAnalyzer:
         assert analyzer.cost != abs(stock_right_usage.get_balance_change_amount())
         assert (
             analyzer.cost
-            == abs(stock_right_usage.get_balance_change_amount()) + buy.total_value
+            == abs(stock_right_usage.get_balance_change_amount()) + buy.total_value / 4
         )

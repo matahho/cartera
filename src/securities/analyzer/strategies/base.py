@@ -17,6 +17,7 @@ class BaseStrategy:
         self.security = security
         self.filter_kwargs = filter_kwargs
         self.target_datetime = target_datetime
+        self.performance_visitor = None
 
     def get_queryset(self, last_opened_position_datetime):
         buy_queryset = Buy.objects.filter(
@@ -55,4 +56,9 @@ class BaseStrategy:
         return actions
 
     def get_performance_visitor(self):
+        if self.performance_visitor is None:
+            self.performance_visitor = self._initialize_performance_visitor()
+        return self.performance_visitor
+
+    def _initialize_performance_visitor(self):
         raise NotImplementedError
