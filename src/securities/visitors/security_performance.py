@@ -1,9 +1,14 @@
+import datetime
+
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.visitors.base_visitor import BaseVisitor
 
 
 class SecurityPerformanceActionVisitor(BaseVisitor):
-    def __init__(self):
+    def __init__(self, filter_kwargs=None):
+        self.filter_kwargs = filter_kwargs
+        if self.filter_kwargs is None:
+            self.filter_kwargs = {}
         self.cost = 0
         self.volume = 0
         self.sold_volume = 0
@@ -46,7 +51,27 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
         pass
 
     def visit_stock_right_usage(self, stock_right_usage):
-        self.cost += abs(stock_right_usage.get_balance_change_amount())
+        from securities.analyzer import SecurityAnalyzer
+
+        stock_right_analyzer = SecurityAnalyzer(
+            security=stock_right_usage.stock_right_security,
+            filter_kwargs=self.filter_kwargs,
+            # We want to analyze the security and find it's cost right before applying this action
+            target_datetime=stock_right_usage.datetime
+            - datetime.timedelta(microseconds=1),
+        )
+        stock_right_analyzer.calculate_all()
+        if stock_right_analyzer.volume:
+            cost_per_share = stock_right_analyzer.cost / stock_right_analyzer.volume
+            self.cost += (
+                abs(stock_right_usage.get_balance_change_amount())
+                + cost_per_share
+                * (stock_right_usage.used_volume / stock_right_analyzer.volume)
+                * stock_right_usage.used_volume
+            )
+        else:
+            self.cost += abs(stock_right_usage.get_balance_change_amount())
+
         self.volume += stock_right_usage.used_volume
 
     def visit_stock_right_dismissal(self, dismissal):

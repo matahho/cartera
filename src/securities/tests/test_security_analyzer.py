@@ -1,5 +1,6 @@
 from django.utils import timezone
 import pytest
+import datetime
 
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
@@ -139,9 +140,9 @@ class TestSecurityAnalyzer:
             filter_kwargs={'portfolio': single_portfolio},
         )
 
-        assert (
-            analyzer.security_performance_strategy.get_performance_visitor()
-            is OptionPerformanceActionVisitor
+        assert isinstance(
+            analyzer.security_performance_strategy.get_performance_visitor(),
+            OptionPerformanceActionVisitor,
         )
 
     @pytest.mark.django_db()
@@ -191,9 +192,9 @@ class TestSecurityAnalyzer:
             filter_kwargs={'portfolio': single_portfolio},
         )
 
-        assert (
-            analyzer.security_performance_strategy.get_performance_visitor()
-            is StockRightPerformanceActionVisitor
+        assert isinstance(
+            analyzer.security_performance_strategy.get_performance_visitor(),
+            StockRightPerformanceActionVisitor,
         )
 
     @pytest.mark.django_db()
@@ -214,3 +215,81 @@ class TestSecurityAnalyzer:
         assert analyzer.volume == 200 - 100 + 50 - 20 - 30
         assert analyzer.sold_value == 10_000
         assert analyzer.sold_volume == 100
+
+    @pytest.mark.django_db()
+    def test_stockRightHasBeenBought_analazerCalledOnOriginalSecurity_purchaseCostIncludedInTheCostOfStockRightUsage(
+        self,
+        stock_right_security_with_original_security,
+        determined_security,
+        single_portfolio,
+    ):
+        analyzer = SecurityAnalyzer(
+            security=determined_security,
+            target_datetime=timezone.now(),
+            filter_kwargs={'portfolio': single_portfolio},
+        )
+        analyzer.calculate_all()
+        assert analyzer.cost == 0
+        assert analyzer.volume == 0
+
+        buy = Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=stock_right_security_with_original_security,
+            datetime=datetime.datetime(2024, 1, 1, 10, 10, 10),
+        )
+        stock_right_usage = StockRightUsage.objects.create_manual(
+            original_security=determined_security,
+            stock_right_security=stock_right_security_with_original_security,
+            used_volume=2000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 1, 2, 10, 10, 10),
+        )
+
+        analyzer.calculate_all()
+        assert analyzer.volume == stock_right_usage.used_volume
+        assert analyzer.cost != abs(stock_right_usage.get_balance_change_amount())
+        assert (
+            analyzer.cost
+            == abs(stock_right_usage.get_balance_change_amount()) + buy.total_value
+        )
+
+    @pytest.mark.django_db()
+    def test_stockRightBoughtOnAPortfoioStockRightUsageOnAnotherPortfo_securityAnalyzerCalledOnPortfolioManager_allOK(
+        self,
+        stock_right_security_with_original_security,
+        determined_security,
+        portfolios,
+        user,
+    ):
+        analyzer = SecurityAnalyzer(
+            security=determined_security,
+            target_datetime=timezone.now(),
+            filter_kwargs={'portfolio__portfolio_manager': user},
+        )
+
+        buy = Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=stock_right_security_with_original_security,
+            datetime=datetime.datetime(2024, 1, 1, 10, 10, 10),
+        )
+        stock_right_usage = StockRightUsage.objects.create_manual(
+            original_security=determined_security,
+            stock_right_security=stock_right_security_with_original_security,
+            used_volume=2000,
+            portfolio=portfolios[1],
+            datetime=datetime.datetime(2024, 1, 2, 10, 10, 10),
+        )
+
+        analyzer.calculate_all()
+        assert analyzer.volume == stock_right_usage.used_volume
+        assert analyzer.cost != abs(stock_right_usage.get_balance_change_amount())
+        assert (
+            analyzer.cost
+            == abs(stock_right_usage.get_balance_change_amount()) + buy.total_value
+        )

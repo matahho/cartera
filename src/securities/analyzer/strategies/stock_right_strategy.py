@@ -45,4 +45,4 @@ class StockRightStrategy(BaseStrategy):
         return actions
 
     def get_performance_visitor(self):
-        return StockRightPerformanceActionVisitor
+        return StockRightPerformanceActionVisitor()

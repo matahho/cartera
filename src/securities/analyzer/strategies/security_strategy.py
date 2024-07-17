@@ -43,4 +43,4 @@ class SecurityStrategy(BaseStrategy):
         return actions
 
     def get_performance_visitor(self):
-        return SecurityPerformanceActionVisitor
+        return SecurityPerformanceActionVisitor(filter_kwargs=self.filter_kwargs)

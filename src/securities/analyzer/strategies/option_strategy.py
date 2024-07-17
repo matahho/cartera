@@ -26,4 +26,4 @@ class OptionStrategy(BaseStrategy):
         return actions
 
     def get_performance_visitor(self):
-        return OptionPerformanceActionVisitor
+        return OptionPerformanceActionVisitor()
