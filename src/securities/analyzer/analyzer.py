@@ -38,7 +38,7 @@ class SecurityAnalyzer:
             last_opened_position_datetime=last_opened_position_datetime
         )
         security_performance_visitor = (
-            self.security_performance_strategy.get_performance_visitor()()
+            self.security_performance_strategy.get_performance_visitor()
         )
 
         for action in actions:
@@ -61,7 +61,6 @@ class SecurityAnalyzer:
             .order_by('datetime')
             .select_related('action')
         )
-
         last_buy_security_changes = list()
         volume_change = 0
         for security_change in security_changes:
