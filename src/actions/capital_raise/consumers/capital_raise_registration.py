@@ -4,11 +4,13 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Sum
 
-from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
+from actions.capital_raise.models import CapitalRaiseRegistration
 from actions.models import ActorChoice
 from core.consumer import CarteraKafkaConsumer
-from securities.models import Security
+from portfolios.models import Portfolio
+from securities.models import Security, SecurityChange
 
 logger = logging.getLogger('django')
 
@@ -52,20 +54,30 @@ def create_capital_raise_registration_for_respective_portfolios(
     decision_datetime = datetime.datetime.combine(
         decision_date, datetime.time(12, 0, 0), datetime.timezone.utc
     )
-    capital_raises = CapitalRaise.objects.filter(
-        tracing_number=cr_action_tracing_number,
+    non_tradable_security_changes = (
+        SecurityChange.objects.filter(
+            security=security,
+            is_tradable=False,
+        )
+        .values('portfolio')
+        .order_by('portfolio_id')
+        .annotate(issued_bonus_share_volume=Sum('volume_change'))
     )
+
     with transaction.atomic():
-        for cp_raise in capital_raises:
+        for sec_change in non_tradable_security_changes:
+            portfolio = Portfolio.objects.get(id=sec_change.get('portfolio'))
             CapitalRaiseRegistration.objects.create_with_explicit_actor(
                 actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
                 tracing_number=cr_action_tracing_number,
                 security=security,
-                portfolio=cp_raise.portfolio,
+                portfolio=portfolio,
                 datetime=decision_datetime,
-                registered_bonus_share_counts=cp_raise.get_issued_bonus_share_volume(),
+                registered_bonus_share_counts=sec_change.get(
+                    'issued_bonus_share_volume'
+                ),
             )
     logger.info(
-        f'Registered {len(capital_raises)} capital raises with tracing number of '
+        f'Registered {len(non_tradable_security_changes)} capital raises with tracing number of '
         f"{capital_raise_registration_data['license_id']} "
     )

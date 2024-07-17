@@ -589,3 +589,75 @@ class TestCapitalRaiseRegistrationConsumer:
             self.get_mocked_capital_raise_registration_data(determined_security)
         )
         assert not CapitalRaiseRegistration.objects.exists()
+
+    @pytest.mark.django_db()
+    def test_portfolioOwningSomeNonTradeableStocks_capitalRaiseRegistrationEventPublished_registrationCreated(
+        self, single_portfolio, determined_security, dummy_action
+    ):
+        assert not CapitalRaiseRegistration.objects.exists()
+
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            security=determined_security,
+            action=dummy_action,
+            volume_change=1000,
+            is_tradable=False,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+
+        create_capital_raise_registration_for_respective_portfolios(
+            self.get_mocked_capital_raise_registration_data(determined_security)
+        )
+
+        assert CapitalRaiseRegistration.objects.count() == 1
+        assert (
+            CapitalRaiseRegistration.objects.first().registered_bonus_share_counts
+            == 1000
+        )
+
+    @pytest.mark.django_db()
+    def test_multiplePortfolioshaveNonTradeable_capitalRaiseRegistrationEventCame_registrationCreatedCorrectlyForEach(
+        self, portfolios, determined_security, dummy_action
+    ):
+        SecurityChange.objects.create(
+            portfolio=portfolios[0],
+            security=determined_security,
+            action=dummy_action,
+            volume_change=1000,
+            is_tradable=False,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+
+        SecurityChange.objects.create(
+            portfolio=portfolios[0],
+            security=determined_security,
+            action=dummy_action,
+            volume_change=5000,
+            is_tradable=False,
+            datetime=datetime.datetime(2023, 2, 1, 12, 0, 0),
+        )
+
+        SecurityChange.objects.create(
+            portfolio=portfolios[1],
+            security=determined_security,
+            action=dummy_action,
+            volume_change=2000,
+            is_tradable=False,
+            datetime=datetime.datetime(2023, 3, 1, 12, 0, 0),
+        )
+
+        create_capital_raise_registration_for_respective_portfolios(
+            self.get_mocked_capital_raise_registration_data(determined_security)
+        )
+
+        assert CapitalRaiseRegistration.objects.count() == 2
+        assert (
+            CapitalRaiseRegistration.objects.all()[0].registered_bonus_share_counts
+            == 6000
+        )
+        assert CapitalRaiseRegistration.objects.all()[0].portfolio == portfolios[0]
+        assert (
+            CapitalRaiseRegistration.objects.all()[1].registered_bonus_share_counts
+            == 2000
+        )
+        assert CapitalRaiseRegistration.objects.all()[1].portfolio == portfolios[1]
