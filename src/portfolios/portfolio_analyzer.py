@@ -19,12 +19,14 @@ class PortfolioPerformanceAnalyzer:
         self.target_date = target_date
         if not self.target_date:
             self.target_date = timezone.now().date()
+        self.stock_sale_commission_rate = get_portfolio_preferences(
+            portfolio=self.portfolio, date=self.target_date
+        ).stock_sale_commission_rate
+
         self.nav_calculator = NAVCalculator(
             {'portfolio': self.portfolio},
             self.target_date,
-            stock_sale_commission_rate=get_portfolio_preferences(
-                portfolio=self.portfolio, date=self.target_date
-            ).stock_sale_commission_rate,
+            stock_sale_commission_rate=self.stock_sale_commission_rate,
         )
         self.nav_calculator.calculate_all()
         self.portfolio_start_date = None
@@ -193,6 +195,7 @@ class PortfolioPerformanceAnalyzer:
                         {'portfolio': self.portfolio},
                         cash_flow_dates[i],
                         cash_flow_dates[i + 1],
+                        stock_sale_commission_rate=self.stock_sale_commission_rate,
                     )
                 )
             if self.target_date > cash_flow_dates[-1]:
@@ -201,18 +204,25 @@ class PortfolioPerformanceAnalyzer:
                         {'portfolio': self.portfolio},
                         cash_flow_dates[-1],
                         self.target_date,
+                        stock_sale_commission_rate=self.stock_sale_commission_rate,
                     )
                 )
             if start_date < cash_flow_dates[0]:
                 cash_flow_intervals = [
                     CashFlowInterval(
-                        {'portfolio': self.portfolio}, start_date, cash_flow_dates[0]
+                        {'portfolio': self.portfolio},
+                        start_date,
+                        cash_flow_dates[0],
+                        stock_sale_commission_rate=self.stock_sale_commission_rate,
                     )
                 ] + cash_flow_intervals
         else:
             cash_flow_intervals = [
                 CashFlowInterval(
-                    {'portfolio': self.portfolio}, start_date, self.target_date
+                    {'portfolio': self.portfolio},
+                    start_date,
+                    self.target_date,
+                    stock_sale_commission_rate=self.stock_sale_commission_rate,
                 )
             ]
 
