@@ -7,15 +7,24 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from portfolios.nav_calculator import NAVCalculator
+from securities.models import Security
 
 
 class CashFlowInterval:
-    def __init__(self, filter_kwargs, start_date, end_date):
+    def __init__(
+        self,
+        filter_kwargs,
+        start_date,
+        end_date,
+        stock_sale_commission_rate=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
+    ):
         self.filter_kwargs = filter_kwargs
         self.start_date = start_date
         self.end_date = end_date
         self.net_cash_flow = self._get_end_of_interval_net_cash_flow()
-        self.nav_calculator = NAVCalculator(self.filter_kwargs)
+        self.nav_calculator = NAVCalculator(
+            self.filter_kwargs, stock_sale_commission_rate=stock_sale_commission_rate
+        )
 
     def get_twrr_return_rate(self):
         start_of_interval_total_nav = (
