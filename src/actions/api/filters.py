@@ -9,8 +9,12 @@ from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
 from actions.dps.models import DPS
+from actions.investment_yields.models import InvestmentYield
 from actions.models import BaseAction, ActionTypeChoice
+from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 
@@ -91,6 +95,28 @@ class AllActionsFilter(filters.FilterSet):
                 stock_right_security__enigma_id=security_enigma_id, **default_filters
             ).values_list('id', flat=True)
         )
+        security_withdrawals_ids = list(
+            SecurityWithdrawal.objects.filter(
+                security__enigma_id=security_enigma_id, **default_filters
+            ).values_list('id', flat=True)
+        )
+        security_deposit_ids = list(
+            SecurityDeposit.objects.filter(
+                security__enigma_id=security_enigma_id, **default_filters
+            ).values_list('id', flat=True)
+        )
+        investment_yields_ids = list(
+            InvestmentYield.objects.filter(
+                security__enigma_id=security_enigma_id, **default_filters
+            ).values_list('id', flat=True)
+        )
+        option_settlement_ids = list(
+            OptionSettlement.objects.filter(
+                Q(underlying_asset__enigma_id=security_enigma_id)
+                | Q(security__enigma_id=security_enigma_id),
+                **default_filters
+            ).values_list('id', flat=True)
+        )
         action_ids = (
             buy_ids
             + sale_ids
@@ -100,6 +126,10 @@ class AllActionsFilter(filters.FilterSet):
             + checkout_and_withdrawals_ids
             + stock_right_dismissal_ids
             + stock_right_usages_ids
+            + security_withdrawals_ids
+            + security_deposit_ids
+            + investment_yields_ids
+            + option_settlement_ids
         )
 
         return qs.filter(id__in=action_ids)

@@ -68,7 +68,7 @@ class TestAllActionsAPI:
             )
             + f'?security_id={determined_security.enigma_id}',
         )
-        assert len(response.json()['results']) == 7
+        assert len(response.json()['results']) == 11
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
