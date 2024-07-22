@@ -92,19 +92,12 @@ def update_security_list_task():
 
 
 def fetch_security_list_from_core():
-    page = 1
-    has_next_page = True
-    all_securities = []
-    while has_next_page:
-        url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_SECURITY_LIST_PATH}/?page={page}'
-        response = requests.get(
-            url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}
-        )
-        response.raise_for_status()
-        response_data = response.json().get('data')
-        all_securities.extend(response_data.get('results'))
-        has_next_page = response_data.get('next')
-        page += 1
+    url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_SECURITY_LIST_PATH}/'
+    response = requests.get(
+        url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}
+    )
+    response.raise_for_status()
+    all_securities = response.json().get('data')
 
     return all_securities
 
