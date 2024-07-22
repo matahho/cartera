@@ -196,6 +196,10 @@ class BaseAction(TimeStampedModel):
 
 @receiver(post_delete, sender=BaseAction)
 def update_portfolio_statistics_after_action_deletion(sender, instance, **kwargs):
+    """
+    We have written this signal in order to recalculate statistics after action is deleted in queryset.
+    We could override the delete method but in deletion on queryset the recalculation does not get called.
+    """
     deleted_action_date = instance.datetime.date()
     portfolio = instance.portfolio
     add_date_to_portfolio_statistics_recalculation(

@@ -107,3 +107,24 @@ class TestStatisticsRecalculation:
         get_and_flush_portfolio_recalculation_dates(single_portfolio.uuid)
         recalculate_portfolio_statistics.run(single_portfolio.id)
         assert PortfolioStatistics.objects.count() == 0
+
+    @pytest.mark.django_db()
+    def test_portfolioWithSomeActionsExists_deleteGetCalledOnAqueryset_dateAddedToRecalculationStatistics(
+        self,
+        all_actions,
+        single_portfolio,
+    ):
+        get_and_flush_portfolio_recalculation_dates(single_portfolio.uuid)
+        BaseAction.objects.all().delete()
+        assert (
+            len(get_and_flush_portfolio_recalculation_dates(single_portfolio.uuid)) > 0
+        )
+
+    @pytest.mark.django_db()
+    def test_portfolioExistsWithOnlyOneAction_deleteTheAction_CalculationOccurCorrectly(
+        self, single_portfolio, dummy_action
+    ):
+        get_and_flush_portfolio_recalculation_dates(single_portfolio.uuid)
+        dummy_action.delete()
+        recalculate_portfolio_statistics.run(single_portfolio.id)
+        assert PortfolioStatistics.objects.count() == 0

@@ -97,9 +97,12 @@ def recalculate_portfolio_statistics(portfolio_id):
         .order_by('datetime')
         .first()
     )
-    PortfolioStatistics.objects.filter(
-        portfolio_id=portfolio_id, date__lt=first_action.datetime.date()
-    ).delete()
+    if first_action:
+        PortfolioStatistics.objects.filter(
+            portfolio_id=portfolio_id, date__lt=first_action.datetime.date()
+        ).delete()
+    else:
+        PortfolioStatistics.objects.filter(portfolio_id=portfolio_id).delete()
 
 
 @app.task(
