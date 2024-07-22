@@ -186,13 +186,15 @@ def _add_some_options():
             option = Security.objects.get(symbol=symbol)
             option.security_type = SecurityTypeChoices.OPTION
             option.save(update_fields=['security_type'])
-            OptionDetail.objects.create(
+            OptionDetail.objects.get_or_create(
                 security=option,
-                underlying_asset=underlying_asset,
-                contract_size=1000,
-                expiration_date=option_detail['expiration_date'],
-                strike_price=option_detail['strike_price'],
-                option_type=option_detail['option_type'],
+                defaults={
+                    'underlying_asset': underlying_asset,
+                    'contract_size': 1000,
+                    'expiration_date': option_detail['expiration_date'],
+                    'strike_price': option_detail['strike_price'],
+                    'option_type': option_detail['option_type'],
+                },
             )
     except Exception as e:
         logger.exception(e)
