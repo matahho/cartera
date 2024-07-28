@@ -66,4 +66,5 @@ class Command(BaseCommand):
                 start_date_str, settings.DATE_STR_FORMAT
             )
             populate_all_security_prices(start_date, timezone.now().date())
-        print('Provide start date')
+        else:
+            logger.warning('Provide start date')
