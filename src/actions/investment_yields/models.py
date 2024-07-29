@@ -1,8 +1,10 @@
+from rest_framework.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from securities.models import Security
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
+from securities.models.security import SecurityTypeChoices
 
 
 class InvestmentYield(BaseAction):
@@ -14,7 +16,6 @@ class InvestmentYield(BaseAction):
     )
 
     def _apply_changes(self):
-        # TODO : FUND & BOND VALIDATION
         BalanceChange.objects.create(
             portfolio=self.portfolio,
             change_amount=self.total_value,
@@ -24,3 +25,12 @@ class InvestmentYield(BaseAction):
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.INVESTMENT_YIELD
+
+    def clean(self):
+        if self.security.security_type not in [
+            SecurityTypeChoices.FUND,
+            SecurityTypeChoices.BOND,
+        ]:
+            raise ValidationError(
+                'Security should be Fund or Bond for Investment yield'
+            )

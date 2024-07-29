@@ -25,7 +25,6 @@ class YieldSerializer(ManualActionModelSerializer):
             'security',
         ]
 
-    # TODO : Validate the fund and bond security
     def validate_security_id(self, value):
         security = Security.objects.filter(enigma_id=value).first()
         if not security:
