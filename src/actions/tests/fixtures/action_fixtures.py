@@ -38,7 +38,11 @@ def dummy_action(single_portfolio):
 
 @pytest.fixture()
 def all_actions(
-    single_portfolio, determined_security, industry_one_security, put_security_900
+    single_portfolio,
+    determined_security,
+    industry_one_security,
+    put_security_900,
+    fund_security,
 ):
     return [
         Deposit.objects.create_manual(
@@ -164,7 +168,7 @@ def all_actions(
         ),
         InvestmentYield.objects.create_manual(
             portfolio=single_portfolio,
-            security=determined_security,
+            security=fund_security,
             datetime=datetime.datetime(2023, 10, 4, 12, 0, 0),
             total_value=10_000,
             uuid='1f23ccde-489f-4f6c-be9d-471dd42862c5',

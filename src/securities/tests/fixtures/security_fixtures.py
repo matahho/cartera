@@ -149,3 +149,27 @@ def call_security_1100(determined_security):
         option_type=OptionTypeChoices.CALL,
     )
     return sec
+
+
+@pytest.fixture()
+def fund_security():
+    return baker.make(
+        'securities.Security',
+        name='fund_sec',
+        symbol='fund1',
+        enigma_id='394',
+        industry_code=90,
+        security_type=SecurityTypeChoices.FUND,
+    )
+
+
+@pytest.fixture()
+def bond_security():
+    return baker.make(
+        'securities.Security',
+        name='bond_sec',
+        symbol='bond1',
+        enigma_id='394',
+        industry_code=33,
+        security_type=SecurityTypeChoices.BOND,
+    )

@@ -21,7 +21,7 @@ snapshots[
 
 snapshots[
     'TestInvestmentYieldsAPI.test_updateYield_checkIfIfHasBeenUpdated_allOK 1'
-] = b'{"total_value":999999,"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here","name":"foo","symbol":"bar"}}'
+] = b'{"total_value":999999,"datetime":"2023-01-05T12:00:00Z","security":{"id":"394","name":"fund_sec","symbol":"fund1"}}'
 
 snapshots[
     'TestInvestmentYieldsAPI.test_updateYield_portfolioIDIncorrectButBelongToManager_NotFound 1'

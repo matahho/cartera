@@ -6,12 +6,12 @@ from actions.models import ActorChoice
 
 
 @pytest.fixture
-def investment_yield(single_portfolio, determined_security):
+def investment_yield(single_portfolio, fund_security):
     investment_yield = baker.prepare(
         InvestmentYield,
         datetime=datetime.now(),
         total_value=2_000_000,
-        security=determined_security,
+        security=fund_security,
         portfolio=single_portfolio,
         uuid='1f23ccde-489f-4f6c-be9d-471dd42862c5',
     )

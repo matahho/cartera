@@ -22,7 +22,11 @@ from securities.models.option_details import OptionTypeChoices
 
 @pytest.fixture()
 def all_portfolio_manager_actions(
-    portfolios, determined_security, industry_one_security, call_security_1100
+    portfolios,
+    determined_security,
+    industry_one_security,
+    call_security_1100,
+    fund_security,
 ):
     return [
         Deposit.objects.create_manual(
@@ -148,7 +152,7 @@ def all_portfolio_manager_actions(
         ),
         InvestmentYield.objects.create_manual(
             portfolio=portfolios[1],
-            security=determined_security,
+            security=fund_security,
             datetime=datetime.datetime(2023, 1, 19, 12, 0, 0),
             total_value=81_000_000,
             uuid='5b2ce62c-8431-4f28-be44-a8174fbf6d18',

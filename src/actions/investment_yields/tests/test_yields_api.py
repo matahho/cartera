@@ -11,7 +11,7 @@ from actions.investment_yields.models import InvestmentYield
 class TestInvestmentYieldsAPI:
     @pytest.mark.django_db()
     def test_createYield_checkIfItHasBeenCreated_allOK(
-        self, api_client_with_auth_header, determined_security, single_portfolio
+        self, api_client_with_auth_header, fund_security, single_portfolio
     ):
         before_create_counter = InvestmentYield.objects.count()
         response = api_client_with_auth_header.post(
@@ -23,7 +23,7 @@ class TestInvestmentYieldsAPI:
             ),
             data=dict(
                 datetime=str(datetime(2003, 2, 14, 1, 1, 1)),
-                security_id=determined_security.enigma_id,
+                security_id=fund_security.enigma_id,
                 total_value=18_000_000,
             ),
         )
@@ -37,7 +37,7 @@ class TestInvestmentYieldsAPI:
         self,
         investment_yield,
         api_client_with_auth_header,
-        determined_security,
+        fund_security,
         portfolio_with_change_data,
         snapshot,
     ):
@@ -54,7 +54,7 @@ class TestInvestmentYieldsAPI:
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
                 total_value=999_999,
-                security_id=determined_security.enigma_id,
+                security_id=fund_security.enigma_id,
             ),
         )
 
@@ -121,7 +121,7 @@ class TestInvestmentYieldsAPI:
 
     @pytest.mark.django_db()
     def test_createYield_managerNotOwnerOfPortfolio_permissionErrorReturned(
-        self, snapshot, portfolio_with_security_change_data, determined_security
+        self, snapshot, portfolio_with_security_change_data, fund_security
     ):
         new_user = baker.make('accounts.User')
 
@@ -138,7 +138,7 @@ class TestInvestmentYieldsAPI:
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
                 total_value=999_999,
-                security_id=determined_security.enigma_id,
+                security_id=fund_security.enigma_id,
             ),
         )
         snapshot.assert_match(response.content)
@@ -150,7 +150,7 @@ class TestInvestmentYieldsAPI:
         investment_yield,
         api_client_with_auth_header,
         snapshot,
-        determined_security,
+        fund_security,
     ):
         new_portfolio = baker.make('portfolios.Portfolio')
         response = api_client_with_auth_header.patch(
@@ -164,7 +164,7 @@ class TestInvestmentYieldsAPI:
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
                 total_value=999_999,
-                security_id=determined_security.enigma_id,
+                security_id=fund_security.enigma_id,
             ),
         )
         snapshot.assert_match(response.content)
@@ -177,7 +177,7 @@ class TestInvestmentYieldsAPI:
         api_client_with_auth_header,
         snapshot,
         user,
-        determined_security,
+        fund_security,
     ):
         new_portfolio = baker.make('portfolios.Portfolio', portfolio_manager=user)
 
@@ -192,7 +192,7 @@ class TestInvestmentYieldsAPI:
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
                 total_value=999_999,
-                security_id=determined_security.enigma_id,
+                security_id=fund_security.enigma_id,
             ),
         )
         snapshot.assert_match(response.content)
@@ -203,7 +203,7 @@ class TestInvestmentYieldsAPI:
         self,
         investment_yield,
         api_client_with_auth_header,
-        determined_security,
+        fund_security,
         portfolio_with_change_data,
         snapshot,
     ):
@@ -218,7 +218,7 @@ class TestInvestmentYieldsAPI:
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
                 total_value=999_999,
-                security_id=determined_security.enigma_id,
+                security_id=fund_security.enigma_id,
             ),
         )
 
