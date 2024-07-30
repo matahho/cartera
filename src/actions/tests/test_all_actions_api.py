@@ -3,10 +3,11 @@ import datetime
 import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
-
+from django.db.models import ForeignKey
 from actions.deposits.models import Deposit
 from actions.models import BaseAction, ActionTypeChoice
 from actions.withdrawals.models import Withdrawal
+from securities.models import Security
 
 
 class TestAllActionsAPI:
@@ -69,7 +70,8 @@ class TestAllActionsAPI:
             )
             + f'?security_id={determined_security.enigma_id}',
         )
-        assert len(response.json()['results']) == 10
+
+        assert len(response.json()['results']) == 11
         snapshot.assert_match(response.content)
 
         response_for_fund = api_client_with_auth_header.get(
@@ -174,3 +176,41 @@ class TestAllActionsAPI:
         )
 
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_actionsExist_checkIfActionsWhichHasSecurityForeignKeyProvidedFilterSetOnSecurity_allFilterSetOK(
+        self,
+        api_client_with_auth_header,
+        all_actions,
+        single_portfolio,
+        determined_security,
+        industry_one_security,
+        fund_security,
+        bond_security,
+    ):
+        actions_with_security_fk = set()
+        for action in BaseAction.__subclasses__():
+            for field in action._meta.get_fields():
+                if isinstance(field, ForeignKey) and field.related_model == Security:
+                    actions_with_security_fk.add(action)
+
+        action_ids = set()
+
+        def get_filtered_response(security):
+            return [
+                action_ids.add(action['id'])
+                for action in api_client_with_auth_header.get(
+                    reverse(
+                        'portfolios:actions:actions-list',
+                        kwargs={'portfolio_uuid': single_portfolio.uuid},
+                    )
+                    + f'?security_id={security.enigma_id}'
+                ).json()['results']
+            ]
+
+        get_filtered_response(determined_security)
+        get_filtered_response(fund_security)
+        get_filtered_response(bond_security)
+        get_filtered_response(industry_one_security)
+
+        assert len(action_ids) == len(actions_with_security_fk)

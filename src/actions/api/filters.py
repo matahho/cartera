@@ -6,7 +6,7 @@ from django.utils import timezone
 from django_filters import rest_framework as filters
 
 from actions.buys.models import Buy
-from actions.capital_raise.models import CapitalRaise
+from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
 from actions.dps.models import DPS
 from actions.investment_yields.models import InvestmentYield
@@ -105,6 +105,11 @@ class AllActionsFilter(filters.FilterSet):
                 security__enigma_id=security_enigma_id, **default_filters
             ).values_list('id', flat=True)
         )
+        capital_raise_registration_ids = list(
+            CapitalRaiseRegistration.objects.filter(
+                security__enigma_id=security_enigma_id, **default_filters
+            ).values_list('id', flat=True)
+        )
         investment_yields_ids = list(
             InvestmentYield.objects.filter(
                 security__enigma_id=security_enigma_id, **default_filters
@@ -128,6 +133,7 @@ class AllActionsFilter(filters.FilterSet):
             + stock_right_usages_ids
             + security_withdrawals_ids
             + security_deposit_ids
+            + capital_raise_registration_ids
             + investment_yields_ids
             + option_settlement_ids
         )
