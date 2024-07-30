@@ -169,7 +169,7 @@ def bond_security():
         'securities.Security',
         name='bond_sec',
         symbol='bond1',
-        enigma_id='394',
+        enigma_id='395',
         industry_code=33,
         security_type=SecurityTypeChoices.BOND,
     )

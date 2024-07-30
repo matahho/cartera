@@ -114,7 +114,7 @@ def all_actions(
             security=determined_security,
             amount=5 * 20,
             datetime=datetime.datetime(2023, 1, 7, 13, 0, 0),
-            uuid='892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
+            uuid='4e1cea33-975a-4335-a1f4-8e50711d4269',
         ),
         CheckoutAndWithdrawal.objects.create_manual(
             portfolio=single_portfolio,

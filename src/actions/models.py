@@ -86,7 +86,9 @@ class ActorChoice(models.TextChoices):
 
 
 class BaseAction(TimeStampedModel):
-    uuid = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
+    uuid = models.UUIDField(
+        default=uuid.uuid4, editable=False, db_index=True, unique=True
+    )
     action_type = models.CharField(
         max_length=30,
         choices=ActionTypeChoice.choices,
