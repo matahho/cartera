@@ -15,11 +15,11 @@ def populate_price_of_a_security(security_id):
     response = get_all_price_history_a_security_from_core(security)
     price_data = response[security.enigma_id]
     for item in price_data:
-        if price_data['close_price']:
+        if item['close_price']:
             price.set_cache_close_price_of_a_security_for_a_date(
                 security.enigma_id, item['date'], item['close_price']
             )
-        if price_data['yesterday_price']:
+        if item['yesterday_price']:
             price.set_cache_yesterday_price_of_a_security_for_a_date(
                 security.enigma_id,
                 item['date'],
