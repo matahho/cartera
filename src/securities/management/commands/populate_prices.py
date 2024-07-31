@@ -12,8 +12,7 @@ logger = logging.getLogger('django')
 def populate_price_of_a_security(security_id):
     security = Security.objects.get(id=security_id)
 
-    response = get_all_price_history_a_security_from_core(security)
-    price_data = response[security.enigma_id]
+    price_data = get_all_price_history_a_security_from_core(security)
     for item in price_data:
         if item['close_price']:
             price.set_cache_close_price_of_a_security_for_a_date(
