@@ -43,10 +43,21 @@ def validate_stock_right_security_id(security_id):
 
 def get_market_data_of_securities_for_a_date_from_core(security_list, date):
     response = requests.post(
-        f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_MARKET_DATA_HISTORY_PATH}/',
+        f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/'
+        f'{settings.ENIGMA_CORE_MD_OF_MULTIPLE_SECURITY_FOR_A_DATE_PATH}/',
         headers={'authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'},
         data={'security_ids': [sec.enigma_id for sec in security_list], 'date': date},
     )
 
     response.raise_for_status()
     return {item['security_id']: item for item in response.json()['data']}
+
+
+def get_all_price_history_a_security_from_core(security):
+    response = requests.get(
+        f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/securities/{security.enigma_id}/price_history/',
+        headers={'authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'},
+    )
+
+    response.raise_for_status()
+    return response.json()['data']

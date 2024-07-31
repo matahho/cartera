@@ -281,9 +281,11 @@ ENIGMA_CORE_INTERNAL_AUTH_PATH = environ.get(
     'ENIGMA_CORE_INTERNAL_AUTH_PATH', 'account/internal_auth'
 )
 
-ENIGMA_CORE_MARKET_DATA_HISTORY_PATH = environ.get(
-    'ENIGMA_CORE_MARKET_DATA_HISTORY_PATH', 'securities/securities_for_a_date'
+ENIGMA_CORE_MD_OF_MULTIPLE_SECURITY_FOR_A_DATE_PATH = environ.get(
+    'ENIGMA_CORE_MD_OF_MULTIPLE_SECURITY_FOR_A_DATE_PATH',
+    'securities/securities_for_a_date',
 )
+
 PRESTO_BASE_URL = environ.get('PRESTO_BASE_URL')
 
 PRESTO_MARKET_INDICES_PATH = environ.get(
