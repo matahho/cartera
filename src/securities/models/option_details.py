@@ -1,5 +1,4 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
 
@@ -28,9 +27,8 @@ class OptionDetail(TimeStampedModel):
     option_type = models.CharField(max_length=10, choices=OptionTypeChoices.choices)
 
     def __str__(self):
-        return _(
-            f'{self.security}, {self.option_type} option of {self.underlying_asset}'
-        )
+        return f'{self.security}, {self.option_type} option of {self.underlying_asset}'
 
-    class Meta:
-        verbose_name_plural = 'Option details'
+
+class Meta:
+    verbose_name_plural = 'Option details'
