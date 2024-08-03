@@ -16,7 +16,7 @@ def update_option_details_task():
             'security': Security.objects.get(
                 enigma_id=option_detail_from_response['security_id']
             ),
-            'underlying_asset__enigma_id': Security.objects.get(
+            'underlying_asset': Security.objects.get(
                 enigma_id=option_detail_from_response['underlying_asset_id']
             ),
             'contract_size': option_detail_from_response.get('contract_size'),
@@ -50,7 +50,7 @@ def fetch_option_details_from_core():
     while has_next_page:
         url = (
             f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/'
-            f'{settings.ENIGMA_CORE_OPTION_DETAILS_LIST_PATH}/?page={page}'
+            f'{settings.ENIGMA_CORE_OPTION_DETAILS_LIST_PATH}/?page={page}&page_size=500'
         )
         response = requests.get(
             url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}
