@@ -37,7 +37,7 @@ def update_option_details_task():
         option_detail_objects,
         update_conflicts=True,
         unique_fields=[
-            'enigma_id',
+            'security',
         ],
         update_fields=['contract_size', 'strike_price'],
     )
