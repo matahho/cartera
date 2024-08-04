@@ -13,7 +13,10 @@ STOCK_RIGHT_SYMBOL_LAST_CHAR = 'ح'
 
 
 def get_option_type(security):
-    if security.security_type != SecurityTypeChoices.OPTION:
+    if security.security_type not in [
+        SecurityTypeChoices.OPTION,
+        SecurityTypeChoices.INSURER_OPTION,
+    ]:
         return None
     return security.option_detail.option_type
 
