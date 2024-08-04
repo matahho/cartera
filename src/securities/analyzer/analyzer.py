@@ -2,6 +2,7 @@ from securities import price
 from securities.analyzer.strategies.option_strategy import OptionStrategy
 from securities.analyzer.strategies.security_strategy import SecurityStrategy
 from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
+from securities.models import Security
 from securities.models.security import SecurityTypeChoices
 
 
@@ -76,8 +77,11 @@ class SecurityAnalyzer:
 
     @property
     def value(self):
-        return self.volume * price.get_price_of_security_for_a_date(
-            self.security.enigma_id, self.target_datetime.date()
+        return self.volume * (
+            price.get_price_of_security_for_a_date(
+                self.security.enigma_id, self.target_datetime.date()
+            )
+            or Security.SECURITY_NOMINAL_PRICE
         )
 
     def _get_strategy_class(self, security):

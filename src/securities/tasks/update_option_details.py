@@ -40,6 +40,7 @@ def update_option_details_task():
             'security',
         ],
         update_fields=['contract_size', 'strike_price'],
+        batch_size=5_000,
     )
 
 
