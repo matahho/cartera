@@ -20,7 +20,12 @@ from securities.models.security import SecurityTypeChoices
 class PortfolioManagerOptionsAPIView(GenericAPIView):
     serializer_class = OptionForPortfolioManagerSerializer
     target_date_kwarg = 'target_date'
-    option_filter = Q(security__security_type=SecurityTypeChoices.OPTION)
+    option_filter = Q(
+        security__security_type__in=[
+            SecurityTypeChoices.OPTION,
+            SecurityTypeChoices.INSURER_OPTION,
+        ]
+    )
 
     @extend_schema(
         parameters=[

@@ -20,7 +20,12 @@ from units.models import UnitsChange
 
 class NAVCalculator:
     INITIAL_NAV_PER_UNIT = 1000
-    OPTION_QUERY_FILTER = Q(security__security_type=SecurityTypeChoices.OPTION)
+    OPTION_QUERY_FILTER = Q(
+        security__security_type__in=[
+            SecurityTypeChoices.OPTION,
+            SecurityTypeChoices.INSURER_OPTION,
+        ]
+    )
 
     def __init__(
         self,

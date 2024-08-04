@@ -115,7 +115,7 @@ def put_security_900(determined_security):
         symbol='ط' + 'unluck',
         industry_code=1,
         name='putin-stock',
-        security_type=SecurityTypeChoices.OPTION,
+        security_type=SecurityTypeChoices.INSURER_OPTION,
     )
     baker.make(
         'securities.OptionDetail',

@@ -10,6 +10,7 @@ class SecurityAnalyzer:
     STRATEGY_MAP = {
         SecurityTypeChoices.STOCK_RIGHT: StockRightStrategy,
         SecurityTypeChoices.OPTION: OptionStrategy,
+        SecurityTypeChoices.INSURER_OPTION: OptionStrategy,
     }
 
     def __init__(
