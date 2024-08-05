@@ -6,7 +6,8 @@ from accounts.analyzer import PortfolioManagerPerformanceAnalyzer
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.withdrawals.models import Withdrawal
-from receivables.models import ReceivableChange
+from balance.models import BalanceChange
+from receivables.models import Receivable
 
 
 class TestPortfolioManagerAnalyzer:
@@ -31,7 +32,7 @@ class TestPortfolioManagerAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultiplePortfoliosExists_portfolioManagerAnalyzed_correctDataCalculated(
-        self, user, portfolios, dummy_action
+        self, user, portfolios, dummy_action, determined_security
     ):
         target_date = datetime.date(2023, 1, 3)
         Deposit.objects.create_manual(
@@ -46,11 +47,12 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=1,
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
         )
-        ReceivableChange.objects.create(
-            total_value_change=100,
+        Receivable.objects.create(
+            amount=100,
             portfolio=portfolios[0],
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
-            action=dummy_action,
+            causal_action=dummy_action,
+            security=determined_security,
         )
         Withdrawal.objects.create_manual(
             portfolio=portfolios[0],
@@ -58,11 +60,12 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=2,
             datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
         )
-        ReceivableChange.objects.create(
-            total_value_change=90,
+        Receivable.objects.create(
+            amount=90,
             portfolio=portfolios[0],
             datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
-            action=dummy_action,
+            causal_action=dummy_action,
+            security=determined_security,
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date)
@@ -85,9 +88,9 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=16781,
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
-        ReceivableChange.objects.create(
+        BalanceChange.objects.create(
             action=dummy_action,
-            total_value_change=-94364,
+            change_amount=-94364,
             portfolio=portfolios[1],
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
@@ -97,8 +100,8 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=72638,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
-        ReceivableChange.objects.create(
-            total_value_change=-65801,
+        BalanceChange.objects.create(
+            change_amount=-65801,
             portfolio=portfolios[1],
             action=dummy_action,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
@@ -109,8 +112,8 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=135643,
             datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
         )
-        ReceivableChange.objects.create(
-            total_value_change=-2222,
+        BalanceChange.objects.create(
+            change_amount=-2222,
             portfolio=portfolios[2],
             datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
             action=dummy_action,
@@ -136,9 +139,9 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=16781,
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
-        ReceivableChange.objects.create(
+        BalanceChange.objects.create(
             action=dummy_action,
-            total_value_change=-94364,
+            change_amount=-94364,
             portfolio=portfolios[1],
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
@@ -149,8 +152,14 @@ class TestPortfolioManagerAnalyzer:
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
             security=determined_security,
         )
-        ReceivableChange.objects.create(
-            total_value_change=-65801,
+        BalanceChange.objects.create(
+            change_amount=-72638 * 0.2923,
+            portfolio=portfolios[1],
+            action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+        )
+        BalanceChange.objects.create(
+            change_amount=-65801,
             portfolio=portfolios[1],
             action=dummy_action,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
@@ -161,8 +170,8 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=135643,
             datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
         )
-        ReceivableChange.objects.create(
-            total_value_change=-2222,
+        BalanceChange.objects.create(
+            change_amount=-2222,
             portfolio=portfolios[2],
             datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
             action=dummy_action,
@@ -191,9 +200,9 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=16781,
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
-        ReceivableChange.objects.create(
+        BalanceChange.objects.create(
             action=dummy_action,
-            total_value_change=-94364,
+            change_amount=-94364,
             portfolio=portfolios[1],
             datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
         )
@@ -204,8 +213,8 @@ class TestPortfolioManagerAnalyzer:
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
             security=determined_security,
         )
-        ReceivableChange.objects.create(
-            total_value_change=-65801,
+        BalanceChange.objects.create(
+            change_amount=-65801,
             portfolio=portfolios[1],
             action=dummy_action,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
@@ -216,8 +225,8 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=135643,
             datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
         )
-        ReceivableChange.objects.create(
-            total_value_change=-2222,
+        BalanceChange.objects.create(
+            change_amount=-2222,
             portfolio=portfolios[2],
             datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
             action=dummy_action,

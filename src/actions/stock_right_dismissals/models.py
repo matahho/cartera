@@ -2,7 +2,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from actions.models import BaseAction, ActionTypeChoice
-from receivables.models import ReceivableChange, Receivable, ReceivableTypeChoice
+from receivables.models import Receivable, ReceivableTypeChoice
 from securities.models import SecurityChange
 
 
@@ -20,12 +20,6 @@ class StockRightDismissal(BaseAction):
         SecurityChange.objects.create(
             security=self.stock_right_security,
             volume_change=self.dismissed_volume * -1,
-            portfolio=self.portfolio,
-            action=self,
-            datetime=self.datetime,
-        )
-        ReceivableChange.objects.create(
-            total_value_change=self.total_receivable_amount,
             portfolio=self.portfolio,
             action=self,
             datetime=self.datetime,

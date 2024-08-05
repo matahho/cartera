@@ -3,7 +3,6 @@ from django.utils.translation import gettext_lazy as _
 
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
-from receivables.models import ReceivableChange
 from units.models import UnitsChange
 
 
@@ -17,12 +16,6 @@ class CheckoutAndDeposit(BaseAction):
         self.action_type = ActionTypeChoice.CHECKOUT_AND_DEPOSIT
 
     def _apply_changes(self):
-        ReceivableChange.objects.create(
-            total_value_change=self.amount * -1,
-            portfolio=self.portfolio,
-            datetime=self.datetime,
-            action=self,
-        )
         BalanceChange.objects.create(
             change_amount=self.amount,
             portfolio=self.portfolio,
@@ -42,13 +35,6 @@ class CheckoutAndWithdrawal(BaseAction):
         self.action_type = ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL
 
     def _apply_changes(self):
-        ReceivableChange.objects.create(
-            total_value_change=self.amount * -1,
-            portfolio=self.portfolio,
-            datetime=self.datetime,
-            action=self,
-        )
-
         UnitsChange.objects.create(
             volume_change=self.get_number_of_units_to_redeem() * -1,
             datetime=self.datetime,

@@ -9,14 +9,18 @@ snapshots = Snapshot()
 
 snapshots[
     'TestReceivableCheckoutAndDepositAPI.test_checkedOutReceivableExists_checkoutAndDepositAPICalled_correctErrorReturned 1'
-] = b'{"non_field_errors":["Requested receivable has been checked out before"]}'
+] = b'{"checkout_datetime":["This field is required."]}'
+
+snapshots[
+    'TestReceivableCheckoutAndDepositAPI.test_receivableExists_checkoutAndDepositAPICalledWithNoCheckoutDatetime_badRequestReturned 1'
+] = b'{"checkout_datetime":["This field is required."]}'
 
 snapshots[
     'TestReceivableCheckoutAndDepositAPI.test_receivableExists_checkoutAndDepositAPICalled_receivableCheckedOutCorrectly 1'
 ] = {
     'amount': 200000.0,
     'amount_per_share': 2000.0,
-    'checkout_datetime': '2023-01-01T12:00:00Z',
+    'checkout_datetime': '2023-01-02T12:00:00Z',
     'datetime': '2023-01-01T12:00:00Z',
     'is_checked_out': True,
     'portfolio': {'name': 'porfto', 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff'},
@@ -30,7 +34,7 @@ snapshots[
 ] = {
     'amount': 200000.0,
     'amount_per_share': 2000.0,
-    'checkout_datetime': '2024-01-01T12:00:00',
+    'checkout_datetime': '2023-01-02T12:00:00Z',
     'datetime': '2023-01-01T12:00:00Z',
     'is_checked_out': True,
     'portfolio': {'name': 'porfto', 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff'},
@@ -52,11 +56,15 @@ snapshots[
 ] = b'{"non_field_errors":["Requested receivable has been checked out before"]}'
 
 snapshots[
+    'TestReceivableCheckoutAndWithdrawAPI.test_receivableExists_checkoutAndWithdrawAPICalledWithNoCheckoutDatetime_badRequestReturned 1'
+] = b'{"checkout_datetime":["This field is required."]}'
+
+snapshots[
     'TestReceivableCheckoutAndWithdrawAPI.test_receivableExists_checkoutAndWithdrawAPICalled_receivableCheckedOutCorrectly 1'
 ] = {
     'amount': 200000.0,
     'amount_per_share': 2000.0,
-    'checkout_datetime': '2023-01-01T12:00:00Z',
+    'checkout_datetime': '2023-01-02T12:00:00Z',
     'datetime': '2023-01-01T12:00:00Z',
     'is_checked_out': True,
     'portfolio': {'name': 'porfto', 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff'},
@@ -70,7 +78,7 @@ snapshots[
 ] = {
     'amount': 200000.0,
     'amount_per_share': 2000.0,
-    'checkout_datetime': '2024-01-01T12:00:00',
+    'checkout_datetime': '2023-01-02T12:00:00Z',
     'datetime': '2023-01-01T12:00:00Z',
     'is_checked_out': True,
     'portfolio': {'name': 'porfto', 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff'},

@@ -10,7 +10,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
-from receivables.models import ReceivableChange
+from receivables.models import Receivable
 from securities.analyzer import SecurityAnalyzer
 from securities.models import SecurityChange, Security
 from securities.models.security import SecurityTypeChoices
@@ -64,10 +64,10 @@ class NAVCalculator:
     @cache
     def _get_receivables_total_value_for_a_date(self, date):
         return sum(
-            receivable_change.get_adjusted_total_value_change(date)
-            for receivable_change in ReceivableChange.objects.filter(
+            receivable.get_adjusted_value(date)
+            for receivable in Receivable.objects.filter(
                 datetime__date__lte=date, **self.filter_of_changes
-            )
+            ).prefetch_related('checkout_action')
         )
 
     @cache

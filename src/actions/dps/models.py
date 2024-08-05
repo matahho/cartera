@@ -2,7 +2,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from actions.models import BaseAction, ActionTypeChoice
-from receivables.models import ReceivableChange, Receivable, ReceivableTypeChoice
+from receivables.models import Receivable, ReceivableTypeChoice
 
 
 class DPS(BaseAction):
@@ -23,13 +23,6 @@ class DPS(BaseAction):
         self.action_type = ActionTypeChoice.DPS
 
     def _apply_changes(self):
-        ReceivableChange.objects.create(
-            total_value_change=self.get_total_amount(),
-            action=self,
-            datetime=self.datetime,
-            portfolio=self.portfolio,
-            payday=self.payday,
-        )
         Receivable.objects.create(
             type=ReceivableTypeChoice.dps,
             portfolio=self.portfolio,

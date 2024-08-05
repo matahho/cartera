@@ -1,3 +1,5 @@
+import datetime
+
 import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
@@ -38,9 +40,15 @@ class TestCheckoutAndWithdrawalsAPI:
                     'uuid': checkout_and_withdraw.uuid,
                 },
             ),
-            data={'redemption_nav_per_unit': 3_000},
+            data={
+                'redemption_nav_per_unit': 3_000,
+                'datetime': datetime.datetime(2023, 10, 12, 12, 10, 12),
+            },
         )
         assert response.status_code == status.HTTP_200_OK
         snapshot.assert_match(response.content)
         checkout = CheckoutAndWithdrawal.objects.first()
         assert checkout.redemption_nav_per_unit == 3_000
+        assert checkout.datetime == datetime.datetime(
+            2023, 10, 12, 12, 10, 12, tzinfo=datetime.timezone.utc
+        )

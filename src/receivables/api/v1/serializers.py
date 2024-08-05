@@ -1,5 +1,3 @@
-import datetime
-
 from django.db import transaction
 from rest_framework import serializers
 
@@ -9,18 +7,6 @@ from receivables.api.exceptions import AlreadyCheckedOutError
 from receivables.models import Receivable
 from receivables.visitors import ReceivableActionVisitor
 from securities.api.v1.serializers import SecurityMinimalSerializer
-
-
-def get_payday_of_receivable(receivable):
-    causal_action_child_class = receivable.causal_action.get_subclass_instance()
-    if (
-        hasattr(causal_action_child_class, 'payday')
-        and causal_action_child_class.payday is not None
-    ):
-        return datetime.datetime.combine(
-            causal_action_child_class.payday, datetime.time(12, 0, 0)
-        )
-    return causal_action_child_class.datetime
 
 
 class ReceivableShareCountAndAmountPerShareMixin(serializers.Serializer):
@@ -77,7 +63,7 @@ class CheckoutReceivableAndDepositSerializer(
 ):
     is_checked_out = serializers.SerializerMethodField()
     security = SecurityMinimalSerializer(read_only=True)
-    checkout_datetime = serializers.SerializerMethodField()
+    checkout_datetime = serializers.DateTimeField(required=True)
     portfolio = PortfolioMinimalSerializer(read_only=True, required=False)
 
     class Meta:
@@ -100,7 +86,6 @@ class CheckoutReceivableAndDepositSerializer(
             'amount',
             'is_checked_out',
             'id',
-            'checkout_datetime',
             'portfolio',
             'datetime',
         ]
@@ -108,13 +93,10 @@ class CheckoutReceivableAndDepositSerializer(
     def get_is_checked_out(self, obj) -> bool:
         return obj.checkout_action is not None
 
-    def get_checkout_datetime(self, obj) -> str:
-        return obj.checkout_action.datetime if obj.checkout_action is not None else None
-
     def save(self, **kwargs):
-        instance = super().save(**kwargs)
-        self._checkout_receivable(self.instance)
-        return instance
+        checkout_datetime = self.validated_data['checkout_datetime']
+        self._checkout_receivable(self.instance, checkout_datetime)
+        return self.instance
 
     def update(self, instance, validated_data):
         return instance
@@ -124,13 +106,13 @@ class CheckoutReceivableAndDepositSerializer(
             raise AlreadyCheckedOutError
         return attrs
 
-    def _checkout_receivable(self, receivable):
+    def _checkout_receivable(self, receivable, checkout_datetime):
         with transaction.atomic():
             checkout = CheckoutAndDeposit.objects.create_manual(
                 amount=receivable.amount,
                 security=receivable.security,
                 portfolio=receivable.portfolio,
-                datetime=get_payday_of_receivable(receivable),
+                datetime=checkout_datetime,
             )
             receivable.checkout_action = checkout
             receivable.save(update_fields=['checkout_action'])
@@ -142,7 +124,7 @@ class CheckoutReceivableAndWithdrawSerializer(
     is_checked_out = serializers.SerializerMethodField()
     security = SecurityMinimalSerializer(read_only=True)
     redemption_nav_per_unit = serializers.FloatField(write_only=True)
-    checkout_datetime = serializers.SerializerMethodField()
+    checkout_datetime = serializers.DateTimeField(required=True)
     portfolio = PortfolioMinimalSerializer(read_only=True, required=False)
 
     class Meta:
@@ -166,7 +148,6 @@ class CheckoutReceivableAndWithdrawSerializer(
             'amount',
             'is_checked_out',
             'id',
-            'checkout_datetime',
             'portfolio',
             'datetime',
         ]
@@ -178,9 +159,9 @@ class CheckoutReceivableAndWithdrawSerializer(
         return obj.checkout_action.datetime if obj.checkout_action is not None else None
 
     def save(self, **kwargs):
-        instance = super().save(**kwargs)
-        self._checkout_receivable(self.instance)
-        return instance
+        checkout_datetime = self.validated_data['checkout_datetime']
+        self._checkout_receivable(self.instance, checkout_datetime)
+        return self.instance
 
     def update(self, instance, validated_data):
         return instance
@@ -190,14 +171,14 @@ class CheckoutReceivableAndWithdrawSerializer(
             raise AlreadyCheckedOutError
         return attrs
 
-    def _checkout_receivable(self, receivable):
+    def _checkout_receivable(self, receivable, checkout_datetime):
         with transaction.atomic():
             checkout = CheckoutAndWithdrawal.objects.create_manual(
                 amount=receivable.amount,
                 security=receivable.security,
                 redemption_nav_per_unit=self.validated_data['redemption_nav_per_unit'],
                 portfolio=receivable.portfolio,
-                datetime=get_payday_of_receivable(receivable),
+                datetime=checkout_datetime,
             )
             receivable.checkout_action = checkout
             receivable.save(update_fields=['checkout_action'])

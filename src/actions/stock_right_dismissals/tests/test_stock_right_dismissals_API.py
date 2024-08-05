@@ -5,7 +5,7 @@ from rest_framework import status
 from rest_framework.reverse import reverse
 
 from actions.stock_right_dismissals.models import StockRightDismissal
-from receivables.models import ReceivableChange, Receivable, ReceivableTypeChoice
+from receivables.models import Receivable, ReceivableTypeChoice
 from securities.models import SecurityChange
 
 
@@ -41,12 +41,10 @@ class TestStockRightDismissalsAPI:
             portfolio=single_portfolio,
             security=stock_right_security_with_original_security,
         )
-        receivable_change = ReceivableChange.objects.get(portfolio=single_portfolio)
-        receivable = Receivable.objects.get(portfolio=single_portfolio)
+        receivable_obj = Receivable.objects.get(portfolio=single_portfolio)
         assert deducted_security.volume_change == -1000
-        assert receivable_change.total_value_change == 2000000
-        assert receivable.amount == 2000000
-        assert receivable.type == ReceivableTypeChoice.dismissed_stock_right
+        assert receivable_obj.amount == 2000000
+        assert receivable_obj.type == ReceivableTypeChoice.dismissed_stock_right
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
@@ -90,7 +88,6 @@ class TestStockRightDismissalsAPI:
             ),
         )
         assert not StockRightDismissal.objects.exists()
-        assert not ReceivableChange.objects.exists()
         assert not Receivable.objects.exists()
         assert not SecurityChange.objects.exists()
         assert response.status_code == status.HTTP_204_NO_CONTENT
@@ -114,15 +111,14 @@ class TestStockRightDismissalsAPI:
             ),
             data={'dismissed_volume': 2000, 'total_receivable_amount': 6000000},
         )
-        receivable = Receivable.objects.first()
-        assert ReceivableChange.objects.first().total_value_change == 6000000
+        receivable_obj = Receivable.objects.first()
         stock_right_change = SecurityChange.objects.get(
             portfolio=single_portfolio,
             security=stock_right_dismissal.stock_right_security,
         )
         assert stock_right_change.volume_change == -2000
         assert response.status_code == status.HTTP_200_OK
-        assert receivable.amount == 6000000
+        assert receivable_obj.amount == 6000000
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
