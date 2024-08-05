@@ -20,6 +20,7 @@ def checkout_and_deposit(single_portfolio, determined_security):
         amount=1000,
         security=determined_security,
         datetime=target_date,
+        uuid='39b903ec-0ec0-4d29-bad4-07c63edff391',
     )
 
 

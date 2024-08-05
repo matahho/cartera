@@ -2,54 +2,12 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel, UUIDModel
 
-from actions.models import BaseAction
 from portfolios.preferences_utils import get_portfolio_preferences
 
 
 class ReceivableTypeChoice(models.TextChoices):
     dps = ('dps', _('DPS'))
     dismissed_stock_right = ('dismissed_stock_right', _('Dismissed Stock Right'))
-
-
-class ReceivableChange(TimeStampedModel):
-    portfolio = models.ForeignKey(
-        to='portfolios.Portfolio',
-        verbose_name=_('Portfolio'),
-        on_delete=models.CASCADE,
-        related_name='receivable_changes',
-    )
-    action = models.ForeignKey(
-        to=BaseAction,
-        verbose_name=_('Action'),
-        on_delete=models.CASCADE,
-        related_name='receivable_changes',
-        editable=False,
-    )
-    total_value_change = models.FloatField(
-        _('Total Value'),
-    )
-    datetime = models.DateTimeField(
-        _('Time of Change'),
-    )
-    payday = models.DateField(
-        _('Payday'),
-        null=True,
-        blank=True,
-    )
-
-    class Meta:
-        ordering = [
-            'datetime',
-        ]
-
-    def get_adjusted_total_value_change(self, date):
-        if self.payday is None or date > self.payday:
-            return self.total_value_change
-        remaining_days = (self.payday - date).days
-        interest_rate = get_portfolio_preferences(
-            portfolio=self.portfolio, date=date
-        ).interest_rate
-        return self.total_value_change / ((1 + interest_rate) ** (remaining_days / 365))
 
 
 class Receivable(TimeStampedModel, UUIDModel):
@@ -89,8 +47,30 @@ class Receivable(TimeStampedModel, UUIDModel):
     amount = models.FloatField(
         _('Amount'),
     )
+    payday = models.DateField(
+        _('Payday'),
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         ordering = [
             'datetime',
         ]
+
+    def get_adjusted_value(self, date):
+        if self.checkout_action and date >= self.checkout_action.datetime.date():
+            return 0
+        if self.payday is None or date >= self.payday:
+            return self.amount
+        remaining_days = (self.payday - date).days
+        interest_rate = get_portfolio_preferences(
+            portfolio=self.portfolio, date=date
+        ).interest_rate
+        return self.amount / ((1 + interest_rate) ** (remaining_days / 365))
+
+    @property
+    def checkout_datetime(self):
+        if self.checkout_action:
+            return self.checkout_action.datetime
+        return None

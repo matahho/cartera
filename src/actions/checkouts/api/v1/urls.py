@@ -1,10 +1,8 @@
-from django.urls import path
-from core.routers import NoPutRouter
-
 from actions.checkouts.api.v1.views import (
-    CheckoutAndDepositDeleteAPIView,
     CheckoutAndWithdrawalViewSet,
+    CheckoutAndDepositViewSet,
 )
+from core.routers import NoPutRouter
 
 router = NoPutRouter()
 router.register(
@@ -12,11 +10,9 @@ router.register(
     CheckoutAndWithdrawalViewSet,
     'checkout-and-withdrawals',
 )
-
-urlpatterns = [
-    path(
-        'checkout-and-deposits/<uuid>/',
-        CheckoutAndDepositDeleteAPIView.as_view(),
-        name='checkout-and-deposits-detail',
-    ),
-] + router.urls
+router.register(
+    'checkout-and-deposits',
+    CheckoutAndDepositViewSet,
+    'checkout-and-deposits',
+)
+urlpatterns = router.urls

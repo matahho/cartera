@@ -8,6 +8,7 @@ from rest_framework import status
 from rest_framework.reverse import reverse
 from rest_framework.test import APIClient
 
+from actions.checkouts.models import CheckoutAndWithdrawal
 from portfolios.models import Portfolio
 from portfolios.nav_calculator import NAVCalculator
 from portfolios.preferences_utils import get_portfolio_preferences
@@ -37,7 +38,7 @@ class TestReceivableCheckoutAndDepositAPI:
                 },
             ),
             data={
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         receivable.refresh_from_db()
@@ -59,6 +60,24 @@ class TestReceivableCheckoutAndDepositAPI:
         assert receivable.checkout_action is not None
 
     @pytest.mark.django_db()
+    def test_receivableExists_checkoutAndDepositAPICalledWithNoCheckoutDatetime_badRequestReturned(
+        self, single_portfolio, dps, api_client_with_auth_header, snapshot
+    ):
+        receivable = Receivable.objects.get(causal_action=dps)
+        response = api_client_with_auth_header.post(
+            reverse(
+                self.receivables_checkout_url_name,
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                    'pk': str(receivable.id),
+                },
+            ),
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        snapshot.assert_match(response.content)
+        assert CheckoutAndWithdrawal.objects.all().exists() is False
+
+    @pytest.mark.django_db()
     def test_checkedOutReceivableExists_checkoutAndDepositAPICalled_correctErrorReturned(
         self, single_portfolio, dps, api_client_with_auth_header, snapshot
     ):
@@ -72,7 +91,7 @@ class TestReceivableCheckoutAndDepositAPI:
                 },
             ),
             data={
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         response = api_client_with_auth_header.post(
@@ -104,7 +123,7 @@ class TestReceivableCheckoutAndDepositAPI:
                 },
             ),
             data={
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         snapshot.assert_match(response.content)
@@ -129,7 +148,7 @@ class TestReceivableCheckoutAndDepositAPI:
                 },
             ),
             data={
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         snapshot.assert_match(response.content)
@@ -156,7 +175,7 @@ class TestReceivableCheckoutAndDepositAPI:
                 },
             ),
             data={
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         receivable.refresh_from_db()
@@ -194,7 +213,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
             ),
             data={
                 'redemption_nav_per_unit': 1000,
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         receivable.refresh_from_db()
@@ -216,6 +235,27 @@ class TestReceivableCheckoutAndWithdrawAPI:
         assert receivable.checkout_action is not None
 
     @pytest.mark.django_db()
+    def test_receivableExists_checkoutAndWithdrawAPICalledWithNoCheckoutDatetime_badRequestReturned(
+        self, single_portfolio, dps, api_client_with_auth_header, snapshot
+    ):
+        receivable = Receivable.objects.get(causal_action=dps)
+        response = api_client_with_auth_header.post(
+            reverse(
+                self.receivables_checkout_and_withdraw_url_name,
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                    'pk': str(receivable.id),
+                },
+            ),
+            data={
+                'redemption_nav_per_unit': 1000,
+            },
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        snapshot.assert_match(response.content)
+        assert CheckoutAndWithdrawal.objects.all().exists() is False
+
+    @pytest.mark.django_db()
     def test_checkedOutReceivableExists_checkoutAndWithdrawAPICalled_correctErrorReturned(
         self, single_portfolio, dps, api_client_with_auth_header, snapshot
     ):
@@ -230,7 +270,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
             ),
             data={
                 'redemption_nav_per_unit': 1000,
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         response = api_client_with_auth_header.post(
@@ -243,7 +283,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
             ),
             data={
                 'redemption_nav_per_unit': 1000,
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         snapshot.assert_match(response.content)
@@ -264,7 +304,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
             ),
             data={
                 'redemption_nav_per_unit': 1000,
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         snapshot.assert_match(response.content)
@@ -290,7 +330,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
             ),
             data={
                 'redemption_nav_per_unit': 1000,
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         snapshot.assert_match(response.content)
@@ -318,7 +358,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
             ),
             data={
                 'redemption_nav_per_unit': 1000,
-                'datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+                'checkout_datetime': str(datetime.datetime(2023, 1, 2, 12, 0, 0)),
             },
         )
         receivable.refresh_from_db()
