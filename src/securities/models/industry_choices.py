@@ -69,6 +69,8 @@ INDUSTRY_CHOICE = (
 
 
 def get_industry_name(industry_code):
+    if industry_code is None:
+        return 'سایر'
     for item in INDUSTRY_CHOICE:
         if item[0] == industry_code:
             return item[1]

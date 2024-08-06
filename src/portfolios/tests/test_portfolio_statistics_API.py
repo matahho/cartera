@@ -44,6 +44,33 @@ class TestPortfolioStatisticsAPI:
         'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
     )
     @pytest.mark.django_db()
+    def test_portfolioHasASecurityWithNullIndustry_getStatisticsCalled_noErrorReturned(
+        self,
+        snapshot,
+        portfolio_with_security_change_data,
+        null_industry_security,
+        api_client_with_auth_header,
+    ):
+        Buy.objects.create_manual(
+            portfolio=portfolio_with_security_change_data,
+            security=null_industry_security,
+            datetime=datetime.datetime.now(),
+            inoperative_price=100,
+            volume=1000,
+            total_value=1000 * 100,
+        )
+        statistics_url = reverse(
+            'portfolios:statistics',
+            kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
+        )
+        response = api_client_with_auth_header.get(statistics_url)
+        snapshot.assert_match(response.content)
+        assert response.status_code == status.HTTP_200_OK
+
+    @mock.patch(
+        'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+    )
+    @pytest.mark.django_db()
     def test_userIsNotManagerOfPortfolio_listAPICalled_permissionErrorReturned(
         self,
         snapshot,

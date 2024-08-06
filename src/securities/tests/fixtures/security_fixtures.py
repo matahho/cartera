@@ -84,6 +84,18 @@ def industry_two_security():
 
 
 @pytest.fixture()
+def null_industry_security():
+    return baker.make(
+        'securities.Security',
+        enigma_id='61986',
+        symbol='dast',
+        industry_code=None,
+        name='sec22',
+        security_type=SecurityTypeChoices.OUT_OF_EXCHANGE_FUND,
+    )
+
+
+@pytest.fixture()
 def stock_right_security_with_original_security(determined_security):
     return baker.make(
         'securities.Security',
