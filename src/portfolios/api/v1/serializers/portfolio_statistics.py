@@ -10,6 +10,7 @@ from securities.models import SecurityAggregation, SecurityChange
 
 class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMixin):
     value_of_securities_minus_commission = serializers.SerializerMethodField()
+    value_of_securities = serializers.SerializerMethodField()
 
     class Meta:
         fields = (
@@ -66,13 +67,19 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             for change in changes
         ]
 
-    def get_value_of_securities_minus_commission(self, obj):
-        return obj.value_of_securities * (
-            1
-            - get_portfolio_preferences(
-                portfolio=self.instance.portfolio, date=self.instance.date
-            ).stock_sale_commission_rate
+    def get_value_of_securities_minus_commission(self, obj) -> int:
+        return int(
+            (
+                obj.value_of_securities
+                - obj.value_of_stocks
+                * get_portfolio_preferences(
+                    portfolio=self.instance.portfolio, date=self.instance.date
+                ).stock_sale_commission_rate
+            )
         )
+
+    def get_value_of_securities(self, obj) -> int:
+        return obj.value_of_securities
 
 
 class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):

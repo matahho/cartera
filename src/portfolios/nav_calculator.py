@@ -40,7 +40,6 @@ class NAVCalculator:
         self.value_of_receivables = None
         self.value_of_stocks = None
         self.value_of_derivatives = None
-        self.value_of_securities = None
         self.total_nav = None
         self.aum = None
         self.nav_per_unit = None
@@ -201,9 +200,6 @@ class NAVCalculator:
         )
         self.value_of_derivatives = (
             self._get_value_of_derivatives_for_a_date(self.target_date) or 0
-        )
-        self.value_of_securities = (
-            self._get_value_of_securities_for_a_date(self.target_date) or 0
         )
         self.total_nav = self.get_total_nav_for_a_date(self.target_date)
         self.aum = self._get_aum_for_a_date(self.target_date)

@@ -28,11 +28,8 @@ class PortfolioStatistics(TimeStampedModel):
     aum = models.FloatField(
         verbose_name=_('Asset Under Management'),
     )
-    value_of_securities = models.FloatField(
-        verbose_name=_('Value of Securities'), null=True
-    )
-    value_of_stocks = models.FloatField(verbose_name=_('Value of Stocks'), null=True)
-    value_of_derivatives = models.FloatField(
+    value_of_stocks = models.IntegerField(verbose_name=_('Value of Stocks'), null=True)
+    value_of_derivatives = models.IntegerField(
         verbose_name=_('Value of Derivatives'), null=True
     )
     mwrr = models.FloatField(verbose_name=_('Money Weighted Return Rate'), null=True)
@@ -67,13 +64,20 @@ class PortfolioStatistics(TimeStampedModel):
         return self.aum - self.stocks_sale_commission
 
     @property
-    def stocks_sale_commission(self):
+    def stocks_sale_commission(self) -> int:
         from portfolios.preferences_utils import get_portfolio_preferences
 
-        return (self.value_of_stocks or 0) * get_portfolio_preferences(
-            portfolio=self.portfolio,
-            date=timezone.now().date(),
-        ).stock_sale_commission_rate
+        return int(
+            (self.value_of_stocks or 0)
+            * get_portfolio_preferences(
+                portfolio=self.portfolio,
+                date=timezone.now().date(),
+            ).stock_sale_commission_rate
+        )
+
+    @property
+    def value_of_securities(self) -> int:
+        return (self.value_of_derivatives or 0) + (self.value_of_stocks or 0)
 
     class Meta:
         verbose_name_plural = 'Portfolio Statistics'

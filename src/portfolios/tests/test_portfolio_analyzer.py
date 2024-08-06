@@ -39,7 +39,8 @@ class TestPortfolioAnalyzer:
         assert p.nav_calculator.balance == 0
         assert p.nav_calculator.units == 0
         assert p.nav_calculator.value_of_receivables == 0
-        assert p.nav_calculator.value_of_securities == 0
+        assert p.nav_calculator.value_of_derivatives == 0
+        assert p.nav_calculator.value_of_stocks == 0
         assert p.twrr is None
         assert p.mwrr is None
 
@@ -64,11 +65,8 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert (
-            p.nav_calculator.value_of_securities
-            == p.nav_calculator.value_of_derivatives
-            == -100 * 1000
-        )
+        assert p.nav_calculator.value_of_stocks == 0
+        assert p.nav_calculator.value_of_derivatives == -100 * 1000
         assert p.nav_calculator.aum == 0
         assert p.nav_calculator.total_nav == 0
 
@@ -85,11 +83,8 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert (
-            p.nav_calculator.value_of_securities
-            == p.nav_calculator.value_of_derivatives
-            == -200 * 1000
-        )
+        assert p.nav_calculator.value_of_derivatives == -200 * 1000
+        assert p.nav_calculator.value_of_stocks == 0
         assert p.nav_calculator.aum == 0
         assert p.nav_calculator.total_nav == 0
 
@@ -126,7 +121,7 @@ class TestPortfolioAnalyzer:
         p = PortfolioPerformanceAnalyzer(single_portfolio)
         assert p.nav_calculator.value_of_stocks == 100 * 1_000
         assert p.nav_calculator.value_of_derivatives == -200 * 1_000
-        assert p.nav_calculator.value_of_securities == 1_000 * 100 - (200 * 1000)
+        assert p.nav_calculator.value_of_stocks == 1_000 * 100
 
         assert p.nav_calculator.aum == p.nav_calculator.total_nav == 10_000 * 10_000
         assert p.nav_calculator.get_total_nav_minus_commission_for_a_date(
@@ -345,7 +340,8 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.value_of_securities == 80_000
+        assert analyzer.nav_calculator.value_of_stocks == 80_000
+        assert analyzer.nav_calculator.value_of_derivatives == 0
 
     @pytest.mark.django_db()
     def test_portfolioWithAllChanges_checkNAVandAUMisCalculatedCorrectly_allOK(

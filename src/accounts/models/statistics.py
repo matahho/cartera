@@ -12,7 +12,10 @@ class PortfolioManagerStatistics(models.Model):
     total_nav = models.FloatField(_('Total NAV'))
     aum = models.FloatField(_('Asset Under Management'))
     balance = models.FloatField(_('Balance'))
-    value_of_securities = models.FloatField(_('Value of Securities'))
+    value_of_stocks = models.IntegerField(verbose_name=_('Value of Stocks'), null=True)
+    value_of_derivatives = models.IntegerField(
+        verbose_name=_('Value of Derivatives'), null=True
+    )
     date = models.DateField()
     twrr = models.FloatField(null=True, blank=True)
     daily_twrr = models.FloatField(null=True, blank=True)
@@ -36,12 +39,18 @@ class PortfolioManagerStatistics(models.Model):
 
     @property
     def total_nav_minus_commission(self):
-        return self.total_nav - self.securities_sale_commission
+        return self.total_nav - self.stocks_sale_commission
 
     @property
     def aum_minus_commission(self):
-        return self.aum - self.securities_sale_commission
+        return self.aum - self.stocks_sale_commission
 
     @property
-    def securities_sale_commission(self):
-        return self.value_of_securities * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
+    def stocks_sale_commission(self) -> int:
+        return int(
+            (self.value_of_stocks or 0) * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
+        )
+
+    @property
+    def value_of_securities(self) -> int:
+        return (self.value_of_derivatives or 0) + (self.value_of_stocks or 0)

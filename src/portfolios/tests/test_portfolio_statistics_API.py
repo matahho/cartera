@@ -209,3 +209,93 @@ class TestPortfolioStatisticsAPI:
         )
         response = api_client_with_auth_header.get(statistics_url)
         snapshot.assert_match(response.content)
+
+    @mock.patch(
+        'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+    )
+    @pytest.mark.django_db()
+    def test_portfolioWithStocksAndDerivatives_statisticsAPICalled_commissionApplyOnlyOnStocksNotDerivatives(
+        self,
+        single_portfolio,
+        call_security_1100,
+        determined_security,
+        api_client_with_auth_header,
+        snapshot,
+    ):
+        Deposit.objects.create_manual(
+            issuance_nav_per_unit=10_000,
+            issued_units=10_000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+        Buy.objects.create_manual(
+            security=determined_security,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            inoperative_price=100,
+            volume=1_000,
+            total_value=100_000,
+        )
+        Buy.objects.create_manual(
+            security=call_security_1100,
+            volume=200,
+            inoperative_price=1000,
+            total_value=200 * 1000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:statistics',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+        )
+
+        assert (
+            response.json()['value_of_securities_minus_commission']
+            == 300_000 - 100_000 * 0.0088
+        )
+        snapshot.assert_match(response.content)
+
+    @mock.patch(
+        'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+    )
+    @pytest.mark.django_db()
+    def test_portfolioWithPrefrenseces_statisticsAPICalled_commissionAppliedOnlyOnStocksNotDerivatives(
+        self,
+        single_portfolio_with_preferences,
+        call_security_1100,
+        determined_security,
+        api_client_with_auth_header,
+        snapshot,
+    ):
+        Buy.objects.create_manual(
+            security=determined_security,
+            portfolio=single_portfolio_with_preferences,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            inoperative_price=100,
+            volume=1_000,
+            total_value=100_000,
+        )
+        Buy.objects.create_manual(
+            security=call_security_1100,
+            volume=200,
+            inoperative_price=1000,
+            total_value=200 * 1000,
+            portfolio=single_portfolio_with_preferences,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:statistics',
+                kwargs={'portfolio_uuid': single_portfolio_with_preferences.uuid},
+            )
+        )
+
+        assert (
+            response.json()['value_of_securities_minus_commission']
+            == 300_000 - 100_000 * 0.01
+        )
+        snapshot.assert_match(response.content)

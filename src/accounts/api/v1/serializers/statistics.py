@@ -8,7 +8,7 @@ from accounts.models import PortfolioManagerStatistics
 from actions.models import BaseAction
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.serializers.mixins import DistributionMixin
-from securities.models import SecurityAggregation, Security, SecurityChange
+from securities.models import SecurityAggregation, SecurityChange
 from xtra.market_data import get_market_index_return_for_a_day
 
 
@@ -17,6 +17,7 @@ class PortfolioManagerStatisticsSerializer(
 ):
     portfolio_manager = serializers.HiddenField(default=CurrentUserDefault())
     value_of_securities_minus_commission = serializers.SerializerMethodField()
+    value_of_securities = serializers.SerializerMethodField()
 
     class Meta:
         model = PortfolioManagerStatistics
@@ -69,10 +70,11 @@ class PortfolioManagerStatisticsSerializer(
             for change in changes
         ]
 
-    def get_value_of_securities_minus_commission(self, obj):
-        return obj.value_of_securities * (
-            1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
-        )
+    def get_value_of_securities_minus_commission(self, obj) -> int:
+        return obj.value_of_securities - obj.stocks_sale_commission
+
+    def get_value_of_securities(self, obj) -> int:
+        return obj.value_of_securities
 
 
 class PortfolioManagerPerformanceSerializer(serializers.ModelSerializer):
