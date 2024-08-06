@@ -30,6 +30,7 @@ class DPS(BaseAction):
             security=self.security,
             datetime=self.datetime,
             amount=self.get_total_amount(),
+            forecasted_payday=self.payday,
         )
 
     class Meta:

@@ -22,7 +22,7 @@ def dps_with_payday(single_portfolio, determined_security):
     return DPS.objects.create_manual(
         portfolio=single_portfolio,
         datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
-        payday=datetime.datetime(2024, 1, 1, 12, 0, 0),
+        payday=datetime.date(2024, 1, 1),
         dividend_per_share=2000,
         share_count=100,
         security=determined_security,
