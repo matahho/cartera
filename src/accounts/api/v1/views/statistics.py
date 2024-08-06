@@ -42,7 +42,8 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
             total_nav=analyzer.nav_calculator.total_nav,
             aum=analyzer.nav_calculator.aum,
             balance=analyzer.nav_calculator.balance,
-            value_of_securities=analyzer.nav_calculator.value_of_securities,
+            value_of_stocks=analyzer.nav_calculator.value_of_stocks,
+            value_of_derivatives=analyzer.nav_calculator.value_of_derivatives,
             value_of_receivables=analyzer.nav_calculator.value_of_receivables,
         )
 

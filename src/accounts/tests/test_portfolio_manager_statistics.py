@@ -209,3 +209,107 @@ class TestPortfolioManagerStatisticsAPI:
             + '?target_date=2023-01-01'
         )
         snapshot.assert_match(response.json())
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerWithOptionAndStockExists_statisticsAPICalled_commissionAppliedOnlyOnStocksNotDerivatives(
+        self,
+        portfolios,
+        call_security_1100,
+        determined_security,
+        api_client_with_auth_header,
+        snapshot,
+    ):
+        Buy.objects.create_manual(
+            security=determined_security,
+            portfolio=portfolios[1],
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            inoperative_price=1_000,
+            volume=1000,
+            total_value=100 * 1_000,
+        )
+        Buy.objects.create_manual(
+            security=call_security_1100,
+            volume=200,
+            inoperative_price=1000,
+            total_value=200 * 1_000,
+            portfolio=portfolios[1],
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+        Buy.objects.create_manual(
+            security=determined_security,
+            portfolio=portfolios[2],
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            inoperative_price=1_000,
+            volume=3000,
+            total_value=300 * 1_000,
+        )
+        Buy.objects.create_manual(
+            security=call_security_1100,
+            volume=400,
+            inoperative_price=1000,
+            total_value=400 * 1000,
+            portfolio=portfolios[2],
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:investment-statistics',
+            )
+        )
+        assert (
+            response.json()['value_of_securities_minus_commission']
+            == 1_000_000 - 400_000 * 0.0088
+        )
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerWithPrefrenseces_statisticsAPICalled_commissionAppliedOnlyOnStocksNotDerivatives(
+        self,
+        portfolios_with_preferences,
+        call_security_1100,
+        determined_security,
+        api_client_with_auth_header,
+        snapshot,
+    ):
+        Buy.objects.create_manual(
+            security=determined_security,
+            portfolio=portfolios_with_preferences[1],
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            inoperative_price=1_000,
+            volume=1000,
+            total_value=100 * 1_000,
+        )
+        Buy.objects.create_manual(
+            security=call_security_1100,
+            volume=200,
+            inoperative_price=1000,
+            total_value=200 * 1_000,
+            portfolio=portfolios_with_preferences[1],
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+        Buy.objects.create_manual(
+            security=determined_security,
+            portfolio=portfolios_with_preferences[2],
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            inoperative_price=1_000,
+            volume=3000,
+            total_value=300 * 1_000,
+        )
+        Buy.objects.create_manual(
+            security=call_security_1100,
+            volume=400,
+            inoperative_price=1000,
+            total_value=400 * 1000,
+            portfolio=portfolios_with_preferences[2],
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:investment-statistics',
+            )
+        )
+        assert (
+            response.json()['value_of_securities_minus_commission']
+            == 1_000_000 - 400_000 * 0.0088
+        )
+        snapshot.assert_match(response.content)
