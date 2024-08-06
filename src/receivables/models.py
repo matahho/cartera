@@ -47,7 +47,7 @@ class Receivable(TimeStampedModel, UUIDModel):
     amount = models.FloatField(
         _('Amount'),
     )
-    payday = models.DateField(
+    forecasted_payday = models.DateField(
         _('Payday'),
         null=True,
         blank=True,
@@ -58,12 +58,12 @@ class Receivable(TimeStampedModel, UUIDModel):
             'datetime',
         ]
 
-    def get_adjusted_value(self, date):
+    def get_discounted_value(self, date):
         if self.checkout_action and date >= self.checkout_action.datetime.date():
             return 0
-        if self.payday is None or date >= self.payday:
+        if self.forecasted_payday is None or date >= self.forecasted_payday:
             return self.amount
-        remaining_days = (self.payday - date).days
+        remaining_days = (self.forecasted_payday - date).days
         interest_rate = get_portfolio_preferences(
             portfolio=self.portfolio, date=date
         ).interest_rate

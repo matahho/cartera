@@ -290,7 +290,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             causal_action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
-            payday=datetime.date(2024, 1, 2),
+            forecasted_payday=datetime.date(2024, 1, 2),
             security=determined_security,
         )
 
@@ -299,7 +299,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             causal_action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
-            payday=datetime.date(2024, 1, 2),
+            forecasted_payday=datetime.date(2024, 1, 2),
             security=determined_security,
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)

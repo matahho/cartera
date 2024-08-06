@@ -63,7 +63,7 @@ class NAVCalculator:
     @cache
     def _get_receivables_total_value_for_a_date(self, date):
         return sum(
-            receivable.get_adjusted_value(date)
+            receivable.get_discounted_value(date)
             for receivable in Receivable.objects.filter(
                 datetime__date__lte=date, **self.filter_of_changes
             ).prefetch_related('checkout_action')
