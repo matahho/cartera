@@ -72,6 +72,7 @@ class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
             )
             .distinct('security')
             .select_related('security')
+            .prefetch_related('security__option_detail')
         )
 
         owned_options = [change.security for change in security_changes]
