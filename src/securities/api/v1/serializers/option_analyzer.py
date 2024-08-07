@@ -15,6 +15,8 @@ class OptionAnalyzerSerializer(serializers.Serializer):
     cost_per_share = serializers.SerializerMethodField()
     value = serializers.IntegerField()
     position = serializers.SerializerMethodField()
+    strike_price = serializers.SerializerMethodField()
+    expiration_date = serializers.SerializerMethodField()
 
     class Meta:
         fields = [
@@ -36,6 +38,12 @@ class OptionAnalyzerSerializer(serializers.Serializer):
         if obj.volume < 0:
             return OptionPositionChoices.Short
         return OptionPositionChoices.Long
+
+    def get_strike_price(self, obj):
+        return obj.security.option_detail.strike_price
+
+    def get_expiration_date(self, obj):
+        return obj.security.option_detail.expiration_date
 
 
 class OptionAnalyzerWithPortfolioSerializer(OptionAnalyzerSerializer):
@@ -69,6 +77,8 @@ class OptionForPortfolioManagerSerializer(OptionAnalyzerSerializer):
         source='aggregated_performance.cost_per_share'
     )
     value = serializers.IntegerField(source='aggregated_performance.value')
+    strike_price = serializers.SerializerMethodField()
+    expiration_date = serializers.SerializerMethodField()
 
     class Meta(OptionAnalyzerSerializer.Meta):
         fields = OptionAnalyzerSerializer.Meta.fields + ['children']
@@ -77,3 +87,9 @@ class OptionForPortfolioManagerSerializer(OptionAnalyzerSerializer):
         if obj.aggregated_performance.volume < 0:
             return OptionPositionChoices.Short
         return OptionPositionChoices.Long
+
+    def get_strike_price(self, obj):
+        return obj.security.option_detail.strike_price
+
+    def get_expiration_date(self, obj):
+        return obj.security.option_detail.expiration_date

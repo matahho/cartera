@@ -56,6 +56,7 @@ class PortfolioManagerOptionsAPIView(GenericAPIView):
             )
             .distinct('security')
             .only('security')
+            .prefetch_related('security__option_detail')
         )
         serializer = self.get_serializer(
             [
