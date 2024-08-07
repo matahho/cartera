@@ -22,14 +22,16 @@ class PortfolioStatistics(TimeStampedModel):
     nav_per_unit = models.FloatField(
         verbose_name=_('NAV Per Unit'),
     )
-    total_nav = models.FloatField(
+    total_nav = models.BigIntegerField(
         verbose_name=_('Total NAV'),
     )
-    aum = models.FloatField(
+    aum = models.BigIntegerField(
         verbose_name=_('Asset Under Management'),
     )
-    value_of_stocks = models.IntegerField(verbose_name=_('Value of Stocks'), null=True)
-    value_of_derivatives = models.IntegerField(
+    value_of_stocks = models.BigIntegerField(
+        verbose_name=_('Value of Stocks'), null=True
+    )
+    value_of_derivatives = models.BigIntegerField(
         verbose_name=_('Value of Derivatives'), null=True
     )
     mwrr = models.FloatField(verbose_name=_('Money Weighted Return Rate'), null=True)

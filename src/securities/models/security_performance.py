@@ -19,9 +19,9 @@ class SecurityPerformance(models.Model):
         related_name='security_performance',
         on_delete=models.CASCADE,
     )
-    cost = models.FloatField()
-    sold_volume = models.IntegerField()
-    sold_value = models.FloatField()
+    cost = models.BigIntegerField()
+    sold_volume = models.BigIntegerField()
+    sold_value = models.BigIntegerField()
     datetime = models.DateTimeField(
         _('Datetime'),
         auto_now=True,
@@ -100,6 +100,7 @@ class SecurityPerformance(models.Model):
     def average_sold_price(self):
         if self.sold_volume <= 0:
             return 0
+
         return self.sold_value / self.sold_volume
 
     @property
