@@ -9,11 +9,13 @@ class PortfolioManagerStatistics(models.Model):
         to='accounts.User',
         on_delete=models.CASCADE,
     )
-    total_nav = models.FloatField(_('Total NAV'))
-    aum = models.FloatField(_('Asset Under Management'))
-    balance = models.FloatField(_('Balance'))
-    value_of_stocks = models.IntegerField(verbose_name=_('Value of Stocks'), null=True)
-    value_of_derivatives = models.IntegerField(
+    total_nav = models.BigIntegerField(_('Total NAV'))
+    aum = models.BigIntegerField(_('Asset Under Management'))
+    balance = models.BigIntegerField(_('Balance'))
+    value_of_stocks = models.BigIntegerField(
+        verbose_name=_('Value of Stocks'), null=True
+    )
+    value_of_derivatives = models.BigIntegerField(
         verbose_name=_('Value of Derivatives'), null=True
     )
     date = models.DateField()
@@ -25,7 +27,7 @@ class PortfolioManagerStatistics(models.Model):
     daily_gain = models.FloatField(verbose_name=_('Daily Gain'), null=True)
     monthly_gain = models.FloatField(verbose_name=_('Monthly Gain'), null=True)
     annual_gain = models.FloatField(verbose_name=_('Annual Gain'), null=True)
-    value_of_receivables = models.FloatField(_('Value of Receivables'))
+    value_of_receivables = models.BigIntegerField(_('Value of Receivables'))
 
     class Meta:
         verbose_name_plural = 'Portfolio Manager Statistics'
