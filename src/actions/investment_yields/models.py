@@ -30,6 +30,7 @@ class InvestmentYield(BaseAction):
         if self.security.security_type not in [
             SecurityTypeChoices.FUND,
             SecurityTypeChoices.BOND,
+            SecurityTypeChoices.OUT_OF_EXCHANGE_FUND,
         ]:
             raise ValidationError(
                 'Security should be Fund or Bond for Investment yield'

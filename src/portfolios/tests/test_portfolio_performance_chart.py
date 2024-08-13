@@ -1,12 +1,12 @@
 import datetime
-
+from unittest import mock
 import pytest
 from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
 from rest_framework.test import APIClient
-
 from actions.models import BaseAction
+from core.redis import redis_db
 from portfolios.api.v1.serializers.portfolio_performance import (
     PortfolioPerformanceSerializer,
 )
@@ -14,6 +14,9 @@ from portfolios.models import PortfolioStatistics
 
 
 class TestPortfolioPerformanceChart:
+    def setup_method(self, method):
+        redis_db.flushall()
+
     @pytest.mark.django_db()
     def test_portfolioWithStatisticsData_callPortfolioPerformanceChartAPI_correctDataReturned(
         self,
@@ -114,3 +117,51 @@ class TestPortfolioPerformanceChart:
             serializer._get_start_date_of_chart(portfolio_stat.portfolio)
             == first_action.datetime.date()
         )
+
+    @pytest.mark.django_db()
+    @mock.patch('time.time')
+    def test_marketIndexRetrievedFromAPI_performanceAPICalledAgain_TTLCacheHited(
+        self,
+        mocked_time,
+        portfolio_with_a_lot_of_statistics_data,
+        api_client_with_auth_header,
+    ):
+        mocked_time.return_value = 1_723_378_825
+        performance_chart_url = (
+            reverse(
+                'portfolios:performance',
+                kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
+            )
+            + f'?start_date={datetime.date(2022, 1, 10)}&end_date={datetime.date(2022, 1, 12)}'
+        )
+
+        response = api_client_with_auth_header.get(performance_chart_url)
+
+        response2 = api_client_with_auth_header.get(performance_chart_url)
+
+        assert response2.json() == response.json()
+
+    @pytest.mark.django_db()
+    @mock.patch('time.time')
+    def test_marketIndexRetrievedFromAPI_performanceAPICalledAgainAfterADay_TTLCacheCleared(
+        self,
+        mocked_time,
+        portfolio_with_a_lot_of_statistics_data,
+        api_client_with_auth_header,
+    ):
+        mocked_time.return_value = 1_723_378_825
+
+        performance_chart_url = (
+            reverse(
+                'portfolios:performance',
+                kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
+            )
+            + f'?start_date={datetime.date(2022, 1, 10)}&end_date={datetime.date(2022, 1, 12)}'
+        )
+
+        response = api_client_with_auth_header.get(performance_chart_url)
+
+        mocked_time.return_value = 1_723_378_825 + (24 * 3600)
+        response2 = api_client_with_auth_header.get(performance_chart_url)
+
+        assert response2.json() != response.json()

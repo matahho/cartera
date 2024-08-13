@@ -224,3 +224,33 @@ class TestInvestmentYieldsAPI:
 
         assert response.status_code == status.HTTP_405_METHOD_NOT_ALLOWED
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_createYield_securityIsOutOfExchangeFund_createdSuccessfully(
+        self,
+        api_client_with_auth_header,
+        out_of_exchange_fund_security,
+        single_portfolio,
+        snapshot,
+    ):
+        before_create_counter = InvestmentYield.objects.count()
+
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:yield:yield-list',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            data=dict(
+                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                total_value=999_999,
+                security_id=out_of_exchange_fund_security.enigma_id,
+            ),
+        )
+
+        after_create_counter = InvestmentYield.objects.count()
+
+        snapshot.assert_match(response.content)
+        assert response.status_code == status.HTTP_201_CREATED
+        assert after_create_counter == before_create_counter + 1

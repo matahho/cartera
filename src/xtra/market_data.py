@@ -1,13 +1,11 @@
 import datetime
 import json
 import random
-from functools import cache
 from typing import Optional
-
 from dateutil.rrule import rrule, DAILY
 from django.conf import settings
-
 from core.redis import redis_db
+from xtra.ttl_cache import ttl_cache
 
 MARKET_INDICES_REDIS_KEY = 'market_indices'
 
@@ -17,7 +15,7 @@ class MarketData:
         self.date, self.overall_index = date, overall_index
 
 
-@cache
+@ttl_cache(ttl_in_seconds=3600 * 1)
 def get_market_data():
     if settings.GENERATE_RANDOM_MARKET_INDICES:
         return generate_random_market_indices()
@@ -56,16 +54,13 @@ def get_market_indices_from_cache():
     return market_indices
 
 
-def clear_all_market_indices_from_cache():
-    redis_db.delete(MARKET_INDICES_REDIS_KEY)
-
-
 def replace_market_indices_to_cache(all_indices: list[dict]):
-    clear_all_market_indices_from_cache()
+    temp_redis_key = 'TEMP_MARKET_INDICES'
     all_indices.sort(key=lambda x: x['report_date'])
     fill_missing_days_market_indices(all_indices)
     for market_index in all_indices:
-        redis_db.rpush('market_indices', json.dumps(market_index))
+        redis_db.rpush(temp_redis_key, json.dumps(market_index))
+    redis_db.rename(temp_redis_key, MARKET_INDICES_REDIS_KEY)
 
 
 def get_market_index_return_for_a_day(start_date, target_date):
