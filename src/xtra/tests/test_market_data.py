@@ -1,12 +1,14 @@
 import datetime
 from unittest import mock
 from django.conf import settings
+import pytest
 
 from xtra.market_data import (
     replace_market_indices_to_cache,
     get_market_indices_from_cache,
     fill_missing_days_market_indices,
     get_market_index_return_for_a_day,
+    get_market_data,
 )
 
 
@@ -158,3 +160,16 @@ class TestMarketData:
 
         replace_market_indices_to_cache(market_data)
         assert get_market_index_return_for_a_day(start_date, target_date) is None
+
+    @pytest.mark.django_db()
+    @mock.patch('time.time')
+    def test_marketIndexExistsInTTLCache_tryToRetrieveData_cacheHitedAndMissedCorrectly(
+        self, mocked_time
+    ):
+        mocked_time.return_value = 1_723_378_825
+        market_data = get_market_data()
+
+        assert market_data == get_market_data()
+
+        mocked_time.return_value = 1_723_378_825 + (3600 * 12)
+        assert market_data != get_market_data()

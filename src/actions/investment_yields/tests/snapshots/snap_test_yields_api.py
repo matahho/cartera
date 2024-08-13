@@ -16,6 +16,10 @@ snapshots[
 ] = b'{"security_id":["Security does not exist"]}'
 
 snapshots[
+    'TestInvestmentYieldsAPI.test_createYield_securityIsOutOfExchangeFund_createdSuccessfully 1'
+] = b'{"total_value":999999,"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here_out_fund","name":"foo_out_fund","symbol":"bar_out_fund"}}'
+
+snapshots[
     'TestInvestmentYieldsAPI.test_deleteYield_checkIfItHasBeenDeleted_allOK 1'
 ] = b''
 
