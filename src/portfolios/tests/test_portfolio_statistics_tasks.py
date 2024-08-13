@@ -24,7 +24,7 @@ class TestPortfolioStatisticsTasks:
     ):
         calculate_today_portfolio_statistics_task.run(portfolio_with_change_data.id)
         statistics = PortfolioStatistics.objects.first()
-        assert statistics.nav_per_unit == 100
+        assert statistics.total_nav == 100 * 1000
         assert statistics.aum == 1000 * 100
         assert statistics.units == 1000
 
@@ -37,7 +37,7 @@ class TestPortfolioStatisticsTasks:
     ):
         calculate_today_portfolio_statistics_task.run(portfolio_with_change_data.id)
         statistics = PortfolioStatistics.objects.first()
-        assert statistics.nav_per_unit == 100
+        assert statistics.total_nav == 100 * 1000
         assert statistics.aum == 1000 * 100
         assert statistics.units == 1000
 
@@ -52,7 +52,7 @@ class TestPortfolioStatisticsTasks:
 
         calculate_today_portfolio_statistics_task.run(portfolio_with_change_data.id)
         statistics = PortfolioStatistics.objects.first()
-        assert statistics.nav_per_unit == 150
+        assert statistics.total_nav == 150 * 1000
         assert statistics.aum == 1000 * 150
         assert statistics.units == 1000
 
@@ -79,6 +79,6 @@ class TestPortfolioStatisticsTasks:
         statistics = PortfolioStatistics.objects.get(
             portfolio=portfolio_with_change_data, date=date_str
         )
-        assert statistics.nav_per_unit == 100
+        assert statistics.total_nav == 100 * 1000
         assert statistics.aum == 1000 * 100
         assert statistics.units == 1000

@@ -173,7 +173,6 @@ class TestPortfolioWithStatisticsAPI:
             aum=1000,
             monthly_twrr=0.1,
             annual_twrr=0.2,
-            nav_per_unit=199,
             units=10,
             total_nav=1990,
         )

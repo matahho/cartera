@@ -13,6 +13,7 @@ from actions.sales.models import Sale
 from actions.withdrawals.models import Withdrawal
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from securities.models.security import SecurityTypeChoices
+from portfolios.models import PortfolioStatistics
 
 security_prices = {}
 security_a_id = 'sec-a'
@@ -159,6 +160,11 @@ class TestAllActions:
             ).date()
             analyzer = PortfolioPerformanceAnalyzer(single_portfolio, target_date=date)
             assert int(item['nav_last'].replace(',', '')) == pytest.approx(
-                analyzer.nav_calculator.nav_per_unit, abs=1e4
+                analyzer.nav_calculator.total_nav
+                / (
+                    analyzer.nav_calculator.units
+                    or PortfolioStatistics.INITIAL_NAV_PER_UNIT
+                ),
+                abs=1e4,
             )
             assert analyzer.nav_calculator.units == int(item['units'].replace(',', ''))

@@ -286,3 +286,64 @@ class TestPortfolioStatisticsAPI:
             == 300_000 - 100_000 * 0.01
         )
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_portfolioWithActionsExits_statisticsAPICalledWithZeroUnits_InitialNAVMinusCommissionPerUnitReturned(
+        self,
+        api_client_with_auth_header,
+        single_portfolio,
+        determined_security,
+        call_security_1100,
+        snapshot,
+    ):
+        Buy.objects.create_manual(
+            security=determined_security,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+            inoperative_price=100,
+            volume=1_000,
+            total_value=100_000,
+        )
+        Buy.objects.create_manual(
+            security=call_security_1100,
+            volume=200,
+            inoperative_price=1000,
+            total_value=200 * 1000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:statistics',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+        )
+        assert response.json()['nav_minus_commission_per_unit'] == 10000
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_portfolioWitExits_statisticsAPICalled_NAVMinusCommissionPerUnitReturnedCorrectly(
+        self,
+        determined_security,
+        single_portfolio,
+        snapshot,
+        api_client_with_auth_header,
+    ):
+        SecurityDeposit.objects.create_manual(
+            portfolio=single_portfolio,
+            deposit_volume=100,
+            deposit_price=100,
+            total_paid_amount=100 * 100,
+            issuance_nav_per_unit=100,
+            security=determined_security,
+            datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:statistics',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+        )
+        assert response.json()['nav_minus_commission_per_unit'] == (10000 - 88) / 100
+        snapshot.assert_match(response.content)

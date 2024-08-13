@@ -19,7 +19,6 @@ from units.models import UnitsChange
 
 
 class NAVCalculator:
-    INITIAL_NAV_PER_UNIT = 1000
     OPTION_QUERY_FILTER = Q(
         security__security_type__in=[
             SecurityTypeChoices.OPTION,
@@ -42,7 +41,6 @@ class NAVCalculator:
         self.value_of_derivatives = None
         self.total_nav = None
         self.aum = None
-        self.nav_per_unit = None
         self.stock_sale_commission_rate = stock_sale_commission_rate
 
     def _get_units_for_a_date(self, date):
@@ -203,7 +201,3 @@ class NAVCalculator:
         )
         self.total_nav = self.get_total_nav_for_a_date(self.target_date)
         self.aum = self._get_aum_for_a_date(self.target_date)
-
-        self.nav_per_unit = (
-            self.total_nav / self.units if self.units else self.INITIAL_NAV_PER_UNIT
-        )

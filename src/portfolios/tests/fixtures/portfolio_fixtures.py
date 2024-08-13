@@ -101,7 +101,6 @@ def portfolio_with_a_lot_of_statistics_data(single_portfolio):
             portfolio=single_portfolio,
             date=datetime.date(2022, 1, 1) + datetime.timedelta(days=i),
             units=100,
-            nav_per_unit=1000 * (1 + i * 0.01),
             total_nav=1000 * (1 + i * 0.01) * 100,
             aum=1000 * (1 + i * 0.01),
             value_of_receivables=0,

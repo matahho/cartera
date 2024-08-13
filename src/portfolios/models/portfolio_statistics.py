@@ -7,6 +7,7 @@ from balance.models import BalanceChange
 
 
 class PortfolioStatistics(TimeStampedModel):
+    INITIAL_NAV_PER_UNIT = 10000
     portfolio = models.ForeignKey(
         'portfolios.Portfolio',
         verbose_name=_('Portfolio'),
@@ -18,9 +19,6 @@ class PortfolioStatistics(TimeStampedModel):
     )
     units = models.FloatField(
         verbose_name=_('Units'),
-    )
-    nav_per_unit = models.FloatField(
-        verbose_name=_('NAV Per Unit'),
     )
     total_nav = models.BigIntegerField(
         verbose_name=_('Total NAV'),
