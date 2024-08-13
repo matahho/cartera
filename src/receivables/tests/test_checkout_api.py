@@ -53,7 +53,6 @@ class TestReceivableCheckoutAndDepositAPI:
             ).stock_sale_commission_rate,
         )
         calculator.calculate_all()
-        assert calculator.nav_per_unit == 1000
         assert calculator.value_of_receivables == 0
         assert calculator.units == 0
         assert calculator.total_nav == 200_000
@@ -228,7 +227,6 @@ class TestReceivableCheckoutAndWithdrawAPI:
             ).stock_sale_commission_rate,
         )
         calculator.calculate_all()
-        assert calculator.nav_per_unit == 0
         assert calculator.value_of_receivables == 0
         assert calculator.units == -200
         assert calculator.total_nav == 0

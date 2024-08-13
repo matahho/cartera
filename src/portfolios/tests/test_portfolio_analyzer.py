@@ -35,7 +35,6 @@ class TestPortfolioAnalyzer:
         p = PortfolioPerformanceAnalyzer(single_portfolio)
         assert p.nav_calculator.aum == 0
         assert p.nav_calculator.total_nav == 0
-        assert p.nav_calculator.nav_per_unit == 1000
         assert p.nav_calculator.balance == 0
         assert p.nav_calculator.units == 0
         assert p.nav_calculator.value_of_receivables == 0
@@ -360,7 +359,7 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.nav_per_unit == 100
+        assert analyzer.nav_calculator.units == 1000
         assert analyzer.nav_calculator.total_nav == 100_000
         assert analyzer.nav_calculator.aum == 100_000
 
@@ -378,7 +377,7 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.nav_per_unit == 100
+        assert analyzer.nav_calculator.units == 1000
         assert analyzer.nav_calculator.total_nav == 100_000
         assert analyzer.nav_calculator.aum == 100_000
 
@@ -396,7 +395,7 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.nav_per_unit == 100
+        assert analyzer.nav_calculator.units == 1000
         assert analyzer.nav_calculator.total_nav == 100_000
         assert analyzer.nav_calculator.aum == 100_000
 
@@ -419,10 +418,6 @@ class TestPortfolioAnalyzer:
             analyzer.nav_calculator.total_nav
             == deposit.issued_units * deposit.issuance_nav_per_unit
         )
-        assert (
-            analyzer.nav_calculator.nav_per_unit
-            == analyzer.nav_calculator.total_nav / deposit.issued_units
-        )
         assert analyzer.nav_calculator.aum == 45_000_000
 
         withdrawal = baker.prepare(
@@ -444,11 +439,7 @@ class TestPortfolioAnalyzer:
             == deposit.issued_units * deposit.issuance_nav_per_unit
             - withdrawal.redeemed_units * withdrawal.redemption_nav_per_unit
         )
-        assert (
-            analyzer.nav_calculator.nav_per_unit
-            == analyzer.nav_calculator.total_nav
-            / (deposit.issued_units - withdrawal.redeemed_units)
-        )
+
         assert analyzer.nav_calculator.aum == 25_000_000
 
     @pytest.mark.django_db()

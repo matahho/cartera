@@ -53,7 +53,6 @@ class PortfolioWithStatisticsSerializer(PortfolioSerializer):
             'aum': analyzer.nav_calculator.aum,
             'units': analyzer.nav_calculator.units,
             'total_nav': analyzer.nav_calculator.total_nav,
-            'nav_per_unit': analyzer.nav_calculator.nav_per_unit,
             'value_of_stocks': analyzer.nav_calculator.value_of_stocks,
             'value_of_derivatives': analyzer.nav_calculator.value_of_derivatives,
             'twrr': analyzer.twrr,

@@ -11,11 +11,14 @@ from securities.models import SecurityAggregation, SecurityChange
 class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMixin):
     value_of_securities_minus_commission = serializers.SerializerMethodField()
     value_of_securities = serializers.SerializerMethodField()
+    nav_per_unit = serializers.SerializerMethodField()
+    nav_minus_commission_per_unit = serializers.SerializerMethodField()
 
     class Meta:
         fields = (
             'units',
             'nav_per_unit',
+            'nav_minus_commission_per_unit',
             'aum',
             'aum_minus_commission',
             'industry_distribution',
@@ -78,8 +81,18 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             )
         )
 
-    def get_value_of_securities(self, obj) -> int:
+    def get_value_of_securities(self, obj: PortfolioStatistics) -> int:
         return obj.value_of_securities
+
+    def get_nav_per_unit(self, obj: PortfolioStatistics) -> float:
+        return obj.total_nav / obj.units if obj.units else obj.INITIAL_NAV_PER_UNIT
+
+    def get_nav_minus_commission_per_unit(self, obj: PortfolioStatistics) -> float:
+        return (
+            obj.total_nav_minus_commission / obj.units
+            if obj.units
+            else obj.INITIAL_NAV_PER_UNIT
+        )
 
 
 class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):

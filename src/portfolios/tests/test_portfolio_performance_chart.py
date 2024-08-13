@@ -101,7 +101,6 @@ class TestPortfolioPerformanceChart:
             portfolio=portfolio_with_change_data,
             date=datetime.date(2022, 2, 14),
             units=100,
-            nav_per_unit=1000,
             total_nav=1000,
             aum=1000,
             value_of_receivables=0,
