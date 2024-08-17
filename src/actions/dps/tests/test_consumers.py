@@ -3,6 +3,7 @@ from unittest import mock
 
 import pytest
 from django.conf import settings
+from django.core.exceptions import ObjectDoesNotExist
 
 from actions.buys.models import Buy
 from actions.dps.consumers import create_dps_for_respective_portfolios
@@ -23,7 +24,7 @@ class TestDividendConsumers:
     def get_mocked_dividend_data(self, security):
         return {
             'security_id': security.enigma_id,
-            'decision_date': '2023-01-02',
+            'decision_date': '2023-12-02',
             'tracing_number': '71827398127398',
             'dps': '1000',
         }
@@ -52,6 +53,26 @@ class TestDividendConsumers:
             assert dps.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
 
     @pytest.mark.django_db()
+    def test_portfoliosOwningTheSecurityAfterDecisionDate_dividendEventPublished_DPSesCreated(
+        self, portfolios, determined_security
+    ):
+        assert not DPS.objects.exists()
+        for item in portfolios:
+            Buy.objects.create_manual(
+                portfolio=item,
+                security=determined_security,
+                inoperative_price=100,
+                volume=100,
+                total_value=100 * 100,
+                datetime='2024-01-10 12:00:00',
+            )
+
+        create_dps_for_respective_portfolios(
+            self.get_mocked_dividend_data(determined_security)
+        )
+        assert DPS.objects.all().exists() is False
+
+    @pytest.mark.django_db()
     def test_portfoliosOwningTheSecurityDoesNotExists_dividendEventPublished_noDPSCreated(
         self, portfolios, determined_security
     ):
@@ -75,14 +96,15 @@ class TestDividendConsumers:
                 datetime='2023-10-10 12:00:00',
             )
         assert not DPS.objects.exists()
-        create_dps_for_respective_portfolios(
-            {
-                'security_id': 'asdasdad',
-                'decision_date': '2023-01-02',
-                'dps': '1000',
-                'tracing_number': '71827398127398',
-            }
-        )
+        with pytest.raises(ObjectDoesNotExist):
+            create_dps_for_respective_portfolios(
+                {
+                    'security_id': 'asdasdad',
+                    'decision_date': '2023-01-02',
+                    'dps': '1000',
+                    'tracing_number': '71827398127398',
+                }
+            )
         with pytest.raises(KeyError):
             create_dps_for_respective_portfolios(
                 {

@@ -4,12 +4,14 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Sum
 
 from actions.capital_raise.models import CapitalRaise
 from actions.models import ActorChoice
 from core.consumer import CarteraKafkaConsumer
+from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities import utils as security_util
-from securities.models import SecurityAggregation, Security
+from securities.models import Security, SecurityChange
 
 logger = logging.getLogger('django')
 
@@ -41,19 +43,28 @@ def consume_capital_raises():
 def create_capital_raise_for_respective_portfolios(capital_raise_data):
     security = Security.objects.get(enigma_id=capital_raise_data['security_id'])
     stock_right_security = None
-    security_aggregations = SecurityAggregation.objects.filter(
-        total_tradable_volume__gt=0,
-        security=security,
-    )
-    outsider_amount = float(
-        capital_raise_data['outsiders_equity_amount']
-        + capital_raise_data['outsiders_equity_with_stock_right_denial_amount']
-    )
     decision_date = datetime.datetime.strptime(
         capital_raise_data['decision_date'], settings.DATE_STR_FORMAT
     )
     decision_datetime = datetime.datetime.combine(
         decision_date, datetime.time(12, 0, 0), datetime.timezone.utc
+    )
+    end_datetime = get_timezone_adjusted_max_datetime_of_a_date(
+        decision_date.strftime(settings.DATE_STR_FORMAT)
+    )
+    portfolios_owning_the_security = list(
+        SecurityChange.objects.filter(
+            datetime__lte=end_datetime, security=security, is_tradable=True
+        )
+        .values('portfolio_id')
+        .order_by('portfolio_id')
+        .annotate(total=Sum('volume_change'))
+        .filter(total__gt=0)
+        .values('portfolio_id', 'total')
+    )
+    outsider_amount = float(
+        capital_raise_data['outsiders_equity_amount']
+        + capital_raise_data['outsiders_equity_with_stock_right_denial_amount']
     )
 
     if outsider_amount > 0:
@@ -61,13 +72,13 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
             symbol=security.symbol + security_util.STOCK_RIGHT_SYMBOL_LAST_CHAR
         ).first()
     with transaction.atomic():
-        for sec_aggregation in security_aggregations:
+        for portfolio_data in portfolios_owning_the_security:
             CapitalRaise.objects.create_with_explicit_actor(
                 actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
                 capital_before_raise=capital_raise_data['capital_before_raise'],
-                portfolio=sec_aggregation.portfolio,
-                security=sec_aggregation.security,
-                owned_share_count_before_raise=sec_aggregation.total_tradable_volume,
+                portfolio_id=portfolio_data['portfolio_id'],
+                security=security,
+                owned_share_count_before_raise=portfolio_data['total'],
                 datetime=decision_datetime,
                 tracing_number=capital_raise_data['license_id'],
                 outsiders_equity_amount=outsider_amount,
@@ -82,5 +93,5 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
             )
     logger.info(
         f"Created capital raise with tracing number of {capital_raise_data['tracing_number']} to "
-        f'{len(security_aggregations)} portfolios'
+        f'{len(portfolios_owning_the_security)} portfolios'
     )
