@@ -4,7 +4,6 @@ from unittest import mock
 import pytest
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.utils import timezone
 
 from actions.buys.models import Buy
 from actions.capital_raise.consumers.capital_raise import (
@@ -30,7 +29,7 @@ class TestCapitalRaiseConsumers:
     def get_mocked_capital_raise_data(self, security):
         return {
             'security_id': security.enigma_id,
-            'decision_date': str(datetime.date(2023, 1, 2)),
+            'decision_date': str(datetime.date(2023, 12, 2)),
             'tracing_number': '71827398127398',
             'license_id': '71827398127398',
             'capital_before_raise': '300_000',
@@ -58,7 +57,7 @@ class TestCapitalRaiseConsumers:
                 inoperative_price=100,
                 volume=100,
                 total_value=100 * 100,
-                datetime=timezone.now(),
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             )
 
         create_capital_raise_for_respective_portfolios(
@@ -68,6 +67,29 @@ class TestCapitalRaiseConsumers:
             capital_raise = CapitalRaise.objects.get(portfolio=item)
             assert capital_raise.security == determined_security
             assert capital_raise.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningTheSecurityExistsAfterDecisionDate_capitalRaiseEventPublished_capitalRaisesCreated(
+        self,
+        portfolios,
+        determined_security,
+        stock_right_security_with_original_security,
+    ):
+        assert not CapitalRaise.objects.exists()
+        for item in portfolios:
+            Buy.objects.create_manual(
+                portfolio=item,
+                security=determined_security,
+                inoperative_price=100,
+                volume=100,
+                total_value=100 * 100,
+                datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+            )
+
+        create_capital_raise_for_respective_portfolios(
+            self.get_mocked_capital_raise_data(determined_security)
+        )
+        assert CapitalRaise.objects.all().exists() is False
 
     @pytest.mark.django_db()
     def test_portfoliosOwningTheSecurityDoesNotExists_capitalRaiseEventPublished_noCapitalRaiseCreated(
@@ -95,7 +117,7 @@ class TestCapitalRaiseConsumers:
                 inoperative_price=100,
                 volume=100,
                 total_value=100 * 100,
-                datetime=timezone.now(),
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             )
         assert not CapitalRaise.objects.exists()
         with pytest.raises(ValidationError):
@@ -167,7 +189,7 @@ class TestCapitalRaiseConsumers:
                 inoperative_price=100,
                 volume=100,
                 total_value=100 * 100,
-                datetime=timezone.now(),
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             )
         assert not CapitalRaise.objects.exists()
         create_capital_raise_for_respective_portfolios(
@@ -206,7 +228,7 @@ class TestCapitalRaiseConsumers:
                 inoperative_price=100,
                 volume=100,
                 total_value=100 * 100,
-                datetime=timezone.now(),
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             )
         assert not CapitalRaise.objects.exists()
         with pytest.raises(KeyError):
@@ -441,7 +463,7 @@ class TestCapitalRaiseConsumers:
             inoperative_price=100,
             volume=250,
             total_value=100 * 100,
-            datetime=timezone.now(),
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
 
         create_capital_raise_for_respective_portfolios(
@@ -470,7 +492,7 @@ class TestCapitalRaiseConsumers:
                 inoperative_price=100,
                 volume=100,
                 total_value=100 * 100,
-                datetime=timezone.now(),
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             )
 
         create_capital_raise_for_respective_portfolios(
@@ -550,7 +572,7 @@ class TestCapitalRaiseRegistrationConsumer:
                 inoperative_price=100,
                 volume=100,
                 total_value=100 * 100,
-                datetime=timezone.now(),
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             )
         assert not CapitalRaise.objects.exists()
         with pytest.raises(KeyError):
