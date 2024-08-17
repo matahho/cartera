@@ -4,7 +4,6 @@ from __future__ import unicode_literals
 
 from snapshottest import Snapshot
 
-
 snapshots = Snapshot()
 
 snapshots[
@@ -26,10 +25,6 @@ snapshots[
 snapshots[
     'TestPortfolioStatisticsAPI.test_portfolioWithPrefrenseces_statisticsAPICalled_commissionAppliedOnlyOnStocksNotDerivatives 1'
 ] = b'{"units":0.0,"nav_per_unit":10000,"nav_minus_commission_per_unit":10000,"aum":300000,"aum_minus_commission":299000.0,"industry_distribution":[{"industry_code":"1","value":1200000,"industry_name":"\xd8\xb2\xd8\xb1\xd8\xa7\xd8\xb9\xd8\xaa \xd9\x88 \xd8\xae\xd8\xaf\xd9\x85\xd8\xa7\xd8\xaa \xd9\x88\xd8\xa7\xd8\xa8\xd8\xb3\xd8\xaa\xd9\x87"}],"security_distribution":[{"total_value":1000000,"name":"foo","symbol":"bar","id":"an_id_is_here"},{"total_value":200000,"name":"pullout-stock","symbol":"\xd8\xb6unluck","id":"9029"}],"balance":-300000.0,"daily_twrr":0.0,"monthly_twrr":0.0,"annual_twrr":0.0,"monthly_mwrr":-0.0,"annual_mwrr":-0.0,"daily_mwrr":-0.0,"mwrr":-0.0,"twrr":0.0,"total_nav":0,"total_nav_minus_commission":-1000.0,"value_of_securities":300000,"value_of_securities_minus_commission":299000,"gain":0.0,"daily_gain":0.0,"monthly_gain":0.0,"annual_gain":0.0,"value_of_receivables":0.0}'
-
-snapshots[
-    'TestPortfolioStatisticsAPI.test_portfolioWithSomeActionsExits_statisticsAPICalledWithZeroUnits_InitialNAVMinusCommissionPerUnitReturnedCorrectly 1'
-] = b'{"units":0.0,"nav_per_unit":10000,"nav_minus_commission_per_unit":10000,"aum":300000,"aum_minus_commission":299120.0,"industry_distribution":[{"industry_code":"1","value":1200000,"industry_name":"\xd8\xb2\xd8\xb1\xd8\xa7\xd8\xb9\xd8\xaa \xd9\x88 \xd8\xae\xd8\xaf\xd9\x85\xd8\xa7\xd8\xaa \xd9\x88\xd8\xa7\xd8\xa8\xd8\xb3\xd8\xaa\xd9\x87"}],"security_distribution":[{"total_value":1000000,"name":"foo","symbol":"bar","id":"an_id_is_here"},{"total_value":200000,"name":"pullout-stock","symbol":"\xd8\xb6unluck","id":"9029"}],"balance":-300000.0,"daily_twrr":0.0,"monthly_twrr":0.0,"annual_twrr":0.0,"monthly_mwrr":-0.0,"annual_mwrr":-0.0,"daily_mwrr":-0.0,"mwrr":-0.0,"twrr":0.0,"total_nav":0,"total_nav_minus_commission":-880.0,"value_of_securities":300000,"value_of_securities_minus_commission":299120,"gain":0.0,"daily_gain":0.0,"monthly_gain":0.0,"annual_gain":0.0,"value_of_receivables":0.0}'
 
 snapshots[
     'TestPortfolioStatisticsAPI.test_portfolioWithSomeStatisticRecords_listAPICalled_listOfStatisticsReturned 1'

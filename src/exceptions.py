@@ -1,0 +1,2 @@
+class SnapshotsNotUpToDate(Exception):
+    pass

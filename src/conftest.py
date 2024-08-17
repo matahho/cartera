@@ -1,3 +1,5 @@
+from snapshottest.module import SnapshotModule
+
 pytest_plugins = [
     'portfolios.tests.fixtures.portfolio_fixtures',
     'securities.tests.fixtures.security_fixtures',
@@ -25,3 +27,12 @@ pytest_plugins = [
     'actions.security_deposits.tests.fixtures',
     'actions.stock_right_dismissals.tests.fixtures',
 ]
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Make the CI fail when there are some created or deprecated snapshots"""
+    count_new_snapshots, _ = SnapshotModule.stats_new_snapshots()
+    count_unvisited_snapshots, _ = SnapshotModule.stats_unvisited_snapshots()
+
+    if count_new_snapshots or count_unvisited_snapshots:
+        session.exitstatus = 1
