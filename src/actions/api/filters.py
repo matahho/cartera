@@ -75,12 +75,12 @@ class AllActionsFilter(filters.FilterSet):
         )
         checkout_and_withdrawals_ids = list(
             CheckoutAndWithdrawal.objects.filter(
-                security__enigma_id=security_enigma_id, **default_filters
+                receivable__security__enigma_id=security_enigma_id, **default_filters
             ).values_list('id', flat=True)
         )
         checkout_and_deposit_ids = list(
             CheckoutAndDeposit.objects.filter(
-                security__enigma_id=security_enigma_id, **default_filters
+                receivable__security__enigma_id=security_enigma_id, **default_filters
             ).values_list('id', flat=True)
         )
         stock_right_usages_ids = list(

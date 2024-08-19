@@ -3,6 +3,7 @@ import datetime
 import pytest
 from rest_framework.reverse import reverse
 
+from actions.checkouts.models import CheckoutAndDeposit
 from actions.dps.models import DPS
 from receivables.models import Receivable
 
@@ -53,7 +54,12 @@ class TestPortfolioMangerReceivableAPI:
         api_client_with_auth_header,
         dummy_action,
     ):
-        portfolio_manager_receivables[0].checkout_action = dummy_action
+        CheckoutAndDeposit.objects.create_manual(
+            portfolio=single_portfolio,
+            receivable=portfolio_manager_receivables[0],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            uuid='39b903ec-0ec0-4d29-bad4-07c63edff391',
+        )
         portfolio_manager_receivables[0].save()
         response = api_client_with_auth_header.get(
             reverse(self.receivables_list_url_name)
@@ -70,13 +76,22 @@ class TestPortfolioMangerReceivableAPI:
         snapshot,
         receivables,
         api_client_with_auth_header,
-        dummy_action,
         portfolio_manager_receivables,
     ):
-        receivables[0].checkout_action = dummy_action
-        receivables[0].save()
-        portfolio_manager_receivables[0].checkout_action = dummy_action
-        portfolio_manager_receivables[0].save()
+        CheckoutAndDeposit.objects.create_manual(
+            portfolio=receivables[0].portfolio,
+            receivable=receivables[0],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            uuid='39b903ec-0ec0-4d29-bad4-07c63edff391',
+        )
+
+        CheckoutAndDeposit.objects.create_manual(
+            portfolio=portfolio_manager_receivables[0].portfolio,
+            receivable=portfolio_manager_receivables[0],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            uuid='b37fdf11-e8bc-4551-a9cb-d55b4dbf3230',
+        )
+
         url = (
             reverse(
                 self.receivables_list_url_name,
@@ -97,13 +112,21 @@ class TestPortfolioMangerReceivableAPI:
         single_portfolio,
         receivables,
         api_client_with_auth_header,
-        dummy_action,
         portfolio_manager_receivables,
     ):
-        receivables[0].checkout_action = dummy_action
-        receivables[0].save()
-        portfolio_manager_receivables[0].checkout_action = dummy_action
-        portfolio_manager_receivables[0].save()
+        CheckoutAndDeposit.objects.create_manual(
+            portfolio=receivables[0].portfolio,
+            receivable=receivables[0],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            uuid='39b903ec-0ec0-4d29-bad4-07c63edff391',
+        )
+
+        CheckoutAndDeposit.objects.create_manual(
+            portfolio=portfolio_manager_receivables[0].portfolio,
+            receivable=portfolio_manager_receivables[0],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            uuid='b37fdf11-e8bc-4551-a9cb-d55b4dbf3230',
+        )
         url = (
             reverse(
                 self.receivables_list_url_name,

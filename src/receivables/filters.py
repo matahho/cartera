@@ -1,6 +1,7 @@
 import datetime
 
 import pytz
+from django.db.models import Q
 from django.utils import timezone
 from django_filters import rest_framework as filters
 
@@ -8,9 +9,7 @@ from receivables.models import Receivable
 
 
 class ReceivablesFilter(filters.FilterSet):
-    not_checked_out = filters.BooleanFilter(
-        field_name='checkout_action', lookup_expr='isnull'
-    )
+    not_checked_out = filters.BooleanFilter(method='filter_by_not_checked_out')
     max_date = filters.DateFilter(method='filter_by_max_date')
     min_date = filters.DateFilter(method='filter_by_min_date')
 
@@ -32,3 +31,14 @@ class ReceivablesFilter(filters.FilterSet):
             min_date, timezone=pytz.timezone('Asia/Tehran')
         )
         return qs.filter(datetime__gte=min_datetime)
+
+    def filter_by_not_checked_out(self, qs, field_name, not_checked_out):
+        if not_checked_out:
+            return qs.filter(
+                checkout_and_deposit__isnull=True, checkout_and_withdrawal__isnull=True
+            )
+        else:
+            return qs.filter(
+                Q(checkout_and_deposit__isnull=False)
+                | Q(checkout_and_withdrawal__isnull=False)
+            )

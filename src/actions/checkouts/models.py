@@ -1,15 +1,21 @@
 from django.db import models
+from django.db.models import Q, CheckConstraint
 from django.utils.translation import gettext_lazy as _
 
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
+from receivables.api.exceptions import AlreadyCheckedOutError
 from units.models import UnitsChange
 
 
 class CheckoutAndDeposit(BaseAction):
-    amount = models.FloatField(_('Amount'))
-    security = models.ForeignKey(
-        'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
+    receivable = models.OneToOneField(
+        'receivables.Receivable',
+        on_delete=models.CASCADE,
+        related_name='checkout_and_deposit',
+        verbose_name=_('Receivable'),
+        null=False,
+        blank=False,
     )
 
     def _set_type(self):
@@ -17,19 +23,35 @@ class CheckoutAndDeposit(BaseAction):
 
     def _apply_changes(self):
         BalanceChange.objects.create(
-            change_amount=self.amount,
+            change_amount=self.get_amount(),
             portfolio=self.portfolio,
             datetime=self.datetime,
             action=self,
         )
 
+    def get_security(self):
+        return self.receivable.security
+
+    def get_amount(self):
+        return self.receivable.amount
+
+    def clean(self):
+        if CheckoutAndWithdrawal.objects.filter(
+            receivable_id=self.receivable.id
+        ).exists():
+            raise AlreadyCheckedOutError
+
 
 class CheckoutAndWithdrawal(BaseAction):
-    amount = models.FloatField(_('Amount'))
-    security = models.ForeignKey(
-        'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
-    )
     redemption_nav_per_unit = models.FloatField(_('redemption_nav_per_unit'))
+    receivable = models.OneToOneField(
+        'receivables.Receivable',
+        related_name='checkout_and_withdrawal',
+        on_delete=models.CASCADE,
+        verbose_name=_('Receivable'),
+        null=False,
+        blank=False,
+    )
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL
@@ -43,4 +65,26 @@ class CheckoutAndWithdrawal(BaseAction):
         )
 
     def get_number_of_units_to_redeem(self):
-        return self.amount / self.redemption_nav_per_unit
+        return (
+            self.get_amount() / self.redemption_nav_per_unit
+            if self.redemption_nav_per_unit
+            else 0
+        )
+
+    def get_security(self):
+        return self.receivable.security
+
+    def get_amount(self):
+        return self.receivable.amount
+
+    def clean(self):
+        if CheckoutAndDeposit.objects.filter(receivable_id=self.receivable).exists():
+            raise AlreadyCheckedOutError
+
+    class Meta:
+        constraints = [
+            CheckConstraint(
+                check=Q(redemption_nav_per_unit__gt=0),
+                name='redemption_nav_per_unit must be greater than zero',
+            )
+        ]

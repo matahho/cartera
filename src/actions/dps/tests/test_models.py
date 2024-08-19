@@ -42,3 +42,22 @@ class TestDPSModel:
     @pytest.mark.django_db()
     def test_portfolioExists_createDPS_typeSetCorrectly(self, dps):
         assert dps.action_type == ActionTypeChoice.DPS
+
+    @pytest.mark.django_db()
+    def test_dpsAndItsReceivableExists_modifyDPS_receivableIsUpdatedAccordingly(
+        self, dps
+    ):
+        assert Receivable.objects.count() == 1
+        rec = Receivable.objects.first()
+        assert rec.datetime.date() == dps.datetime.date()
+        assert rec.amount == dps.get_total_amount()
+        assert rec.forecasted_payday == dps.payday
+
+        dps.payday = datetime.datetime(2023, 11, 25, 12, 0, 0)
+        dps.datetime = datetime.datetime(2023, 11, 1, 12, 0, 0)
+        dps.save()
+
+        assert Receivable.objects.count() == 1
+        rec = Receivable.objects.first()
+        assert rec.datetime.date() == datetime.datetime(2023, 11, 1, 12, 0, 0).date()
+        assert rec.forecasted_payday == datetime.datetime(2023, 11, 25, 12, 0, 0).date()

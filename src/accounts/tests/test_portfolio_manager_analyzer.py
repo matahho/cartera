@@ -7,7 +7,7 @@ from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
-from receivables.models import Receivable
+from receivables.models import Receivable, ReceivableTypeChoice
 
 
 class TestPortfolioManagerAnalyzer:
@@ -124,9 +124,20 @@ class TestPortfolioManagerAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithMoreThanOneYearOfDataExists_analyzerCreated_gainsCaluculatedCorrectly(
-        self, portfolios, dummy_action, user, determined_security
+        self, portfolios, dummy_action, user, determined_security, dummy_dps_action
     ):
         target_date = datetime.datetime(2024, 1, 1, 12, 0, 0)
+
+        receivable_ = Receivable.objects.create(
+            causal_action=dummy_dps_action,
+            portfolio=portfolios[0],
+            security=determined_security,
+            amount=72638 * 0.2923,
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+            type=ReceivableTypeChoice.dps,
+            id='adffa5ec-f9a8-4684-b091-cb5d964f150c',
+        )
+
         Deposit.objects.create_manual(
             portfolio=portfolios[0],
             issuance_nav_per_unit=1,
@@ -148,9 +159,8 @@ class TestPortfolioManagerAnalyzer:
         CheckoutAndWithdrawal.objects.create_manual(
             portfolio=portfolios[1],
             redemption_nav_per_unit=1,
-            amount=72638 * 0.2923,
+            receivable=receivable_,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
-            security=determined_security,
         )
         BalanceChange.objects.create(
             change_amount=-72638 * 0.2923,
@@ -185,7 +195,7 @@ class TestPortfolioManagerAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithDataExists_portfolioManagerAnalyzedForADateThatIsBeforeFirstActionDate_gainIsNone(
-        self, portfolios, dummy_action, user, determined_security
+        self, portfolios, dummy_action, user, determined_security, receivable
     ):
         target_date = datetime.datetime(1914, 1, 1, 12, 0, 0)
         Deposit.objects.create_manual(
@@ -209,9 +219,8 @@ class TestPortfolioManagerAnalyzer:
         CheckoutAndWithdrawal.objects.create_manual(
             portfolio=portfolios[1],
             redemption_nav_per_unit=1,
-            amount=72638 * 0.2923,
+            receivable=receivable,
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
-            security=determined_security,
         )
         BalanceChange.objects.create(
             change_amount=-65801,

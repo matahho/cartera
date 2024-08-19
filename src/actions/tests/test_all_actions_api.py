@@ -7,6 +7,7 @@ from django.db.models import ForeignKey
 from actions.deposits.models import Deposit
 from actions.models import BaseAction, ActionTypeChoice
 from actions.withdrawals.models import Withdrawal
+from receivables.models import Receivable
 from securities.models import Security
 
 
@@ -71,7 +72,7 @@ class TestAllActionsAPI:
             + f'?security_id={determined_security.enigma_id}',
         )
 
-        assert len(response.json()['results']) == 11
+        assert len(response.json()['results']) == 10
         snapshot.assert_match(response.content)
 
         response_for_fund = api_client_with_auth_header.get(
@@ -100,7 +101,7 @@ class TestAllActionsAPI:
             )
             + f'?security_id={industry_one_security.enigma_id}',
         )
-        assert len(response.json()['results']) == 3
+        assert len(response.json()['results']) == 4
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
@@ -191,7 +192,10 @@ class TestAllActionsAPI:
         actions_with_security_fk = set()
         for action in BaseAction.__subclasses__():
             for field in action._meta.get_fields():
-                if isinstance(field, ForeignKey) and field.related_model == Security:
+                if isinstance(field, ForeignKey) and (
+                    field.related_model == Security
+                    or field.related_model == Receivable  # For Checkout Actions
+                ):
                     actions_with_security_fk.add(action)
 
         action_ids = set()

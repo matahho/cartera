@@ -16,7 +16,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
-from receivables.models import Receivable
+from receivables.models import Receivable, ReceivableTypeChoice
 from securities.models import Security
 
 
@@ -1218,11 +1218,21 @@ class TestPortfolioAnalyzer:
     )
     @pytest.mark.django_db()
     def test_portfolioWithDataExists_portfolioAnalyzedForADate_gainCalculatedCorrectly(
-        self, single_portfolio, dummy_action, determined_security
+        self, single_portfolio, dummy_action, determined_security, dummy_dps_action
     ):
         start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
         target_date = start_date + datetime.timedelta(days=365)
         target_date = target_date.date()
+
+        receivable_ = Receivable.objects.create(
+            causal_action=dummy_dps_action,
+            portfolio=single_portfolio,
+            security=determined_security,
+            amount=135643 * 0.2628,
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+            type=ReceivableTypeChoice.dps,
+        )
+
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
@@ -1256,9 +1266,8 @@ class TestPortfolioAnalyzer:
         CheckoutAndWithdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
-            amount=135643 * 0.2628,
+            receivable=receivable_,
             datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
-            security=determined_security,
         )
         BalanceChange.objects.create(
             change_amount=-135643 * 0.2628,
@@ -1272,7 +1281,6 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
             action=dummy_action,
         )
-
         p = PortfolioPerformanceAnalyzer(single_portfolio, target_date)
         assert int(p.gain) == -162387
         assert int(p.daily_gain) == -2222.0
@@ -1286,13 +1294,29 @@ class TestPortfolioAnalyzer:
     )
     @pytest.mark.django_db()
     def test_mwrrWithCheckoutAndWithdrawal(
-        self, mocked_timezone, single_portfolio, dummy_action, determined_security
+        self,
+        mocked_timezone,
+        single_portfolio,
+        dummy_action,
+        determined_security,
+        dummy_dps_action,
     ):
         start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
         end_date = start_date + datetime.timedelta(days=60)
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
         end_date = end_date.date()
+
+        receivable_ = Receivable.objects.create(
+            causal_action=dummy_dps_action,
+            portfolio=single_portfolio,
+            security=determined_security,
+            amount=23422,
+            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
+            type=ReceivableTypeChoice.dps,
+            id='adffa5ec-f9a8-4684-b091-cb5d964f150c',
+        )
+
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
@@ -1318,8 +1342,7 @@ class TestPortfolioAnalyzer:
         CheckoutAndWithdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
-            amount=23422,
-            security=determined_security,
+            receivable=receivable_,
             datetime=start_date + datetime.timedelta(days=59),
         )
         BalanceChange.objects.create(
@@ -1343,7 +1366,7 @@ class TestPortfolioAnalyzer:
     )
     @pytest.mark.django_db()
     def test_portfolioWithDataExists_portfolioAnalyzedForADateThatIsBeforePortflioStartDate_gainIsNone(
-        self, single_portfolio, dummy_action, determined_security
+        self, single_portfolio, dummy_action, determined_security, receivable
     ):
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -1378,9 +1401,8 @@ class TestPortfolioAnalyzer:
         CheckoutAndWithdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
-            amount=135643 * 0.2628,
+            receivable=receivable,
             datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
-            security=determined_security,
         )
         BalanceChange.objects.create(
             change_amount=-2222,
