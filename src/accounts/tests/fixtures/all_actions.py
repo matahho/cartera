@@ -17,6 +17,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.withdrawals.models import Withdrawal
+from receivables.models import Receivable
 from securities.models.option_details import OptionTypeChoices
 
 
@@ -28,7 +29,25 @@ def all_portfolio_manager_actions(
     call_security_1100,
     fund_security,
 ):
+    stock_right_dismissal_ = StockRightDismissal.objects.create_manual(
+        portfolio=portfolios[1],
+        stock_right_security=industry_one_security,
+        dismissed_volume=2,
+        datetime=datetime.datetime(2023, 1, 9, 14, 0, 0),
+        total_receivable_amount=200,
+        uuid='892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
+    )
+    dps_ = DPS.objects.create_manual(
+        portfolio=portfolios[3],
+        security=determined_security,
+        dividend_per_share=20,
+        share_count=15,
+        datetime=datetime.datetime(2023, 1, 6, 13, 0, 0),
+        uuid='892dccda-12a5-4e8e-8b16-a7d64a9bf3db',
+    )
     return [
+        dps_,
+        stock_right_dismissal_,
         Deposit.objects.create_manual(
             portfolio=portfolios[0],
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
@@ -85,25 +104,15 @@ def all_portfolio_manager_actions(
             amount=50,
             uuid='892dccda-12a5-4e8e-8b76-a3d64a9bf3db',
         ),
-        DPS.objects.create_manual(
-            portfolio=portfolios[3],
-            security=determined_security,
-            dividend_per_share=20,
-            share_count=15,
-            datetime=datetime.datetime(2023, 1, 6, 13, 0, 0),
-            uuid='892dccda-12a5-4e8e-8b16-a7d64a9bf3db',
-        ),
         CheckoutAndDeposit.objects.create_manual(
             portfolio=portfolios[2],
-            security=determined_security,
-            amount=5 * 20,
+            receivable=Receivable.objects.get(causal_action=dps_),
             datetime=datetime.datetime(2023, 1, 7, 13, 0, 0),
             uuid='4e1cea33-975a-4335-a1f4-8e50711d4269',
         ),
         CheckoutAndWithdrawal.objects.create_manual(
             portfolio=portfolios[4],
-            security=determined_security,
-            amount=10 * 20,
+            receivable=Receivable.objects.get(causal_action=stock_right_dismissal_),
             datetime=datetime.datetime(2023, 1, 7, 14, 0, 0),
             redemption_nav_per_unit=100,
             uuid='492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
@@ -115,14 +124,6 @@ def all_portfolio_manager_actions(
             used_volume=3,
             datetime=datetime.datetime(2023, 1, 8, 14, 0, 0),
             uuid='292dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-        ),
-        StockRightDismissal.objects.create_manual(
-            portfolio=portfolios[1],
-            stock_right_security=industry_one_security,
-            dismissed_volume=2,
-            datetime=datetime.datetime(2023, 1, 9, 14, 0, 0),
-            total_receivable_amount=200,
-            uuid='892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
         ),
         SecurityDeposit.objects.create_manual(
             portfolio=portfolios[1],

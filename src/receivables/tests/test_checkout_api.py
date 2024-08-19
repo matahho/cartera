@@ -56,7 +56,7 @@ class TestReceivableCheckoutAndDepositAPI:
         assert calculator.value_of_receivables == 0
         assert calculator.units == 0
         assert calculator.total_nav == 200_000
-        assert receivable.checkout_action is not None
+        assert receivable.get_checkout_action() is not None
 
     @pytest.mark.django_db()
     def test_receivableExists_checkoutAndDepositAPICalledWithNoCheckoutDatetime_badRequestReturned(
@@ -230,7 +230,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
         assert calculator.value_of_receivables == 0
         assert calculator.units == -200
         assert calculator.total_nav == 0
-        assert receivable.checkout_action is not None
+        assert receivable.get_checkout_action() is not None
 
     @pytest.mark.django_db()
     def test_receivableExists_checkoutAndWithdrawAPICalledWithNoCheckoutDatetime_badRequestReturned(

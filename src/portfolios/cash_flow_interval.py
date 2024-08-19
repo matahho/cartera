@@ -53,7 +53,7 @@ class CashFlowInterval:
         ).annotate(total=F('redemption_nav_per_unit') * F('redeemed_units'))
         checkout_and_withdrawals = CheckoutAndWithdrawal.objects.filter(
             datetime__date=self.end_date, **self.filter_kwargs
-        ).annotate(total=F('amount'))
+        ).annotate(total=F('receivable__amount'))
         deposits = Deposit.objects.filter(
             datetime__date=self.end_date, **self.filter_kwargs
         ).annotate(total=F('issuance_nav_per_unit') * F('issued_units'))

@@ -5,6 +5,7 @@ from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
 
+from actions.checkouts.models import CheckoutAndDeposit
 from receivables.models import Receivable, ReceivableTypeChoice
 
 
@@ -33,10 +34,14 @@ class TestReceivableAPI:
         single_portfolio,
         receivables,
         api_client_with_auth_header,
-        dummy_action,
     ):
-        receivables[0].checkout_action = dummy_action
-        receivables[0].save()
+        CheckoutAndDeposit.objects.create_manual(
+            portfolio=receivables[0].portfolio,
+            receivable=receivables[0],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            uuid='39b903ec-0ec0-4d29-bad4-07c63edff391',
+        )
+
         response = api_client_with_auth_header.get(
             reverse(
                 self.receivables_list_url_name,
@@ -69,10 +74,13 @@ class TestReceivableAPI:
         single_portfolio,
         receivables,
         api_client_with_auth_header,
-        dummy_action,
     ):
-        receivables[0].checkout_action = dummy_action
-        receivables[0].save()
+        CheckoutAndDeposit.objects.create_manual(
+            portfolio=receivables[0].portfolio,
+            receivable=receivables[0],
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            uuid='39b903ec-0ec0-4d29-bad4-07c63edff391',
+        )
         url = (
             reverse(
                 self.receivables_list_url_name,
@@ -96,8 +104,13 @@ class TestReceivableAPI:
         api_client_with_auth_header,
         dummy_action,
     ):
-        receivables[0].checkout_action = dummy_action
-        receivables[0].save()
+        CheckoutAndDeposit.objects.create_manual(
+            portfolio=receivables[0].portfolio,
+            receivable=receivables[0],
+            datetime=datetime.datetime(2023, 1, 7, 13, 0, 0),
+            uuid='4e1cea33-975a-4335-a1f4-8e50711d4269',
+        )
+
         url = (
             reverse(
                 self.receivables_list_url_name,

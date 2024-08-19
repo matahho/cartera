@@ -64,7 +64,7 @@ class NAVCalculator:
             receivable.get_discounted_value(date)
             for receivable in Receivable.objects.filter(
                 datetime__date__lte=date, **self.filter_of_changes
-            ).prefetch_related('checkout_action')
+            ).prefetch_related('checkout_and_deposit', 'checkout_and_withdrawal')
         )
 
     @cache
@@ -153,7 +153,7 @@ class NAVCalculator:
             datetime__date__gt=start_date,
             datetime__date__lte=self.target_date,
             **self.filter_of_changes
-        ).annotate(total=F('amount'))
+        ).annotate(total=F('receivable__amount'))
         deposits = Deposit.objects.filter(
             datetime__date__gt=start_date,
             datetime__date__lte=self.target_date,

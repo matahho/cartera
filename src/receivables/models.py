@@ -20,15 +20,6 @@ class Receivable(TimeStampedModel, UUIDModel):
         verbose_name=_('Causal Action'),
         related_name='+',
     )
-    checkout_action = models.ForeignKey(
-        to='actions.BaseAction',
-        on_delete=models.SET_NULL,
-        verbose_name=_('Checkout Action'),
-        related_name='+',
-        default=None,
-        null=True,
-        blank=True,
-    )
     portfolio = models.ForeignKey(
         to='portfolios.Portfolio',
         on_delete=models.CASCADE,
@@ -58,8 +49,21 @@ class Receivable(TimeStampedModel, UUIDModel):
             'datetime',
         ]
 
+    def get_checkout_action(self):
+        return getattr(self, 'checkout_and_deposit', None) or getattr(
+            self, 'checkout_and_withdrawal', None
+        )
+
+    @property
+    def checkout_datetime(self):
+        checkout_action = self.get_checkout_action()
+        if checkout_action:
+            return checkout_action.datetime
+        return None
+
     def get_discounted_value(self, date):
-        if self.checkout_action and date >= self.checkout_action.datetime.date():
+        checkout_action = self.get_checkout_action()
+        if checkout_action and date >= self.checkout_datetime.date():
             return 0
         if self.forecasted_payday is None or date >= self.forecasted_payday:
             return self.amount
@@ -68,9 +72,3 @@ class Receivable(TimeStampedModel, UUIDModel):
             portfolio=self.portfolio, date=date
         ).interest_rate
         return self.amount / ((1 + interest_rate) ** (remaining_days / 365))
-
-    @property
-    def checkout_datetime(self):
-        if self.checkout_action:
-            return self.checkout_action.datetime
-        return None

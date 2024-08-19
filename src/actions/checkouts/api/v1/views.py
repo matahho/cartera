@@ -2,7 +2,7 @@ from rest_framework.mixins import DestroyModelMixin, UpdateModelMixin
 from rest_framework.viewsets import GenericViewSet
 
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
-from actions.checkouts.serializers import (
+from actions.checkouts.api.v1.serializers import (
     CheckoutAndWithdrawalSerializer,
     CheckoutAndDepositSerializer,
 )

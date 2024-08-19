@@ -6,7 +6,7 @@ from actions.capital_raise.api.v1.serializers import (
     CapitalRaiseSerializer,
     CapitalRaiseRegistrationSerializer,
 )
-from actions.checkouts.serializers import (
+from actions.checkouts.api.v1.serializers import (
     CheckoutAndWithdrawalSerializer,
     CheckoutAndDepositSerializer,
 )

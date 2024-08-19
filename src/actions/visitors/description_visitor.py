@@ -104,14 +104,16 @@ class DescriptionActionVisitor(BaseVisitor):
             'of {amount} Rials'
         ).format(
             redeemed_units=c_and_withdraw.get_number_of_units_to_redeem(),
-            name=str(c_and_withdraw.security),
-            amount=c_and_withdraw.amount,
+            name=str(c_and_withdraw.get_security()),
+            amount=c_and_withdraw.get_amount(),
         )
 
     def visit_checkout_and_deposit(self, c_and_deposit: CheckoutAndDeposit):
         return _(
             'Add {amount} Rials to balance for receiving the receivable of {name} security'
-        ).format(amount=c_and_deposit.amount, name=c_and_deposit.security.name)
+        ).format(
+            amount=c_and_deposit.get_amount(), name=str(c_and_deposit.get_security())
+        )
 
     def visit_stock_right_usage(self, usage: StockRightUsage):
         return _(
