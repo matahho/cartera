@@ -1,3 +1,5 @@
+import random
+import string
 from unittest import mock
 
 import pytest
@@ -28,7 +30,9 @@ def mocked_fetch_security_from_core():
                 'name': 'does not matter',
                 'industry_code': 1,
             },
-            'symbol_12chars': 'null',
+            'symbol_12chars': ''.join(
+                random.choices(string.ascii_uppercase + string.digits, k=12)
+            ),
             'latest_last_price': 200,
             'latest_close_price': 201,
         }
@@ -96,6 +100,7 @@ class TestUpdateSecurityListTask:
     def test_coreReturnSecurities_taskRun_securityListUpdated(self):
         update_security_list_task()
         assert Security.objects.all().count() == 100
+        assert not Security.objects.filter(symbol_12chars__isnull=True).exists()
 
     @mock.patch(
         'securities.tasks.update_security_list.fetch_security_list_from_core',
