@@ -1,9 +1,13 @@
 import importlib
 import os
+
 import pytest
+from django.contrib.admin.sites import AlreadyRegistered
+
 from actions.visitors.base_visitor import BaseVisitor
 from core.settings.base import BASE_DIR
-from django.contrib.admin.sites import AlreadyRegistered
+
+EXCLUDE_DIRS = ['migrations', 'venv', '__pycache__']
 
 
 class TestVisitors:
@@ -21,6 +25,8 @@ class TestVisitors:
     def __find_and_import_all_subclasses_of_base_visitor(self):
         subclasses = BaseVisitor.__subclasses__()
         for root, dirs, files in os.walk(BASE_DIR):
+            dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+
             for file in files:
                 if 'visitor' in file:
                     module_name = os.path.splitext(file)[0]
