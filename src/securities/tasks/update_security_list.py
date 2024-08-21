@@ -43,6 +43,7 @@ def update_security_list_task():
             'security_type': _map_core_security_type_to_cartera(
                 (security_from_response.get('security_type'))
             ),
+            'symbol_12chars': security_from_response.get('symbol_12chars'),
         }
 
     all_securities = fetch_security_list_from_core()
@@ -70,6 +71,7 @@ def update_security_list_task():
             'live_last_price',
             'live_close_price',
             'security_type',
+            'symbol_12chars',
         ],
     )
     for security_data in securities_data:

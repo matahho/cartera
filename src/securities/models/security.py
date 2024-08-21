@@ -40,6 +40,9 @@ class Security(TimeStampedModel):
     live_close_price = models.FloatField(
         _('Live Close Price'), null=True, blank=True, default=None
     )
+    symbol_12chars = models.CharField(
+        _('ISIN Sherkat'), max_length=12, null=True, blank=True, default=None
+    )
 
     objects = models.Manager()
 
