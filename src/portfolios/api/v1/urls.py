@@ -1,12 +1,13 @@
 from django.urls import path, include
+
 from core.routers import NoPutRouter
 from portfolios.api.v1.views import PortfolioViewSet
-from portfolios.api.v1.views.portfolio_with_statistics import (
-    PortfolioWithStatisticsListAPIView,
-)
 from portfolios.api.v1.views.portfolio_statistics import (
     PortfolioStatisticsAPIView,
     PerformanceChartListAPIView,
+)
+from portfolios.api.v1.views.portfolio_with_statistics import (
+    PortfolioWithStatisticsListAPIView,
 )
 from portfolios.api.v1.views.preferences import PortfolioPreferenceCreateRetrieveAPIView
 
@@ -125,5 +126,9 @@ urlpatterns = [
     path(
         '<uuid:portfolio_uuid>/yields/',
         include('actions.investment_yields.api.v1.urls', namespace='yield'),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/ddn-imports/',
+        include('action_importers.ddn.api.v1.urls', namespace='ddn-import-requests'),
     ),
 ] + router.urls

@@ -26,6 +26,7 @@ pytest_plugins = [
     'actions.portfolio_manager_commissions.tests.fixtures',
     'actions.security_deposits.tests.fixtures',
     'actions.stock_right_dismissals.tests.fixtures',
+    'action_importers.ddn.tests.fixtures',
 ]
 
 
