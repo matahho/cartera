@@ -14,7 +14,7 @@ class StaticStorage(BaseStorage):
 class DDNFilesStorage(BaseStorage):
     location = settings.DDN_FILES_LOCATION
     default_acl = 'private'
-    querystring_auth = False
+    querystring_auth = True
 
     def __init__(self, **kwargs):
         kwargs['endpoint_url'] = settings.DDN_STORAGE_ENDPOINT_URL
