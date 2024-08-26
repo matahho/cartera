@@ -20,4 +20,5 @@ class DDNFilesStorage(BaseStorage):
     secret_key = settings.DDN_SECRET_ACCESS_KEY
     access_key = settings.DDN_ACCESS_KEY_ID
     bucket_name = settings.DDN_STORAGE_BUCKET_NAME
+    custom_domain = None
     file_overwrite = False
