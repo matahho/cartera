@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, include
 
 from accounts.api.v1.views.actions import AllPortfolioManagerActionsListAPIView
 from accounts.api.v1.views.check_auth import CheckAuth
@@ -43,5 +43,10 @@ urlpatterns = [
         'self/performance-chart/',
         PortfolioManagerPerformanceChartListAPIView.as_view(),
         name='performance-chart',
+    ),
+    path(
+        'self/notifications/',
+        include('notifications.api.v1.urls', 'notifications'),
+        name='notifications',
     ),
 ]

@@ -81,6 +81,7 @@ APPS = [
     'actions.investment_yields',
     'actions.option_settlements',
     'action_importers.ddn',
+    'notifications',
     'xtra',
 ]
 

@@ -4,7 +4,6 @@ import pytest
 from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
-from rest_framework.test import APIClient
 
 from actions.financial_costs.models import FinancialCost
 from balance.models import BalanceChange
@@ -99,16 +98,13 @@ class TestFinancialCostAPI:
 
     @pytest.mark.django_db()
     def test_createFinancialCost_managerNotOwnerOfPortfolio_permissionErrorReturned(
-        self, snapshot, portfolio_with_security_change_data
+        self, snapshot, portfolio_with_security_change_data, random_ass_api_client
     ):
-        new_user = baker.make('accounts.User')
-        api_client = APIClient()
-        api_client.force_authenticate(user=new_user)
         url = reverse(
             self.financial_cost_list_url_name,
             kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
         )
-        response = api_client.post(
+        response = random_ass_api_client.post(
             url,
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
