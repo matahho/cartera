@@ -83,6 +83,7 @@ ACTION_SUBCLASS_MAP = {
 class ActorChoice(models.TextChoices):
     MANUAL = 'manual'
     ENIGMA_EVENT_PUBLISHER = 'enigma_event_publisher'
+    DDN_IMPORTER = 'ddn_importer'
 
 
 class BaseAction(TimeStampedModel):
@@ -182,15 +183,9 @@ class BaseAction(TimeStampedModel):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                check=~Q(
-                    actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
-                    tracing_number__isnull=True,
-                ),
+                check=Q(actor=ActorChoice.MANUAL)
+                | (~Q(actor=ActorChoice.MANUAL) & Q(tracing_number__isnull=False)),
                 name='check_tracing_number_provided',
-            ),
-            models.UniqueConstraint(
-                fields=['tracing_number', 'portfolio', 'action_type'],
-                name='unique_tracing_number_per_portfolio_per_action_constraint',
             ),
         ]
         ordering = ['datetime']
