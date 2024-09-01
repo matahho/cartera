@@ -1,8 +1,9 @@
+from accounts.permissions import HasCarteraAccess
 from portfolios.api.permissions import IsManagerOfThePortfolio
 
 
 class BasePortfolioViewMixin:
-    permission_classes = [IsManagerOfThePortfolio]
+    permission_classes = [HasCarteraAccess, IsManagerOfThePortfolio]
 
     def get_queryset(self):
         return (

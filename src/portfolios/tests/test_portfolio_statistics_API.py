@@ -2,10 +2,8 @@ import datetime
 from unittest import mock
 
 import pytest
-from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
-from rest_framework.test import APIClient
 
 from actions.buys.models import Buy
 from actions.deposits.models import Deposit
@@ -66,18 +64,13 @@ class TestPortfolioStatisticsAPI:
 
     @pytest.mark.django_db()
     def test_userIsNotManagerOfPortfolio_listAPICalled_permissionErrorReturned(
-        self,
-        snapshot,
-        portfolio_with_security_change_data,
+        self, snapshot, portfolio_with_security_change_data, random_ass_api_client
     ):
-        new_user = baker.make('accounts.User')
-        api_client = APIClient()
-        api_client.force_authenticate(user=new_user)
         statistics_url = reverse(
             'portfolios:statistics',
             kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
         )
-        response = api_client.get(statistics_url)
+        response = random_ass_api_client.get(statistics_url)
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_403_FORBIDDEN
 

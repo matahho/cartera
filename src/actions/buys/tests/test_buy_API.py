@@ -4,7 +4,6 @@ import pytest
 from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
-from rest_framework.test import APIClient
 
 from actions.buys.models import Buy
 
@@ -101,16 +100,13 @@ class TestBuyActionAPI:
 
     @pytest.mark.django_db()
     def test_createBuy_managerNotOwnerOfPortfolio_permissionErrorReturned(
-        self, snapshot, portfolio_with_security_change_data
+        self, snapshot, portfolio_with_security_change_data, random_ass_api_client
     ):
-        new_user = baker.make('accounts.User')
-        api_client = APIClient()
-        api_client.force_authenticate(user=new_user)
         statistics_url = reverse(
             'portfolios:buy:buy-list',
             kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
         )
-        response = api_client.post(
+        response = random_ass_api_client.post(
             statistics_url,
             data=dict(
                 datetime=str(datetime(2023, 1, 5, 12, 0, 0)),

@@ -3,13 +3,10 @@ from unittest import mock
 
 import pytest
 from django.utils import timezone
-from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
-from rest_framework.test import APIClient
 
 from actions.checkouts.models import CheckoutAndWithdrawal
-from portfolios.models import Portfolio
 from portfolios.nav_calculator import NAVCalculator
 from portfolios.preferences_utils import get_portfolio_preferences
 from receivables.models import Receivable
@@ -130,19 +127,17 @@ class TestReceivableCheckoutAndDepositAPI:
 
     @pytest.mark.django_db()
     def test_userIsOwnerButReceivableDoesNotBelongToHisPortfolio_checkoutAndDepositAPICalled_correctErrorReturned(
-        self, dps, snapshot
+        self, dps, snapshot, random_ass_api_client_and_his_portfolio
     ):
-        user = baker.make('accounts.User')
-        new_portfolio = Portfolio.objects.create(portfolio_manager=user)
-        api_client = APIClient()
-        api_client.force_authenticate(user)
         receivable = Receivable.objects.get(causal_action=dps)
 
-        response = api_client.post(
+        response = random_ass_api_client_and_his_portfolio['api_client'].post(
             reverse(
                 self.receivables_checkout_url_name,
                 kwargs={
-                    'portfolio_uuid': new_portfolio.uuid,
+                    'portfolio_uuid': random_ass_api_client_and_his_portfolio[
+                        'portfolio'
+                    ].uuid,
                     'pk': str(receivable.id),
                 },
             ),
@@ -310,19 +305,17 @@ class TestReceivableCheckoutAndWithdrawAPI:
 
     @pytest.mark.django_db()
     def test_userIsOwnerButReceivableDoesNotBelongToHisPortfolio_checkoutAndWithdrawAPICalled_correctErrorReturned(
-        self, dps, snapshot
+        self, dps, snapshot, random_ass_api_client_and_his_portfolio
     ):
-        user = baker.make('accounts.User')
-        new_portfolio = Portfolio.objects.create(portfolio_manager=user)
-        api_client = APIClient()
-        api_client.force_authenticate(user)
         receivable = Receivable.objects.get(causal_action=dps)
 
-        response = api_client.post(
+        response = random_ass_api_client_and_his_portfolio['api_client'].post(
             reverse(
                 self.receivables_checkout_and_withdraw_url_name,
                 kwargs={
-                    'portfolio_uuid': new_portfolio.uuid,
+                    'portfolio_uuid': random_ass_api_client_and_his_portfolio[
+                        'portfolio'
+                    ].uuid,
                     'pk': str(receivable.id),
                 },
             ),

@@ -4,7 +4,7 @@ import pytest
 from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
-from rest_framework.test import APIClient
+
 from actions.investment_yields.models import InvestmentYield
 
 
@@ -121,14 +121,13 @@ class TestInvestmentYieldsAPI:
 
     @pytest.mark.django_db()
     def test_createYield_managerNotOwnerOfPortfolio_permissionErrorReturned(
-        self, snapshot, portfolio_with_security_change_data, fund_security
+        self,
+        snapshot,
+        portfolio_with_security_change_data,
+        fund_security,
+        random_ass_api_client,
     ):
-        new_user = baker.make('accounts.User')
-
-        api_client = APIClient()
-        api_client.force_authenticate(user=new_user)
-
-        response = api_client.post(
+        response = random_ass_api_client.post(
             reverse(
                 'portfolios:yield:yield-list',
                 kwargs={
