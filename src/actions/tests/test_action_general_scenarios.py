@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.reverse import reverse
 
+from actions.buys.models import Buy
 from actions.dps.models import DPS
 from actions.models import ActorChoice
 
@@ -42,6 +43,16 @@ class TestActionGeneralScenarios:
                 dividend_per_share=100,
                 share_count=100,
                 security=determined_security,
+            )
+        with pytest.raises(ValidationError):
+            Buy.objects.create_with_explicit_actor(
+                actor=ActorChoice.DDN_IMPORTER,
+                portfolio=single_portfolio,
+                security=determined_security,
+                inoperative_price=100,
+                volume=100,
+                total_value=100 * 100,
+                datetime='2024-01-10 12:00:00',
             )
 
     @pytest.mark.django_db()

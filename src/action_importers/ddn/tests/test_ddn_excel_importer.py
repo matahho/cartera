@@ -1,0 +1,292 @@
+from datetime import datetime
+
+import pytest
+from unittest import mock
+
+from model_bakery import baker
+
+from action_importers.ddn.ddn_handler import DDNHandler
+from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
+from action_importers.ddn.models import DDNImportStatusChoices
+from actions.buys.models import Buy
+from actions.models import BaseAction
+from actions.sales.models import Sale
+from securities.models import Security
+from securities.models.security import SecurityTypeChoices
+
+
+@mock.patch(
+    'action_importers.ddn.ddn_excel_importer.DDNExcelImporter._convert_file_to_json'
+)
+class TestDDNExcelImporter:
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporter_allCreatedCorrectly(
+        self, mocked_records, ddn_import_request, ddn_securities, ddn_json_records
+    ):
+        mocked_records.return_value = ddn_json_records
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 20
+        assert Buy.objects.count() == 10
+        assert Sale.objects.count() == 10
+
+    @pytest.mark.django_db()
+    def test_someActionsCreatedUsingDDNImporter_tryToDeleteAllInABlink_deletedCorrectlyUsingTracingNumber(
+        self,
+        mocked_records,
+        single_portfolio,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+    ):
+        mocked_records.return_value = ddn_json_records
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 20
+        assert Buy.objects.count() == 10
+        assert Sale.objects.count() == 10
+        Buy.objects.create_manual(
+            total_value=1000,
+            inoperative_price=100,
+            volume=10,
+            datetime=datetime(2020, 1, 1),
+            security=Security.objects.first(),
+            portfolio=single_portfolio,
+        )
+
+        BaseAction.objects.filter(tracing_number=ddn_import_request.id).delete()
+        assert BaseAction.objects.count() == 1
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporterWithNoSecuritySymbol12CharsAndWrongSymbol_noActionCreated(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        snapshot,
+    ):
+        mocked_records.return_value = ddn_json_records
+        mocked_records.return_value[5]['security_symbol_12chars'] = ''
+        mocked_records.return_value[5]['security_symbol'] = 'Random'
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 0
+        snapshot.assert_match(ddn_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporterWithInvalidSecuritySymbol12charsAndValidSymbol_allCreated(
+        self, mocked_records, ddn_import_request, ddn_securities, ddn_json_records
+    ):
+        mocked_records.return_value = ddn_json_records
+        mocked_records.return_value[5]['security_symbol_12chars'] = 'Random-ISIN'
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 20
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporterWithInvalidSecuritySymbolAndValidSymbol12Chars_allCreated(
+        self, mocked_records, ddn_import_request, ddn_securities, ddn_json_records
+    ):
+        mocked_records.return_value = ddn_json_records
+        mocked_records.return_value[5]['security_symbol'] = 'Random-symbol'
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 20
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporterWithInvalidDate_noActionCreated(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        snapshot,
+    ):
+        mocked_records.return_value = ddn_json_records
+        mocked_records.return_value[5]['date_str'] = '1399.11.1'
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 0
+        snapshot.assert_match(ddn_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporterWithInvalidDate_noActionCreated2(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        snapshot,
+    ):
+        mocked_records.return_value = ddn_json_records
+        mocked_records.return_value[5]['date_str'] = '1399'
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 0
+        snapshot.assert_match(ddn_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporterWithWrongVolume_noActionCreated(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        snapshot,
+    ):
+        mocked_records.return_value = ddn_json_records
+        mocked_records.return_value[5]['buy_volume'] = 0
+        mocked_records.return_value[5]['sale_volume'] = 0
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 0
+        snapshot.assert_match(ddn_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporterWithWrongPrice_noActionCreated(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        snapshot,
+    ):
+        mocked_records.return_value = ddn_json_records
+        mocked_records.return_value[5]['buy_average_price'] = 0
+        mocked_records.return_value[5]['sale_average_price'] = 0
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 0
+        snapshot.assert_match(ddn_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporter_queryOnSecurityCoverAllPossibleSymbolsCorrectly(
+        self,
+        mocked_records,
+        determined_security,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+    ):
+        determined_security.symbol = 'ذرت'
+        determined_security.save()
+
+        mocked_records.return_value = ddn_json_records
+        mocked_records.return_value[0]['security_symbol'] = 'ذرت'
+        mocked_records.return_value[0]['security_symbol_12chars'] = ''
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 20
+        assert Sale.objects.first().security == determined_security
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporter_queryOnSecurityCoverAllPossibleSymbolsCorrectly2(
+        self, mocked_records, ddn_import_request, ddn_securities
+    ):
+        baker.make(
+            'securities.Security',
+            symbol='شپنا',
+            symbol_12chars='IRO1PNES0001',
+            industry_code=1,
+            security_type=SecurityTypeChoices.STOCK,
+        )
+
+        the_security = Security.objects.get(symbol__exact='شپنا')
+        old_security_symbol = 'ذشپنا'
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': old_security_symbol,
+                'security_symbol_12chars': '',
+                'date_str': '1398/05/26',
+                'buy_volume': 10000,
+                'sale_volume': 0,
+                'buy_average_price': 3939,
+                'sale_average_price': 0,
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 1
+        assert Buy.objects.first().security == the_security
+
+    @pytest.mark.django_db()
+    def test_DDNRequestImportedBefore_tryToCreateItAgain_failed(
+        self, mocked_records, ddn_import_request, ddn_securities, ddn_json_records
+    ):
+        mocked_records.return_value = ddn_json_records
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 20
+        assert Buy.objects.count() == 10
+        assert Sale.objects.count() == 10
+
+        with pytest.raises(DuplicateImportRequestError):
+            DDNHandler(ddn_import_request).create()
+
+        assert BaseAction.objects.count() == 20
+
+    @pytest.mark.django_db()
+    def test_noActionExists_tryToImportExcelWithMultipleErrors_allExceptionsReturned(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        snapshot,
+    ):
+        mocked_records.return_value = ddn_json_records
+        mocked_records.return_value[5]['buy_average_price'] = 0
+        mocked_records.return_value[5]['sale_average_price'] = 0
+        mocked_records.return_value[3]['date_str'] = '1399'
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).create()
+
+        snapshot.assert_match(ddn_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_faceWithUnexpectedExceptionInBaseActionSaveMethod_handlerMarkRequestAsFailed(
+        self,
+        mocked_records,
+        single_portfolio,
+        ddn_securities,
+        ddn_json_records,
+        ddn_import_request,
+        snapshot,
+    ):
+        mocked_records.return_value = ddn_json_records
+
+        with mock.patch('actions.models.BaseAction.save', side_effect=ValueError):
+            with pytest.raises(DDNUnknownError):
+                assert BaseAction.objects.count() == 0
+                DDNHandler(ddn_import_request).create()
+                assert BaseAction.objects.count() == 0
+
+        assert ddn_import_request.status == DDNImportStatusChoices.FAIL
+        snapshot.assert_match(ddn_import_request.error_message)
