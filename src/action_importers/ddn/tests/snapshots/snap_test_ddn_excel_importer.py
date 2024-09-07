@@ -8,6 +8,14 @@ from snapshottest import Snapshot
 snapshots = Snapshot()
 
 snapshots[
+    'TestDDNExcelImporter.test_ddnRequestExists_ddnExecutedCorrectly_successNotificationCreated 1'
+] = 'DDN Excel File Processed successfully'
+
+snapshots[
+    'TestDDNExcelImporter.test_ddnRequestExists_ddnExecutionFails_failNotificationCreated 1'
+] = 'An Error Occurred While Processing DDN Excel File'
+
+snapshots[
     'TestDDNExcelImporter.test_noActionExists_faceWithUnexpectedExceptionInBaseActionSaveMethod_handlerMarkRequestAsFailed 1'
 ] = 'Unknown error.'
 

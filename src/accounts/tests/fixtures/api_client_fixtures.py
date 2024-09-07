@@ -1,5 +1,3 @@
-from unittest import mock
-
 import pytest
 from model_bakery import baker
 from rest_framework.test import APIClient
@@ -38,11 +36,3 @@ def random_ass_api_client_and_his_portfolio():
         refresh_token.access_token
     )
     return {'api_client': api_client, 'portfolio': portfolio}
-
-
-@pytest.fixture(autouse=True)
-def mocked_security_change_on_commit():
-    with mock.patch(
-        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
-    ) as _fixture:
-        yield _fixture

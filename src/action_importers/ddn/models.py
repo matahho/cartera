@@ -1,7 +1,9 @@
-from django.db import models
-from model_utils.models import TimeStampedModel, UUIDModel
+import uuid
 
-from core.s3_storage import DDNFilesStorage
+from django.conf import settings
+from django.core.validators import FileExtensionValidator
+from django.db import models, transaction
+from model_utils.models import TimeStampedModel
 
 
 class DDNImportStatusChoices(models.TextChoices):
@@ -11,11 +13,31 @@ class DDNImportStatusChoices(models.TextChoices):
     FAIL = ('fail', 'Fail')
 
 
-class DDNImportRequest(TimeStampedModel, UUIDModel):
+class DDNImportRequest(TimeStampedModel):
     def get_upload_to(self, filename):
         return f'{self.portfolio.uuid}/{filename}'
 
     portfolio = models.ForeignKey('portfolios.Portfolio', on_delete=models.CASCADE)
-    import_file = models.FileField(upload_to=get_upload_to, storage=DDNFilesStorage)
+    import_file = models.FileField(
+        upload_to=get_upload_to,
+        storage=settings.DDN_STORAGE,
+        validators=[FileExtensionValidator(allowed_extensions=['xlsx'])],
+    )
     status = models.CharField(max_length=20, choices=DDNImportStatusChoices.choices)
     error_message = models.TextField(null=True, blank=True)
+    uuid = models.UUIDField(
+        default=uuid.uuid4, editable=False, db_index=True, unique=True
+    )
+
+    def save(self, *args, **kwargs):
+        from action_importers.ddn.tasks import execute_import_ddn_request_task
+
+        creating = False
+        if not self.id:
+            creating = True
+        self.full_clean()
+        super().save(*args, **kwargs)
+        if creating:
+            transaction.on_commit(
+                lambda: execute_import_ddn_request_task.delay(self.id)
+            )

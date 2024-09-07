@@ -1,3 +1,4 @@
+from core.s3_storage import DDNFilesStorage
 from .base import *
 
 DEBUG = False
@@ -27,3 +28,4 @@ DDN_SECRET_ACCESS_KEY = environ.get('DDN_SECRET_ACCESS_KEY')
 DDN_ACCESS_KEY_ID = environ.get('DDN_ACCESS_KEY')
 DDN_STORAGE_BUCKET_NAME = environ.get('DDN_STORAGE_BUCKET_NAME')
 DDN_FILES_LOCATION = environ.get('DDN_FILES_LOCATION', 'ddn')
+DDN_STORAGE = DDNFilesStorage
