@@ -132,7 +132,7 @@ class _TradeRow:
                 date=self.date, time=datetime.time(10, 0, 0)
             ),
             portfolio=self.ddn_import_request.portfolio,
-            tracing_number=self.ddn_import_request.id,
+            tracing_number=self.ddn_import_request.uuid,
         )
         trade.set_actor(ActorChoice.DDN_IMPORTER)
 

@@ -9,8 +9,30 @@ snapshots = Snapshot()
 
 snapshots[
     'TestDDNImportRequestAPI.test_ddnRequestExists_getAPICalled_correctResponseReturned 1'
-] = b'{"created":"2024-01-01T12:12:12Z","status":"pending","id":"c502ded7-7b1f-4e12-8350-542f022ce118"}'
+] = b'{"created":"2024-01-01T12:12:12Z","status":"pending","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_MKC438I.xlsx","errors":[]}'
 
 snapshots[
     'TestDDNImportRequestAPI.test_ddnRequestExists_listAPICalled_correctResponseReturned 1'
-] = b'[{"created":"2024-01-01T12:12:12Z","status":"pending","id":"c502ded7-7b1f-4e12-8350-542f022ce118"},{"created":"2024-01-01T12:12:15Z","status":"success","id":"c502ded7-7b1f-4e12-8350-542f022ce128"}]'
+] = b'[{"created":"2024-01-01T12:12:12Z","status":"pending","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_MKC438I.xlsx"},{"created":"2024-01-01T12:12:15Z","status":"success","id":"c502ded7-7b1f-4e12-8350-542f022ce128","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file.xlsx"}]'
+
+snapshots[
+    'TestDDNImportRequestAPI.test_ddnRequestWithErrorExists_getAPICalled_correctResponseReturned 1'
+] = b'{"created":"2024-01-01T12:12:12Z","status":"fail","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_213.xlsx","errors":["Row 1: shit happened.","Row2: dafuq is this?!"]}'
+
+snapshots[
+    'TestDDNImportRequestAPI.test_portfolioExists_createAPICalledWithWrongFileExtension_errorRaised 1'
+] = b'{"import_file":["File extension \xe2\x80\x9cmp4\xe2\x80\x9d is not allowed. Allowed extensions are: xlsx."]}'
+
+snapshots[
+    'TestDDNImportRequestAPI.test_portfolioExists_createAPICalled_ddnProcessedSuccessfuly 1'
+] = {
+    'import_file': 'http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/ddn-file2.xlsx',
+    'status': 'pending',
+}
+
+snapshots[
+    'TestDDNImportRequestAPI.test_portfolioExists_createAPICalled_requestCreatedSuccessfuly 1'
+] = {
+    'import_file': 'http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/ddn-file.xlsx',
+    'status': 'pending',
+}
