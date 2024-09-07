@@ -12,7 +12,6 @@ https://docs.djangoproject.com/en/4.1/ref/settings/
 import os
 from os import environ, path
 
-from django.core.files.storage import InMemoryStorage
 from kombu import Queue
 
 BASE_DIR = path.dirname(path.dirname(path.dirname(path.abspath(__file__))))
@@ -349,4 +348,4 @@ DDN_SECRET_ACCESS_KEY = environ.get('DDN_SECRET_ACCESS_KEY')
 DDN_ACCESS_KEY_ID = environ.get('DDN_ACCESS_KEY')
 DDN_STORAGE_BUCKET_NAME = environ.get('DDN_STORAGE_BUCKET_NAME')
 DDN_FILES_LOCATION = environ.get('DDN_FILES_LOCATION', 'ddn')
-DDN_STORAGE = InMemoryStorage
+DDN_STORAGE = None

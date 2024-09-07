@@ -1,6 +1,7 @@
 import uuid
 
 from django.conf import settings
+from django.core.files.storage import InMemoryStorage
 from django.core.validators import FileExtensionValidator
 from django.db import models, transaction
 from model_utils.models import TimeStampedModel
@@ -13,6 +14,13 @@ class DDNImportStatusChoices(models.TextChoices):
     FAIL = ('fail', 'Fail')
 
 
+def get_storage():
+    from core.s3_storage import DDNFilesStorage
+
+    storage_map = {'DDNFilesStorage': DDNFilesStorage}
+    return storage_map.get(settings.DDN_STORAGE, InMemoryStorage)()
+
+
 class DDNImportRequest(TimeStampedModel):
     def get_upload_to(self, filename):
         return f'{self.portfolio.uuid}/{filename}'
@@ -20,7 +28,7 @@ class DDNImportRequest(TimeStampedModel):
     portfolio = models.ForeignKey('portfolios.Portfolio', on_delete=models.CASCADE)
     import_file = models.FileField(
         upload_to=get_upload_to,
-        storage=settings.DDN_STORAGE,
+        storage=get_storage,
         validators=[FileExtensionValidator(allowed_extensions=['xlsx'])],
     )
     status = models.CharField(max_length=20, choices=DDNImportStatusChoices.choices)
