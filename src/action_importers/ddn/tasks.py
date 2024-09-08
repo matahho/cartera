@@ -12,7 +12,7 @@ logger = logging.getLogger('django')
 @app.task(
     name='execute_ddn_import_request',
     routing_key=settings.IMPORTERS_ROUTING_KEY,
-    soft_time_limit=10 * 60,
+    soft_time_limit=20 * 60,
 )
 def execute_import_ddn_request_task(ddn_request_id):
     logger.info(f'Start DDN Import Execution with ID :{ddn_request_id}')
