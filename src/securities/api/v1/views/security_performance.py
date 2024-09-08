@@ -74,7 +74,7 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
                     self.request.GET[self.target_date_kwarg]
                 )
             )
-        return self.get_queryset_for_a_date(timezone.now())
+        return SecurityAggregation.objects.filter(portfolio=self.request.portfolio)
 
     def get_queryset_for_a_date(self, target_datetime):
         security_changes = SecurityChange.objects.filter(
