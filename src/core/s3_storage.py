@@ -11,14 +11,14 @@ class StaticStorage(BaseStorage):
     querystring_auth = False
 
 
-class DDNFilesStorage(BaseStorage):
-    location = settings.DDN_FILES_LOCATION
+class ImporterFilesStorage(BaseStorage):
+    location = settings.IMPORTER_FILES_LOCATION
     default_acl = 'private'
     querystring_auth = True
     querystring_expire = 240  # seconds
-    endpoint_url = settings.DDN_STORAGE_ENDPOINT_URL
-    secret_key = settings.DDN_SECRET_ACCESS_KEY
-    access_key = settings.DDN_ACCESS_KEY_ID
-    bucket_name = settings.DDN_STORAGE_BUCKET_NAME
+    endpoint_url = settings.IMPORTER_STORAGE_ENDPOINT_URL
+    secret_key = settings.IMPORTER_SECRET_ACCESS_KEY
+    access_key = settings.IMPORTER_ACCESS_KEY_ID
+    bucket_name = settings.IMPORTER_STORAGE_BUCKET_NAME
     custom_domain = None
     file_overwrite = False

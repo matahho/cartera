@@ -17,7 +17,7 @@ snapshots[
 
 snapshots[
     'TestDDNImportRequestAPI.test_ddnRequestWithErrorExists_getAPICalled_correctResponseReturned 1'
-] = b'{"created":"2024-01-01T12:12:12Z","status":"fail","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_213.xlsx","errors":["Row 1: shit happened.","Row2: dafuq is this?!"]}'
+] = b'{"created":"2024-01-01T12:12:12Z","status":"fail","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_213.xlsx","errors":[{"row":"1","message":"shit happened."},{"row":"2","message":"dafuq is this?!"},{"row":null,"message":"Stupid Non Row Error."}]}'
 
 snapshots[
     'TestDDNImportRequestAPI.test_portfolioExists_createAPICalledWithWrongFileExtension_errorRaised 1'
@@ -26,13 +26,13 @@ snapshots[
 snapshots[
     'TestDDNImportRequestAPI.test_portfolioExists_createAPICalled_ddnProcessedSuccessfuly 1'
 ] = {
-    'import_file': 'http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/ddn-file2.xlsx',
+    'import_file': 'http://testserver/ddn/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/ddn-file2.xlsx',
     'status': 'pending',
 }
 
 snapshots[
     'TestDDNImportRequestAPI.test_portfolioExists_createAPICalled_requestCreatedSuccessfuly 1'
 ] = {
-    'import_file': 'http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/ddn-file.xlsx',
+    'import_file': 'http://testserver/ddn/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/ddn-file.xlsx',
     'status': 'pending',
 }

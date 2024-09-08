@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-10-25 09:26+0000\n"
+"POT-Creation-Date: 2024-09-08 11:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,8 +17,120 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-#: actions/buys/api/v1/serializers/buy.py:28
-#: actions/sales/api/v1/serializers/sale.py:28
+
+#: accounts/models/statistics.py:12
+#: portfolios/models/portfolio_statistics.py:24
+msgid "Total NAV"
+msgstr ""
+
+#: accounts/models/statistics.py:13
+#: portfolios/models/portfolio_statistics.py:27
+msgid "Asset Under Management"
+msgstr ""
+
+#: accounts/models/statistics.py:14
+msgid "Balance"
+msgstr ""
+
+#: accounts/models/statistics.py:16
+#: portfolios/models/portfolio_statistics.py:30
+msgid "Value of Stocks"
+msgstr ""
+
+#: accounts/models/statistics.py:19
+#: portfolios/models/portfolio_statistics.py:33
+msgid "Value of Derivatives"
+msgstr ""
+
+#: accounts/models/statistics.py:26
+#: portfolios/models/portfolio_statistics.py:43
+msgid "Gain"
+msgstr ""
+
+#: accounts/models/statistics.py:27
+#: portfolios/models/portfolio_statistics.py:44
+msgid "Daily Gain"
+msgstr ""
+
+#: accounts/models/statistics.py:28
+#: portfolios/models/portfolio_statistics.py:45
+msgid "Monthly Gain"
+msgstr ""
+
+#: accounts/models/statistics.py:29
+#: portfolios/models/portfolio_statistics.py:46
+msgid "Annual Gain"
+msgstr ""
+
+#: accounts/models/statistics.py:30
+#: portfolios/models/portfolio_statistics.py:47
+msgid "Value of Receivables"
+msgstr ""
+
+#: action_importers/ddn/ddn_handler.py:38
+msgid "Unknown error."
+msgstr ""
+
+#: action_importers/ddn/ddn_handler.py:62
+msgid "DDN Excel File Processed successfully"
+msgstr ""
+
+#: action_importers/ddn/ddn_handler.py:68
+msgid "An Error Occurred While Processing DDN Excel File"
+msgstr ""
+
+#: action_importers/ddn/exceptions.py:16
+#, python-brace-format
+msgid "{row_number}: {ddn_exception}"
+msgstr ""
+
+#: action_importers/ddn/exceptions.py:29
+#, python-brace-format
+msgid "Invalid security symbol {symbol} or {symbol_12chars}."
+msgstr ""
+
+#: action_importers/ddn/exceptions.py:35
+#, python-brace-format
+msgid "Invalid security symbol {symbol}."
+msgstr ""
+
+#: action_importers/ddn/exceptions.py:43
+msgid "Invalid action type."
+msgstr ""
+
+#: action_importers/ddn/exceptions.py:49
+msgid "Invalid date string."
+msgstr ""
+
+#: action_importers/ddn/exceptions.py:58
+#, python-brace-format
+msgid "Invalid cell type.expected {expected}, got {actual_type}."
+msgstr ""
+
+#: action_importers/ddn/exceptions.py:70
+#, python-brace-format
+msgid "Invalid column title {actual} ,Expected title {expected}."
+msgstr ""
+
+#: action_importers/ddn/exceptions.py:81
+#, python-brace-format
+msgid "Duplicate import request for {ddn_import_request_id} "
+msgstr ""
+
+#: actions/api/v1/serializers/bulk_deposit_serializers.py:45
+msgid "Issuance NAV per unit must not be zero."
+msgstr ""
+
+#: actions/api/v1/serializers/bulk_deposit_serializers.py:55
+msgid "At least one of the cash deposit or security deposits must be filled."
+msgstr ""
+
+#: actions/buys/api/v1/serializers/buy.py:35
+#: actions/investment_yields/api/v1/serializers/investment_yield.py:31
+#: actions/option_settlements/api/v1/serializers/create_serializers.py:53
+#: actions/sales/api/v1/serializers/sale.py:33
+#: actions/security_deposits/api/v1/serializers.py:37
+#: actions/security_withdrawals/api/v1/serializers.py:35
 msgid "Security does not exist"
 msgstr ""
 
@@ -26,107 +138,500 @@ msgstr ""
 msgid "Volume"
 msgstr ""
 
-#: actions/buys/models.py:11 actions/sales/models.py:11
-msgid "Price"
-msgstr ""
-
-#: actions/deposits/models.py:10
-msgid "Issuance NAV per unit"
-msgstr ""
-
-#: actions/models.py:8
-msgid "Deposit"
-msgstr ""
-
-#: actions/models.py:9
-msgid "Withdrawal"
-msgstr ""
-
-#: actions/models.py:10
-msgid "Buy"
-msgstr ""
-
-#: actions/models.py:11
-msgid "Sale"
-msgstr ""
-
-#: actions/models.py:23 balance/models.py:11
-#: portfolio/models/portfolio_statistics.py:9 receivables/models.py:11
-#: securities/models/security_aggregation.py:9
-#: securities/models/security_change.py:12 units/models.py:11
-msgid "Portfolio"
-msgstr ""
-
-#: actions/withdrawals/models.py:11
-msgid "Redemption NAV per unit"
-msgstr ""
-
-#: balance/models.py:17 receivables/models.py:17
-#: securities/models/security_change.py:24 units/models.py:17
-msgid "Action"
-msgstr ""
-
-#: balance/models.py:24
-msgid "Amount"
-msgstr ""
-
-#: balance/models.py:27 units/models.py:27
-msgid "Datetime"
-msgstr ""
-
-#: portfolio/models/portfolio_statistics.py:13
-msgid "Date"
-msgstr ""
-
-#: portfolio/models/portfolio_statistics.py:16
-msgid "Units"
-msgstr ""
-
-#: portfolio/models/portfolio_statistics.py:19
-msgid "NAV Per Unit"
-msgstr ""
-
-#: portfolio/models/portfolio_statistics.py:22
-msgid "Asset Under Management"
-msgstr ""
-
-#: portfolio/models/portfolio_statistics.py:25
-msgid "Return Rate (percentage)"
-msgstr ""
-
-#: receivables/models.py:24
+#: actions/buys/models.py:11 actions/investment_yields/models.py:11
+#: actions/sales/models.py:11
 msgid "Total Value"
 msgstr ""
 
-#: receivables/models.py:27 securities/models/security_change.py:35
-msgid "Time of Change"
+#: actions/buys/models.py:13 actions/sales/models.py:13
+msgid "Inoperative Price Per Share"
 msgstr ""
 
-#: securities/models/security_aggregation.py:15
-#: securities/models/security_change.py:18
+#: actions/capital_raise/models.py:13
+msgid "Capital Before Raise"
+msgstr ""
+
+#: actions/capital_raise/models.py:16
+msgid "Market Cap Before Raise"
+msgstr ""
+
+#: actions/capital_raise/models.py:19
+msgid "Owned Share Count Before Raise"
+msgstr ""
+
+#: actions/capital_raise/models.py:21
+msgid "Outsider's Equity"
+msgstr ""
+
+#: actions/capital_raise/models.py:22
+msgid "Share Premium"
+msgstr ""
+
+#: actions/capital_raise/models.py:23
+msgid "Accumulated Profit"
+msgstr ""
+
+#: actions/capital_raise/models.py:24
+msgid "Retained Earning"
+msgstr ""
+
+#: actions/capital_raise/models.py:25
+msgid "Revaluation"
+msgstr ""
+
+#: actions/capital_raise/models.py:29 actions/capital_raise/models.py:129
+#: actions/option_settlements/models.py:35
+#: actions/security_deposits/models.py:12
+#: actions/security_withdrawals/models.py:12
+#: actions/stock_right_dismissals/models.py:13 receivables/models.py:32
+#: securities/models/security_aggregation.py:18
+#: securities/models/security_change.py:20
 msgid "Security"
 msgstr ""
 
-#: securities/models/security_aggregation.py:19
+#: actions/capital_raise/models.py:35 actions/stock_right_usages/models.py:13
+#: actions/stock_right_usages/models.py:19
+msgid "Stock Right Security"
+msgstr ""
+
+#: actions/capital_raise/models.py:133
+msgid "registered_bonus_share_counts"
+msgstr ""
+
+#: actions/checkouts/models.py:16 actions/checkouts/models.py:51
+msgid "Receivable"
+msgstr ""
+
+#: actions/checkouts/models.py:46
+msgid "redemption_nav_per_unit"
+msgstr ""
+
+#: actions/deposits/models.py:10 actions/security_deposits/models.py:18
+msgid "Issuance NAV per unit"
+msgstr ""
+
+#: actions/dps/models.py:10 actions/models.py:48
+msgid "Dividend Per Share"
+msgstr ""
+
+#: actions/dps/models.py:11
+msgid "Share Count"
+msgstr ""
+
+#: actions/dps/models.py:14 receivables/models.py:42
+msgid "Payday"
+msgstr ""
+
+#: actions/financial_costs/models.py:9
+#: actions/portfolio_manager_commissions/models.py:9 balance/models.py:23
+#: receivables/models.py:39
+msgid "Amount"
+msgstr ""
+
+#: actions/models.py:41
+msgid "Deposit"
+msgstr ""
+
+#: actions/models.py:42
+msgid "Withdrawal"
+msgstr ""
+
+#: actions/models.py:43
+msgid "Buy"
+msgstr ""
+
+#: actions/models.py:44
+msgid "Sale"
+msgstr ""
+
+#: actions/models.py:45
+msgid "Capital Raise"
+msgstr ""
+
+#: actions/models.py:46
+msgid "Portfolio Manager Commission"
+msgstr ""
+
+#: actions/models.py:47
+msgid "Financial Cost"
+msgstr ""
+
+#: actions/models.py:49
+msgid "Checkout and Deposit"
+msgstr ""
+
+#: actions/models.py:50
+msgid "Checkout and Withdrawal"
+msgstr ""
+
+#: actions/models.py:51
+msgid "Stock Right Usage"
+msgstr ""
+
+#: actions/models.py:52
+msgid "Stock Right Dismissal"
+msgstr ""
+
+#: actions/models.py:53
+msgid "Security Deposit"
+msgstr ""
+
+#: actions/models.py:54
+msgid "Security Withdrawal"
+msgstr ""
+
+#: actions/models.py:56
+msgid "Capital Raise Registration"
+msgstr ""
+
+#: actions/models.py:58
+msgid "Investment Yield"
+msgstr ""
+
+#: actions/models.py:59
+msgid "Option Settlement"
+msgstr ""
+
+#: actions/models.py:100 balance/models.py:11
+#: portfolios/models/portfolio_statistics.py:13
+#: portfolios/models/preferences.py:17 receivables/models.py:26
+#: securities/models/security_aggregation.py:12
+#: securities/models/security_change.py:14 units/models.py:11
+msgid "Portfolio"
+msgstr ""
+
+#: actions/models.py:105
+msgid "Actor"
+msgstr ""
+
+#: actions/models.py:111
+msgid "Tracing Number"
+msgstr ""
+
+#: actions/option_settlements/models.py:29
+msgid "Option Type"
+msgstr ""
+
+#: actions/option_settlements/models.py:41
+msgid "Underlying Asset"
+msgstr ""
+
+#: actions/option_settlements/models.py:43
+msgid "Strike Price"
+msgstr ""
+
+#: actions/option_settlements/models.py:44
+msgid "Contract Size"
+msgstr ""
+
+#: actions/option_settlements/models.py:45
+msgid "Underlying Asset Price"
+msgstr ""
+
+#: actions/option_settlements/models.py:46
+#: actions/stock_right_dismissals/models.py:16
+msgid "Dismissed Volume"
+msgstr ""
+
+#: actions/option_settlements/models.py:47
+msgid "Cash Settlement Volume"
+msgstr ""
+
+#: actions/option_settlements/models.py:48
+msgid "Physical Settlement Volume"
+msgstr ""
+
+#: actions/security_deposits/models.py:14
+msgid "Total Paid Amount"
+msgstr ""
+
+#: actions/security_deposits/models.py:15
+msgid "Deposit Volume"
+msgstr ""
+
+#: actions/security_deposits/models.py:16
+msgid "Deposit Price"
+msgstr ""
+
+#: actions/security_withdrawals/models.py:14
+msgid "Withdrawal Volume"
+msgstr ""
+
+#: actions/security_withdrawals/models.py:15
+msgid "Withdrawal Price"
+msgstr ""
+
+#: actions/security_withdrawals/models.py:17 actions/withdrawals/models.py:11
+msgid "Redemption NAV per unit"
+msgstr ""
+
+#: actions/stock_right_dismissals/models.py:17
+msgid "Total Receivable Amount"
+msgstr ""
+
+#: actions/stock_right_usages/models.py:22
+msgid "Used Volume"
+msgstr ""
+
+#: actions/visitors/description_visitor.py:24
+#, python-brace-format
+msgid ""
+"Buy {volume} number of {security_name} security for a price of {price} Rials "
+"per share for a total of {total_value} Rials."
+msgstr ""
+
+#: actions/visitors/description_visitor.py:35
+#, python-brace-format
+msgid ""
+"Sold {volume} number of {security_name} security for a price of {price} "
+"Rials per share for a total of {total_value} Rials."
+msgstr ""
+
+#: actions/visitors/description_visitor.py:45
+#, python-brace-format
+msgid "Issued {units} units with price of {nav} Rials per unit."
+msgstr ""
+
+#: actions/visitors/description_visitor.py:50
+#, python-brace-format
+msgid "Redeemed {units} units with value of {nav} Rials per unit."
+msgstr ""
+
+#: actions/visitors/description_visitor.py:56
+#, python-brace-format
+msgid "{volume} number of {name} as stock right security"
+msgstr ""
+
+#: actions/visitors/description_visitor.py:64
+#, python-brace-format
+msgid "{volume} number of {name} as bonus shares"
+msgstr ""
+
+#: actions/visitors/description_visitor.py:76
+msgid "Earned "
+msgstr ""
+
+#: actions/visitors/description_visitor.py:76
+msgid " and "
+msgstr ""
+
+#: actions/visitors/description_visitor.py:82
+#, python-brace-format
+msgid "Withdraw {amount} Rials from portfolio as portfolio manager commission."
+msgstr ""
+
+#: actions/visitors/description_visitor.py:86
+#, python-brace-format
+msgid "Withdraw {amount} Rials from portfolio as financial cost."
+msgstr ""
+
+#: actions/visitors/description_visitor.py:92
+#, python-brace-format
+msgid ""
+"Earned {total} Rials from dividend profit of {name} security for holding "
+"{share_count} of shares for a profit of {dividend} Rials per share."
+msgstr ""
+
+#: actions/visitors/description_visitor.py:103
+#, python-brace-format
+msgid ""
+"Redeemed {redeemed_units} units for withdrawal of receivables of {name} for "
+"a total value of {amount} Rials"
+msgstr ""
+
+#: actions/visitors/description_visitor.py:113
+#, python-brace-format
+msgid ""
+"Add {amount} Rials to balance for receiving the receivable of {name} security"
+msgstr ""
+
+#: actions/visitors/description_visitor.py:120
+#, python-brace-format
+msgid ""
+"Change {volume} number of {stock_right_name} to {original_name} for a total "
+"value of {amount} Rials by using the stock securities of security "
+"{original_name}"
+msgstr ""
+
+#: actions/visitors/description_visitor.py:132
+#, python-brace-format
+msgid ""
+"Earned {amount} Rials as receivables and lost {volume} number of {name} for "
+"dismissal of stock right securities"
+msgstr ""
+
+#: actions/visitors/description_visitor.py:143
+#, python-brace-format
+msgid ""
+"Transferred {volume} numbers of {security} for a total value of "
+"{total_value} into portfolio"
+msgstr ""
+
+#: actions/visitors/description_visitor.py:153
+#, python-brace-format
+msgid ""
+"Transferred {volume} numbers of {security} for a total value of "
+"{total_value} out of portfolio"
+msgstr ""
+
+#: actions/visitors/description_visitor.py:165
+#, python-brace-format
+msgid ""
+"Total volume of {share_count} made tradable by registration of capital raise "
+"of security {security}"
+msgstr ""
+
+#: actions/visitors/description_visitor.py:173
+#, python-brace-format
+msgid "Earned {total_value} Rials as yield of {yield_name} security ."
+msgstr ""
+
+#: actions/visitors/description_visitor.py:181
+#, python-brace-format
+msgid ""
+"Balance change of  {total_value} Rials, {option_change} change in number of "
+"{option_security_name} option contracts and {underlying_asset_change} change "
+"in number of {underlying_asset_security_name}"
+msgstr ""
+
+#: balance/models.py:17 securities/models/security_change.py:26
+#: units/models.py:17
+msgid "Action"
+msgstr ""
+
+#: balance/models.py:26 receivables/models.py:36
+#: securities/models/security_performance.py:26 units/models.py:26
+msgid "Datetime"
+msgstr ""
+
+#: notifications/api/v1/views.py:41
+msgid "Wrong Notification IDs"
+msgstr ""
+
+#: portfolios/api/v1/views/portfolio.py:62
+msgid "start_date query param is required"
+msgstr ""
+
+#: portfolios/api/v1/views/portfolio.py:66
+msgid "end_date query param is required"
+msgstr ""
+
+#: portfolios/models/portfolio_statistics.py:18
+msgid "Date"
+msgstr ""
+
+#: portfolios/models/portfolio_statistics.py:21
+msgid "Units"
+msgstr ""
+
+#: portfolios/models/portfolio_statistics.py:35
+msgid "Money Weighted Return Rate"
+msgstr ""
+
+#: portfolios/models/portfolio_statistics.py:36
+msgid "Time Weighted Return Rate"
+msgstr ""
+
+#: portfolios/models/portfolio_statistics.py:37
+msgid "Daily TWRR"
+msgstr ""
+
+#: portfolios/models/portfolio_statistics.py:38
+msgid "Daily MWRR"
+msgstr ""
+
+#: portfolios/models/portfolio_statistics.py:39
+msgid "Monthly MWRR"
+msgstr ""
+
+#: portfolios/models/portfolio_statistics.py:40
+msgid "Monthly TWRR"
+msgstr ""
+
+#: portfolios/models/portfolio_statistics.py:41
+msgid "Annual MWRR"
+msgstr ""
+
+#: portfolios/models/portfolio_statistics.py:42
+msgid "Annual TWRR"
+msgstr ""
+
+#: portfolios/models/preferences.py:20
+msgid "Stock Sale Commission Rate"
+msgstr ""
+
+#: portfolios/models/preferences.py:24
+msgid "Interest Rate"
+msgstr ""
+
+#: portfolios/models/preferences.py:27
+msgid "Return Rate Formula"
+msgstr ""
+
+#: receivables/api/exceptions.py:6
+msgid "Requested receivable has been checked out before"
+msgstr ""
+
+#: receivables/models.py:9
+msgid "DPS"
+msgstr ""
+
+#: receivables/models.py:10
+msgid "Dismissed Stock Right"
+msgstr ""
+
+#: receivables/models.py:15
+msgid "Type"
+msgstr ""
+
+#: receivables/models.py:20
+msgid "Causal Action"
+msgstr ""
+
+#: securities/exceptions.py:10
+msgid "Provided security is not type of a stock right security"
+msgstr ""
+
+#: securities/exceptions.py:15
+msgid "Security with given ID does not exists"
+msgstr ""
+
+#: securities/models/security.py:29
+msgid "Security Type"
+msgstr ""
+
+#: securities/models/security.py:38
+msgid "Live Last Trade Price"
+msgstr ""
+
+#: securities/models/security.py:41
+msgid "Live Close Price"
+msgstr ""
+
+#: securities/models/security.py:44
+msgid "ISIN Sherkat"
+msgstr ""
+
+#: securities/models/security_aggregation.py:22
 msgid "Total Tradable Volume"
 msgstr ""
 
-#: securities/models/security_aggregation.py:20
+#: securities/models/security_aggregation.py:23
 msgid "Total non Tradable Volume"
 msgstr ""
 
-#: securities/models/security_change.py:31 units/models.py:24
+#: securities/models/security_change.py:32 units/models.py:23
 msgid "Volume Change"
 msgstr ""
 
-#: securities/models/security_change.py:33
+#: securities/models/security_change.py:34
 msgid "Is Tradable"
 msgstr ""
 
-#: xtra/market_data.py:39
-msgid "Wrong start date for market index return"
+#: securities/models/security_change.py:36
+msgid "Time of Change"
 msgstr ""
 
-#: xtra/market_data.py:45
-msgid "Wrong target date for market index return"
+#: securities/models/security_performance.py:18
+msgid "Security aggregation"
 msgstr ""
