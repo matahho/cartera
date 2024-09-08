@@ -1,4 +1,5 @@
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework import generics
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
@@ -37,7 +38,7 @@ class MarkMultipleAsReadAPIView(generics.CreateAPIView):
             id__in=notification_ids,
         )
         if len(notification_ids) != len(notifications):
-            raise ValidationError('Wrong Notification IDs')
+            raise ValidationError(_('Wrong Notification IDs'))
         notifications.update(read_at=timezone.now())
 
 

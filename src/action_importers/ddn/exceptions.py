@@ -1,4 +1,5 @@
 from django.utils.translation import gettext_lazy as _
+
 from action_importers.ddn.models import DDNImportRequest
 
 
@@ -8,9 +9,11 @@ class DDNException(Exception):
 
 
 class DDNRowExceptionWrapper(Exception):
+    MESSAGE_PREFIX = _('Error in row')
+
     def __init__(self, ddn_exception, row_number):
-        self.message = _(
-            'Error in row {row_number}: {ddn_exception}'.format(
+        self.message = self.MESSAGE_PREFIX + _(
+            ' {row_number}: {ddn_exception}'.format(
                 row_number=row_number, ddn_exception=str(ddn_exception)
             )
         )

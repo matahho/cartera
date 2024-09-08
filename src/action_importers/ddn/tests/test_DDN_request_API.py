@@ -6,6 +6,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from model_bakery import baker
 from rest_framework.reverse import reverse
 
+from action_importers.ddn.exceptions import DDNRowExceptionWrapper
 from action_importers.ddn.models import DDNImportStatusChoices
 from actions.models import BaseAction
 from notifications.models import PortfolioNotification
@@ -79,7 +80,8 @@ class TestDDNImportRequestAPI:
             status=DDNImportStatusChoices.FAIL,
             created=datetime.datetime(2024, 1, 1, 12, 12, 12),
             import_file='http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_213.xlsx',
-            error_message='Row 1: shit happened.\nRow2: dafuq is this?!',
+            error_message=f'{DDNRowExceptionWrapper.MESSAGE_PREFIX} 1: shit happened.'
+            f'\n{DDNRowExceptionWrapper.MESSAGE_PREFIX} 2: dafuq is this?!\nStupid Non Row Error.',
         )
         response = api_client_with_auth_header.get(
             reverse(

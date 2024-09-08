@@ -15,15 +15,15 @@ class DDNImportStatusChoices(models.TextChoices):
 
 
 def get_storage():
-    from core.s3_storage import DDNFilesStorage
+    from core.s3_storage import ImporterFilesStorage
 
-    storage_map = {'DDNFilesStorage': DDNFilesStorage}
-    return storage_map.get(settings.DDN_STORAGE, InMemoryStorage)()
+    storage_map = {'ImporterFilesStorage': ImporterFilesStorage}
+    return storage_map.get(settings.IMPORTER_STORAGE, InMemoryStorage)()
 
 
 class DDNImportRequest(TimeStampedModel):
     def get_upload_to(self, filename):
-        return f'{self.portfolio.uuid}/{filename}'
+        return f'ddn/{self.portfolio.uuid}/{filename}'
 
     portfolio = models.ForeignKey('portfolios.Portfolio', on_delete=models.CASCADE)
     import_file = models.FileField(

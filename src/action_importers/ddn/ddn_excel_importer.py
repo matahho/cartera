@@ -58,7 +58,7 @@ class _SecurityCache:
 
         if not security and symbol_or_symbol_12chars.startswith(
             self.FARABOURSE_SYMBOL_FIRST_CHAR
-        ):  # To handel cases that startwith ZAL
+        ):  # To handel cases that start with ZAL
             security = self.preloaded_securities.get(
                 symbol_or_symbol_12chars.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
             )
