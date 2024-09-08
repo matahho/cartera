@@ -1,6 +1,6 @@
 import datetime
 import logging
-from typing import Type, Dict
+from typing import Type, Dict, List
 from django.db import transaction
 from django.db.models import Q
 from actions.buys.models import Buy
@@ -20,6 +20,7 @@ from action_importers.ddn.exceptions import (
 )
 from core.utils.persian import str_permutations
 from securities.models import Security
+from securities.tasks.security_aggregation_tasks import update_security_aggregation_task
 
 logger = logging.getLogger('django')
 
@@ -101,6 +102,9 @@ class _SecurityCache:
         }
 
         return set(base_permutations).union(space_permutations, no_space_permutations)
+
+    def get_all_securities(self) -> List[Security]:
+        return list(self.preloaded_securities.values())
 
 
 class _TradeRow:
@@ -252,13 +256,19 @@ class DDNExcelImporter:
                     )
                 )
 
+    def _update_securities_aggregation(self, security_cache: _SecurityCache):
+        securities = security_cache.get_all_securities()
+        for security in securities:
+            update_security_aggregation_task.delay(
+                self.ddn_import_request.portfolio.id, security.id
+            )
+
     def create_all_trades(self) -> bool:
         json_records = self._convert_file_to_json()
         symbols = set(record.get('security_symbol') for record in json_records)
         symbol_12chars = set(
             record.get('security_symbol_12chars') for record in json_records
         )
-
         security_cache = _SecurityCache(symbols=symbols, symbol_12chars=symbol_12chars)
         row_counter = 1
         trades = []
@@ -282,4 +292,5 @@ class DDNExcelImporter:
         with transaction.atomic():
             for trade in trades:
                 trade.save()
+        self._update_securities_aggregation(security_cache=security_cache)
         return True

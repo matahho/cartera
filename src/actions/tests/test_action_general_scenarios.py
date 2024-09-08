@@ -2,14 +2,14 @@ import uuid
 from datetime import datetime
 
 import pytest
-from django.core.exceptions import ValidationError
+from django.db import IntegrityError
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.reverse import reverse
 
 from actions.buys.models import Buy
 from actions.dps.models import DPS
-from actions.models import ActorChoice
+from actions.models import ActorChoice, BaseAction
 
 
 class TestActionGeneralScenarios:
@@ -35,7 +35,7 @@ class TestActionGeneralScenarios:
     def test_createNonManualAction_tracingNumberNotProvided_errorRaised(
         self, single_portfolio, determined_security
     ):
-        with pytest.raises(ValidationError):
+        with pytest.raises(IntegrityError):
             DPS.objects.create_with_explicit_actor(
                 actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
                 datetime=timezone.now(),
@@ -44,7 +44,7 @@ class TestActionGeneralScenarios:
                 share_count=100,
                 security=determined_security,
             )
-        with pytest.raises(ValidationError):
+        with pytest.raises(IntegrityError):
             Buy.objects.create_with_explicit_actor(
                 actor=ActorChoice.DDN_IMPORTER,
                 portfolio=single_portfolio,
@@ -54,6 +54,7 @@ class TestActionGeneralScenarios:
                 total_value=100 * 100,
                 datetime='2024-01-10 12:00:00',
             )
+        assert BaseAction.objects.count() == 0
 
     @pytest.mark.django_db()
     def test_createManualAction_actorNotSetExplicitly_errorRaised(

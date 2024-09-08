@@ -140,7 +140,11 @@ class BaseAction(TimeStampedModel):
             else:
                 self._set_type()
 
-            self.full_clean()
+            self.full_clean(
+                exclude=['portfolio', 'security', 'baseaction_ptr'],
+                validate_unique=False,
+                validate_constraints=False,
+            )
             super().save(*args, **kwargs)
             self._apply_changes()
 

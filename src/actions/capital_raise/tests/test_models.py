@@ -2,7 +2,7 @@ import datetime
 from unittest import mock
 
 import pytest
-from django.core.exceptions import ValidationError
+from django.db import IntegrityError
 
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from securities.models import SecurityChange, SecurityAggregation
@@ -197,7 +197,7 @@ class TestCapitalRaiseModel:
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidCapitalBeforeRaiseCreated_errorReturned(
-        self, user, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities
     ):
         try:
             CapitalRaise.objects.create_manual(
@@ -209,12 +209,12 @@ class TestCapitalRaiseModel:
                 market_cap_before_raise=120,
                 share_premium_amount=5_000_000_000,
             )
-        except ValidationError as e:
-            snapshot.assert_match(str(e))
+        except IntegrityError as e:
+            assert 'capital_before_raise_not_zero_constraint' in str(e)
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidMarketCapBeforeRaiseCreated_errorReturned(
-        self, user, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities
     ):
         try:
             CapitalRaise.objects.create_manual(
@@ -226,12 +226,12 @@ class TestCapitalRaiseModel:
                 market_cap_before_raise=0,
                 share_premium_amount=5_000_000_000,
             )
-        except ValidationError as e:
-            snapshot.assert_match(str(e))
+        except IntegrityError as e:
+            assert 'market_cap_before_raise_not_zero_constraint' in str(e)
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidSharePremiumDataCreated_errorReturned(
-        self, user, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities
     ):
         try:
             CapitalRaise.objects.create_manual(
@@ -243,12 +243,12 @@ class TestCapitalRaiseModel:
                 market_cap_before_raise=10_000_000_000,
                 share_premium_amount=-10,
             )
-        except ValidationError as e:
-            snapshot.assert_match(str(e))
+        except IntegrityError as e:
+            assert 'positive_capital_raise_constraint' in str(e)
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidRetainedEarningsDataCreated_errorReturned(
-        self, user, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities
     ):
         try:
             CapitalRaise.objects.create_manual(
@@ -260,12 +260,12 @@ class TestCapitalRaiseModel:
                 market_cap_before_raise=10_000_000_000,
                 retained_earnings_amount=-10,
             )
-        except ValidationError as e:
-            snapshot.assert_match(str(e))
+        except IntegrityError as e:
+            assert 'positive_capital_raise_constraint' in str(e)
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidAccumulatedProfitDataCreated_errorReturned(
-        self, user, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities
     ):
         try:
             CapitalRaise.objects.create_manual(
@@ -277,12 +277,12 @@ class TestCapitalRaiseModel:
                 market_cap_before_raise=10_000_000_000,
                 accumulated_profit_amount=-10,
             )
-        except ValidationError as e:
-            snapshot.assert_match(str(e))
+        except IntegrityError as e:
+            assert 'positive_capital_raise_constraint' in str(e)
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidOutsiderEquityDataCreated_errorReturned(
-        self, user, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities
     ):
         try:
             CapitalRaise.objects.create_manual(
@@ -295,12 +295,12 @@ class TestCapitalRaiseModel:
                 outsiders_equity_amount=-10,
                 stock_right_security=securities[1],
             )
-        except ValidationError as e:
-            snapshot.assert_match(str(e))
+        except IntegrityError as e:
+            assert 'positive_capital_raise_constraint' in str(e)
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithOusiderEquityAndWithoutStockRightSecurityCreated_errorReturned(
-        self, user, security, portfolio_with_security, securities, snapshot
+        self, user, security, portfolio_with_security, securities
     ):
         try:
             CapitalRaise.objects.create_manual(
@@ -312,8 +312,8 @@ class TestCapitalRaiseModel:
                 market_cap_before_raise=10_000_000_000,
                 outsiders_equity_amount=100,
             )
-        except ValidationError as e:
-            snapshot.assert_match(str(e))
+        except IntegrityError as e:
+            assert 'stock_right_not_none_constraint' in str(e)
 
     @pytest.mark.django_db()
     def test_capitalRaisedAppliedToPortfolio_capitalRaiseDeleted_changesRevertedAccordingly(

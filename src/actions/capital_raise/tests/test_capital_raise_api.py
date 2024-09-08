@@ -60,6 +60,25 @@ class TestCapitalRaiseAPI:
         assert capital_raise.market_cap_before_raise == 700_000
         assert capital_raise.capital_before_raise == 200_000
 
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_capitalRaiseWithInvalidSharePremiumData_BadRequestErrorReturnedByDRFExHandler(
+        self, snapshot, single_portfolio, capital_raise, api_client_with_auth_header
+    ):
+        response = api_client_with_auth_header.patch(
+            reverse(
+                'portfolios:capital-raises:capital-raises-detail',
+                kwargs={
+                    'uuid': capital_raise.uuid,
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            data={
+                'accumulated_profit_amount': -10,
+            },
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        snapshot.assert_match(response.content)
+
 
 class TestCapitalRaiseRegistrationAPI:
     @pytest.mark.django_db()

@@ -3,7 +3,7 @@ from unittest import mock
 
 import pytest
 from django.conf import settings
-from django.core.exceptions import ValidationError
+from django.db import IntegrityError
 
 from actions.buys.models import Buy
 from actions.capital_raise.consumers.capital_raise import (
@@ -120,7 +120,7 @@ class TestCapitalRaiseConsumers:
                 datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             )
         assert not CapitalRaise.objects.exists()
-        with pytest.raises(ValidationError):
+        with pytest.raises(IntegrityError):
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,
@@ -137,7 +137,7 @@ class TestCapitalRaiseConsumers:
                     'market_cap_before_raise': '300_000',
                 }
             )
-        with pytest.raises(ValidationError):
+        with pytest.raises(IntegrityError):
             create_capital_raise_for_respective_portfolios(
                 {
                     'security_id': determined_security.enigma_id,

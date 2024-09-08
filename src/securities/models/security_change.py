@@ -4,7 +4,7 @@ from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
-from actions.models import BaseAction
+from actions.models import BaseAction, ActorChoice
 from securities.tasks import update_security_aggregation_task
 
 
@@ -41,11 +41,12 @@ class SecurityChange(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        transaction.on_commit(
-            lambda: update_security_aggregation_task.delay(
-                self.portfolio.id, self.security.id
+        if self.action.actor is not ActorChoice.DDN_IMPORTER:
+            transaction.on_commit(
+                lambda: update_security_aggregation_task.delay(
+                    self.portfolio.id, self.security.id
+                )
             )
-        )
 
 
 @receiver(post_delete, sender=SecurityChange)
