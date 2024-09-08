@@ -107,6 +107,7 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'PAGE_SIZE': 20,
     'TEST_REQUEST_DEFAULT_FORMAT': 'json',
+    'EXCEPTION_HANDLER': 'core.exception_handler.exception_handler',
 }
 
 SIMPLE_JWT = {'USER_ID_FIELD': 'enigma_id'}

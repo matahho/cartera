@@ -1,7 +1,7 @@
 import datetime
 
 import pytest
-from django.core.exceptions import ValidationError
+from django.db import IntegrityError
 from django.utils import timezone
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
 from actions.models import ActorChoice
@@ -122,7 +122,7 @@ class TestCheckoutAndWithdrawalModel:
         self, receivable, checkout_and_deposit, single_portfolio
     ):
         assert CheckoutAndDeposit.objects.count() == 1
-        with pytest.raises(ValidationError):
+        with pytest.raises(IntegrityError):
             CheckoutAndDeposit.objects.create_manual(
                 portfolio=single_portfolio,
                 receivable=receivable,
@@ -137,7 +137,7 @@ class TestCheckoutAndWithdrawalModel:
     ):
         assert CheckoutAndWithdrawal.objects.count() == 1
 
-        with pytest.raises(ValidationError):
+        with pytest.raises(IntegrityError):
             CheckoutAndWithdrawal.objects.create_manual(
                 portfolio=single_portfolio,
                 receivable=receivable,
@@ -203,7 +203,7 @@ class TestCheckoutAndWithdrawalModel:
     def test_noCheckoutAndWithdrawalExists_tryToCreateOneWithZeroRedemptionNavPerUnit_faield(
         self, receivable, single_portfolio
     ):
-        with pytest.raises(ValidationError):
+        with pytest.raises(IntegrityError):
             CheckoutAndWithdrawal.objects.create_manual(
                 portfolio=single_portfolio,
                 redemption_nav_per_unit=0,
@@ -211,7 +211,7 @@ class TestCheckoutAndWithdrawalModel:
                 receivable=receivable,
             )
 
-        with pytest.raises(ValidationError):
+        with pytest.raises(IntegrityError):
             CheckoutAndWithdrawal.objects.create_manual(
                 portfolio=single_portfolio,
                 redemption_nav_per_unit=-10,
