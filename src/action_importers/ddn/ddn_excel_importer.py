@@ -18,6 +18,7 @@ from action_importers.ddn.exceptions import (
     DDNTradeTypeError,
     DDNImportRequest,
 )
+from core.utils.persian import str_permutations
 from securities.models import Security
 
 logger = logging.getLogger('django')
@@ -34,14 +35,21 @@ class _SecurityCache:
     def _preload_relevant_securities(
         self, symbols: set[str], symbol_12chars: set[str]
     ) -> Dict:
-        symbols = symbols.union(symbol_12chars)
+        normalized_symbols = set()
+        for symbol in symbols:
+            normalized_symbols = normalized_symbols.union(
+                self.all_possible_normalized_symbol(symbol=symbol)
+            )
+
+        symbols_or_symbol_12chars = normalized_symbols.union(symbol_12chars)
+
         securities = Security.objects.filter(
-            Q(symbol_12chars__in=symbols)
-            | Q(symbol__in=symbols)
+            Q(symbol_12chars__in=symbols_or_symbol_12chars)
+            | Q(symbol__in=symbols_or_symbol_12chars)
             | Q(
                 symbol__in=[
                     symbol.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
-                    for symbol in symbols
+                    for symbol in symbols_or_symbol_12chars
                 ]
             )
         )
@@ -53,17 +61,46 @@ class _SecurityCache:
             securities_dict[security.symbol] = security
         return securities_dict
 
-    def get_security(self, symbol_or_symbol_12chars) -> Security:
-        security = self.preloaded_securities.get(symbol_or_symbol_12chars)
+    def get_security(self, symbol_or_symbol_12chars) -> Security | None:
+        all_possible_symbols = self.all_possible_normalized_symbol(
+            symbol=symbol_or_symbol_12chars
+        )
 
-        if not security and symbol_or_symbol_12chars.startswith(
-            self.FARABOURSE_SYMBOL_FIRST_CHAR
-        ):  # To handel cases that start with ZAL
-            security = self.preloaded_securities.get(
-                symbol_or_symbol_12chars.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
+        # Try all possible normalized symbols
+        for possible_symbol in all_possible_symbols:
+            security = self.preloaded_securities.get(possible_symbol)
+            if security:
+                return security
+
+        # Check if it starts with the FARABOURSE symbol prefix and remove it
+        if symbol_or_symbol_12chars.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
+            stripped_symbol = self.__remove_farabourse_symbol_first_char(
+                symbol_or_symbol_12chars
             )
+            security = self.preloaded_securities.get(stripped_symbol)
+            if security:
+                return security
 
-        return security
+        return None
+
+    def __remove_farabourse_symbol_first_char(self, symbol):
+        if symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
+            return symbol.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
+        return symbol
+
+    def __replace_half_space_with(self, target_char: str, symbol: str):
+        return symbol.replace('\u200c', target_char).replace('\u200f', target_char)
+
+    def all_possible_normalized_symbol(self, symbol: str) -> set[str]:
+        base_permutations = str_permutations(symbol)
+        space_permutations = {
+            self.__replace_half_space_with(' ', perm) for perm in base_permutations
+        }
+        no_space_permutations = {
+            self.__replace_half_space_with('', perm) for perm in base_permutations
+        }
+
+        return set(base_permutations).union(space_permutations, no_space_permutations)
 
 
 class _TradeRow:
