@@ -72,14 +72,14 @@ class _SecurityCache:
             if security:
                 return security
 
-        # Check if it starts with the FARABOURSE symbol prefix and remove it
-        if symbol_or_symbol_12chars.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
-            stripped_symbol = self.__remove_farabourse_symbol_first_char(
-                symbol_or_symbol_12chars
-            )
-            security = self.preloaded_securities.get(stripped_symbol)
-            if security:
-                return security
+            # Check if it starts with the FARABOURSE symbol prefix and remove it
+            if possible_symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
+                stripped_symbol = self.__remove_farabourse_symbol_first_char(
+                    possible_symbol
+                )
+                security = self.preloaded_securities.get(stripped_symbol)
+                if security:
+                    return security
 
         return None
 
