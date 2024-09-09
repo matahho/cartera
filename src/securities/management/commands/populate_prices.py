@@ -1,7 +1,9 @@
 import logging
 
+from django.conf import settings
 from django.core.management import BaseCommand
 
+from core.celery_config import app
 from securities import price
 from securities.models import Security
 from securities.utils import get_all_price_history_a_security_from_core
@@ -9,6 +11,11 @@ from securities.utils import get_all_price_history_a_security_from_core
 logger = logging.getLogger('django')
 
 
+@app.task(
+    name='update_price_of_a_security',
+    routing_key=settings.SECURITIES_ROUTING_KEY,
+    soft_time_limit=3 * 60,
+)
 def populate_price_of_a_security(security_id):
     security = Security.objects.get(id=security_id)
 
