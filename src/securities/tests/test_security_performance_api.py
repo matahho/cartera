@@ -145,7 +145,28 @@ class TestSecurityPerformanceAPI:
                 kwargs={
                     'portfolio_uuid': single_portfolio.uuid,
                 },
-            )
+            ),
+            data={'include_sold': 1},
+        )
+        snapshot.assert_match(response.content)
+        assert response.status_code == status.HTTP_200_OK
+
+    @pytest.mark.django_db()
+    def test_portfolioNetZeroSecurityAggregationExists_listPortfolioPerformanceWithExcludeSold_emptyResponseReturned(
+        self,
+        net_zero_security_actions,
+        api_client_with_auth_header,
+        snapshot,
+        single_portfolio,
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:securities:security-list',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            data={'include_sold': 0},
         )
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK

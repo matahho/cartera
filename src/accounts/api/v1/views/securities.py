@@ -1,6 +1,8 @@
 from datetime import datetime
 
 from django.conf import settings
+from django.db.models import Sum
+from django.forms import NullBooleanField
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import GenericAPIView
@@ -12,12 +14,14 @@ from securities import price
 from securities.api.v1.serializers.security import (
     SecurityForPortfolioManagerPerformanceSerializer,
 )
-from securities.models import SecurityChange
+from securities.models import SecurityChange, Security
+from securities.models.security import OPTION_TYPES
 
 
 class PortfolioManagerSecurityAPIView(GenericAPIView):
     serializer_class = SecurityForPortfolioManagerPerformanceSerializer
     target_date_kwarg = 'target_date'
+    include_sold_securities_kwarg = 'include_sold'
 
     @extend_schema(
         parameters=[
@@ -27,6 +31,13 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
                 description='Filter for a specific date',
                 required=False,
                 type=str,
+            ),
+            OpenApiParameter(
+                name='include_sold',
+                location=OpenApiParameter.QUERY,
+                description='Add sold securities',
+                required=False,
+                type=bool,
             ),
         ],
     )
@@ -40,22 +51,29 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
         target_datetime = timezone.now()
         if date is not None:
             target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
-        security_changes = (
-            SecurityChange.objects.filter(
+        qs = (
+            SecurityChange.objects.exclude(security__security_type__in=OPTION_TYPES)
+            .filter(
                 datetime__lte=target_datetime,
                 portfolio__portfolio_manager=self.request.user,
             )
-            .distinct('security')
-            .only('security')
+            .values('security')
+            .order_by('security_id')
+            .annotate(total=Sum('volume_change'))
         )
+        if self._include_sold():
+            owned_security_ids = qs.values_list('security', flat=True)
+        else:
+            owned_security_ids = qs.exclude(total=0).values_list('security', flat=True)
+        owned_securities = Security.objects.filter(id__in=owned_security_ids)
         serializer = self.get_serializer(
             [
                 PortfolioManagerSecurityAdapter(
                     self.request.user,
-                    change.security,
+                    security,
                     target_datetime=target_datetime if date else None,
                 )
-                for change in security_changes
+                for security in owned_securities
             ],
             many=True,
         )
@@ -70,3 +88,11 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
             )
 
         return Response(response_data)
+
+    def _include_sold(self):
+        return (
+            self.include_sold_securities_kwarg in self.request.GET
+            and NullBooleanField().to_python(
+                self.request.GET[self.include_sold_securities_kwarg]
+            )
+        )

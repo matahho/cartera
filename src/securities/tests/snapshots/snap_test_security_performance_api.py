@@ -8,6 +8,10 @@ from snapshottest import Snapshot
 snapshots = Snapshot()
 
 snapshots[
+    'TestSecurityPerformanceAPI.test_portfolioNetZeroSecurityAggregationExists_listPortfolioPerformanceWithExcludeSold_emptyResponseReturned 1'
+] = b'[]'
+
+snapshots[
     'TestSecurityPerformanceAPI.test_portfolioNetZeroSecurityAggregationExists_listPortfolioPerformance_noErrorHappens 1'
 ] = b'[{"id":"an_id_is_here","name":"foo","symbol":"bar","total_volume":0,"performance":{"cost":0,"sold_volume":0,"value":0,"value_minus_commission":0.0,"cost_per_share":0,"today_profit":0.0,"break_even_price":0.0,"held_security_profit":0.0,"profit_from_held_securities_percentage":0,"sold_value_minus_commission":0.0,"profit_from_sold_securities":0.0,"sold_value":0,"total_profit":0.0,"average_sold_price":0,"sold_volume_since_start":2000,"sold_value_since_start":4000000,"sold_value_minus_commission_since_start":3964800.0,"average_sold_price_since_start":2000,"total_profit_since_start":0.0,"profit_from_sold_securities_minus_commission_since_start":0.0},"total_tradable_volume":0,"total_non_tradable_volume":0,"industry_code":"1","industry_name":"\xd8\xb2\xd8\xb1\xd8\xa7\xd8\xb9\xd8\xaa \xd9\x88 \xd8\xae\xd8\xaf\xd9\x85\xd8\xa7\xd8\xaa \xd9\x88\xd8\xa7\xd8\xa8\xd8\xb3\xd8\xaa\xd9\x87","is_stock_right":false,"close_price":2000,"yesterday_price":2000}]'
 

@@ -7,7 +7,7 @@ from model_bakery import baker
 from rest_framework.reverse import reverse
 
 from action_importers.ddn.exceptions import DDNRowExceptionWrapper
-from action_importers.ddn.models import DDNImportStatusChoices
+from action_importers.ddn.models import DDNImportStatusChoices, DDNImportRequest
 from actions.models import BaseAction
 from notifications.models import PortfolioNotification
 
@@ -46,6 +46,39 @@ class TestDDNImportRequestAPI:
             )
         )
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db
+    def test_ddnRequestExists_deleteAPICalled_requestAndAllActionsDeleted(
+        self,
+        api_client_with_auth_header,
+        dummy_action,
+        single_portfolio,
+        snapshot,
+    ):
+        ddn = baker.make(
+            'ddn.DDNImportRequest',
+            portfolio=single_portfolio,
+            uuid='c502ded7-7b1f-4e12-8350-542f022ce128',
+            status=DDNImportStatusChoices.SUCCESS,
+            created=datetime.datetime(2024, 1, 1, 12, 12, 15),
+            import_file='http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file.xlsx',
+        )
+        dummy_action.tracing_number = ddn.uuid
+        dummy_action.set_actor('manual')
+        dummy_action.save()
+
+        assert BaseAction.objects.count() == 1
+        assert DDNImportRequest.objects.count() == 1
+
+        response = api_client_with_auth_header.delete(
+            reverse(
+                'portfolios:ddn-import-requests:ddn-import-requests-detail',
+                kwargs={'portfolio_uuid': single_portfolio.uuid, 'uuid': ddn.uuid},
+            )
+        )
+        snapshot.assert_match(response.content)
+        assert BaseAction.objects.count() == 0
+        assert DDNImportRequest.objects.count() == 0
 
     @pytest.mark.django_db
     def test_ddnRequestExists_getAPICalled_correctResponseReturned(

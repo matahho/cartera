@@ -1,6 +1,8 @@
 from datetime import datetime
 
 from django.conf import settings
+from django.db.models import Sum
+from django.forms import NullBooleanField
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.mixins import ListModelMixin
@@ -16,7 +18,9 @@ from securities.api.v1.serializers import (
 from securities.models import (
     SecurityAggregation,
     SecurityChange,
+    Security,
 )
+from securities.models.security import OPTION_TYPES
 from securities.performance_utils import get_security_performance_for_a_datetime
 
 
@@ -28,6 +32,7 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
     )
     lookup_field = 'security__enigma_id'
     target_date_kwarg = 'target_date'
+    include_sold_securities_kwarg = 'include_sold'
 
     @extend_schema(
         parameters=[
@@ -38,11 +43,18 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
                 required=False,
                 type=str,
             ),
+            OpenApiParameter(
+                name='include_sold',
+                location=OpenApiParameter.QUERY,
+                description='Add sold securities',
+                required=False,
+                type=bool,
+            ),
         ],
     )
     def list(self, request, *args, **kwargs):
         date = self.request.GET.get(self.target_date_kwarg, None)
-        if date is None:
+        if date is None or date == timezone.now().date():
             date = timezone.now().date()
         else:
             date = datetime.strptime(date, settings.DATE_STR_FORMAT).date()
@@ -74,13 +86,25 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
                     self.request.GET[self.target_date_kwarg]
                 )
             )
-        return SecurityAggregation.objects.filter(portfolio=self.request.portfolio)
+        if self._include_sold():
+            return SecurityAggregation.objects.exclude(
+                security__security_type__in=OPTION_TYPES
+            ).filter(portfolio=self.request.portfolio)
+        return self.get_queryset_for_a_date(timezone.now())
 
     def get_queryset_for_a_date(self, target_datetime):
-        security_changes = SecurityChange.objects.filter(
-            datetime__lte=target_datetime, portfolio=self.request.portfolio
-        ).distinct('security')
-        owned_securities = [change.security for change in security_changes]
+        qs = (
+            SecurityChange.objects.exclude(security__security_type__in=OPTION_TYPES)
+            .filter(datetime__lte=target_datetime, portfolio=self.request.portfolio)
+            .values('security')
+            .order_by('security_id')
+            .annotate(total=Sum('volume_change'))
+        )
+        if self._include_sold():
+            owned_security_ids = qs.values_list('security', flat=True)
+        else:
+            owned_security_ids = qs.exclude(total=0).values_list('security', flat=True)
+        owned_securities = Security.objects.filter(id__in=owned_security_ids)
 
         security_performances = [
             get_security_performance_for_a_datetime(
@@ -95,3 +119,11 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
         ]
 
         return aggregations
+
+    def _include_sold(self):
+        return (
+            self.include_sold_securities_kwarg in self.request.GET
+            and NullBooleanField().to_python(
+                self.request.GET[self.include_sold_securities_kwarg]
+            )
+        )
