@@ -95,11 +95,11 @@ class _SecurityCache:
     def _lookup_special_cases(self, symbol):
         special_cases = {
             'ضتن': 'ضتوان',
-            'گکه 3س 01 پ': 'سکه0312پ01',
-            'گکه 2ب 02 پ': 'سكه0211پ02',
-            'گکه 4س 03 پ': 'سكه0412پ03',
-            'گکه 3د04 پ': 'سكه0310پ04',
-            'گکه 4ب 05 پ': 'سكه0411پ05',
+            'گکه 3س 01پ': 'سکه0312پ01',
+            'گکه 2ب 02پ': 'سكه0211پ02',
+            'گکه 4س 03پ': 'سكه0412پ03',
+            'گکه 3د 04پ': 'سكه0310پ04',
+            'گکه 4ب 05پ': 'سكه0411پ05',
             'غپاذر': 'غپآذر',
         }
         for key, value in special_cases.items():
@@ -107,8 +107,6 @@ class _SecurityCache:
         return symbol
 
     def all_possible_normalized_symbol(self, symbol: str) -> set[str]:
-        symbol = self._lookup_special_cases(symbol)
-
         base_permutations = str_permutations(symbol)
         space_permutations = {
             self._replace_half_space_with(' ', perm) for perm in base_permutations
@@ -116,8 +114,13 @@ class _SecurityCache:
         no_space_permutations = {
             self._replace_half_space_with('', perm) for perm in base_permutations
         }
-
-        return set(base_permutations).union(space_permutations, no_space_permutations)
+        all_permutations = set(base_permutations).union(
+            space_permutations, no_space_permutations
+        )
+        all = set()
+        for symbol in all_permutations:
+            all.add(self._lookup_special_cases(symbol))
+        return all
 
     def get_all_securities(self) -> List[Security]:
         return list(self.preloaded_securities.values())
