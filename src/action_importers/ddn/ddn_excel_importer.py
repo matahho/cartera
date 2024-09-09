@@ -75,7 +75,7 @@ class _SecurityCache:
 
             # Check if it starts with the FARABOURSE symbol prefix and remove it
             if possible_symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
-                stripped_symbol = self.__remove_farabourse_symbol_first_char(
+                stripped_symbol = self._remove_farabourse_symbol_first_char(
                     possible_symbol
                 )
                 security = self.preloaded_securities.get(stripped_symbol)
@@ -84,21 +84,37 @@ class _SecurityCache:
 
         return None
 
-    def __remove_farabourse_symbol_first_char(self, symbol):
+    def _remove_farabourse_symbol_first_char(self, symbol):
         if symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
             return symbol.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
         return symbol
 
-    def __replace_half_space_with(self, target_char: str, symbol: str):
+    def _replace_half_space_with(self, target_char: str, symbol: str):
         return symbol.replace('\u200c', target_char).replace('\u200f', target_char)
 
+    def _lookup_special_cases(self, symbol):
+        special_cases = {
+            'ضتن': 'ضتوان',
+            'گکه 3س 01 پ': 'سکه0312پ01',
+            'گکه 2ب 02 پ': 'سكه0211پ02',
+            'گکه 4س 03 پ': 'سكه0412پ03',
+            'گکه 3د04 پ': 'سكه0310پ04',
+            'گکه 4ب 05 پ': 'سكه0411پ05',
+            'غپاذر': 'غپآذر',
+        }
+        for key, value in special_cases.items():
+            symbol = symbol.replace(key, value)
+        return symbol
+
     def all_possible_normalized_symbol(self, symbol: str) -> set[str]:
+        symbol = self._lookup_special_cases(symbol)
+
         base_permutations = str_permutations(symbol)
         space_permutations = {
-            self.__replace_half_space_with(' ', perm) for perm in base_permutations
+            self._replace_half_space_with(' ', perm) for perm in base_permutations
         }
         no_space_permutations = {
-            self.__replace_half_space_with('', perm) for perm in base_permutations
+            self._replace_half_space_with('', perm) for perm in base_permutations
         }
 
         return set(base_permutations).union(space_permutations, no_space_permutations)
