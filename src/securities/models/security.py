@@ -20,6 +20,9 @@ class SecurityTypeChoices(models.TextChoices):
     INSURER_OPTION = ('insurer_option', 'Insurer option')
 
 
+OPTION_TYPES = (SecurityTypeChoices.OPTION, SecurityTypeChoices.INSURER_OPTION)
+
+
 class Security(TimeStampedModel):
     STOCK_SALE_DEFAULT_COMMISSION_RATE = 0.0088
     SECURITY_NOMINAL_PRICE = 1_000
