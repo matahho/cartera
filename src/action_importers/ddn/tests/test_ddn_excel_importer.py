@@ -387,7 +387,33 @@ class TestDDNExcelImporter:
         self, mocked_records, ddn_import_request, determined_security
     ):
         symbol_with_half_space = 'ذضتن‌706'
-        corrected_symbol = 'ضتن 706'
+        corrected_symbol = 'ضتوان 706'
+
+        determined_security.symbol = corrected_symbol
+        determined_security.save()
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': symbol_with_half_space,
+                'security_symbol_12chars': '',
+                'date_str': '1398/05/26',
+                'buy_volume': 10000,
+                'sale_volume': 0,
+                'buy_average_price': 3939,
+                'sale_average_price': 0,
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).execute()
+        assert BaseAction.objects.count() == 1
+
+    @pytest.mark.django_db()
+    def test_securityExists_tryToLoadSecurityContainsSpecialCases_loadCorrectly(
+        self, mocked_records, ddn_import_request, determined_security
+    ):
+        symbol_with_half_space = 'گکه 3س 01 پ'
+        corrected_symbol = 'سکه0312پ01'
 
         determined_security.symbol = corrected_symbol
         determined_security.save()
