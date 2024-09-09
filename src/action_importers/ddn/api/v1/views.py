@@ -1,4 +1,10 @@
-from rest_framework.mixins import RetrieveModelMixin, ListModelMixin, CreateModelMixin
+from django.db import transaction
+from rest_framework.mixins import (
+    RetrieveModelMixin,
+    ListModelMixin,
+    CreateModelMixin,
+    DestroyModelMixin,
+)
 from rest_framework.parsers import MultiPartParser
 from rest_framework.viewsets import GenericViewSet
 
@@ -7,6 +13,7 @@ from action_importers.ddn.api.v1.serializers import (
     DDNImportRequestWithErrorsSerializer,
 )
 from action_importers.ddn.models import DDNImportRequest
+from actions.models import BaseAction
 from portfolios.view_mixins import BasePortfolioViewMixin
 
 
@@ -16,6 +23,7 @@ class DDNImportRequestsViewSet(
     RetrieveModelMixin,
     ListModelMixin,
     CreateModelMixin,
+    DestroyModelMixin,
 ):
     serializer_class = DDNImportRequestSerializer
     queryset = DDNImportRequest.objects.all()
@@ -27,3 +35,8 @@ class DDNImportRequestsViewSet(
         if self.action == 'retrieve':
             return DDNImportRequestWithErrorsSerializer
         return super().get_serializer_class()
+
+    def perform_destroy(self, instance):
+        with transaction.atomic():
+            BaseAction.objects.filter(tracing_number=instance.uuid).delete()
+            super().perform_destroy(instance)

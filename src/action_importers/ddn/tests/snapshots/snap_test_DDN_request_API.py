@@ -8,6 +8,10 @@ from snapshottest import Snapshot
 snapshots = Snapshot()
 
 snapshots[
+    'TestDDNImportRequestAPI.test_ddnRequestExists_deleteAPICalled_requestAndAllActionsDeleted 1'
+] = b''
+
+snapshots[
     'TestDDNImportRequestAPI.test_ddnRequestExists_getAPICalled_correctResponseReturned 1'
 ] = b'{"created":"2024-01-01T12:12:12Z","status":"pending","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_MKC438I.xlsx","errors":[]}'
 

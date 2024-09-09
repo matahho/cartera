@@ -13,18 +13,13 @@ from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from receivables.models import Receivable
 from securities.analyzer import SecurityAnalyzer
 from securities.models import SecurityChange, Security
-from securities.models.security import SecurityTypeChoices
+from securities.models.security import OPTION_TYPES
 from securities.price import get_price_of_security_for_a_date
 from units.models import UnitsChange
 
 
 class NAVCalculator:
-    OPTION_QUERY_FILTER = Q(
-        security__security_type__in=[
-            SecurityTypeChoices.OPTION,
-            SecurityTypeChoices.INSURER_OPTION,
-        ]
-    )
+    OPTION_QUERY_FILTER = Q(security__security_type__in=OPTION_TYPES)
 
     def __init__(
         self,

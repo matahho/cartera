@@ -189,7 +189,98 @@ class TestPortfolioManagerSecurityAPI:
         response = api_client_with_auth_header.get(
             reverse(
                 'accounts:securities',
-            )
+            ),
+            data={'include_sold': 1},
+        )
+        snapshot.assert_match(response.content)
+
+    @mock.patch(
+        'securities.price.get_price_of_security_for_a_date',
+        new=lambda x, y: 4578,
+    )
+    @pytest.mark.django_db()
+    def test_portfolioManagerWithNetZeroSecurityExists_portfolioManagerSecuritiesAPICalledWithExcludeSold_emptyResponse(
+        self,
+        industry_one_security,
+        industry_two_security,
+        portfolios,
+        api_client_with_auth_header,
+        dummy_action,
+        snapshot,
+    ):
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=1000,
+            inoperative_price=2000,
+            total_value=1000 * 100,
+            security=industry_one_security,
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        Sale.objects.create_manual(
+            portfolio=portfolios[0],
+            inoperative_price=100,
+            volume=1000,
+            total_value=1000 * 100,
+            security=industry_one_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            volume=1000,
+            inoperative_price=2000,
+            total_value=2000 * 100,
+            security=industry_two_security,
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        Sale.objects.create_manual(
+            portfolio=portfolios[0],
+            inoperative_price=100,
+            volume=1000,
+            total_value=1000 * 110,
+            security=industry_two_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=500,
+            inoperative_price=2000,
+            total_value=2000 * 100,
+            security=industry_one_security,
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        Sale.objects.create_manual(
+            portfolio=portfolios[1],
+            inoperative_price=100,
+            volume=500,
+            total_value=500 * 80,
+            security=industry_one_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            volume=1000,
+            inoperative_price=2000,
+            total_value=2000 * 100,
+            security=industry_two_security,
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+        Sale.objects.create_manual(
+            portfolio=portfolios[1],
+            inoperative_price=100,
+            volume=1000,
+            total_value=500 * 200,
+            security=industry_two_security,
+            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:securities',
+            ),
+            data={'include_sold': 0},
         )
         snapshot.assert_match(response.content)
 
