@@ -1,2 +1,0 @@
-class SnapshotsNotUpToDate(Exception):
-    pass
