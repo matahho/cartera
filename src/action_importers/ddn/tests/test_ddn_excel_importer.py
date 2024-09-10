@@ -12,7 +12,7 @@ from actions.buys.models import Buy
 from actions.models import BaseAction, ActionTypeChoice
 from actions.sales.models import Sale
 from notifications.models import PortfolioNotification
-from securities.commission import get_commission
+from securities.commission import get_commission_rate_with_sign
 from securities.models import Security
 from securities.models.security import SecurityTypeChoices
 
@@ -457,7 +457,7 @@ class TestDDNExcelImporter:
         assert BaseAction.objects.count() == 1
         action = Buy.objects.first()
         assert action.security == determined_security
-        commission = get_commission(
+        commission = get_commission_rate_with_sign(
             determined_security, ActionTypeChoice.BUY, action_date
         )
         assert action.total_value == int(
@@ -486,7 +486,7 @@ class TestDDNExcelImporter:
         assert BaseAction.objects.count() == 1
         action = Sale.objects.first()
         assert action.security == determined_security
-        commission = get_commission(
+        commission = get_commission_rate_with_sign(
             determined_security, ActionTypeChoice.SALE, action_date
         )
         assert action.total_value == int(

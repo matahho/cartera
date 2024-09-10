@@ -15,10 +15,6 @@ commission = {
         ActionTypeChoice.BUY: 0.003712,
         ActionTypeChoice.SALE: 0.0088,
     },
-    SecurityTypeChoices.BOND: {
-        ActionTypeChoice.BUY: 0.003632,
-        ActionTypeChoice.SALE: 0.0088,
-    },
     SecurityTypeChoices.FUND: {
         ActionTypeChoice.BUY: 0.00116,
         ActionTypeChoice.SALE: 0.0011875,
@@ -39,18 +35,24 @@ commission = {
         ActionTypeChoice.BUY: 0.0024,
         ActionTypeChoice.SALE: 0.00024,
     },
-    SecurityTypeChoices.LOAN: {
+    SecurityTypeChoices.BOND: {
         ActionTypeChoice.BUY: 0.000725,
         ActionTypeChoice.SALE: 0.000725,
+    },
+    SecurityTypeChoices.LOAN: {
+        ActionTypeChoice.BUY: 0.0049,
+        ActionTypeChoice.SALE: 0.0024,
     },
     'default': {ActionTypeChoice.BUY: 0.003712, ActionTypeChoice.SALE: 0.0088},
 }
 
 
-def get_commission(
+def get_commission_rate_with_sign(
     security: Security, action_type: ActionTypeChoice, date=datetime.today().date()
 ):
     if action_type not in [ActionTypeChoice.BUY, ActionTypeChoice.SALE]:
         raise NotTradeError
     security_commission = commission.get(security.security_type, commission['default'])
-    return security_commission.get(action_type, 0)
+    return security_commission.get(action_type, 0) * (
+        -1 if action_type == ActionTypeChoice.BUY else 1
+    )
