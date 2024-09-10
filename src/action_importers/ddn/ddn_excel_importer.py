@@ -21,7 +21,7 @@ from action_importers.ddn.exceptions import (
 from core.utils.persian import str_permutations
 from securities.models import Security
 from securities.tasks.security_aggregation_tasks import update_security_aggregation_task
-from securities.commission import get_commission
+from securities.commission import get_commission_rate_with_sign
 
 logger = logging.getLogger('django')
 
@@ -186,12 +186,14 @@ class _TradeRow:
 
     def create_corresponding_action_in_memory(self):
         action_type = self.Action_type_mapping.get(self.action_class)
+        commission_rate_with_sign = get_commission_rate_with_sign(
+            self.security, action_type, self.date
+        )
+
         trade = self.action_class(
             volume=self.volume,
             inoperative_price=self.price,
-            total_value=self.price
-            * self.volume
-            * (1 - get_commission(self.security, action_type, self.date)),
+            total_value=self.price * self.volume * (1 - commission_rate_with_sign),
             security=self.security,
             datetime=datetime.datetime.combine(
                 date=self.date, time=datetime.time(10, 0, 0)
