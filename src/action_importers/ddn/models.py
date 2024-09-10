@@ -31,7 +31,11 @@ class DDNImportRequest(TimeStampedModel):
         storage=get_storage,
         validators=[FileExtensionValidator(allowed_extensions=['xlsx'])],
     )
-    status = models.CharField(max_length=20, choices=DDNImportStatusChoices.choices)
+    status = models.CharField(
+        max_length=20,
+        choices=DDNImportStatusChoices.choices,
+        default=DDNImportStatusChoices.PENDING,
+    )
     error_message = models.TextField(null=True, blank=True)
     uuid = models.UUIDField(
         default=uuid.uuid4, editable=False, db_index=True, unique=True
