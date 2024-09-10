@@ -11,7 +11,7 @@ class SecurityDeposit(BaseAction):
     security = models.ForeignKey(
         'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
     )
-    total_paid_amount = models.PositiveIntegerField(_('Total Paid Amount'))
+    total_paid_amount = models.PositiveBigIntegerField(_('Total Paid Amount'))
     deposit_volume = models.PositiveIntegerField(_('Deposit Volume'))
     deposit_price = models.PositiveIntegerField(_('Deposit Price'))
     issuance_nav_per_unit = models.PositiveIntegerField(

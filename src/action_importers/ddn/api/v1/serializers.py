@@ -4,7 +4,7 @@ from typing import List, Tuple, TypedDict
 from rest_framework import serializers
 
 from action_importers.ddn.exceptions import DDNRowExceptionWrapper
-from action_importers.ddn.models import DDNImportRequest, DDNImportStatusChoices
+from action_importers.ddn.models import DDNImportRequest
 from portfolios.serializers_utils import CurrentPortfolioDefault
 
 
@@ -15,9 +15,7 @@ class RowErrorDict(TypedDict):
 
 class DDNImportRequestSerializer(serializers.ModelSerializer):
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
-    status = serializers.CharField(
-        default=DDNImportStatusChoices.PENDING,
-    )
+    status = serializers.CharField(read_only=True)
     id = serializers.UUIDField(source='uuid', read_only=True)
 
     class Meta:
