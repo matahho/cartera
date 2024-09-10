@@ -412,7 +412,7 @@ class TestDDNExcelImporter:
     def test_securityExists_tryToLoadSecurityContainsSpecialCases_loadCorrectly(
         self, mocked_records, ddn_import_request, determined_security
     ):
-        symbol_with_half_space = 'گکه 3س 01 پ'
+        symbol_with_half_space = 'گکه‌3س‌01پ'
         corrected_symbol = 'سکه0312پ01'
 
         determined_security.symbol = corrected_symbol
