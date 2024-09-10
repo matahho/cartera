@@ -7,7 +7,7 @@ from actions.buys.models import Buy
 from actions.sales.models import Sale
 from openpyxl import load_workbook
 from jdatetime import datetime as jdatetime
-from actions.models import ActorChoice
+from actions.models import ActorChoice, ActionTypeChoice
 from action_importers.ddn.exceptions import (
     DDNRowExceptionWrapper,
     DDNException,
@@ -21,6 +21,7 @@ from action_importers.ddn.exceptions import (
 from core.utils.persian import str_permutations
 from securities.models import Security
 from securities.tasks.security_aggregation_tasks import update_security_aggregation_task
+from securities.commission import get_commission
 
 logger = logging.getLogger('django')
 
@@ -128,6 +129,7 @@ class _SecurityCache:
 
 class _TradeRow:
     DDN_DATE_STR_FORMAT = '%Y/%m/%d'
+    Action_type_mapping = {Buy: ActionTypeChoice.BUY, Sale: ActionTypeChoice.SALE}
 
     def __init__(
         self,
@@ -183,10 +185,13 @@ class _TradeRow:
             raise DDNTradeTypeError()
 
     def create_corresponding_action_in_memory(self):
+        action_type = self.Action_type_mapping.get(self.action_class)
         trade = self.action_class(
             volume=self.volume,
             inoperative_price=self.price,
-            total_value=self.price * self.volume,
+            total_value=self.price
+            * self.volume
+            * (1 - get_commission(self.security, action_type, self.date)),
             security=self.security,
             datetime=datetime.datetime.combine(
                 date=self.date, time=datetime.time(10, 0, 0)

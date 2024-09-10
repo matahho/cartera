@@ -18,3 +18,7 @@ class InvalidSecurityIDError(ValidationError):
 
 class OriginalSecurityDoesNotExistsError(Exception):
     pass
+
+
+class NotTradeError(Exception):
+    pass

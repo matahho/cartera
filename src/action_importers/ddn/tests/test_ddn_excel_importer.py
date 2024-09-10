@@ -1,6 +1,7 @@
 from datetime import datetime
 from unittest import mock
 
+import jdatetime
 import pytest
 from model_bakery import baker
 
@@ -8,9 +9,10 @@ from action_importers.ddn.ddn_handler import DDNHandler
 from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
 from action_importers.ddn.models import DDNImportStatusChoices
 from actions.buys.models import Buy
-from actions.models import BaseAction
+from actions.models import BaseAction, ActionTypeChoice
 from actions.sales.models import Sale
 from notifications.models import PortfolioNotification
+from securities.commission import get_commission
 from securities.models import Security
 from securities.models.security import SecurityTypeChoices
 
@@ -433,3 +435,60 @@ class TestDDNExcelImporter:
         assert BaseAction.objects.count() == 0
         DDNHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 1
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporter_buyCommissionAppliedCorrectly(
+        self, mocked_records, ddn_import_request, determined_security, ddn_json_records
+    ):
+        mocked_records.return_value = [
+            {
+                'security_symbol': determined_security.symbol,
+                'security_symbol_12chars': '',
+                'date_str': '1398/05/26',
+                'buy_volume': 10000,
+                'sale_volume': 0,
+                'buy_average_price': 3939,
+                'sale_average_price': 0,
+            }
+        ]
+        action_date = jdatetime.date(1398, 5, 26).togregorian()
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).execute()
+        assert BaseAction.objects.count() == 1
+        action = Buy.objects.first()
+        assert action.security == determined_security
+        commission = get_commission(
+            determined_security, ActionTypeChoice.BUY, action_date
+        )
+        assert action.total_value == int(
+            action.inoperative_price * action.volume * (1 - commission)
+        )
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporter_saleCommissionAppliedCorrectly(
+        self, mocked_records, ddn_import_request, determined_security, ddn_json_records
+    ):
+        mocked_records.return_value = [
+            {
+                'security_symbol': determined_security.symbol,
+                'security_symbol_12chars': '',
+                'date_str': '1398/05/26',
+                'buy_volume': 0,
+                'sale_volume': 10000,
+                'buy_average_price': 0,
+                'sale_average_price': 100,
+            }
+        ]
+
+        action_date = jdatetime.date(1398, 5, 26).togregorian()
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).execute()
+        assert BaseAction.objects.count() == 1
+        action = Sale.objects.first()
+        assert action.security == determined_security
+        commission = get_commission(
+            determined_security, ActionTypeChoice.SALE, action_date
+        )
+        assert action.total_value == int(
+            action.inoperative_price * action.volume * (1 - commission)
+        )
