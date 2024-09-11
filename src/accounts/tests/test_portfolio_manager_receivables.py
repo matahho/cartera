@@ -21,15 +21,15 @@ def mocked_security_change_on_commit():
 def portfolio_manager_receivables(portfolios, determined_security):
     receivables = []
     for i in range(10):
-        dps = DPS.objects.create_manual(
+        _dps = DPS.objects.create_manual(
             portfolio=portfolios[i // 5],
             security=determined_security,
             share_count=100 + i,
             dividend_per_share=100 + i,
-            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0)
+            datetime=datetime.datetime(2023, 10, 11, 12, 0, 0)
             + datetime.timedelta(seconds=10) * i,
         )
-        receivables.append(Receivable.objects.get(causal_action=dps))
+        receivables.append(Receivable.objects.get(causal_action=_dps))
     return receivables
 
 

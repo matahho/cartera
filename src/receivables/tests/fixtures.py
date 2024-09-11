@@ -38,7 +38,7 @@ def receivables(single_portfolio, determined_security):
     receivables = []
     for i in range(10):
         if i % 2 == 0:
-            dps = DPS.objects.create_manual(
+            _dps = DPS.objects.create_manual(
                 portfolio=single_portfolio,
                 security=determined_security,
                 share_count=100 + i,
@@ -46,10 +46,10 @@ def receivables(single_portfolio, determined_security):
                 datetime=datetime.datetime(2023, 10, 10, 12, 0, 0)
                 + datetime.timedelta(seconds=10) * i,
             )
-            receivables.append(Receivable.objects.get(causal_action=dps))
+            receivables.append(Receivable.objects.get(causal_action=_dps))
 
         else:
-            stock_right_dismissal = StockRightDismissal.objects.create_manual(
+            _stock_right_dismissal = StockRightDismissal.objects.create_manual(
                 portfolio=single_portfolio,
                 stock_right_security=determined_security,
                 dismissed_volume=100 + i,
@@ -58,7 +58,7 @@ def receivables(single_portfolio, determined_security):
                 + datetime.timedelta(seconds=10) * i,
             )
             receivables.append(
-                Receivable.objects.get(causal_action=stock_right_dismissal)
+                Receivable.objects.get(causal_action=_stock_right_dismissal)
             )
 
     return receivables
