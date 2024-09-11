@@ -239,11 +239,11 @@ class DDNExcelImporter:
 
         excel_file = self.ddn_import_request.import_file
         workbook = load_workbook(excel_file)
-        sheet = workbook.active
+        sheet = workbook[workbook.sheetnames[0]]
         data = []
         self._validate_excel_template(sheet=sheet)
         if self.exceptions:
-            return data
+            return []
         row_counter = 1
         headers = list(self.columns_info.keys())
         for row in sheet.iter_rows(min_row=2, values_only=True):
