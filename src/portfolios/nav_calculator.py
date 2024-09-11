@@ -14,7 +14,6 @@ from receivables.models import Receivable
 from securities.analyzer import SecurityAnalyzer
 from securities.models import SecurityChange, Security
 from securities.models.security import OPTION_TYPES
-from securities.price import get_price_of_security_for_a_date
 from units.models import UnitsChange
 
 
@@ -74,13 +73,7 @@ class NAVCalculator:
             .order_by('security__enigma_id')
         )
         return sum(
-            (
-                get_price_of_security_for_a_date(
-                    security_change['security__enigma_id'], date
-                )
-                or Security.SECURITY_NOMINAL_PRICE
-            )
-            * security_change['total_volume']
+            (Security.SECURITY_NOMINAL_PRICE) * security_change['total_volume']
             for security_change in security_changes
         )
 
