@@ -45,7 +45,7 @@ def populate_daily_prices_task():
 @app.task(
     name='populate_price_of_a_security',
     routing_key=settings.SECURITIES_ROUTING_KEY,
-    soft_time_limit=3 * 60,
+    soft_time_limit=5 * 60,
 )
 def populate_price_of_a_security_task(security_id):
     security = Security.objects.get(id=security_id)
