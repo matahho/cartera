@@ -70,6 +70,7 @@ class NAVCalculator:
             .exclude(self.OPTION_QUERY_FILTER)
             .values('security__enigma_id')
             .annotate(total_volume=Sum('volume_change'))
+            .exclude(total_volume=0)
             .order_by('security__enigma_id')
         )
         return sum(
@@ -80,9 +81,16 @@ class NAVCalculator:
     @cache
     def _get_value_of_derivatives_for_a_date(self, date):
         total_value = 0
-        owned_options = SecurityChange.objects.filter(
-            self.OPTION_QUERY_FILTER, datetime__date__lte=date, **self.filter_of_changes
-        ).distinct('security')
+        owned_options = (
+            SecurityChange.objects.filter(
+                self.OPTION_QUERY_FILTER,
+                datetime__date__lte=date,
+                **self.filter_of_changes
+            )
+            .annotate(total_volume=Sum('volume_change'))
+            .exclude(total_volume=0)
+            .distinct('security')
+        )
         for security_change in owned_options:
             analyzer = SecurityAnalyzer(
                 security=security_change.security,
