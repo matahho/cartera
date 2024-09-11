@@ -99,7 +99,9 @@ class NAVCalculator:
         )
         for security_change in owned_options:
             analyzer = SecurityAnalyzer(
-                security=security_change.security,
+                security=Security.objects.get(
+                    enigma_id=security_change['security__enigma_id']
+                ),
                 target_datetime=get_timezone_adjusted_max_datetime_of_a_date(date),
                 filter_kwargs=self.filter_of_changes,
             )
