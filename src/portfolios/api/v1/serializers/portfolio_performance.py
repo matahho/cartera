@@ -36,6 +36,7 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
         )
 
     def get_market_index_return(self, obj):
+        return 0
         portfolio_start_date = self._get_start_date_of_portfolio(obj.portfolio)
         try:
             return round(
@@ -51,6 +52,7 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
         return self._get_start_date_of_portfolio(portfolio)
 
     def get_market_index_return_of_period(self, obj):
+        return 0
         start_of_period = self._get_start_date_of_chart(obj.portfolio)
         try:
             return round(
