@@ -96,14 +96,12 @@ class PortfolioManagerPerformanceSerializer(serializers.ModelSerializer):
         )
 
     def get_market_index_return(self, obj):
-        return 0
         portfolio_start_date = self._get_start_date_of_portfolio(obj.portfolio_manager)
         return round(
             get_market_index_return_for_a_day(portfolio_start_date, obj.date), 2
         )
 
     def get_market_index_return_of_period(self, obj):
-        return 0
         start_of_period = self._get_start_date_of_chart(obj.portfolio_manager)
         return round(get_market_index_return_for_a_day(start_of_period, obj.date), 2)
 
