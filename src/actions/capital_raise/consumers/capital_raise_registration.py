@@ -56,8 +56,7 @@ def create_capital_raise_registration_for_respective_portfolios(
     )
     non_tradable_security_changes = (
         SecurityChange.objects.filter(
-            security=security,
-            is_tradable=False,
+            security=security, is_tradable=False, datetime__lte=decision_datetime
         )
         .values('portfolio')
         .order_by('portfolio_id')
