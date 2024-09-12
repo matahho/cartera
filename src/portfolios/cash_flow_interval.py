@@ -36,14 +36,14 @@ class CashFlowInterval:
         return (
             (
                 float(
-                    end_of_interval_total_nav
-                    / (start_of_interval_total_nav + self.net_cash_flow)
+                    (end_of_interval_total_nav - self.net_cash_flow)
+                    / start_of_interval_total_nav
                 )
                 - 1
             )
             if start_of_interval_total_nav is not None
             and end_of_interval_total_nav is not None
-            and (start_of_interval_total_nav + self.net_cash_flow != 0)
+            and start_of_interval_total_nav
             else None
         )
 
