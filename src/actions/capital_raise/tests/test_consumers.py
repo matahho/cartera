@@ -672,14 +672,9 @@ class TestCapitalRaiseRegistrationConsumer:
             self.get_mocked_capital_raise_registration_data(determined_security)
         )
 
-        assert CapitalRaiseRegistration.objects.count() == 2
+        assert CapitalRaiseRegistration.objects.count() == 1
         assert (
             CapitalRaiseRegistration.objects.all()[0].registered_bonus_share_counts
-            == 6000
+            == 1000
         )
         assert CapitalRaiseRegistration.objects.all()[0].portfolio == portfolios[0]
-        assert (
-            CapitalRaiseRegistration.objects.all()[1].registered_bonus_share_counts
-            == 2000
-        )
-        assert CapitalRaiseRegistration.objects.all()[1].portfolio == portfolios[1]

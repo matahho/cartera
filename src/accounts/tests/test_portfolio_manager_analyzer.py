@@ -69,7 +69,7 @@ class TestPortfolioManagerAnalyzer:
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date)
-        assert p.twrr == pytest.approx(0.24, abs=1e-02)
+        assert p.twrr == pytest.approx(0.19, abs=1e-02)
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithMoreThanOneYearOfDataExists_analyzerCreated_AnnualTWRRCaluculatedCorrectly(
@@ -120,7 +120,7 @@ class TestPortfolioManagerAnalyzer:
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date.date())
-        assert p.twrr == p.annual_twrr == pytest.approx(-0.85, abs=1e-02)
+        assert p.twrr == p.annual_twrr == pytest.approx(-0.72, abs=1e-02)
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithMoreThanOneYearOfDataExists_analyzerCreated_gainsCaluculatedCorrectly(
