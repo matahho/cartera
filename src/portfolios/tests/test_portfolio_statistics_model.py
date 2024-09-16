@@ -5,16 +5,12 @@ from django.db import IntegrityError
 
 from actions.buys.models import Buy
 from actions.deposits.models import Deposit
-from core.redis import redis_db
 from portfolios.models import PortfolioStatistics
 from portfolios.models.preferences import PortfolioPreferencesLog
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 
 
 class TestPortfolioStatisticsModel:
-    def setup_method(self, method):
-        redis_db.flushall()
-
     @pytest.mark.django_db()
     def test_portfolioStatisticsForADateAlreadyExists_createAnotherOneForTheSameDate_integrityErrorRaised(
         self, portfolio_with_change_data
@@ -24,7 +20,9 @@ class TestPortfolioStatisticsModel:
             date=datetime.date(2023, 1, 1),
             units=1,
             total_nav=1,
+            total_nav_minus_commission=1,
             aum=1,
+            aum_minus_commission=1,
             value_of_receivables=0,
         )
         with pytest.raises(IntegrityError):
@@ -33,7 +31,9 @@ class TestPortfolioStatisticsModel:
                 date=datetime.date(2023, 1, 1),
                 units=1,
                 total_nav=1,
+                total_nav_minus_commission=1,
                 aum=1,
+                aum_minus_commission=1,
                 value_of_receivables=0,
             )
 
@@ -77,7 +77,9 @@ class TestPortfolioStatisticsModel:
             date=datetime.date(2023, 1, 1),
             units=1,
             total_nav=1,
+            total_nav_minus_commission=1,
             aum=1,
+            aum_minus_commission=1,
             value_of_receivables=0,
             value_of_derivatives=100,
         )
@@ -93,7 +95,9 @@ class TestPortfolioStatisticsModel:
             date=datetime.date(2023, 1, 1),
             units=1,
             total_nav=1,
+            total_nav_minus_commission=1,
             aum=1,
+            aum_minus_commission=1,
             value_of_receivables=0,
             value_of_stocks=100,
         )
@@ -109,7 +113,9 @@ class TestPortfolioStatisticsModel:
             date=datetime.date(2023, 1, 1),
             units=1,
             total_nav=1,
+            total_nav_minus_commission=1,
             aum=1,
+            aum_minus_commission=1,
             value_of_receivables=0,
         )
         assert statistic.value_of_derivatives is None

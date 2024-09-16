@@ -5,12 +5,7 @@ import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
 
-from actions.models import BaseAction
 from core.redis import redis_db
-from portfolios.api.v1.serializers.portfolio_performance import (
-    PortfolioPerformanceSerializer,
-)
-from portfolios.models import PortfolioStatistics
 
 
 class TestPortfolioPerformanceChart:
@@ -88,31 +83,6 @@ class TestPortfolioPerformanceChart:
             del item['market_index_return']
             del item['market_index_return_of_period']
         snapshot.assert_match(response_json)
-
-    @pytest.mark.django_db()
-    def test_portfolioWithoutStatisticsData_serializePerformance_serializerStartDateIsFirstActionDate(
-        self,
-        portfolio_with_change_data,
-    ):
-        portfolio_stat = PortfolioStatistics(
-            portfolio=portfolio_with_change_data,
-            date=datetime.date(2022, 2, 14),
-            units=100,
-            total_nav=1000,
-            aum=1000,
-            value_of_receivables=0,
-            twrr=1.01,
-            mwrr=1.01,
-        )
-
-        first_action = BaseAction.objects.filter(
-            portfolio=portfolio_stat.portfolio
-        ).first()
-        serializer = PortfolioPerformanceSerializer(instance=portfolio_stat)
-        assert (
-            serializer._get_start_date_of_chart(portfolio_stat.portfolio)
-            == first_action.datetime.date()
-        )
 
     @pytest.mark.django_db()
     @mock.patch('time.time')

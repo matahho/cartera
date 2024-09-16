@@ -54,6 +54,7 @@ def calculate_portfolio_manager_statistics_for_a_date(portfolio_manager_id, date
             date=date,
             defaults={
                 'total_nav': analyzer.nav_calculator.total_nav,
+                'total_nav_minus_commission': analyzer.nav_calculator.total_nav_minus_commission,
                 'twrr': analyzer.twrr,
                 'monthly_twrr': analyzer.monthly_twrr,
                 'annual_twrr': analyzer.annual_twrr,
@@ -63,6 +64,7 @@ def calculate_portfolio_manager_statistics_for_a_date(portfolio_manager_id, date
                 'monthly_gain': analyzer.monthly_gain,
                 'annual_gain': analyzer.annual_gain,
                 'aum': analyzer.nav_calculator.aum,
+                'aum_minus_commission': analyzer.nav_calculator.aum_minus_commission,
                 'balance': analyzer.nav_calculator.balance,
                 'value_of_derivatives': analyzer.nav_calculator.value_of_derivatives,
                 'value_of_stocks': analyzer.nav_calculator.value_of_stocks,

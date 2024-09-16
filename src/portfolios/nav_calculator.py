@@ -35,7 +35,9 @@ class NAVCalculator:
         self.value_of_stocks = None
         self.value_of_derivatives = None
         self.total_nav = None
+        self.total_nav_minus_commission = None
         self.aum = None
+        self.aum_minus_commission = None
         self.stock_sale_commission_rate = stock_sale_commission_rate
 
     def _get_units_for_a_date(self, date):
@@ -147,6 +149,18 @@ class NAVCalculator:
 
         return aum
 
+    @cache
+    def _get_aum_minus_commission_for_a_date(self, date):
+        balance = self._get_balance_for_a_date(date)
+        total_nav_minus_commission = self.get_total_nav_minus_commission_for_a_date(
+            date
+        )
+        aum = total_nav_minus_commission
+        if balance < 0:
+            aum = total_nav_minus_commission - balance
+
+        return aum
+
     def get_total_net_cash_flow(self, start_date):
         withdrawals = Withdrawal.objects.filter(
             datetime__date__gt=start_date,
@@ -204,4 +218,10 @@ class NAVCalculator:
             self._get_value_of_derivatives_for_a_date(self.target_date) or 0
         )
         self.total_nav = self.get_total_nav_for_a_date(self.target_date)
+        self.total_nav_minus_commission = (
+            self.get_total_nav_minus_commission_for_a_date(self.target_date)
+        )
         self.aum = self._get_aum_for_a_date(self.target_date)
+        self.aum_minus_commission = self._get_aum_minus_commission_for_a_date(
+            self.target_date
+        )

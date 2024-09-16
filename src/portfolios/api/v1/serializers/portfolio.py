@@ -51,8 +51,10 @@ class PortfolioWithStatisticsSerializer(PortfolioSerializer):
         analyzer = PortfolioPerformanceAnalyzer(obj)
         live_data = {
             'aum': analyzer.nav_calculator.aum,
+            'aum_minus_commission': analyzer.nav_calculator.aum_minus_commission,
             'units': analyzer.nav_calculator.units,
             'total_nav': analyzer.nav_calculator.total_nav,
+            'total_nav_minus_commission': analyzer.nav_calculator.total_nav_minus_commission,
             'value_of_stocks': analyzer.nav_calculator.value_of_stocks,
             'value_of_derivatives': analyzer.nav_calculator.value_of_derivatives,
             'twrr': analyzer.twrr,
