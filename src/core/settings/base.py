@@ -53,6 +53,7 @@ THIRD_PARTIES = [
     'drf_spectacular',
     'django_filters',
     'django_extensions',
+    'silk',
 ]
 
 APPS = [
@@ -360,10 +361,6 @@ SILKY_AUTHORISATION = True
 SILKY_PERMISSIONS = lambda user: user.is_superuser
 
 if SILK_ENABLE:
-    INSTALLED_APPS = INSTALLED_APPS + [
-        'silk',
-    ]
-
     MIDDLEWARE = MIDDLEWARE + [
         'silk.middleware.SilkyMiddleware',
     ]
