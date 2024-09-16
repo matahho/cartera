@@ -19,13 +19,13 @@ class MarketIndexChartAPIMixin:
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
 
-        qs_list = list(queryset)
-        if not qs_list:
+        self.qs_list = list(queryset)
+        if not self.qs_list:
             return Response({})
-        serializer = self.get_serializer(qs_list, many=True)
+        serializer = self.get_serializer(self.qs_list, many=True)
         data = serializer.data
-        start_date = qs_list[0].date
-        end_date = qs_list[-1].date
+        start_date = self.qs_list[0].date
+        end_date = self.qs_list[-1].date
         md_return_of_period = get_market_index_return_for_a_period(start_date, end_date)
         for i in range(len(md_return_of_period)):
             try:
