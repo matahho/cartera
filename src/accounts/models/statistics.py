@@ -10,7 +10,11 @@ class PortfolioManagerStatistics(models.Model):
         on_delete=models.CASCADE,
     )
     total_nav = models.BigIntegerField(_('Total NAV'))
+    total_nav_minus_commission = models.BigIntegerField(_('Total NAV minus commission'))
     aum = models.BigIntegerField(_('Asset Under Management'))
+    aum_minus_commission = models.BigIntegerField(
+        _('Asset Under Management minus commission')
+    )
     balance = models.BigIntegerField(_('Balance'))
     value_of_stocks = models.BigIntegerField(
         verbose_name=_('Value of Stocks'), null=True
@@ -38,14 +42,6 @@ class PortfolioManagerStatistics(models.Model):
                 name='portfolio_manager_per_date_unique_constraint',
             ),
         )
-
-    @property
-    def total_nav_minus_commission(self):
-        return self.total_nav - self.stocks_sale_commission
-
-    @property
-    def aum_minus_commission(self):
-        return self.aum - self.stocks_sale_commission
 
     @property
     def stocks_sale_commission(self) -> int:

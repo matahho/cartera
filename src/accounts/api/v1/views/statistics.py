@@ -12,6 +12,7 @@ from accounts.api.v1.serializers import (
     PortfolioManagerPerformanceSerializer,
 )
 from accounts.models import PortfolioManagerStatistics
+from xtra.view_mixins import MarketIndexChartAPIMixin
 
 
 class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
@@ -40,7 +41,9 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
             monthly_gain=analyzer.monthly_gain,
             annual_gain=analyzer.annual_gain,
             total_nav=analyzer.nav_calculator.total_nav,
+            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
             aum=analyzer.nav_calculator.aum,
+            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
             balance=analyzer.nav_calculator.balance,
             value_of_stocks=analyzer.nav_calculator.value_of_stocks,
             value_of_derivatives=analyzer.nav_calculator.value_of_derivatives,
@@ -50,7 +53,9 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
         return obj
 
 
-class PortfolioManagerPerformanceChartListAPIView(ListAPIView):
+class PortfolioManagerPerformanceChartListAPIView(
+    MarketIndexChartAPIMixin, ListAPIView
+):
     queryset = PortfolioManagerStatistics.objects.all()
     serializer_class = PortfolioManagerPerformanceSerializer
     start_date_kwarg = 'start_date'
@@ -63,7 +68,6 @@ class PortfolioManagerPerformanceChartListAPIView(ListAPIView):
         if start_date_performance:
             context.update(
                 {
-                    'start_date': start_date_performance.date,
                     'start_twrr': (start_date_performance.twrr or 0),
                 }
             )

@@ -16,6 +16,7 @@ from portfolios.api.v1.serializers.portfolio_statistics import (
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
+from xtra.view_mixins import MarketIndexChartAPIMixin
 
 
 class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
@@ -51,7 +52,9 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             date=date,
             units=analyzer.nav_calculator.units,
             total_nav=analyzer.nav_calculator.total_nav,
+            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
             aum=analyzer.nav_calculator.aum,
+            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
             value_of_stocks=analyzer.nav_calculator.value_of_stocks,
             value_of_derivatives=analyzer.nav_calculator.value_of_derivatives,
             twrr=analyzer.twrr,
@@ -85,7 +88,9 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
         return super().get(request, *args, **kwargs)
 
 
-class PerformanceChartListAPIView(BasePortfolioViewMixin, ListAPIView):
+class PerformanceChartListAPIView(
+    BasePortfolioViewMixin, MarketIndexChartAPIMixin, ListAPIView
+):
     serializer_class = PortfolioPerformanceSerializer
     queryset = PortfolioStatistics.objects.all()
     start_date_kwarg = 'start_date'
@@ -98,7 +103,6 @@ class PerformanceChartListAPIView(BasePortfolioViewMixin, ListAPIView):
         if start_date_performance:
             context.update(
                 {
-                    'start_date': start_date_performance.date,
                     'start_mwrr': (start_date_performance.mwrr or 0),
                     'start_twrr': (start_date_performance.twrr or 0),
                 }

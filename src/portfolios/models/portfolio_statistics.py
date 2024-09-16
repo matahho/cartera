@@ -1,8 +1,9 @@
 from django.db import models
 from django.db.models import Sum
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
-from django.utils import timezone
+
 from balance.models import BalanceChange
 
 
@@ -23,8 +24,14 @@ class PortfolioStatistics(TimeStampedModel):
     total_nav = models.BigIntegerField(
         verbose_name=_('Total NAV'),
     )
+    total_nav_minus_commission = models.BigIntegerField(
+        verbose_name=_('Total NAV minus commission'),
+    )
     aum = models.BigIntegerField(
         verbose_name=_('Asset Under Management'),
+    )
+    aum_minus_commission = models.BigIntegerField(
+        verbose_name=_('Asset Under Management minus commission'),
     )
     value_of_stocks = models.BigIntegerField(
         verbose_name=_('Value of Stocks'), null=True
@@ -54,14 +61,6 @@ class PortfolioStatistics(TimeStampedModel):
             ).aggregate(Sum('change_amount'))['change_amount__sum']
             or 0
         )
-
-    @property
-    def total_nav_minus_commission(self):
-        return self.total_nav - self.stocks_sale_commission
-
-    @property
-    def aum_minus_commission(self):
-        return self.aum - self.stocks_sale_commission
 
     @property
     def stocks_sale_commission(self) -> int:

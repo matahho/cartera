@@ -5,11 +5,9 @@ from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
 from accounts.models import PortfolioManagerStatistics
-from actions.models import BaseAction
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.serializers.mixins import DistributionMixin
 from securities.models import SecurityAggregation, SecurityChange
-from xtra.market_data import get_market_index_return_for_a_day
 
 
 class PortfolioManagerStatisticsSerializer(
@@ -96,35 +94,12 @@ class PortfolioManagerPerformanceSerializer(serializers.ModelSerializer):
         )
 
     def get_market_index_return(self, obj):
-        portfolio_start_date = self._get_start_date_of_portfolio(obj.portfolio_manager)
-        return round(
-            get_market_index_return_for_a_day(portfolio_start_date, obj.date), 2
-        )
+        # should be filled outside serializer
+        return None
 
     def get_market_index_return_of_period(self, obj):
-        start_of_period = self._get_start_date_of_chart(obj.portfolio_manager)
-        return round(get_market_index_return_for_a_day(start_of_period, obj.date), 2)
-
-    def _get_start_date_of_chart(self, portfolio_manager):
-        if self.context.get('start_date'):
-            return self.context.get('start_date')
-        return self._get_start_date_of_portfolio(portfolio_manager)
-
-    def _get_start_date_of_portfolio(self, portfolio_manager):
-        first_stat = PortfolioManagerStatistics.objects.filter(
-            portfolio_manager=portfolio_manager
-        ).first()
-        if first_stat:
-            return first_stat.date
-
-        first_action = BaseAction.objects.filter(
-            portfolio__portfolio_manager=portfolio_manager
-        ).first()
-        return (
-            first_action.datetime.date()
-            if first_action
-            else portfolio_manager.created.date()
-        )
+        # should be filled outside serializer
+        return None
 
     def get_twrr_of_period(self, obj) -> Union[float, None]:
         if obj.twrr is None:

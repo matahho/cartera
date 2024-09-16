@@ -1,9 +1,9 @@
 import logging
 from typing import Union
+
 from rest_framework import serializers
-from actions.models import BaseAction
+
 from portfolios.models import PortfolioStatistics
-from xtra.market_data import get_market_index_return_for_a_day
 
 logger = logging.getLogger('django')
 
@@ -36,37 +36,12 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
         )
 
     def get_market_index_return(self, obj):
-        portfolio_start_date = self._get_start_date_of_portfolio(obj.portfolio)
-        try:
-            return round(
-                get_market_index_return_for_a_day(portfolio_start_date, obj.date) or 0,
-                2,
-            )
-        except Exception as e:
-            logger.error(e)
-
-    def _get_start_date_of_chart(self, portfolio):
-        if self.context.get('start_date'):
-            return self.context.get('start_date')
-        return self._get_start_date_of_portfolio(portfolio)
+        # should be filled outside serializer
+        return None
 
     def get_market_index_return_of_period(self, obj):
-        start_of_period = self._get_start_date_of_chart(obj.portfolio)
-        try:
-            return round(
-                get_market_index_return_for_a_day(start_of_period, obj.date) or 0, 2
-            )
-        except Exception as e:
-            logger.exception(e)
-
-    def _get_start_date_of_portfolio(self, portfolio):
-        first_stat = PortfolioStatistics.objects.filter(portfolio=portfolio).first()
-        if first_stat:
-            return first_stat.date
-        first_action = BaseAction.objects.filter(portfolio=portfolio).first()
-        return (
-            first_action.datetime.date() if first_action else portfolio.created.date()
-        )
+        # should be filled outside serializer
+        return None
 
     def get_mwrr_of_period(self, obj) -> Union[float, None]:
         if obj.mwrr is None:
