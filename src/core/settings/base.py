@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/4.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.1/ref/settings/
 """
+
 import os
 from os import environ, path
 
@@ -350,3 +351,11 @@ IMPORTER_ACCESS_KEY_ID = environ.get('IMPORTER_ACCESS_KEY_ID')
 IMPORTER_STORAGE_BUCKET_NAME = environ.get('IMPORTER_STORAGE_BUCKET_NAME')
 IMPORTER_FILES_LOCATION = environ.get('IMPORTER_FILES_LOCATION', 'ddn')
 IMPORTER_STORAGE = None
+SILK_ENABLE = environ.get('SILK_ENABLE', 'false').lower() == 'true'
+SILKY_PYTHON_PROFILER = environ.get('SILKY_PYTHON_PROFILER', 'false').lower() == 'true'
+SILKY_PYTHON_PROFILER_BINARY = (
+    environ.get('SILKY_PYTHON_PROFILER_BINARY', 'false').lower() == 'true'
+)
+SILKY_AUTHENTICATION = True
+SILKY_AUTHORISATION = True
+SILKY_PERMISSIONS = lambda user: user.is_superuser
