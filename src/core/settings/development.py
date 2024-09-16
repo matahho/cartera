@@ -27,11 +27,3 @@ STATIC_URL = '%s/%s/' % (AWS_S3_CUSTOM_DOMAIN, STATICFILES_LOCATION)
 STATICFILES_STORAGE = environ.get(
     'STATICFILES_STORAGE', 'django.contrib.staticfiles.storage.StaticFilesStorage'
 )
-
-INSTALLED_APPS = INSTALLED_APPS + [
-    'silk',
-]
-
-MIDDLEWARE = MIDDLEWARE + [
-    'silk.middleware.SilkyMiddleware',
-]

@@ -54,6 +54,7 @@ THIRD_PARTIES = [
     'drf_spectacular',
     'django_filters',
     'django_extensions',
+    'silk',
 ]
 
 APPS = [
@@ -97,6 +98,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'silk.middleware.SilkyMiddleware',
 ]
 
 REST_FRAMEWORK = {
