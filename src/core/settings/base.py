@@ -49,12 +49,10 @@ THIRD_PARTIES = [
     'rest_framework',
     'corsheaders',
     'jalali_date',
-    'cacheops',
     'django_celery_beat',
     'drf_spectacular',
     'django_filters',
     'django_extensions',
-    'silk',
 ]
 
 APPS = [
@@ -98,7 +96,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'silk.middleware.SilkyMiddleware',
 ]
 
 REST_FRAMEWORK = {
@@ -361,3 +358,12 @@ SILKY_PYTHON_PROFILER_BINARY = (
 SILKY_AUTHENTICATION = True
 SILKY_AUTHORISATION = True
 SILKY_PERMISSIONS = lambda user: user.is_superuser
+
+if SILK_ENABLE:
+    INSTALLED_APPS = INSTALLED_APPS + [
+        'silk',
+    ]
+
+    MIDDLEWARE = MIDDLEWARE + [
+        'silk.middleware.SilkyMiddleware',
+    ]
