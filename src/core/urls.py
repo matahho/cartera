@@ -53,6 +53,4 @@ if settings.DEBUG:
         pass
 
 if settings.SILK_ENABLE:
-    urlpatterns.append(
-        urlpatterns.append(path('silk/', include('silk.urls', namespace='silk')))
-    )
+    urlpatterns.append(path('silk/', include('silk.urls', namespace='silk')))
