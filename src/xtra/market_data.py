@@ -159,18 +159,15 @@ def get_market_index_return_for_a_period(start_date, end_date):
 def get_sliced_market_index_return(slice_start_date, slice_end_date):
     market_data = get_market_data()
     return_data = []
-    start_market_data = market_data[0]
+    start_market_data = None
     start_index = 0
     for start_index in range(len(market_data)):
         if market_data[start_index].date >= slice_start_date:
-            md = market_data[start_index]
+            start_market_data = market_data[start_index]
             return_data.append(
                 {
-                    'date': md.date,
-                    'return': round(
-                        (md.overall_index - start_market_data.overall_index)
-                        / start_market_data.overall_index
-                    ),
+                    'date': start_market_data.date,
+                    'return': 0,
                 }
             )
             break

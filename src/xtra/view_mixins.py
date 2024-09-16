@@ -7,7 +7,11 @@ from xtra.market_data import (
 
 
 class MarketIndexChartAPIMixin:
+    def get_absolute_start_date(self):
+        raise NotImplementedError
+
     def list(self, request, *args, **kwargs):
+        first_performance = self.get_queryset().first()
         queryset = self.filter_queryset(self.get_queryset())
 
         page = self.paginate_queryset(queryset)
@@ -30,8 +34,9 @@ class MarketIndexChartAPIMixin:
                 ]
             except IndexError:
                 break
-
-        md_return_sliced = get_sliced_market_index_return(start_date, end_date)
+        md_return_sliced = get_sliced_market_index_return(
+            first_performance.date, end_date
+        )
         for i in range(len(md_return_sliced)):
             try:
                 data[i]['market_index_return'] = md_return_sliced[i]['return']
