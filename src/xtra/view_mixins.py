@@ -1,6 +1,9 @@
 from rest_framework.response import Response
 
-from xtra.market_data import get_market_index_return_for_a_period
+from xtra.market_data import (
+    get_market_index_return_for_a_period,
+    get_sliced_market_index_return,
+)
 
 
 class MarketIndexChartAPIMixin:
@@ -12,10 +15,13 @@ class MarketIndexChartAPIMixin:
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
 
-        serializer = self.get_serializer(queryset, many=True)
+        qs_list = list(queryset)
+        if not qs_list:
+            return Response({})
+        serializer = self.get_serializer(qs_list, many=True)
         data = serializer.data
-        start_date = queryset.first().date
-        end_date = queryset.last().date
+        start_date = qs_list[0].date
+        end_date = qs_list[-1].date
         md_return_of_period = get_market_index_return_for_a_period(start_date, end_date)
         for i in range(len(md_return_of_period)):
             try:
@@ -25,7 +31,7 @@ class MarketIndexChartAPIMixin:
             except IndexError:
                 break
 
-        md_return_sliced = get_market_index_return_for_a_period(start_date, end_date)
+        md_return_sliced = get_sliced_market_index_return(start_date, end_date)
         for i in range(len(md_return_sliced)):
             try:
                 data[i]['market_index_return'] = md_return_sliced[i]['return']
