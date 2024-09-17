@@ -82,7 +82,7 @@ class TestMarketData:
             md[-1]['return']
             == md[-2]['return']
             == md[-3]['return']
-            == (1800000 - 1200000) / 1000000
+            == (1800000 - 1000000) / 1000000
         )
 
     @mock.patch('xtra.market_data.get_market_data', get_market_indices_from_cache)

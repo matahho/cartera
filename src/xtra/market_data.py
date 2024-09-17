@@ -120,7 +120,14 @@ def get_sliced_market_index_return_of_a_period(
             return_data.append(
                 {
                     'date': market_data[start_index].date,
-                    'return': 0,
+                    'return': round(
+                        (
+                            market_data[start_index].overall_index
+                            - start_market_data.overall_index
+                        )
+                        / start_market_data.overall_index,
+                        2,
+                    ),
                 }
             )
             break
