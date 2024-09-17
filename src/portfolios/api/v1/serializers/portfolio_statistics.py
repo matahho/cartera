@@ -1,11 +1,12 @@
 from django.conf import settings
+from django.db.models import Sum
 from rest_framework import serializers
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.serializers.mixins import DistributionMixin
 from portfolios.models import PortfolioStatistics
 from portfolios.preferences_utils import get_portfolio_preferences
-from securities.models import SecurityAggregation, SecurityChange
+from securities.models import SecurityAggregation, SecurityChange, Security
 
 
 class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMixin):
@@ -48,26 +49,31 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
         max_datetime = get_timezone_adjusted_max_datetime_of_a_date(
             self.instance.date.strftime(settings.DATE_STR_FORMAT)
         )
-        changes = SecurityChange.objects.filter(
-            portfolio=self.instance.portfolio, datetime__lte=max_datetime
-        ).distinct('security')
+        owned_security_ids = (
+            SecurityChange.objects.filter(
+                portfolio=self.instance.portfolio, datetime__lte=max_datetime
+            )
+            .values('security')
+            .order_by('security_id')
+            .annotate(total=Sum('volume_change'))
+            .filter(total__gt=0)
+            .values('security', 'total')
+        )
+        securities = Security.objects.filter(
+            id__in=[item['security'] for item in owned_security_ids]
+        )
+        security_volume_map = {
+            item['security']: item['total'] for item in owned_security_ids
+        }
 
         return [
             SecurityAggregation(
-                portfolio=change.portfolio,
-                security=change.security,
-                total_tradable_volume=SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
-                    security=change.security,
-                    portfolio=change.portfolio,
-                    target_datetime=max_datetime,
-                ),
-                total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_shares_count_for_a_datetime(
-                    security=change.security,
-                    portfolio=change.portfolio,
-                    target_datetime=max_datetime,
-                ),
+                portfolio=self.instance.portfolio,
+                security=security,
+                total_tradable_volume=security_volume_map[security.id],
+                total_non_tradable_volume=0,
             )
-            for change in changes
+            for security in securities
         ]
 
     def get_value_of_securities_minus_commission(self, obj) -> int:
