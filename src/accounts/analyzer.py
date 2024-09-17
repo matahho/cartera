@@ -3,12 +3,7 @@ from functools import cache
 
 from django.utils import timezone
 
-from actions.checkouts.models import CheckoutAndWithdrawal
-from actions.deposits.models import Deposit
-from actions.models import BaseAction
-from actions.security_deposits.models import SecurityDeposit
-from actions.security_withdrawals.models import SecurityWithdrawal
-from actions.withdrawals.models import Withdrawal
+from actions.models import BaseAction, ActionTypeChoice
 from portfolios.cash_flow_interval import CashFlowInterval
 from portfolios.nav_calculator import NAVCalculator
 
@@ -125,37 +120,17 @@ class PortfolioManagerPerformanceAnalyzer:
 
     @cache
     def _get_cash_flow_intervals(self, start_date):
-        withdrawals = Withdrawal.objects.filter(
+        cash_flows = BaseAction.objects.filter(
             portfolio__portfolio_manager=self.portfolio_manager,
             datetime__date__gte=start_date,
             datetime__date__lte=self.target_date,
-        )
-        checkout_and_withdrawals = CheckoutAndWithdrawal.objects.filter(
-            portfolio__portfolio_manager=self.portfolio_manager,
-            datetime__date__gte=start_date,
-            datetime__date__lte=self.target_date,
-        )
-        deposits = Deposit.objects.filter(
-            portfolio__portfolio_manager=self.portfolio_manager,
-            datetime__date__gte=start_date,
-            datetime__date__lte=self.target_date,
-        )
-        security_withdrawals = SecurityWithdrawal.objects.filter(
-            portfolio__portfolio_manager=self.portfolio_manager,
-            datetime__date__gte=start_date,
-            datetime__date__lte=self.target_date,
-        )
-        security_deposits = SecurityDeposit.objects.filter(
-            portfolio__portfolio_manager=self.portfolio_manager,
-            datetime__date__gte=start_date,
-            datetime__date__lte=self.target_date,
-        )
-        cash_flows = (
-            list(withdrawals)
-            + list(deposits)
-            + list(security_deposits)
-            + list(security_withdrawals)
-            + list(checkout_and_withdrawals)
+            action_type__in=[
+                ActionTypeChoice.WITHDRAWAL,
+                ActionTypeChoice.DEPOSIT,
+                ActionTypeChoice.SECURITY_WITHDRAWAL,
+                ActionTypeChoice.SECURITY_DEPOSIT,
+                ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
+            ],
         )
         cash_flow_dates = set([cash_flow.datetime.date() for cash_flow in cash_flows])
         cash_flow_dates = sorted([*cash_flow_dates])
