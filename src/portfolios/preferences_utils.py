@@ -12,5 +12,5 @@ def get_portfolio_preferences(portfolio, date):
         .first()
     )
     if not preferences:
-        return PortfolioPreferencesLog.get_default_in_memory(portfolio=portfolio)
+        return PortfolioPreferencesLog.get_default_in_memory()
     return preferences

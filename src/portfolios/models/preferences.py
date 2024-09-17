@@ -33,11 +33,14 @@ class PortfolioPreferencesLog(TimeStampedModel):
     def save(self, *args, **kwargs):
         if self.pk:
             raise ModelNotEditableError
-        return super(PortfolioPreferencesLog, self).save(*args, **kwargs)
+        super(PortfolioPreferencesLog, self).save(*args, **kwargs)
+        from portfolios.preferences_utils import get_portfolio_preferences
+
+        get_portfolio_preferences.cache_clear()
 
     class Meta:
         ordering = ['-created']
 
     @classmethod
-    def get_default_in_memory(cls, portfolio):
-        return cls(portfolio=portfolio)
+    def get_default_in_memory(cls):
+        return cls(portfolio_id=-1)

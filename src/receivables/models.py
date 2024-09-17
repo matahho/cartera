@@ -69,6 +69,6 @@ class Receivable(TimeStampedModel, UUIDModel):
             return self.amount
         remaining_days = (self.forecasted_payday - date).days
         interest_rate = get_portfolio_preferences(
-            portfolio=self.portfolio, date=date
+            portfolio=self.portfolio_id, date=date
         ).interest_rate
         return self.amount / ((1 + interest_rate) ** (remaining_days / 365))
