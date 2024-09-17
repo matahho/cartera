@@ -1,8 +1,7 @@
 from rest_framework.response import Response
 
 from xtra.market_data import (
-    get_market_index_return_for_a_period,
-    get_sliced_market_index_return,
+    get_sliced_market_index_return_of_a_period,
 )
 
 
@@ -26,7 +25,9 @@ class MarketIndexChartAPIMixin:
         data = serializer.data
         start_date = self.qs_list[0].date
         end_date = self.qs_list[-1].date
-        md_return_of_period = get_market_index_return_for_a_period(start_date, end_date)
+        md_return_of_period = get_sliced_market_index_return_of_a_period(
+            start_date, start_date, end_date
+        )
         for i in range(len(md_return_of_period)):
             try:
                 data[i]['market_index_return_of_period'] = md_return_of_period[i][
@@ -34,8 +35,8 @@ class MarketIndexChartAPIMixin:
                 ]
             except IndexError:
                 break
-        md_return_sliced = get_sliced_market_index_return(
-            first_performance.date, end_date
+        md_return_sliced = get_sliced_market_index_return_of_a_period(
+            first_performance.date, start_date, end_date
         )
         for i in range(len(md_return_sliced)):
             try:

@@ -1,14 +1,16 @@
 import datetime
 from unittest import mock
-from django.conf import settings
+
 import pytest
+from django.conf import settings
 
 from xtra.market_data import (
     replace_market_indices_to_cache,
     get_market_indices_from_cache,
     fill_missing_days_market_indices,
-    get_market_index_return_for_a_day,
     get_market_data,
+    get_sliced_market_index_return_of_a_period,
+    InvalidMarketIndexTimeFrameError,
 )
 
 
@@ -57,7 +59,7 @@ class TestMarketData:
         assert market_data[6]['overall_index'] == market_data[4]['overall_index']
 
     @mock.patch('xtra.market_data.get_market_data', get_market_indices_from_cache)
-    def test_MarketIndexExist_getMarketIndexRequestWithOlderTargetDateThanLastMarketIndex_fillUntilLastMarketIndex(
+    def test_marketIndexExist_getMarketIndexSlice_fillUntilLastMarketIndex(
         self,
     ):
         market_data = [
@@ -67,99 +69,69 @@ class TestMarketData:
             {'report_date': '2023-01-04', 'overall_index': 1600000},
             {'report_date': '2023-01-05', 'overall_index': 1800000},
         ]
+        initial_md_date = datetime.date(2023, 1, 1)
         start_date = datetime.date(2023, 1, 2)
         target_date = datetime.date(2023, 1, 7)
 
         replace_market_indices_to_cache(market_data)
+        md = get_sliced_market_index_return_of_a_period(
+            initial_md_date, start_date, target_date
+        )
+        assert len(md) == 6
         assert (
-            get_market_index_return_for_a_day(start_date, target_date)
-            == (1800000 - 1200000) / 1800000
+            md[-1]['return']
+            == md[-2]['return']
+            == md[-3]['return']
+            == (1800000 - 1200000) / 1000000
         )
 
     @mock.patch('xtra.market_data.get_market_data', get_market_indices_from_cache)
-    def test_MarketIndexExist_getMarketIndexRequestWithSmallerStartDateThanFirstMarketIndex_fillUntilStartDate(
+    def test_marketIndexExist_getMarketIndexSliceWithSameStartDateAsInitialDate_fillUntilLastMarketIndex(
         self,
     ):
         market_data = [
-            {'report_date': '2023-01-03', 'overall_index': 1000000},
-            {'report_date': '2023-01-04', 'overall_index': 1200000},
-            {'report_date': '2023-01-05', 'overall_index': 1400000},
-            {'report_date': '2023-01-06', 'overall_index': 1600000},
-            {'report_date': '2023-01-07', 'overall_index': 1800000},
+            {'report_date': '2023-01-01', 'overall_index': 1000000},
+            {'report_date': '2023-01-02', 'overall_index': 1200000},
+            {'report_date': '2023-01-03', 'overall_index': 1400000},
+            {'report_date': '2023-01-04', 'overall_index': 1600000},
+            {'report_date': '2023-01-05', 'overall_index': 1800000},
         ]
-        start_date = datetime.date(2023, 1, 1)
-        target_date = datetime.date(2023, 1, 5)
+        initial_md_date = datetime.date(2023, 1, 2)
+        start_date = datetime.date(2023, 1, 2)
+        target_date = datetime.date(2023, 1, 7)
 
         replace_market_indices_to_cache(market_data)
-        assert get_market_index_return_for_a_day(start_date, target_date) is None
+        md = get_sliced_market_index_return_of_a_period(
+            initial_md_date, start_date, target_date
+        )
+        assert len(md) == 6
+        assert (
+            md[-1]['return']
+            == md[-2]['return']
+            == md[-3]['return']
+            == (1800000 - 1200000) / 1200000
+        )
 
     @mock.patch('xtra.market_data.get_market_data', get_market_indices_from_cache)
-    def test_MarketIndexExist_getMarketIndexRequestWithOlderStartDateThanLastMarketIndex_fillUntilTargetDate(
+    def test_marketIndexExist_getMarketIndexSliceWithWrongTimeFrame_fillUntilLastMarketIndex(
         self,
     ):
         market_data = [
-            {'report_date': '2023-01-03', 'overall_index': 1000000},
-            {'report_date': '2023-01-04', 'overall_index': 1200000},
-            {'report_date': '2023-01-05', 'overall_index': 1400000},
-            {'report_date': '2023-01-06', 'overall_index': 1600000},
-            {'report_date': '2023-01-07', 'overall_index': 1800000},
+            {'report_date': '2023-01-01', 'overall_index': 1000000},
+            {'report_date': '2023-01-02', 'overall_index': 1200000},
+            {'report_date': '2023-01-03', 'overall_index': 1400000},
+            {'report_date': '2023-01-04', 'overall_index': 1600000},
+            {'report_date': '2023-01-05', 'overall_index': 1800000},
         ]
-        start_date = datetime.date(2040, 1, 1)
-        target_date = datetime.date(2040, 1, 5)
+        initial_md_date = datetime.date(2023, 1, 5)
+        start_date = datetime.date(2023, 1, 2)
+        target_date = datetime.date(2023, 1, 7)
 
         replace_market_indices_to_cache(market_data)
-        assert get_market_index_return_for_a_day(start_date, target_date) == 0
-
-    @mock.patch('xtra.market_data.get_market_data', get_market_indices_from_cache)
-    def test_MarketIndexExist_startDateAndTargetDateNotExist_noneIsReturned(
-        self,
-    ):
-        market_data = [
-            {'report_date': '2023-01-03', 'overall_index': 1000000},
-            {'report_date': '2023-01-04', 'overall_index': 1200000},
-            {'report_date': '2023-01-05', 'overall_index': 1400000},
-            {'report_date': '2023-01-06', 'overall_index': 1600000},
-            {'report_date': '2023-01-07', 'overall_index': 1800000},
-        ]
-        start_date = datetime.date(2022, 12, 20)
-        target_date = datetime.date(2022, 12, 25)
-
-        replace_market_indices_to_cache(market_data)
-        assert get_market_index_return_for_a_day(start_date, target_date) is None
-
-    @mock.patch('xtra.market_data.get_market_data', get_market_indices_from_cache)
-    def test_requestTOGetMarketIndexForADateRecieved_startDateDoesNotExist_marketIndexIsNone(
-        self,
-    ):
-        market_data = [
-            {'report_date': '2023-01-03', 'overall_index': 1000000},
-            {'report_date': '2023-01-04', 'overall_index': 1200000},
-            {'report_date': '2023-01-05', 'overall_index': 1400000},
-            {'report_date': '2023-01-06', 'overall_index': 1600000},
-            {'report_date': '2023-01-07', 'overall_index': 1800000},
-        ]
-        start_date = datetime.date(2022, 12, 20)
-        target_date = datetime.date(2023, 1, 4)
-
-        replace_market_indices_to_cache(market_data)
-        assert get_market_index_return_for_a_day(start_date, target_date) is None
-
-    @mock.patch('xtra.market_data.get_market_data', get_market_indices_from_cache)
-    def test_requestTOGetMarketIndexForADateRecieved_targetDateDoesNotExist_marketIndexIsNone(
-        self,
-    ):
-        market_data = [
-            {'report_date': '2023-01-03', 'overall_index': 1000000},
-            {'report_date': '2023-01-04', 'overall_index': 1200000},
-            {'report_date': '2023-01-05', 'overall_index': 1400000},
-            {'report_date': '2023-01-06', 'overall_index': 1600000},
-            {'report_date': '2023-01-07', 'overall_index': 1800000},
-        ]
-        start_date = datetime.date(2023, 1, 5)
-        target_date = datetime.date(2020, 1, 1)
-
-        replace_market_indices_to_cache(market_data)
-        assert get_market_index_return_for_a_day(start_date, target_date) is None
+        with pytest.raises(InvalidMarketIndexTimeFrameError):
+            get_sliced_market_index_return_of_a_period(
+                initial_md_date, start_date, target_date
+            )
 
     @pytest.mark.django_db()
     @mock.patch('time.time')

@@ -1,7 +1,6 @@
 import datetime
 import json
 import random
-from typing import Optional
 
 from dateutil.rrule import rrule, DAILY
 from django.conf import settings
@@ -10,6 +9,10 @@ from core.redis import redis_db
 from xtra.ttl_cache import ttl_cache
 
 MARKET_INDICES_REDIS_KEY = 'market_indices'
+
+
+class InvalidMarketIndexTimeFrameError(Exception):
+    pass
 
 
 class MarketData:
@@ -65,33 +68,6 @@ def replace_market_indices_to_cache(all_indices: list[dict]):
     redis_db.rename(temp_redis_key, MARKET_INDICES_REDIS_KEY)
 
 
-def get_market_index_return_for_a_day(start_date, target_date):
-    def get_market_index_for_a_date(
-        target_date: datetime.date, market_data: list[MarketData]
-    ) -> Optional[MarketData]:
-        if not (market_data and target_date):
-            return None
-        available_market_data = []
-        for item in market_data:
-            if item.date <= target_date:
-                available_market_data.append(item)
-        if not available_market_data:
-            return None
-        closest_date_market_data = max(available_market_data, key=lambda x: x.date)
-
-        return closest_date_market_data
-
-    market_data = get_market_data()
-    start_date_market_data = get_market_index_for_a_date(start_date, market_data)
-    target_date_market_data = get_market_index_for_a_date(target_date, market_data)
-
-    if not (start_date_market_data and target_date_market_data):
-        return None
-    return (
-        target_date_market_data.overall_index - start_date_market_data.overall_index
-    ) / target_date_market_data.overall_index
-
-
 def fill_missing_days_market_indices(all_indices: list[dict]):
     start_date = datetime.datetime.strptime(
         all_indices[0]['report_date'], settings.DATE_STR_FORMAT
@@ -128,63 +104,52 @@ def fill_missing_days_market_indices(all_indices: list[dict]):
     all_indices.sort(key=lambda index: index['report_date'])
 
 
-def get_market_index_return_for_a_period(start_date, end_date):
+def get_sliced_market_index_return_of_a_period(
+    initial_md_date, slice_start_date, slice_end_date
+):
+    if (slice_start_date < initial_md_date) or (slice_end_date < slice_start_date):
+        raise InvalidMarketIndexTimeFrameError
     market_data = get_market_data()
     return_data = []
     start_market_data = None
     start_index = 0
     for start_index in range(len(market_data)):
-        if market_data[start_index].date >= start_date:
+        if market_data[start_index].date == initial_md_date:
             start_market_data = market_data[start_index]
-            return_data.append({'date': start_market_data.date, 'return': 0})
-            break
-    for date in rrule(DAILY, dtstart=start_date, until=end_date):
-        try:
-            md = market_data[start_index := start_index + 1]
-        except IndexError:
-            break
-        return_data.append(
-            {
-                'date': md.date,
-                'return': round(
-                    (md.overall_index - start_market_data.overall_index)
-                    / start_market_data.overall_index,
-                    2,
-                ),
-            }
-        )
-    return return_data
-
-
-def get_sliced_market_index_return(slice_start_date, slice_end_date):
-    market_data = get_market_data()
-    return_data = []
-    start_market_data = None
-    start_index = 0
-    for start_index in range(len(market_data)):
         if market_data[start_index].date >= slice_start_date:
-            start_market_data = market_data[start_index]
             return_data.append(
                 {
-                    'date': start_market_data.date,
+                    'date': market_data[start_index].date,
                     'return': 0,
                 }
             )
             break
+    second_day = slice_start_date + datetime.timedelta(days=1)
 
-    for date in rrule(DAILY, dtstart=slice_start_date, until=slice_end_date):
+    for date in rrule(DAILY, dtstart=second_day, until=slice_end_date):
         try:
             md = market_data[start_index := start_index + 1]
+            return_data.append(
+                {
+                    'date': date,
+                    'return': round(
+                        (md.overall_index - start_market_data.overall_index)
+                        / start_market_data.overall_index,
+                        2,
+                    ),
+                }
+            )
         except IndexError:
-            break
-        return_data.append(
-            {
-                'date': md.date,
-                'return': round(
-                    (md.overall_index - start_market_data.overall_index)
-                    / start_market_data.overall_index,
-                    2,
-                ),
-            }
-        )
+            md = market_data[-1]
+            return_data.append(
+                {
+                    'date': date,
+                    'return': round(
+                        (md.overall_index - start_market_data.overall_index)
+                        / start_market_data.overall_index,
+                        2,
+                    ),
+                }
+            )
+
     return return_data
