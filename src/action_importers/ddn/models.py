@@ -53,3 +53,6 @@ class DDNImportRequest(TimeStampedModel):
             transaction.on_commit(
                 lambda: execute_import_ddn_request_task.delay(self.id)
             )
+
+    class Meta:
+        ordering = ('-created',)
