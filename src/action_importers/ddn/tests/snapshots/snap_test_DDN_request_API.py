@@ -17,7 +17,7 @@ snapshots[
 
 snapshots[
     'TestDDNImportRequestAPI.test_ddnRequestExists_listAPICalled_correctResponseReturned 1'
-] = b'[{"created":"2024-01-01T12:12:12Z","status":"pending","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_MKC438I.xlsx"},{"created":"2024-01-01T12:12:15Z","status":"success","id":"c502ded7-7b1f-4e12-8350-542f022ce128","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file.xlsx"}]'
+] = b'[{"created":"2024-01-01T12:12:15Z","status":"success","id":"c502ded7-7b1f-4e12-8350-542f022ce128","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file.xlsx"},{"created":"2024-01-01T12:12:12Z","status":"pending","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_MKC438I.xlsx"}]'
 
 snapshots[
     'TestDDNImportRequestAPI.test_ddnRequestWithErrorExists_getAPICalled_correctResponseReturned 1'

@@ -55,4 +55,4 @@ class DDNImportRequest(TimeStampedModel):
             )
 
     class Meta:
-        ordering = ('created',)
+        ordering = ('-created',)
