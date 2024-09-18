@@ -2,6 +2,7 @@ from django.db import models
 from django.db.models import Q, CheckConstraint
 from django.utils.translation import gettext_lazy as _
 
+from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from receivables.api.exceptions import AlreadyCheckedOutError
@@ -42,7 +43,7 @@ class CheckoutAndDeposit(BaseAction):
             raise AlreadyCheckedOutError
 
 
-class CheckoutAndWithdrawal(BaseAction):
+class CheckoutAndWithdrawal(BaseAction, BaseCashFlowAction):
     redemption_nav_per_unit = models.FloatField(_('redemption_nav_per_unit'))
     receivable = models.OneToOneField(
         'receivables.Receivable',
@@ -80,6 +81,9 @@ class CheckoutAndWithdrawal(BaseAction):
     def clean(self):
         if CheckoutAndDeposit.objects.filter(receivable_id=self.receivable).exists():
             raise AlreadyCheckedOutError
+
+    def get_net_cash_flow(self):
+        return self.get_amount() * -1
 
     class Meta:
         constraints = [

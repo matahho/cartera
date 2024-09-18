@@ -1,12 +1,13 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from units.models import UnitsChange
 
 
-class Deposit(BaseAction):
+class Deposit(BaseAction, BaseCashFlowAction):
     issuance_nav_per_unit = models.FloatField(verbose_name=_('Issuance NAV per unit'))
     issued_units = models.FloatField()
 
@@ -26,3 +27,6 @@ class Deposit(BaseAction):
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.DEPOSIT
+
+    def get_net_cash_flow(self):
+        return self.issuance_nav_per_unit * self.issued_units

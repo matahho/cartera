@@ -176,6 +176,12 @@ class BaseAction(TimeStampedModel):
         SubclassModel = django_apps.get_model(ACTION_SUBCLASS_MAP[self.action_type])
         return SubclassModel.objects.get(uuid=self.uuid)
 
+    def get_subclass_related_instance(self):
+        related_name = django_apps.get_model(
+            ACTION_SUBCLASS_MAP[self.action_type]
+        ).__name__.lower()
+        return getattr(self, related_name)
+
     def _get_visitor_method_name(self):
         subclass_module = ACTION_SUBCLASS_MAP[self.action_type]
         subclass_name = subclass_module.split('.')[-1]

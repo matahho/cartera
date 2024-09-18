@@ -17,11 +17,17 @@ class CashFlowInterval:
         start_date,
         end_date,
         stock_sale_commission_rate=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
+        base_actions_qs=None,
     ):
         self.filter_kwargs = filter_kwargs
         self.start_date = start_date
         self.end_date = end_date
-        self.net_cash_flow = self._get_end_of_interval_net_cash_flow()
+        self.base_actions_qs = base_actions_qs
+        self.net_cash_flow = (
+            self._get_end_of_interval_net_cash_flow_from_qs_cache()
+            if self.base_actions_qs
+            else self._get_end_of_interval_net_cash_flow_from_db()
+        )
         self.nav_calculator = NAVCalculator(
             self.filter_kwargs, stock_sale_commission_rate=stock_sale_commission_rate
         )
@@ -47,7 +53,7 @@ class CashFlowInterval:
             else None
         )
 
-    def _get_end_of_interval_net_cash_flow(self):
+    def _get_end_of_interval_net_cash_flow_from_db(self):
         withdrawals = Withdrawal.objects.filter(
             datetime__date=self.end_date, **self.filter_kwargs
         ).annotate(total=F('redemption_nav_per_unit') * F('redeemed_units'))
@@ -78,6 +84,15 @@ class CashFlowInterval:
             + list(security_withdrawals)
             + list(checkout_and_withdrawals)
         )
+
+    def _get_end_of_interval_net_cash_flow_from_qs_cache(self):
+        target_actions = filter(
+            lambda x: x.datetime.date() == self.end_date, self.base_actions_qs
+        )
+        to_return = 0
+        for item in target_actions:
+            to_return += item.get_subclass_related_instance().get_net_cash_flow()
+        return to_return
 
     def get_end_of_interval_total_nav_minus_commission(self):
         return self.nav_calculator.get_total_nav_minus_commission_for_a_date(
