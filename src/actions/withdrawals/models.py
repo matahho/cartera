@@ -1,12 +1,13 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from units.models import UnitsChange
 
 
-class Withdrawal(BaseAction):
+class Withdrawal(BaseAction, BaseCashFlowAction):
     redemption_nav_per_unit = models.FloatField(
         verbose_name=_('Redemption NAV per unit')
     )
@@ -31,3 +32,6 @@ class Withdrawal(BaseAction):
 
     def get_total_value(self):
         return self.redemption_nav_per_unit * self.redeemed_units * -1
+
+    def get_net_cash_flow(self):
+        return self.get_total_value()

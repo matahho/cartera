@@ -2,12 +2,13 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
+from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
 from securities.models import SecurityChange
 from units.models import UnitsChange
 
 
-class SecurityDeposit(BaseAction):
+class SecurityDeposit(BaseAction, BaseCashFlowAction):
     security = models.ForeignKey(
         'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
     )
@@ -41,6 +42,9 @@ class SecurityDeposit(BaseAction):
 
     def _get_total_value(self):
         return self.deposit_volume * self.deposit_price
+
+    def get_net_cash_flow(self):
+        return self._get_total_value()
 
     class Meta:
         constraints = [

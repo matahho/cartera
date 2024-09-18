@@ -159,6 +159,13 @@ class PortfolioPerformanceAnalyzer:
                 ActionTypeChoice.SECURITY_DEPOSIT,
                 ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
             ],
+        ).select_related(
+            'withdrawal',
+            'deposit',
+            'securitywithdrawal',
+            'securitydeposit',
+            'checkoutandwithdrawal',
+            'checkoutandwithdrawal__receivable',
         )
         cash_flow_dates = set([cash_flow.datetime.date() for cash_flow in cash_flows])
         cash_flow_dates = sorted([*cash_flow_dates])
@@ -172,6 +179,7 @@ class PortfolioPerformanceAnalyzer:
                         cash_flow_dates[i],
                         cash_flow_dates[i + 1],
                         stock_sale_commission_rate=self.stock_sale_commission_rate,
+                        base_actions_qs=cash_flows,
                     )
                 )
             if self.target_date > cash_flow_dates[-1]:
@@ -181,6 +189,7 @@ class PortfolioPerformanceAnalyzer:
                         cash_flow_dates[-1],
                         self.target_date,
                         stock_sale_commission_rate=self.stock_sale_commission_rate,
+                        base_actions_qs=cash_flows,
                     )
                 )
             if start_date < cash_flow_dates[0]:
@@ -190,6 +199,7 @@ class PortfolioPerformanceAnalyzer:
                         start_date,
                         cash_flow_dates[0],
                         stock_sale_commission_rate=self.stock_sale_commission_rate,
+                        base_actions_qs=cash_flows,
                     )
                 ] + cash_flow_intervals
         else:
@@ -199,6 +209,7 @@ class PortfolioPerformanceAnalyzer:
                     start_date,
                     self.target_date,
                     stock_sale_commission_rate=self.stock_sale_commission_rate,
+                    base_actions_qs=cash_flows,
                 )
             ]
 
