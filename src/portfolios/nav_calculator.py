@@ -41,6 +41,14 @@ class NAVCalculator:
         self.aum_minus_commission = None
         self.stock_sale_commission_rate = stock_sale_commission_rate
         self.cash_flow_qs = cash_flow_qs
+        self.receivables = Receivable.objects.filter(
+            **self.filter_of_changes
+        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
+        if self.target_date:
+            self.receivables = self.receivables.filter(
+                datetime__date__lte=self.target_date
+            )
+        self.receivables = list(self.receivables)
 
     def _get_units_for_a_date(self, date):
         return (
@@ -59,11 +67,11 @@ class NAVCalculator:
 
     @cache
     def _get_receivables_total_value_for_a_date(self, date):
+        target_receivables = list(
+            filter(lambda x: x.datetime.date() <= date, self.receivables)
+        )
         return sum(
-            receivable.get_discounted_value(date)
-            for receivable in Receivable.objects.filter(
-                datetime__date__lte=date, **self.filter_of_changes
-            ).prefetch_related('checkout_and_deposit', 'checkout_and_withdrawal')
+            receivable.get_discounted_value(date) for receivable in target_receivables
         )
 
     @cache
