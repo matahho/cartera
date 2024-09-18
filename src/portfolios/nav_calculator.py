@@ -26,6 +26,7 @@ class NAVCalculator:
         filter_of_changes,
         target_date=None,
         stock_sale_commission_rate=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
+        cash_flow_qs=None,
     ):
         self.filter_of_changes = filter_of_changes
         self.target_date = target_date
@@ -39,6 +40,7 @@ class NAVCalculator:
         self.aum = None
         self.aum_minus_commission = None
         self.stock_sale_commission_rate = stock_sale_commission_rate
+        self.cash_flow_qs = cash_flow_qs
 
     def _get_units_for_a_date(self, date):
         return (
@@ -162,6 +164,21 @@ class NAVCalculator:
         return aum
 
     def get_total_net_cash_flow(self, start_date):
+        if self.cash_flow_qs:
+            return self._get_total_net_cash_flow_from_cached_qs(start_date)
+        return self._get_total_net_cash_flow_from_db(start_date)
+
+    def _get_total_net_cash_flow_from_cached_qs(self, start_date):
+        target_actions = filter(
+            lambda x: start_date < x.datetime.date() <= self.target_date,
+            self.cash_flow_qs,
+        )
+        to_return = 0
+        for item in target_actions:
+            to_return += item.get_subclass_related_instance().get_net_cash_flow()
+        return to_return
+
+    def _get_total_net_cash_flow_from_db(self, start_date):
         withdrawals = Withdrawal.objects.filter(
             datetime__date__gt=start_date,
             datetime__date__lte=self.target_date,

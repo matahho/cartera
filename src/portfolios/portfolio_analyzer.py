@@ -18,11 +18,31 @@ class PortfolioPerformanceAnalyzer:
         self.stock_sale_commission_rate = get_portfolio_preferences(
             portfolio=self.portfolio, date=self.target_date
         ).stock_sale_commission_rate
-
+        cash_flows = list(
+            BaseAction.objects.filter(
+                portfolio=self.portfolio,
+                datetime__date__lte=self.target_date,
+                action_type__in=[
+                    ActionTypeChoice.WITHDRAWAL,
+                    ActionTypeChoice.DEPOSIT,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
+                ],
+            ).select_related(
+                'withdrawal',
+                'deposit',
+                'securitywithdrawal',
+                'securitydeposit',
+                'checkoutandwithdrawal',
+                'checkoutandwithdrawal__receivable',
+            )
+        )
         self.nav_calculator = NAVCalculator(
             {'portfolio': self.portfolio},
             self.target_date,
             stock_sale_commission_rate=self.stock_sale_commission_rate,
+            cash_flow_qs=cash_flows,
         )
         self.nav_calculator.calculate_all()
         self.portfolio_start_date = None

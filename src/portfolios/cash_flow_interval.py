@@ -29,7 +29,9 @@ class CashFlowInterval:
             else self._get_end_of_interval_net_cash_flow_from_db()
         )
         self.nav_calculator = NAVCalculator(
-            self.filter_kwargs, stock_sale_commission_rate=stock_sale_commission_rate
+            self.filter_kwargs,
+            stock_sale_commission_rate=stock_sale_commission_rate,
+            cash_flow_qs=self.base_actions_qs,
         )
 
     def get_twrr_return_rate(self):
