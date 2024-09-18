@@ -172,9 +172,9 @@ class NAVCalculator:
         return aum
 
     def get_total_net_cash_flow(self, start_date):
-        if self.cash_flow_qs:
-            return self._get_total_net_cash_flow_from_cached_qs(start_date)
-        return self._get_total_net_cash_flow_from_db(start_date)
+        if self.cash_flow_qs is None:
+            return self._get_total_net_cash_flow_from_db(start_date)
+        return self._get_total_net_cash_flow_from_cached_qs(start_date)
 
     def _get_total_net_cash_flow_from_cached_qs(self, start_date):
         target_actions = filter(

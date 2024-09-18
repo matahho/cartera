@@ -24,9 +24,9 @@ class CashFlowInterval:
         self.end_date = end_date
         self.base_actions_qs = base_actions_qs
         self.net_cash_flow = (
-            self._get_end_of_interval_net_cash_flow_from_qs_cache()
-            if self.base_actions_qs
-            else self._get_end_of_interval_net_cash_flow_from_db()
+            self._get_end_of_interval_net_cash_flow_from_db()
+            if self.base_actions_qs is None
+            else self._get_end_of_interval_net_cash_flow_from_qs_cache()
         )
         self.nav_calculator = NAVCalculator(
             self.filter_kwargs,
