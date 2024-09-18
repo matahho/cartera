@@ -18,7 +18,7 @@ class PortfolioPerformanceAnalyzer:
         self.stock_sale_commission_rate = get_portfolio_preferences(
             portfolio=self.portfolio, date=self.target_date
         ).stock_sale_commission_rate
-        cash_flows = list(
+        self.cash_flows = list(
             BaseAction.objects.filter(
                 portfolio=self.portfolio,
                 datetime__date__lte=self.target_date,
@@ -42,7 +42,7 @@ class PortfolioPerformanceAnalyzer:
             {'portfolio': self.portfolio},
             self.target_date,
             stock_sale_commission_rate=self.stock_sale_commission_rate,
-            cash_flow_qs=cash_flows,
+            cash_flow_qs=self.cash_flows,
         )
         self.nav_calculator.calculate_all()
         self.portfolio_start_date = None
@@ -168,24 +168,8 @@ class PortfolioPerformanceAnalyzer:
 
     @cache
     def _get_cash_flow_intervals(self, start_date):
-        cash_flows = BaseAction.objects.filter(
-            portfolio=self.portfolio,
-            datetime__date__gte=start_date,
-            datetime__date__lte=self.target_date,
-            action_type__in=[
-                ActionTypeChoice.WITHDRAWAL,
-                ActionTypeChoice.DEPOSIT,
-                ActionTypeChoice.SECURITY_WITHDRAWAL,
-                ActionTypeChoice.SECURITY_DEPOSIT,
-                ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
-            ],
-        ).select_related(
-            'withdrawal',
-            'deposit',
-            'securitywithdrawal',
-            'securitydeposit',
-            'checkoutandwithdrawal',
-            'checkoutandwithdrawal__receivable',
+        cash_flows = list(
+            filter(lambda x: x.datetime.date() >= start_date, self.cash_flows)
         )
         cash_flow_dates = set([cash_flow.datetime.date() for cash_flow in cash_flows])
         cash_flow_dates = sorted([*cash_flow_dates])
