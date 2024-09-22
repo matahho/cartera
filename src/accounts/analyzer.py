@@ -1,10 +1,17 @@
 import datetime
 from functools import cache
+from itertools import chain
+from operator import attrgetter
 
 from django.db.models import Q
 from django.utils import timezone
 
+from actions.buys.models import Buy
 from actions.models import BaseAction, ActionTypeChoice
+from actions.option_settlements.models import OptionSettlement
+from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from balance.models import BalanceChange
 from portfolios.cash_flow_interval import CashFlowInterval
 from portfolios.nav_calculator import NAVCalculator
@@ -46,25 +53,6 @@ class PortfolioManagerPerformanceAnalyzer:
                 'checkoutandwithdrawal__receivable',
             )
         )
-        derivative_actions = list(
-            BaseAction.objects.filter(
-                portfolio__portfolio_manager=self.portfolio_manager,
-                datetime__date__lte=self.target_date,
-                action_type__in=[
-                    ActionTypeChoice.BUY,
-                    ActionTypeChoice.SALE,
-                    ActionTypeChoice.SECURITY_WITHDRAWAL,
-                    ActionTypeChoice.SECURITY_DEPOSIT,
-                    ActionTypeChoice.OPTION_SETTLEMENT,
-                ],
-            ).select_related(
-                'buy',
-                'sale',
-                'securitywithdrawal',
-                'securitydeposit',
-                'optionsettlement',
-            )
-        )
         receivables = Receivable.objects.filter(
             portfolio__portfolio_manager=self.portfolio_manager,
             datetime__date__lte=self.target_date,
@@ -86,6 +74,7 @@ class PortfolioManagerPerformanceAnalyzer:
             portfolio__portfolio_manager=self.portfolio_manager,
             datetime__date__lte=self.target_date,
         )
+        derivatives_actions = self._get_derivative_actions()
         self.nav_calculator = NAVCalculator(
             {'portfolio__portfolio_manager': self.portfolio_manager},
             receivable_qs=receivables,
@@ -94,7 +83,7 @@ class PortfolioManagerPerformanceAnalyzer:
             balance_change_qs=balance_changes,
             target_date=self.target_date,
             cash_flow_qs=self._cash_flows,
-            derivatives_actions=derivative_actions,
+            derivatives_actions=derivatives_actions,
         )
         self.gain = None
         self.daily_gain = None
@@ -254,3 +243,20 @@ class PortfolioManagerPerformanceAnalyzer:
             ]
 
         return cash_flow_intervals
+
+    def _get_derivative_actions(self):
+        common_filter = Q(
+            portfolio__portfolio_manager=self.portfolio_manager,
+            datetime__date__lte=self.target_date,
+            security__security_type__in=OPTION_TYPES,
+        )
+        buys = Buy.objects.filter(common_filter)
+        sales = Sale.objects.filter(common_filter)
+        security_withdrawals = SecurityWithdrawal.objects.filter(common_filter)
+        security_deposits = SecurityDeposit.objects.filter(common_filter)
+        settlements = OptionSettlement.objects.filter(common_filter)
+        actions = sorted(
+            chain(buys, sales, security_withdrawals, security_deposits, settlements),
+            key=attrgetter('datetime'),
+        )
+        return actions
