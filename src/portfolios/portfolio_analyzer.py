@@ -68,14 +68,6 @@ class PortfolioPerformanceAnalyzer:
         receivables = Receivable.objects.filter(
             portfolio=self.portfolio, datetime__date__lte=self.target_date
         ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
-        stock_security_changes = (
-            SecurityChange.objects.filter(
-                portfolio=self.portfolio, datetime__date__lte=self.target_date
-            )
-            .exclude(self.OPTION_QUERY_FILTER)
-            .select_related('security')
-            .order_by('datetime')
-        )
         derivatives_security_changes = (
             SecurityChange.objects.filter(
                 self.OPTION_QUERY_FILTER,
@@ -94,7 +86,6 @@ class PortfolioPerformanceAnalyzer:
         self.nav_calculator = NAVCalculator(
             {'portfolio': self.portfolio},
             receivable_qs=receivables,
-            stock_change_qs=stock_security_changes,
             derivative_change_qs=derivatives_security_changes,
             unit_change_qs=unit_changes,
             balance_change_qs=balance_changes,

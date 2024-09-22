@@ -78,13 +78,6 @@ class TestCheckoutAndDepositModel:
         _receivables = Receivable.objects.filter(
             portfolio=single_portfolio,
         ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
-        _stock_security_changes = (
-            SecurityChange.objects.filter(
-                portfolio=single_portfolio,
-            )
-            .exclude(PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER)
-            .select_related('security')
-        )
         _derivatives_security_changes = SecurityChange.objects.filter(
             PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
             portfolio=single_portfolio,
@@ -101,7 +94,6 @@ class TestCheckoutAndDepositModel:
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,
-            stock_change_qs=_stock_security_changes,
             derivative_change_qs=_derivatives_security_changes,
             unit_change_qs=_unit_changes,
             balance_change_qs=_balance_changes,
@@ -162,13 +154,6 @@ class TestCheckoutAndWithdrawalModel:
         _receivables = Receivable.objects.filter(
             portfolio=single_portfolio,
         ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
-        _stock_security_changes = (
-            SecurityChange.objects.filter(
-                portfolio=single_portfolio,
-            )
-            .exclude(PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER)
-            .select_related('security')
-        )
         _derivatives_security_changes = SecurityChange.objects.filter(
             PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
             portfolio=single_portfolio,
@@ -185,7 +170,6 @@ class TestCheckoutAndWithdrawalModel:
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,
-            stock_change_qs=_stock_security_changes,
             derivative_change_qs=_derivatives_security_changes,
             unit_change_qs=_unit_changes,
             balance_change_qs=_balance_changes,

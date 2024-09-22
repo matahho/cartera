@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from functools import cache
 
-from django.db.models import F, BigIntegerField
+from django.db.models import F, BigIntegerField, Sum, Q
 from django.db.models.functions import Cast
 
 from actions.checkouts.models import CheckoutAndWithdrawal
@@ -11,7 +11,8 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.analyzer import SecurityAnalyzer
-from securities.models import Security
+from securities.models import Security, SecurityChange
+from securities.models.security import OPTION_TYPES
 from securities.price import get_price_of_security_for_a_date
 
 
@@ -22,11 +23,12 @@ class _OwnedSecurity:
 
 
 class NAVCalculator:
+    OPTION_QUERY_FILTER = Q(security__security_type__in=OPTION_TYPES)
+
     def __init__(
         self,
         filter_of_changes,
         receivable_qs,
-        stock_change_qs,
         derivative_change_qs,
         unit_change_qs,
         balance_change_qs,
@@ -50,7 +52,6 @@ class NAVCalculator:
 
         self._cash_flow_actions = cash_flow_qs and list(cash_flow_qs)
         self._receivables = list(receivable_qs)
-        self._stock_security_changes = list(stock_change_qs)
         self._balance_changes = list(balance_change_qs)
         self._unit_changes = list(unit_change_qs)
         self._derivatives_security_changes = list(derivative_change_qs)
@@ -86,15 +87,24 @@ class NAVCalculator:
 
     @cache
     def _get_value_of_stocks_for_a_date(self, date):
-        owned_stocks = self._get_owned_securities_for_a_date(
-            date, self._stock_security_changes
+        owned_stocks = (
+            SecurityChange.objects.filter(
+                datetime__date__lte=date, **self.filter_of_changes
+            )
+            .exclude(self.OPTION_QUERY_FILTER)
+            .values('security__enigma_id')
+            .order_by('security__enigma_id')
+            .annotate(total_volume=Sum('volume_change'))
+            .exclude(total_volume=0)
         )
         return sum(
             (
-                get_price_of_security_for_a_date(owned_stock.security.enigma_id, date)
+                get_price_of_security_for_a_date(
+                    owned_stock['security__enigma_id'], date
+                )
                 or Security.SECURITY_NOMINAL_PRICE
             )
-            * owned_stock.volume
+            * owned_stock['total_volume']
             for owned_stock in owned_stocks
         )
 
