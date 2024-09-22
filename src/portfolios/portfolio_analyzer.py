@@ -1,10 +1,17 @@
 import datetime
 from functools import cache
+from itertools import chain
+from operator import attrgetter
 
 from django.db.models import Q
 from django.utils import timezone
 
+from actions.buys.models import Buy
 from actions.models import BaseAction, ActionTypeChoice
+from actions.option_settlements.models import OptionSettlement
+from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from balance.models import BalanceChange
 from portfolios.cash_flow_interval import CashFlowInterval
 from portfolios.nav_calculator import NAVCalculator
@@ -46,25 +53,7 @@ class PortfolioPerformanceAnalyzer:
                 'checkoutandwithdrawal__receivable',
             )
         )
-        derivative_actions = list(
-            BaseAction.objects.filter(
-                portfolio=self.portfolio,
-                datetime__date__lte=self.target_date,
-                action_type__in=[
-                    ActionTypeChoice.BUY,
-                    ActionTypeChoice.SALE,
-                    ActionTypeChoice.SECURITY_WITHDRAWAL,
-                    ActionTypeChoice.SECURITY_DEPOSIT,
-                    ActionTypeChoice.OPTION_SETTLEMENT,
-                ],
-            ).select_related(
-                'buy',
-                'sale',
-                'securitywithdrawal',
-                'securitydeposit',
-                'optionsettlement',
-            )
-        )
+        derivative_actions = self._get_derivative_actions()
         receivables = Receivable.objects.filter(
             portfolio=self.portfolio, datetime__date__lte=self.target_date
         ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
@@ -318,3 +307,20 @@ class PortfolioPerformanceAnalyzer:
         if first_action:
             return first_action.datetime.date()
         return self.portfolio.created.date()
+
+    def _get_derivative_actions(self):
+        common_filter = Q(
+            portfolio=self.portfolio,
+            datetime__date__lte=self.target_date,
+            security__security_type__in=OPTION_TYPES,
+        )
+        buys = Buy.objects.filter(common_filter)
+        sales = Sale.objects.filter(common_filter)
+        security_withdrawals = SecurityWithdrawal.objects.filter(common_filter)
+        security_deposits = SecurityDeposit.objects.filter(common_filter)
+        settlements = OptionSettlement.objects.filter(common_filter)
+        actions = sorted(
+            chain(buys, sales, security_withdrawals, security_deposits, settlements),
+            key=attrgetter('datetime'),
+        )
+        return actions
