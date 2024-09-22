@@ -163,7 +163,7 @@ class BaseAction(TimeStampedModel):
         raise NotImplementedError
 
     def accept(self, obj):
-        action_subclass_instance = self.get_subclass_instance()
+        action_subclass_instance = self.get_subclass_related_instance()
         method_name = self._get_visitor_method_name()
         try:
             method = getattr(obj, method_name)

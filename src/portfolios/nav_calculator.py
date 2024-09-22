@@ -48,7 +48,7 @@ class NAVCalculator:
         self.aum_minus_commission = None
         self.stock_sale_commission_rate = stock_sale_commission_rate
 
-        self._cash_flow_qs = cash_flow_qs and list(cash_flow_qs)
+        self._cash_flow_actions = cash_flow_qs and list(cash_flow_qs)
         self._receivables = list(receivable_qs)
         self._stock_security_changes = list(stock_change_qs)
         self._balance_changes = list(balance_change_qs)
@@ -167,14 +167,14 @@ class NAVCalculator:
         return aum
 
     def get_total_net_cash_flow(self, start_date):
-        if self._cash_flow_qs is None:
+        if self._cash_flow_actions is None:
             return self._get_total_net_cash_flow_from_db(start_date)
         return self._get_total_net_cash_flow_from_cached_qs(start_date)
 
     def _get_total_net_cash_flow_from_cached_qs(self, start_date):
         target_actions = filter(
             lambda x: start_date < x.datetime.date() <= self.target_date,
-            self._cash_flow_qs,
+            self._cash_flow_actions,
         )
         to_return = 0
         for item in target_actions:
