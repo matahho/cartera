@@ -7,9 +7,14 @@ from rest_framework import status
 from rest_framework.reverse import reverse
 
 from actions.checkouts.models import CheckoutAndWithdrawal
+from actions.models import ActionTypeChoice, BaseAction
+from balance.models import BalanceChange
 from portfolios.nav_calculator import NAVCalculator
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.preferences_utils import get_portfolio_preferences
 from receivables.models import Receivable
+from securities.models import SecurityChange
+from units.models import UnitsChange
 
 
 class TestReceivableCheckoutAndDepositAPI:
@@ -42,12 +47,56 @@ class TestReceivableCheckoutAndDepositAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
+        self._cash_flows = list(
+            BaseAction.objects.filter(
+                portfolio=single_portfolio,
+                action_type__in=[
+                    ActionTypeChoice.WITHDRAWAL,
+                    ActionTypeChoice.DEPOSIT,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
+                ],
+            ).select_related(
+                'withdrawal',
+                'deposit',
+                'securitywithdrawal',
+                'securitydeposit',
+                'checkoutandwithdrawal',
+                'checkoutandwithdrawal__receivable',
+            )
+        )
+        _receivables = Receivable.objects.filter(
+            portfolio=single_portfolio,
+        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
+        _stock_security_changes = (
+            SecurityChange.objects.filter(
+                portfolio=single_portfolio,
+            )
+            .exclude(PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER)
+            .select_related('security')
+        )
+        _derivatives_security_changes = SecurityChange.objects.filter(
+            PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
+            portfolio=single_portfolio,
+        ).select_related('security')
+        _balance_changes = BalanceChange.objects.filter(
+            portfolio=single_portfolio,
+        )
+        _unit_changes = UnitsChange.objects.filter(
+            portfolio=single_portfolio,
+        )
         calculator = NAVCalculator(
             {'portfolio': single_portfolio},
             target_date=timezone.now().date(),
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,
+            stock_change_qs=_stock_security_changes,
+            derivative_change_qs=_derivatives_security_changes,
+            unit_change_qs=_unit_changes,
+            balance_change_qs=_balance_changes,
+            receivable_qs=_receivables,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables == 0
@@ -176,12 +225,56 @@ class TestReceivableCheckoutAndDepositAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
+        self._cash_flows = list(
+            BaseAction.objects.filter(
+                portfolio=single_portfolio,
+                action_type__in=[
+                    ActionTypeChoice.WITHDRAWAL,
+                    ActionTypeChoice.DEPOSIT,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
+                ],
+            ).select_related(
+                'withdrawal',
+                'deposit',
+                'securitywithdrawal',
+                'securitydeposit',
+                'checkoutandwithdrawal',
+                'checkoutandwithdrawal__receivable',
+            )
+        )
+        _receivables = Receivable.objects.filter(
+            portfolio=single_portfolio,
+        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
+        _stock_security_changes = (
+            SecurityChange.objects.filter(
+                portfolio=single_portfolio,
+            )
+            .exclude(PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER)
+            .select_related('security')
+        )
+        _derivatives_security_changes = SecurityChange.objects.filter(
+            PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
+            portfolio=single_portfolio,
+        ).select_related('security')
+        _balance_changes = BalanceChange.objects.filter(
+            portfolio=single_portfolio,
+        )
+        _unit_changes = UnitsChange.objects.filter(
+            portfolio=single_portfolio,
+        )
         calculator = NAVCalculator(
             {'portfolio': single_portfolio},
             target_date=timezone.now().date(),
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,
+            stock_change_qs=_stock_security_changes,
+            derivative_change_qs=_derivatives_security_changes,
+            unit_change_qs=_unit_changes,
+            balance_change_qs=_balance_changes,
+            receivable_qs=_receivables,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables >= 0
@@ -214,12 +307,56 @@ class TestReceivableCheckoutAndWithdrawAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
+        self._cash_flows = list(
+            BaseAction.objects.filter(
+                portfolio=single_portfolio,
+                action_type__in=[
+                    ActionTypeChoice.WITHDRAWAL,
+                    ActionTypeChoice.DEPOSIT,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
+                ],
+            ).select_related(
+                'withdrawal',
+                'deposit',
+                'securitywithdrawal',
+                'securitydeposit',
+                'checkoutandwithdrawal',
+                'checkoutandwithdrawal__receivable',
+            )
+        )
+        _receivables = Receivable.objects.filter(
+            portfolio=single_portfolio,
+        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
+        _stock_security_changes = (
+            SecurityChange.objects.filter(
+                portfolio=single_portfolio,
+            )
+            .exclude(PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER)
+            .select_related('security')
+        )
+        _derivatives_security_changes = SecurityChange.objects.filter(
+            PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
+            portfolio=single_portfolio,
+        ).select_related('security')
+        _balance_changes = BalanceChange.objects.filter(
+            portfolio=single_portfolio,
+        )
+        _unit_changes = UnitsChange.objects.filter(
+            portfolio=single_portfolio,
+        )
         calculator = NAVCalculator(
             {'portfolio': single_portfolio},
             target_date=timezone.now().date(),
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,
+            stock_change_qs=_stock_security_changes,
+            derivative_change_qs=_derivatives_security_changes,
+            unit_change_qs=_unit_changes,
+            balance_change_qs=_balance_changes,
+            receivable_qs=_receivables,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables == 0
@@ -356,12 +493,56 @@ class TestReceivableCheckoutAndWithdrawAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
+        self._cash_flows = list(
+            BaseAction.objects.filter(
+                portfolio=single_portfolio,
+                action_type__in=[
+                    ActionTypeChoice.WITHDRAWAL,
+                    ActionTypeChoice.DEPOSIT,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
+                ],
+            ).select_related(
+                'withdrawal',
+                'deposit',
+                'securitywithdrawal',
+                'securitydeposit',
+                'checkoutandwithdrawal',
+                'checkoutandwithdrawal__receivable',
+            )
+        )
+        _receivables = Receivable.objects.filter(
+            portfolio=single_portfolio,
+        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
+        _stock_security_changes = (
+            SecurityChange.objects.filter(
+                portfolio=single_portfolio,
+            )
+            .exclude(PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER)
+            .select_related('security')
+        )
+        _derivatives_security_changes = SecurityChange.objects.filter(
+            PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
+            portfolio=single_portfolio,
+        ).select_related('security')
+        _balance_changes = BalanceChange.objects.filter(
+            portfolio=single_portfolio,
+        )
+        _unit_changes = UnitsChange.objects.filter(
+            portfolio=single_portfolio,
+        )
         calculator = NAVCalculator(
             {'portfolio': single_portfolio},
             target_date=timezone.now().date(),
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,
+            stock_change_qs=_stock_security_changes,
+            derivative_change_qs=_derivatives_security_changes,
+            unit_change_qs=_unit_changes,
+            balance_change_qs=_balance_changes,
+            receivable_qs=_receivables,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables >= 0

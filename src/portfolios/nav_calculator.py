@@ -1,6 +1,7 @@
+from dataclasses import dataclass
 from functools import cache
 
-from django.db.models import Sum, F, Q, BigIntegerField
+from django.db.models import F, BigIntegerField
 from django.db.models.functions import Cast
 
 from actions.checkouts.models import CheckoutAndWithdrawal
@@ -8,22 +9,27 @@ from actions.deposits.models import Deposit
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
-from balance.models import BalanceChange
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
-from receivables.models import Receivable
 from securities.analyzer import SecurityAnalyzer
-from securities.models import SecurityChange, Security
-from securities.models.security import OPTION_TYPES
+from securities.models import Security
 from securities.price import get_price_of_security_for_a_date
-from units.models import UnitsChange
+
+
+@dataclass
+class _OwnedSecurity:
+    security: Security
+    volume: int
 
 
 class NAVCalculator:
-    OPTION_QUERY_FILTER = Q(security__security_type__in=OPTION_TYPES)
-
     def __init__(
         self,
         filter_of_changes,
+        receivable_qs,
+        stock_change_qs,
+        derivative_change_qs,
+        unit_change_qs,
+        balance_change_qs,
         target_date=None,
         stock_sale_commission_rate=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
         cash_flow_qs=None,
@@ -40,35 +46,37 @@ class NAVCalculator:
         self.aum = None
         self.aum_minus_commission = None
         self.stock_sale_commission_rate = stock_sale_commission_rate
-        self.cash_flow_qs = cash_flow_qs
-        self.receivables = Receivable.objects.filter(
-            **self.filter_of_changes
-        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
-        if self.target_date:
-            self.receivables = self.receivables.filter(
-                datetime__date__lte=self.target_date
-            )
-        self.receivables = list(self.receivables)
+
+        self._cash_flow_qs = cash_flow_qs and list(cash_flow_qs)
+        self._receivables = list(receivable_qs)
+        self._stock_security_changes = list(stock_change_qs)
+        self._balance_changes = list(balance_change_qs)
+        self._unit_changes = list(unit_change_qs)
+        self._derivatives_security_changes = list(derivative_change_qs)
 
     def _get_units_for_a_date(self, date):
-        return (
-            UnitsChange.objects.filter(
-                datetime__date__lte=date, **self.filter_of_changes
-            ).aggregate(Sum('volume_change'))['volume_change__sum']
-            or 0
-        )
+        total = 0
+        for item in self._unit_changes:
+            if item.datetime.date() > date:
+                continue
+            else:
+                total += item.volume_change
+        return total
 
     @cache
     def _get_balance_for_a_date(self, date):
-        changes = BalanceChange.objects.filter(
-            datetime__date__lte=date, **self.filter_of_changes
-        )
-        return changes.aggregate(Sum('change_amount'))['change_amount__sum'] or 0
+        total = 0
+        for item in self._balance_changes:
+            if item.datetime.date() > date:
+                continue
+            else:
+                total += item.change_amount
+        return total
 
     @cache
     def _get_receivables_total_value_for_a_date(self, date):
         target_receivables = list(
-            filter(lambda x: x.datetime.date() <= date, self.receivables)
+            filter(lambda x: x.datetime.date() <= date, self._receivables)
         )
         return sum(
             receivable.get_discounted_value(date) for receivable in target_receivables
@@ -76,44 +84,27 @@ class NAVCalculator:
 
     @cache
     def _get_value_of_stocks_for_a_date(self, date):
-        security_changes = (
-            SecurityChange.objects.filter(
-                datetime__date__lte=date, **self.filter_of_changes
-            )
-            .exclude(self.OPTION_QUERY_FILTER)
-            .values('security__enigma_id')
-            .annotate(total_volume=Sum('volume_change'))
-            .order_by('security__enigma_id')
+        owned_stocks = self._get_owned_securities_for_a_date(
+            date, self._stock_security_changes
         )
         return sum(
             (
-                get_price_of_security_for_a_date(
-                    security_change['security__enigma_id'], date
-                )
+                get_price_of_security_for_a_date(owned_stock.security.enigma_id, date)
                 or Security.SECURITY_NOMINAL_PRICE
             )
-            * security_change['total_volume']
-            for security_change in security_changes
+            * owned_stock.volume
+            for owned_stock in owned_stocks
         )
 
     @cache
     def _get_value_of_derivatives_for_a_date(self, date):
         total_value = 0
-        owned_options = (
-            SecurityChange.objects.filter(
-                self.OPTION_QUERY_FILTER,
-                datetime__date__lte=date,
-                **self.filter_of_changes
-            )
-            .values('security__enigma_id')
-            .annotate(total_volume=Sum('volume_change'))
-            .order_by('security__enigma_id')
+        owned_derivatives = self._get_owned_securities_for_a_date(
+            date, self._derivatives_security_changes
         )
-        for security_change in owned_options:
+        for owned_derivative in owned_derivatives:
             analyzer = SecurityAnalyzer(
-                security=Security.objects.get(
-                    enigma_id=security_change['security__enigma_id']
-                ),
+                security=owned_derivative.security,
                 target_datetime=get_timezone_adjusted_max_datetime_of_a_date(date),
                 filter_kwargs=self.filter_of_changes,
             )
@@ -172,14 +163,14 @@ class NAVCalculator:
         return aum
 
     def get_total_net_cash_flow(self, start_date):
-        if self.cash_flow_qs is None:
+        if self._cash_flow_qs is None:
             return self._get_total_net_cash_flow_from_db(start_date)
         return self._get_total_net_cash_flow_from_cached_qs(start_date)
 
     def _get_total_net_cash_flow_from_cached_qs(self, start_date):
         target_actions = filter(
             lambda x: start_date < x.datetime.date() <= self.target_date,
-            self.cash_flow_qs,
+            self._cash_flow_qs,
         )
         to_return = 0
         for item in target_actions:
@@ -250,3 +241,16 @@ class NAVCalculator:
         self.aum_minus_commission = self._get_aum_minus_commission_for_a_date(
             self.target_date
         )
+
+    def _get_owned_securities_for_a_date(self, date, security_change_qs):
+        owned_securities_dict = {}
+        for item in security_change_qs:
+            if item.datetime.date() > date:
+                continue
+            if item.security.id in owned_securities_dict:
+                owned_securities_dict[item.security.id].volume += item.volume_change
+            else:
+                owned_securities_dict[item.security.id] = _OwnedSecurity(
+                    security=item.security, volume=item.volume_change
+                )
+        return list(owned_securities_dict.values())
