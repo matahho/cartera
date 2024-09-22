@@ -65,7 +65,7 @@ class SecurityAnalyzer:
         volume_change = 0
         for security_change in self.security_changes:
             if (
-                security_change.security.id != self.security.id
+                security_change.security_id != self.security.id
                 or security_change.datetime > self.target_datetime
             ):
                 continue
