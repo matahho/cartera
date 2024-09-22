@@ -47,7 +47,7 @@ class TestReceivableCheckoutAndDepositAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
-        self._cash_flows = list(
+        _cash_flows = list(
             BaseAction.objects.filter(
                 portfolio=single_portfolio,
                 action_type__in=[
@@ -64,6 +64,24 @@ class TestReceivableCheckoutAndDepositAPI:
                 'securitydeposit',
                 'checkoutandwithdrawal',
                 'checkoutandwithdrawal__receivable',
+            )
+        )
+        derivative_actions = list(
+            BaseAction.objects.filter(
+                portfolio=single_portfolio,
+                action_type__in=[
+                    ActionTypeChoice.BUY,
+                    ActionTypeChoice.SALE,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.OPTION_SETTLEMENT,
+                ],
+            ).select_related(
+                'buy',
+                'sale',
+                'securitywithdrawal',
+                'securitydeposit',
+                'optionsettlement',
             )
         )
         _receivables = Receivable.objects.filter(
@@ -97,6 +115,8 @@ class TestReceivableCheckoutAndDepositAPI:
             unit_change_qs=_unit_changes,
             balance_change_qs=_balance_changes,
             receivable_qs=_receivables,
+            cash_flow_qs=_cash_flows,
+            derivatives_actions=derivative_actions,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables == 0
@@ -225,7 +245,7 @@ class TestReceivableCheckoutAndDepositAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
-        self._cash_flows = list(
+        _cash_flows = list(
             BaseAction.objects.filter(
                 portfolio=single_portfolio,
                 action_type__in=[
@@ -242,6 +262,24 @@ class TestReceivableCheckoutAndDepositAPI:
                 'securitydeposit',
                 'checkoutandwithdrawal',
                 'checkoutandwithdrawal__receivable',
+            )
+        )
+        derivative_actions = list(
+            BaseAction.objects.filter(
+                portfolio=single_portfolio,
+                action_type__in=[
+                    ActionTypeChoice.BUY,
+                    ActionTypeChoice.SALE,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.OPTION_SETTLEMENT,
+                ],
+            ).select_related(
+                'buy',
+                'sale',
+                'securitywithdrawal',
+                'securitydeposit',
+                'optionsettlement',
             )
         )
         _receivables = Receivable.objects.filter(
@@ -275,6 +313,8 @@ class TestReceivableCheckoutAndDepositAPI:
             unit_change_qs=_unit_changes,
             balance_change_qs=_balance_changes,
             receivable_qs=_receivables,
+            cash_flow_qs=_cash_flows,
+            derivatives_actions=derivative_actions,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables >= 0
@@ -307,7 +347,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
-        self._cash_flows = list(
+        _cash_flows = list(
             BaseAction.objects.filter(
                 portfolio=single_portfolio,
                 action_type__in=[
@@ -324,6 +364,24 @@ class TestReceivableCheckoutAndWithdrawAPI:
                 'securitydeposit',
                 'checkoutandwithdrawal',
                 'checkoutandwithdrawal__receivable',
+            )
+        )
+        derivative_actions = list(
+            BaseAction.objects.filter(
+                portfolio=single_portfolio,
+                action_type__in=[
+                    ActionTypeChoice.BUY,
+                    ActionTypeChoice.SALE,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.OPTION_SETTLEMENT,
+                ],
+            ).select_related(
+                'buy',
+                'sale',
+                'securitywithdrawal',
+                'securitydeposit',
+                'optionsettlement',
             )
         )
         _receivables = Receivable.objects.filter(
@@ -357,6 +415,8 @@ class TestReceivableCheckoutAndWithdrawAPI:
             unit_change_qs=_unit_changes,
             balance_change_qs=_balance_changes,
             receivable_qs=_receivables,
+            cash_flow_qs=_cash_flows,
+            derivatives_actions=derivative_actions,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables == 0
@@ -493,7 +553,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
-        self._cash_flows = list(
+        _cash_flows = list(
             BaseAction.objects.filter(
                 portfolio=single_portfolio,
                 action_type__in=[
@@ -510,6 +570,24 @@ class TestReceivableCheckoutAndWithdrawAPI:
                 'securitydeposit',
                 'checkoutandwithdrawal',
                 'checkoutandwithdrawal__receivable',
+            )
+        )
+        derivative_actions = list(
+            BaseAction.objects.filter(
+                portfolio=single_portfolio,
+                action_type__in=[
+                    ActionTypeChoice.BUY,
+                    ActionTypeChoice.SALE,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.OPTION_SETTLEMENT,
+                ],
+            ).select_related(
+                'buy',
+                'sale',
+                'securitywithdrawal',
+                'securitydeposit',
+                'optionsettlement',
             )
         )
         _receivables = Receivable.objects.filter(
@@ -543,6 +621,8 @@ class TestReceivableCheckoutAndWithdrawAPI:
             unit_change_qs=_unit_changes,
             balance_change_qs=_balance_changes,
             receivable_qs=_receivables,
+            cash_flow_qs=_cash_flows,
+            derivatives_actions=derivative_actions,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables >= 0

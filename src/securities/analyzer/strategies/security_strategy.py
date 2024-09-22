@@ -3,15 +3,15 @@ from operator import attrgetter
 from actions.capital_raise.models import CapitalRaise
 from actions.option_settlements.models import OptionSettlement
 from actions.stock_right_usages.models import StockRightUsage
-from securities.analyzer.strategies.base import BaseStrategy
+from securities.analyzer.strategies.base import BaseSecurityPerformanceStrategy
 from securities.visitors import SecurityPerformanceActionVisitor
 
 
-class SecurityStrategy(BaseStrategy):
-    def get_queryset(self, last_opened_position_datetime):
+class SecurityStrategy(BaseSecurityPerformanceStrategy):
+    def get_queryset_from_db(self, last_opened_position_datetime):
         if not last_opened_position_datetime:
             return []
-        common_actions = super().get_queryset(last_opened_position_datetime)
+        common_actions = super().get_queryset_from_db(last_opened_position_datetime)
         capital_raise_queryset = CapitalRaise.objects.filter(
             datetime__gte=last_opened_position_datetime,
             security=self.security,

@@ -1,6 +1,7 @@
-from django.utils import timezone
-import pytest
 import datetime
+
+import pytest
+from django.utils import timezone
 
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
@@ -248,7 +249,13 @@ class TestSecurityAnalyzer:
             datetime=datetime.datetime(2024, 1, 2, 10, 10, 10),
         )
 
+        analyzer = SecurityAnalyzer(
+            security=determined_security,
+            target_datetime=timezone.now(),
+            filter_kwargs={'portfolio': single_portfolio},
+        )
         analyzer.calculate_all()
+
         assert analyzer.volume == stock_right_usage.used_volume
         assert analyzer.cost != abs(stock_right_usage.get_balance_change_amount())
         assert analyzer.cost == abs(stock_right_usage.get_balance_change_amount()) + (

@@ -30,6 +30,7 @@ class NAVCalculator:
         derivative_change_qs,
         unit_change_qs,
         balance_change_qs,
+        derivatives_actions,
         target_date=None,
         stock_sale_commission_rate=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
         cash_flow_qs=None,
@@ -53,6 +54,7 @@ class NAVCalculator:
         self._balance_changes = list(balance_change_qs)
         self._unit_changes = list(unit_change_qs)
         self._derivatives_security_changes = list(derivative_change_qs)
+        self._derivative_actions = derivatives_actions
 
     def _get_units_for_a_date(self, date):
         total = 0
@@ -107,6 +109,8 @@ class NAVCalculator:
                 security=owned_derivative.security,
                 target_datetime=get_timezone_adjusted_max_datetime_of_a_date(date),
                 filter_kwargs=self.filter_of_changes,
+                security_changes=self._derivatives_security_changes,
+                base_actions_qs=self._derivative_actions,
             )
             analyzer.calculate_all()
             total_value += analyzer.cost

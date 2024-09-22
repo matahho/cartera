@@ -2,15 +2,16 @@ from itertools import chain
 from operator import attrgetter
 
 from actions.option_settlements.models import OptionSettlement
-from securities.analyzer.strategies.base import BaseStrategy
+from securities.analyzer.strategies.base import BaseSecurityPerformanceStrategy
 from securities.visitors import OptionPerformanceActionVisitor
 
 
-class OptionStrategy(BaseStrategy):
-    def get_queryset(self, last_opened_position_datetime):
+class OptionStrategy(BaseSecurityPerformanceStrategy):
+    def get_queryset_from_db(self, last_opened_position_datetime):
         if not last_opened_position_datetime:
             return []
-        common_actions = super().get_queryset(last_opened_position_datetime)
+
+        common_actions = super().get_queryset_from_db(last_opened_position_datetime)
         option_settlement_queryset = OptionSettlement.objects.filter(
             datetime__gte=last_opened_position_datetime,
             security=self.security,

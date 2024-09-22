@@ -46,37 +46,62 @@ class PortfolioPerformanceAnalyzer:
                 'checkoutandwithdrawal__receivable',
             )
         )
-        _receivables = Receivable.objects.filter(
+        derivative_actions = list(
+            BaseAction.objects.filter(
+                portfolio=self.portfolio,
+                datetime__date__lte=self.target_date,
+                action_type__in=[
+                    ActionTypeChoice.BUY,
+                    ActionTypeChoice.SALE,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.OPTION_SETTLEMENT,
+                ],
+            ).select_related(
+                'buy',
+                'sale',
+                'securitywithdrawal',
+                'securitydeposit',
+                'optionsettlement',
+            )
+        )
+        receivables = Receivable.objects.filter(
             portfolio=self.portfolio, datetime__date__lte=self.target_date
         ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
-        _stock_security_changes = (
+        stock_security_changes = (
             SecurityChange.objects.filter(
                 portfolio=self.portfolio, datetime__date__lte=self.target_date
             )
             .exclude(self.OPTION_QUERY_FILTER)
             .select_related('security')
+            .order_by('datetime')
         )
-        _derivatives_security_changes = SecurityChange.objects.filter(
-            self.OPTION_QUERY_FILTER,
-            portfolio=self.portfolio,
-            datetime__date__lte=self.target_date,
-        ).select_related('security')
-        _balance_changes = BalanceChange.objects.filter(
+        derivatives_security_changes = (
+            SecurityChange.objects.filter(
+                self.OPTION_QUERY_FILTER,
+                portfolio=self.portfolio,
+                datetime__date__lte=self.target_date,
+            )
+            .select_related('security')
+            .order_by('datetime')
+        )
+        balance_changes = BalanceChange.objects.filter(
             portfolio=self.portfolio, datetime__date__lte=self.target_date
         )
-        _unit_changes = UnitsChange.objects.filter(
+        unit_changes = UnitsChange.objects.filter(
             portfolio=self.portfolio, datetime__date__lte=self.target_date
         )
         self.nav_calculator = NAVCalculator(
             {'portfolio': self.portfolio},
-            receivable_qs=_receivables,
-            stock_change_qs=_stock_security_changes,
-            derivative_change_qs=_derivatives_security_changes,
-            unit_change_qs=_unit_changes,
-            balance_change_qs=_balance_changes,
+            receivable_qs=receivables,
+            stock_change_qs=stock_security_changes,
+            derivative_change_qs=derivatives_security_changes,
+            unit_change_qs=unit_changes,
+            balance_change_qs=balance_changes,
             target_date=self.target_date,
             stock_sale_commission_rate=self.stock_sale_commission_rate,
             cash_flow_qs=self._cash_flows,
+            derivatives_actions=derivative_actions,
         )
         self.nav_calculator.calculate_all()
         self.portfolio_start_date = None
