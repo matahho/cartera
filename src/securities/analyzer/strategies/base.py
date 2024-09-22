@@ -8,15 +8,15 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 
 
 class BaseSecurityPerformanceStrategy:
-    def __init__(self, security, target_datetime, filter_kwargs, base_actions_qs=None):
+    def __init__(self, security, target_datetime, filter_kwargs, actions=None):
         self.security = security
         self.filter_kwargs = filter_kwargs
         self.target_datetime = target_datetime
         self.performance_visitor = None
-        self.base_action_qs = base_actions_qs
+        self.actions = actions
 
     def get_queryset(self, last_opened_position_datetime):
-        if self.base_action_qs:
+        if self.actions:
             return self._get_queryset_from_cached_qs(last_opened_position_datetime)
         return self.get_queryset_from_db(last_opened_position_datetime)
 
@@ -66,13 +66,12 @@ class BaseSecurityPerformanceStrategy:
 
     def _get_queryset_from_cached_qs(self, last_opened_position_datetime):
         actions = []
-        for item in self.base_action_qs:
-            instance = item.get_subclass_related_instance()
+        for action in self.actions:
             if (
                 not last_opened_position_datetime
-                or instance.datetime >= last_opened_position_datetime
-            ) and instance.security_id == self.security.id:
-                actions.append(instance)
+                or action.datetime >= last_opened_position_datetime
+            ) and action.security_id == self.security.id:
+                actions.append(action)
         actions = sorted(
             actions,
             key=attrgetter('datetime'),
