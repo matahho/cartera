@@ -26,7 +26,7 @@ class SecurityAnalyzer:
             filter_kwargs=filter_kwargs,
             target_datetime=target_datetime,
             security=security,
-            base_actions_qs=base_actions_qs,
+            actions=base_actions_qs,
         )
         self.target_datetime = target_datetime
         self.security = security
