@@ -163,14 +163,16 @@ class BaseAction(TimeStampedModel):
         raise NotImplementedError
 
     def accept(self, obj):
-        action_subclass_instance = self.get_subclass_related_instance()
+        instance = self
+        if self.__class__ is BaseAction:
+            instance = self.get_subclass_related_instance()
         method_name = self._get_visitor_method_name()
         try:
             method = getattr(obj, method_name)
         except AttributeError:
             raise Exception(f'{obj} must implement {method_name}')
 
-        return method(action_subclass_instance)
+        return method(instance)
 
     def get_subclass_instance(self):
         SubclassModel = django_apps.get_model(ACTION_SUBCLASS_MAP[self.action_type])
