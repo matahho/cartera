@@ -311,5 +311,5 @@ class TestPortfolioManagerStatisticsAPI:
         assert (
             response.json()['value_of_securities_minus_commission']
             == 1_000_000 - 400_000 * 0.0088
-        )
+        )  # Sale commission is 3_520
         snapshot.assert_match(response.content)

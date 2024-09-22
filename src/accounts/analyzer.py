@@ -1,14 +1,22 @@
 import datetime
 from functools import cache
 
+from django.db.models import Q
 from django.utils import timezone
 
 from actions.models import BaseAction, ActionTypeChoice
+from balance.models import BalanceChange
 from portfolios.cash_flow_interval import CashFlowInterval
 from portfolios.nav_calculator import NAVCalculator
+from receivables.models import Receivable
+from securities.models import SecurityChange
+from securities.models.security import OPTION_TYPES
+from units.models import UnitsChange
 
 
 class PortfolioManagerPerformanceAnalyzer:
+    OPTION_QUERY_FILTER = Q(security__security_type__in=OPTION_TYPES)
+
     def __init__(self, portfolio_manager, target_date=None):
         self.target_date = target_date
         if not self.target_date:
@@ -18,8 +26,60 @@ class PortfolioManagerPerformanceAnalyzer:
         self.daily_twrr = None
         self.monthly_twrr = None
         self.annual_twrr = None
+        self._cash_flows = list(
+            BaseAction.objects.filter(
+                portfolio__portfolio_manager=self.portfolio_manager,
+                datetime__date__lte=self.target_date,
+                action_type__in=[
+                    ActionTypeChoice.WITHDRAWAL,
+                    ActionTypeChoice.DEPOSIT,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
+                ],
+            ).select_related(
+                'withdrawal',
+                'deposit',
+                'securitywithdrawal',
+                'securitydeposit',
+                'checkoutandwithdrawal',
+                'checkoutandwithdrawal__receivable',
+            )
+        )
+        _receivables = Receivable.objects.filter(
+            portfolio__portfolio_manager=self.portfolio_manager,
+            datetime__date__lte=self.target_date,
+        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
+        _stock_security_changes = (
+            SecurityChange.objects.filter(
+                portfolio__portfolio_manager=self.portfolio_manager,
+                datetime__date__lte=self.target_date,
+            )
+            .exclude(self.OPTION_QUERY_FILTER)
+            .select_related('security')
+        )
+        _derivatives_security_changes = SecurityChange.objects.filter(
+            self.OPTION_QUERY_FILTER,
+            portfolio__portfolio_manager=self.portfolio_manager,
+            datetime__date__lte=self.target_date,
+        ).select_related('security')
+        _balance_changes = BalanceChange.objects.filter(
+            portfolio__portfolio_manager=self.portfolio_manager,
+            datetime__date__lte=self.target_date,
+        )
+        _unit_changes = UnitsChange.objects.filter(
+            portfolio__portfolio_manager=self.portfolio_manager,
+            datetime__date__lte=self.target_date,
+        )
         self.nav_calculator = NAVCalculator(
-            {'portfolio__portfolio_manager': self.portfolio_manager}, self.target_date
+            {'portfolio__portfolio_manager': self.portfolio_manager},
+            receivable_qs=_receivables,
+            stock_change_qs=_stock_security_changes,
+            derivative_change_qs=_derivatives_security_changes,
+            unit_change_qs=_unit_changes,
+            balance_change_qs=_balance_changes,
+            target_date=self.target_date,
+            cash_flow_qs=self._cash_flows,
         )
         self.gain = None
         self.daily_gain = None
@@ -143,6 +203,8 @@ class PortfolioManagerPerformanceAnalyzer:
                         {'portfolio__portfolio_manager': self.portfolio_manager},
                         cash_flow_dates[i],
                         cash_flow_dates[i + 1],
+                        nav_calculator=self.nav_calculator,
+                        base_actions_qs=self._cash_flows,
                     )
                 )
             if self.target_date > cash_flow_dates[-1]:
@@ -151,6 +213,8 @@ class PortfolioManagerPerformanceAnalyzer:
                         {'portfolio__portfolio_manager': self.portfolio_manager},
                         cash_flow_dates[-1],
                         self.target_date,
+                        nav_calculator=self.nav_calculator,
+                        base_actions_qs=self._cash_flows,
                     )
                 )
             if start_date < cash_flow_dates[0]:
@@ -159,6 +223,8 @@ class PortfolioManagerPerformanceAnalyzer:
                         {'portfolio__portfolio_manager': self.portfolio_manager},
                         start_date,
                         cash_flow_dates[0],
+                        nav_calculator=self.nav_calculator,
+                        base_actions_qs=self._cash_flows,
                     )
                 ] + cash_flow_intervals
         else:
@@ -167,6 +233,8 @@ class PortfolioManagerPerformanceAnalyzer:
                     {'portfolio__portfolio_manager': self.portfolio_manager},
                     start_date,
                     self.target_date,
+                    nav_calculator=self.nav_calculator,
+                    base_actions_qs=self._cash_flows,
                 )
             ]
 

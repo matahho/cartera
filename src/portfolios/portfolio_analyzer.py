@@ -1,15 +1,23 @@
 import datetime
 from functools import cache
 
+from django.db.models import Q
 from django.utils import timezone
 
 from actions.models import BaseAction, ActionTypeChoice
+from balance.models import BalanceChange
 from portfolios.cash_flow_interval import CashFlowInterval
 from portfolios.nav_calculator import NAVCalculator
 from portfolios.preferences_utils import get_portfolio_preferences
+from receivables.models import Receivable
+from securities.models import SecurityChange
+from securities.models.security import OPTION_TYPES
+from units.models import UnitsChange
 
 
 class PortfolioPerformanceAnalyzer:
+    OPTION_QUERY_FILTER = Q(security__security_type__in=OPTION_TYPES)
+
     def __init__(self, portfolio, target_date=None):
         self.portfolio = portfolio
         self.target_date = target_date
@@ -18,7 +26,7 @@ class PortfolioPerformanceAnalyzer:
         self.stock_sale_commission_rate = get_portfolio_preferences(
             portfolio=self.portfolio, date=self.target_date
         ).stock_sale_commission_rate
-        self.cash_flows = list(
+        self._cash_flows = list(
             BaseAction.objects.filter(
                 portfolio=self.portfolio,
                 datetime__date__lte=self.target_date,
@@ -38,11 +46,37 @@ class PortfolioPerformanceAnalyzer:
                 'checkoutandwithdrawal__receivable',
             )
         )
+        _receivables = Receivable.objects.filter(
+            portfolio=self.portfolio, datetime__date__lte=self.target_date
+        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
+        _stock_security_changes = (
+            SecurityChange.objects.filter(
+                portfolio=self.portfolio, datetime__date__lte=self.target_date
+            )
+            .exclude(self.OPTION_QUERY_FILTER)
+            .select_related('security')
+        )
+        _derivatives_security_changes = SecurityChange.objects.filter(
+            self.OPTION_QUERY_FILTER,
+            portfolio=self.portfolio,
+            datetime__date__lte=self.target_date,
+        ).select_related('security')
+        _balance_changes = BalanceChange.objects.filter(
+            portfolio=self.portfolio, datetime__date__lte=self.target_date
+        )
+        _unit_changes = UnitsChange.objects.filter(
+            portfolio=self.portfolio, datetime__date__lte=self.target_date
+        )
         self.nav_calculator = NAVCalculator(
             {'portfolio': self.portfolio},
-            self.target_date,
+            receivable_qs=_receivables,
+            stock_change_qs=_stock_security_changes,
+            derivative_change_qs=_derivatives_security_changes,
+            unit_change_qs=_unit_changes,
+            balance_change_qs=_balance_changes,
+            target_date=self.target_date,
             stock_sale_commission_rate=self.stock_sale_commission_rate,
-            cash_flow_qs=self.cash_flows,
+            cash_flow_qs=self._cash_flows,
         )
         self.nav_calculator.calculate_all()
         self.portfolio_start_date = None
@@ -169,7 +203,7 @@ class PortfolioPerformanceAnalyzer:
     @cache
     def _get_cash_flow_intervals(self, start_date):
         cash_flows = list(
-            filter(lambda x: x.datetime.date() >= start_date, self.cash_flows)
+            filter(lambda x: x.datetime.date() >= start_date, self._cash_flows)
         )
         cash_flow_dates = set([cash_flow.datetime.date() for cash_flow in cash_flows])
         cash_flow_dates = sorted([*cash_flow_dates])
@@ -182,8 +216,8 @@ class PortfolioPerformanceAnalyzer:
                         {'portfolio': self.portfolio},
                         cash_flow_dates[i],
                         cash_flow_dates[i + 1],
-                        stock_sale_commission_rate=self.stock_sale_commission_rate,
                         base_actions_qs=cash_flows,
+                        nav_calculator=self.nav_calculator,
                     )
                 )
             if self.target_date > cash_flow_dates[-1]:
@@ -192,8 +226,8 @@ class PortfolioPerformanceAnalyzer:
                         {'portfolio': self.portfolio},
                         cash_flow_dates[-1],
                         self.target_date,
-                        stock_sale_commission_rate=self.stock_sale_commission_rate,
                         base_actions_qs=cash_flows,
+                        nav_calculator=self.nav_calculator,
                     )
                 )
             if start_date < cash_flow_dates[0]:
@@ -202,8 +236,8 @@ class PortfolioPerformanceAnalyzer:
                         {'portfolio': self.portfolio},
                         start_date,
                         cash_flow_dates[0],
-                        stock_sale_commission_rate=self.stock_sale_commission_rate,
                         base_actions_qs=cash_flows,
+                        nav_calculator=self.nav_calculator,
                     )
                 ] + cash_flow_intervals
         else:
@@ -212,8 +246,8 @@ class PortfolioPerformanceAnalyzer:
                     {'portfolio': self.portfolio},
                     start_date,
                     self.target_date,
-                    stock_sale_commission_rate=self.stock_sale_commission_rate,
                     base_actions_qs=cash_flows,
+                    nav_calculator=self.nav_calculator,
                 )
             ]
 
