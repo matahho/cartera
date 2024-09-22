@@ -2,7 +2,7 @@ from securities import price
 from securities.analyzer.strategies.option_strategy import OptionStrategy
 from securities.analyzer.strategies.security_strategy import SecurityStrategy
 from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
-from securities.models import Security
+from securities.models import Security, SecurityChange
 from securities.models.security import SecurityTypeChoices
 
 
@@ -18,15 +18,24 @@ class SecurityAnalyzer:
         target_datetime,
         security,
         filter_kwargs,
+        security_changes=None,
+        base_actions_qs=None,
     ):
+        base_actions_qs = base_actions_qs and list(base_actions_qs)
         self.security_performance_strategy = self._get_strategy_class(security)(
             filter_kwargs=filter_kwargs,
             target_datetime=target_datetime,
             security=security,
+            base_actions_qs=base_actions_qs,
         )
         self.target_datetime = target_datetime
         self.security = security
         self.filter_kwargs = filter_kwargs
+        self.security_changes = security_changes or SecurityChange.objects.filter(
+            security=self.security,
+            datetime__lte=self.target_datetime,
+            **self.filter_kwargs
+        ).order_by('datetime')
         self.cost = None
         self.sold_value = None
         self.sold_volume = None
@@ -52,20 +61,14 @@ class SecurityAnalyzer:
         self.volume = security_performance_visitor.volume
 
     def get_last_opened_position_on_security_datetime(self):
-        from securities.models import SecurityChange
-
-        security_changes = (
-            SecurityChange.objects.filter(
-                security=self.security,
-                datetime__lte=self.target_datetime,
-                **self.filter_kwargs
-            )
-            .order_by('datetime')
-            .select_related('action')
-        )
         last_buy_security_changes = list()
         volume_change = 0
-        for security_change in security_changes:
+        for security_change in self.security_changes:
+            if (
+                security_change.security.id != self.security.id
+                or security_change.datetime > self.target_datetime
+            ):
+                continue
             volume_change += security_change.volume_change
             last_buy_security_changes.append(security_change)
             if volume_change == 0:
