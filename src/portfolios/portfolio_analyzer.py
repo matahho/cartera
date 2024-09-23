@@ -67,11 +67,9 @@ class PortfolioPerformanceAnalyzer:
             .order_by('datetime')
         )
         balance_changes = BalanceChange.objects.filter(
-            portfolio=self.portfolio, datetime__date__lte=self.target_date
-        )
-        unit_changes = UnitsChange.objects.filter(
-            portfolio=self.portfolio, datetime__date__lte=self.target_date
-        )
+            portfolio=self.portfolio
+        ).order_by()
+        unit_changes = UnitsChange.objects.filter(portfolio=self.portfolio)
         self.nav_calculator = NAVCalculator(
             {'portfolio': self.portfolio},
             receivable_qs=receivables,
