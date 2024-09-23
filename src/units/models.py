@@ -1,3 +1,4 @@
+from django.contrib.postgres.indexes import HashIndex
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
@@ -25,3 +26,6 @@ class UnitsChange(TimeStampedModel):
     datetime = models.DateTimeField(
         _('Datetime'),
     )
+
+    class Meta:
+        indexes = (HashIndex(fields=['portfolio']),)
