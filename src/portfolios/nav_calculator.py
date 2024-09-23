@@ -52,7 +52,7 @@ class NAVCalculator:
 
         self._cash_flow_actions = cash_flow_qs and list(cash_flow_qs)
         self._receivables = list(receivable_qs)
-        self._balance_changes = list(balance_change_qs)
+        self._balance_change_qs = balance_change_qs
         self._unit_changes = list(unit_change_qs)
         self._derivatives_security_changes = list(derivative_change_qs)
         self._derivative_actions = derivatives_actions
@@ -68,13 +68,12 @@ class NAVCalculator:
 
     @cache
     def _get_balance_for_a_date(self, date):
-        total = 0
-        for item in self._balance_changes:
-            if item.datetime.date() > date:
-                continue
-            else:
-                total += item.change_amount
-        return total
+        return (
+            self._balance_change_qs.filter(datetime__date__lte=date)
+            .aggregate(total=Sum('change_amount'))
+            .get('total')
+            or 0
+        )
 
     @cache
     def _get_receivables_total_value_for_a_date(self, date):
