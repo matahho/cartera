@@ -1,6 +1,8 @@
 import datetime
 import logging
 from typing import Type, Dict, List
+
+import pytz
 from django.db import transaction
 from django.db.models import Q
 from actions.buys.models import Buy
@@ -196,7 +198,10 @@ class _TradeRow:
             total_value=self.price * self.volume * (1 - commission_rate_with_sign),
             security=self.security,
             datetime=datetime.datetime.combine(
-                date=self.date, time=datetime.time(10, 0, 0)
+                date=self.date,
+                time=datetime.time(8, 0, 0, tzinfo=pytz.timezone('Asia/Tehran'))
+                if self.action_class == Buy
+                else datetime.time(12, 0, 0, tzinfo=pytz.timezone('Asia/Tehran')),
             ),
             portfolio=self.ddn_import_request.portfolio,
             tracing_number=self.ddn_import_request.uuid,

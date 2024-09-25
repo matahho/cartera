@@ -1,10 +1,9 @@
-from datetime import datetime
-from unittest import mock
-
 import jdatetime
 import pytest
+import pytz
+from datetime import datetime
+from unittest import mock
 from model_bakery import baker
-
 from action_importers.ddn.ddn_handler import DDNHandler
 from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
 from action_importers.ddn.models import DDNImportStatusChoices
@@ -33,6 +32,15 @@ class TestDDNExcelImporter:
         assert BaseAction.objects.count() == 20
         assert Buy.objects.count() == 10
         assert Sale.objects.count() == 10
+
+        for buy_ in Buy.objects.all():
+            assert buy_.datetime == datetime(
+                2019, 8, 17, 8, 0, 0, tzinfo=pytz.timezone('Asia/Tehran')
+            )
+        for sale_ in Sale.objects.all():
+            assert sale_.datetime == datetime(
+                2019, 8, 17, 12, 0, 0, tzinfo=pytz.timezone('Asia/Tehran')
+            )
 
     @pytest.mark.django_db()
     def test_ddnRequestExists_ddnExecutedCorrectly_successNotificationCreated(
