@@ -51,7 +51,9 @@ class PortfolioManagerPerformanceAnalyzer:
                 'withdrawal',
                 'deposit',
                 'securitywithdrawal',
+                'securitywithdrawal__security',
                 'securitydeposit',
+                'securitydeposit__security',
                 'checkoutandwithdrawal',
                 'checkoutandwithdrawal__receivable',
             )

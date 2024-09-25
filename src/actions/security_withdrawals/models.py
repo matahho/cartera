@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
 from securities.models import SecurityChange
+from securities.price import get_price_of_security_for_a_date
 from units.models import UnitsChange
 
 
@@ -43,7 +44,16 @@ class SecurityWithdrawal(BaseAction, BaseCashFlowAction):
         return self.withdrawal_price * self.withdrawal_volume
 
     def get_net_cash_flow(self):
-        return self._get_total_value() * -1
+        return (
+            self.withdrawal_volume
+            * (
+                get_price_of_security_for_a_date(
+                    self.security.enigma_id, self.datetime.date()
+                )
+                or self.withdrawal_price
+            )
+            * -1
+        )
 
     class Meta:
         constraints = [
