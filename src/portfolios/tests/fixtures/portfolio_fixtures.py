@@ -1,6 +1,7 @@
 import datetime
 
 import pytest
+from django.utils.timezone import make_aware
 from model_bakery import baker
 
 from balance.models import BalanceChange
@@ -81,7 +82,7 @@ def portfolio_with_security_change_data(
         is_tradable=True,
         portfolio=single_portfolio,
         action=dummy_action,
-        datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+        datetime=make_aware(datetime.datetime(2023, 1, 1, 13, 00, 00)),
     )
     SecurityChange.objects.create(
         security=industry_two_security,
@@ -89,7 +90,7 @@ def portfolio_with_security_change_data(
         is_tradable=True,
         portfolio=single_portfolio,
         action=dummy_action,
-        datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+        datetime=make_aware(datetime.datetime(2023, 1, 1, 13, 00, 00)),
     )
     return single_portfolio
 

@@ -3,12 +3,70 @@ from django.db.models.functions import Cast
 
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
+from actions.models import BaseAction
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
+from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 
 
-class CashFlowInterval:
+class DateTimeAccurateCashFlowInterval:
+    def __init__(
+        self,
+        filter_kwargs,
+        start_datetime,
+        end_datetime,
+        nav_calculator,
+        cash_flow_base_actions: list[BaseAction] | None,
+    ):
+        self.filter_kwargs = filter_kwargs
+        self.start_datetime = start_datetime
+        self.end_datetime = end_datetime
+        self.cash_flow_base_actions = cash_flow_base_actions or []
+        self.cash_flow_base_actions = list(
+            filter(
+                lambda cf: cf.datetime == self.end_datetime, self.cash_flow_base_actions
+            )
+        )
+        self.net_cash_flow = sum(
+            x.get_subclass_related_instance().get_net_cash_flow()
+            for x in self.cash_flow_base_actions
+        )
+        self.nav_calculator = nav_calculator
+
+    def get_twrr_return_rate(self):
+        start_of_interval_total_nav = (
+            self.get_start_of_interval_total_nav_minus_commission()
+        )
+        end_of_interval_total_nav = (
+            self.get_end_of_interval_total_nav_minus_commission()
+        )
+        return (
+            (
+                float(
+                    (end_of_interval_total_nav - self.net_cash_flow)
+                    / start_of_interval_total_nav
+                )
+                - 1
+            )
+            if start_of_interval_total_nav is not None
+            and end_of_interval_total_nav is not None
+            and start_of_interval_total_nav
+            else None
+        )
+
+    def get_end_of_interval_total_nav_minus_commission(self):
+        return self.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+            self.end_datetime
+        )
+
+    def get_start_of_interval_total_nav_minus_commission(self):
+        return self.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+            self.start_datetime
+        )
+
+
+class DateAccurateCashFlowInterval:
     def __init__(
         self,
         filter_kwargs,
@@ -91,11 +149,11 @@ class CashFlowInterval:
         return to_return
 
     def get_end_of_interval_total_nav_minus_commission(self):
-        return self.nav_calculator.get_total_nav_minus_commission_for_a_date(
-            self.end_date
+        return self.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+            get_timezone_adjusted_max_datetime_of_a_date(self.end_date)
         )
 
     def get_start_of_interval_total_nav_minus_commission(self):
-        return self.nav_calculator.get_total_nav_minus_commission_for_a_date(
-            self.start_date
+        return self.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+            get_timezone_adjusted_max_datetime_of_a_date(self.start_date)
         )

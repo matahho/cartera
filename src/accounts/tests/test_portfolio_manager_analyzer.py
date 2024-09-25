@@ -189,8 +189,8 @@ class TestPortfolioManagerAnalyzer:
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date.date())
         assert p.gain == pytest.approx(-162387, abs=1e-2)
-        assert p.daily_gain == -2222.0
-        assert p.monthly_gain == -2222.0
+        assert p.daily_gain == pytest.approx(-2222.0, abs=1e-5)
+        assert p.monthly_gain == pytest.approx(-2222.0, abs=1e-5)
         assert p.annual_gain == pytest.approx(-162387, abs=1e-2)
 
     @pytest.mark.django_db()

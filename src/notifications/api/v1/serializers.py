@@ -17,3 +17,10 @@ class MarkMultipleAsReadSerializer(serializers.Serializer):
 
     class Meta:
         fields = ('notification_ids',)
+
+
+class PortfolioManagerUnreadNotificationCountSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+
+    class Meta:
+        fields = ('count',)
