@@ -13,7 +13,14 @@ from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from balance.models import BalanceChange
-from portfolios.cash_flow_interval import CashFlowInterval
+from core.utils.time import (
+    get_timezone_adjusted_max_datetime_of_a_date,
+    get_timezone_adjusted_min_datetime_of_a_date,
+)
+from portfolios.cash_flow_interval import (
+    DateTimeAccurateCashFlowInterval,
+    DateAccurateCashFlowInterval,
+)
 from portfolios.nav_calculator import NAVCalculator
 from portfolios.preferences_utils import get_portfolio_preferences
 from receivables.models import Receivable
@@ -27,16 +34,16 @@ class PortfolioPerformanceAnalyzer:
 
     def __init__(self, portfolio, target_date=None):
         self.portfolio = portfolio
-        self.target_date = target_date
-        if not self.target_date:
-            self.target_date = timezone.now().date()
+        self.target_datetime = (
+            target_date and get_timezone_adjusted_max_datetime_of_a_date(target_date)
+        ) or timezone.now()
         self.stock_sale_commission_rate = get_portfolio_preferences(
-            portfolio=self.portfolio, date=self.target_date
+            portfolio=self.portfolio, date=self.target_datetime
         ).stock_sale_commission_rate
         self._cash_flows = list(
             BaseAction.objects.filter(
                 portfolio=self.portfolio,
-                datetime__date__lte=self.target_date,
+                datetime__lte=self.target_datetime,
                 action_type__in=[
                     ActionTypeChoice.WITHDRAWAL,
                     ActionTypeChoice.DEPOSIT,
@@ -55,13 +62,13 @@ class PortfolioPerformanceAnalyzer:
         )
         derivative_actions = self._get_derivative_actions()
         receivables = Receivable.objects.filter(
-            portfolio=self.portfolio, datetime__date__lte=self.target_date
+            portfolio=self.portfolio, datetime__lte=self.target_datetime
         ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
         derivatives_security_changes = (
             SecurityChange.objects.filter(
                 self.OPTION_QUERY_FILTER,
                 portfolio=self.portfolio,
-                datetime__date__lte=self.target_date,
+                datetime__lte=self.target_datetime,
             )
             .select_related('security')
             .order_by('datetime')
@@ -76,13 +83,13 @@ class PortfolioPerformanceAnalyzer:
             derivative_change_qs=derivatives_security_changes,
             unit_change_qs=unit_changes,
             balance_change_qs=balance_changes,
-            target_date=self.target_date,
+            target_date=self.target_datetime.date(),
             stock_sale_commission_rate=self.stock_sale_commission_rate,
             cash_flow_qs=self._cash_flows,
             derivatives_actions=derivative_actions,
         )
         self.nav_calculator.calculate_all()
-        self.portfolio_start_date = None
+        self.portfolio_start_datetime = None
         self.twrr = None
         self.mwrr = None
         self.daily_twrr = None
@@ -98,8 +105,8 @@ class PortfolioPerformanceAnalyzer:
         self._calculate_all()
 
     def _calculate_all(self):
-        self.portfolio_start_date = self._get_portfolio_start_date()
-        if self.target_date < self.portfolio_start_date:
+        self.portfolio_start_datetime = self._get_portfolio_start_datetime()
+        if self.target_datetime < self.portfolio_start_datetime:
             return
         self.twrr = self._calculate_twrr()
         self.mwrr = self._calculate_mwrr()
@@ -116,68 +123,70 @@ class PortfolioPerformanceAnalyzer:
 
     def _calculate_gain(self, start_date=None):
         if not start_date:
-            start_date = self.portfolio_start_date
-
-        end_total_nav = self.nav_calculator.get_total_nav_minus_commission_for_a_date(
-            self.target_date
+            start_date = self.portfolio_start_datetime
+        start_datetime = get_timezone_adjusted_max_datetime_of_a_date(start_date)
+        end_total_nav = (
+            self.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+                self.target_datetime
+            )
         )
-        start_nav = self.nav_calculator.get_total_nav_minus_commission_for_a_date(
-            start_date
+        start_nav = self.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+            start_datetime
         )
-        net_cash_flow = self.nav_calculator.get_total_net_cash_flow(start_date)
+        net_cash_flow = self.nav_calculator.get_total_net_cash_flow(start_datetime)
         return end_total_nav - start_nav - net_cash_flow
 
     def _calculate_monthly_gain(self):
-        one_month_ago = self.target_date - datetime.timedelta(days=30)
-        if self.portfolio_start_date > one_month_ago:
+        one_month_ago = self.target_datetime.date() - datetime.timedelta(days=30)
+        if self.portfolio_start_datetime.date() > one_month_ago:
             return None
         return self._calculate_gain(one_month_ago)
 
     def _calculate_daily_gain(self):
-        yesterday = self.target_date - datetime.timedelta(days=1)
-        if self.portfolio_start_date > yesterday:
+        yesterday = self.target_datetime.date() - datetime.timedelta(days=1)
+        if self.portfolio_start_datetime.date() > yesterday:
             return None
         return self._calculate_gain(yesterday)
 
     def _calculate_annual_gain(self):
-        one_year_ago = self.target_date - datetime.timedelta(days=365)
-        if self.portfolio_start_date > one_year_ago:
+        one_year_ago = self.target_datetime.date() - datetime.timedelta(days=365)
+        if self.portfolio_start_datetime.date() > one_year_ago:
             return None
         return self._calculate_gain(one_year_ago)
 
     def _calculate_daily_twrr(self):
-        yesterday = self.target_date - datetime.timedelta(days=1)
-        if self.portfolio_start_date > yesterday:
+        yesterday = self.target_datetime.date() - datetime.timedelta(days=1)
+        if self.portfolio_start_datetime.date() > yesterday:
             return None
         return self._calculate_twrr(yesterday)
 
     def _calculate_monthly_twrr(self):
-        one_month_ago = self.target_date - datetime.timedelta(days=30)
-        if self.portfolio_start_date > one_month_ago:
+        one_month_ago = self.target_datetime.date() - datetime.timedelta(days=30)
+        if self.portfolio_start_datetime.date() > one_month_ago:
             return None
         return self._calculate_twrr(one_month_ago)
 
     def _calculate_annual_twrr(self):
-        one_year_ago = self.target_date - datetime.timedelta(days=365)
-        if self.portfolio_start_date > one_year_ago:
+        one_year_ago = self.target_datetime.date() - datetime.timedelta(days=365)
+        if self.portfolio_start_datetime.date() > one_year_ago:
             return None
         return self._calculate_twrr(one_year_ago)
 
     def _calculate_daily_mwrr(self):
-        yesterday = self.target_date - datetime.timedelta(days=1)
-        if self.portfolio_start_date > yesterday:
+        yesterday = self.target_datetime.date() - datetime.timedelta(days=1)
+        if self.portfolio_start_datetime.date() > yesterday:
             return None
         return self._calculate_mwrr(yesterday)
 
     def _calculate_monthly_mwrr(self):
-        one_month_ago = self.target_date - datetime.timedelta(days=30)
-        if self.portfolio_start_date > one_month_ago:
+        one_month_ago = self.target_datetime.date() - datetime.timedelta(days=30)
+        if self.portfolio_start_datetime.date() > one_month_ago:
             return None
         return self._calculate_mwrr(one_month_ago)
 
     def _calculate_annual_mwrr(self):
-        one_year_ago = self.target_date - datetime.timedelta(days=365)
-        if self.portfolio_start_date > one_year_ago:
+        one_year_ago = self.target_datetime.date() - datetime.timedelta(days=365)
+        if self.portfolio_start_datetime.date() > one_year_ago:
             return None
         return self._calculate_mwrr(one_year_ago)
 
@@ -190,8 +199,13 @@ class PortfolioPerformanceAnalyzer:
                ri = (total_nav_at_end_of_interval - total_cash_flow_at_end_of_interval) / total_nav_at_start_of_interval
         """
         if not start_date:
-            start_date = self.portfolio_start_date
-        cash_flow_intervals = self._get_cash_flow_intervals(start_date)
+            start_datetime = self.portfolio_start_datetime
+        else:
+            start_datetime = get_timezone_adjusted_max_datetime_of_a_date(start_date)
+            start_datetime = max(start_datetime, self.portfolio_start_datetime)
+        cash_flow_intervals = self._get_cash_flow_intervals_datetime_accurate(
+            start_datetime
+        )
         if not cash_flow_intervals:
             return None
         twrr = 1
@@ -204,7 +218,67 @@ class PortfolioPerformanceAnalyzer:
         return twrr
 
     @cache
-    def _get_cash_flow_intervals(self, start_date):
+    def _get_cash_flow_intervals_datetime_accurate(self, start_datetime):
+        cash_flow_actions = list(
+            filter(lambda x: x.datetime >= start_datetime, self._cash_flows)
+        )
+        merged_cash_flow_actions = []
+        for item in cash_flow_actions:
+            if (
+                not merged_cash_flow_actions
+                or merged_cash_flow_actions[-1][0].datetime != item.datetime
+            ):
+                merged_cash_flow_actions.append([item])
+            else:
+                merged_cash_flow_actions[-1].append(item)
+        cash_flow_intervals = []
+
+        if merged_cash_flow_actions:
+            for i in range(len(merged_cash_flow_actions) - 1):
+                cash_flow_intervals.append(
+                    DateTimeAccurateCashFlowInterval(
+                        {'portfolio': self.portfolio},
+                        merged_cash_flow_actions[i][0].datetime,
+                        merged_cash_flow_actions[i + 1][0].datetime,
+                        cash_flow_base_actions=cash_flow_actions,
+                        nav_calculator=self.nav_calculator,
+                    )
+                )
+            if self.target_datetime > merged_cash_flow_actions[-1][0].datetime:
+                cash_flow_intervals.append(
+                    DateTimeAccurateCashFlowInterval(
+                        {'portfolio': self.portfolio},
+                        merged_cash_flow_actions[-1][0].datetime,
+                        self.target_datetime,
+                        cash_flow_base_actions=cash_flow_actions,
+                        nav_calculator=self.nav_calculator,
+                    )
+                )
+            if start_datetime < merged_cash_flow_actions[0][0].datetime:
+                cash_flow_intervals = [
+                    DateTimeAccurateCashFlowInterval(
+                        {'portfolio': self.portfolio},
+                        start_datetime,
+                        merged_cash_flow_actions[0][0].datetime,
+                        cash_flow_base_actions=cash_flow_actions,
+                        nav_calculator=self.nav_calculator,
+                    )
+                ] + cash_flow_intervals
+        else:
+            cash_flow_intervals = [
+                DateTimeAccurateCashFlowInterval(
+                    {'portfolio': self.portfolio},
+                    start_datetime,
+                    self.target_datetime,
+                    cash_flow_base_actions=cash_flow_actions,
+                    nav_calculator=self.nav_calculator,
+                )
+            ]
+
+        return cash_flow_intervals
+
+    @cache
+    def _get_cash_flow_intervals_date_accurate(self, start_date):
         cash_flows = list(
             filter(lambda x: x.datetime.date() >= start_date, self._cash_flows)
         )
@@ -215,7 +289,7 @@ class PortfolioPerformanceAnalyzer:
         if cash_flow_dates:
             for i in range(len(cash_flow_dates) - 1):
                 cash_flow_intervals.append(
-                    CashFlowInterval(
+                    DateAccurateCashFlowInterval(
                         {'portfolio': self.portfolio},
                         cash_flow_dates[i],
                         cash_flow_dates[i + 1],
@@ -223,19 +297,19 @@ class PortfolioPerformanceAnalyzer:
                         nav_calculator=self.nav_calculator,
                     )
                 )
-            if self.target_date > cash_flow_dates[-1]:
+            if self.target_datetime.date() > cash_flow_dates[-1]:
                 cash_flow_intervals.append(
-                    CashFlowInterval(
+                    DateAccurateCashFlowInterval(
                         {'portfolio': self.portfolio},
                         cash_flow_dates[-1],
-                        self.target_date,
+                        self.target_datetime.date(),
                         base_actions_qs=cash_flows,
                         nav_calculator=self.nav_calculator,
                     )
                 )
             if start_date < cash_flow_dates[0]:
                 cash_flow_intervals = [
-                    CashFlowInterval(
+                    DateAccurateCashFlowInterval(
                         {'portfolio': self.portfolio},
                         start_date,
                         cash_flow_dates[0],
@@ -245,10 +319,10 @@ class PortfolioPerformanceAnalyzer:
                 ] + cash_flow_intervals
         else:
             cash_flow_intervals = [
-                CashFlowInterval(
+                DateAccurateCashFlowInterval(
                     {'portfolio': self.portfolio},
                     start_date,
-                    self.target_date,
+                    self.target_datetime.date(),
                     base_actions_qs=cash_flows,
                     nav_calculator=self.nav_calculator,
                 )
@@ -268,19 +342,27 @@ class PortfolioPerformanceAnalyzer:
         :return:
         """
         if not start_date:
-            start_date = self.portfolio_start_date
-        total_net_cash_flow = self.nav_calculator.get_total_net_cash_flow(start_date)
-        cash_flow_intervals = self._get_cash_flow_intervals(start_date)
+            start_datetime = self.portfolio_start_datetime
+        else:
+            start_datetime = get_timezone_adjusted_min_datetime_of_a_date(start_date)
+        total_net_cash_flow = self.nav_calculator.get_total_net_cash_flow(
+            get_timezone_adjusted_min_datetime_of_a_date(
+                start_datetime.date() + datetime.timedelta(days=1)
+            )
+        )
+        cash_flow_intervals = self._get_cash_flow_intervals_date_accurate(
+            start_datetime.date()
+        )
         if not cash_flow_intervals:
             return None
         total_net_money_weighted_cash_flow = 0
-        total_days = (self.target_date - start_date).days
+        total_days = (self.target_datetime - start_datetime).days
         if total_days <= 0:
             return None
         for cash_flow_interval in cash_flow_intervals:
             net_money_weighted_cash_flow = (
                 cash_flow_interval.net_cash_flow
-                * (self.target_date - cash_flow_interval.end_date).days
+                * (self.target_datetime.date() - cash_flow_interval.end_date).days
                 / total_days
             )
             total_net_money_weighted_cash_flow += net_money_weighted_cash_flow
@@ -300,16 +382,16 @@ class PortfolioPerformanceAnalyzer:
         ) / (start_of_interval_nav_plus_cash_flow)
         return mwrr
 
-    def _get_portfolio_start_date(self):
+    def _get_portfolio_start_datetime(self):
         first_action = self.portfolio.actions.first()
         if first_action:
-            return first_action.datetime.date()
-        return self.portfolio.created.date()
+            return first_action.datetime
+        return self.portfolio.created
 
     def _get_derivative_actions(self):
         common_filter = Q(
             portfolio=self.portfolio,
-            datetime__date__lte=self.target_date,
+            datetime__lte=self.target_datetime,
             security__security_type__in=OPTION_TYPES,
         )
         buys = Buy.objects.filter(common_filter)

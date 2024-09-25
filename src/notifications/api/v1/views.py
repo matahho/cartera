@@ -1,15 +1,20 @@
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 
 from core.paginators import CarteraPageNumberPagination
+from notifications.api.filters import (
+    NotificationFilterSet,
+)
 from notifications.api.permissions import NotificationMotificationPermission
 from notifications.api.v1.serializers import (
     NotificationSerializer,
     MarkMultipleAsReadSerializer,
+    PortfolioManagerUnreadNotificationCountSerializer,
 )
 from notifications.models import PortfolioNotification
 
@@ -45,8 +50,25 @@ class MarkMultipleAsReadAPIView(generics.CreateAPIView):
 class NotificationListView(ListAPIView):
     serializer_class = NotificationSerializer
     pagination_class = CarteraPageNumberPagination
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = NotificationFilterSet
 
     def get_queryset(self):
         return PortfolioNotification.objects.filter(
             portfolio__portfolio_manager=self.request.user
         ).order_by('-created')
+
+
+class UnreadNotificationsCountAPIView(ListAPIView):
+    serializer_class = PortfolioManagerUnreadNotificationCountSerializer
+    queryset = PortfolioNotification.objects.filter(read_at__isnull=True)
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = NotificationFilterSet
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+
+        serializer = self.get_serializer(data={'count': queryset.count()})
+        serializer.is_valid()
+
+        return Response(serializer.data)

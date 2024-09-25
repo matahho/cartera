@@ -2,6 +2,7 @@ import datetime
 from unittest import mock
 
 import pytest
+import pytz
 from django.utils import timezone
 from model_bakery import baker
 
@@ -20,8 +21,8 @@ from receivables.models import Receivable, ReceivableTypeChoice
 from securities.models import Security
 
 
-def mocked_start_date(self):
-    return datetime.date(2023, 1, 1)
+def mocked_start_datetime(self):
+    return datetime.datetime(2023, 1, 1, 0, 0, 1, tzinfo=pytz.utc)
 
 
 @mock.patch(
@@ -123,8 +124,8 @@ class TestPortfolioAnalyzer:
         assert p.nav_calculator.value_of_stocks == 1_000 * 100
 
         assert p.nav_calculator.aum == p.nav_calculator.total_nav == 10_000 * 10_000
-        assert p.nav_calculator.get_total_nav_minus_commission_for_a_date(
-            timezone.now().date()
+        assert p.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+            timezone.now()
         ) == 10_000 * 10_000 - (
             1_000 * 100 * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
         )
@@ -157,8 +158,8 @@ class TestPortfolioAnalyzer:
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio_with_preferences)
 
-        assert p.nav_calculator.get_total_nav_minus_commission_for_a_date(
-            timezone.now().date()
+        assert p.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+            timezone.now()
         ) == 10_000 * 10_000 - (1_000 * 100 * 0.01)
 
     @pytest.mark.django_db()
@@ -282,7 +283,9 @@ class TestPortfolioAnalyzer:
     def test_portfolioWithReceivableWithPaydaysExists_checkIfReceivablesAreAdjustedCorrectly_allOK(
         self, mocked_timezone, single_portfolio, dummy_action, determined_security
     ):
-        mocked_timezone.return_value = datetime.datetime(2023, 1, 2, 10, 50, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 1, 2, 10, 50, 0, tzinfo=pytz.utc
+        )
 
         Receivable.objects.create(
             amount=5_000_000,
@@ -485,7 +488,9 @@ class TestPortfolioAnalyzer:
     def test_twrr1(
         self, mocked_timezone, single_portfolio, dummy_action, determined_security
     ):
-        mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 1, 3, 12, 0, 0, tzinfo=pytz.utc
+        )
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=100,
@@ -526,7 +531,9 @@ class TestPortfolioAnalyzer:
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
     def test_twrr2(self, mocked_timezone, single_portfolio, dummy_action):
-        mocked_timezone.return_value = datetime.datetime(2023, 2, 5, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 2, 5, 12, 0, 0, tzinfo=pytz.utc
+        )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=15613.5,
@@ -576,7 +583,9 @@ class TestPortfolioAnalyzer:
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
     def test_twrr3(self, mocked_timezone, single_portfolio, dummy_action):
-        mocked_timezone.return_value = datetime.datetime(2023, 2, 5, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 2, 5, 12, 0, 0, tzinfo=pytz.utc
+        )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
@@ -627,7 +636,9 @@ class TestPortfolioAnalyzer:
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
     def test_twrr4(self, mocked_timezone, single_portfolio, dummy_action):
-        mocked_timezone.return_value = datetime.datetime(2023, 1, 20, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 1, 20, 12, 0, 0, tzinfo=pytz.utc
+        )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
@@ -658,7 +669,9 @@ class TestPortfolioAnalyzer:
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
     def test_twrr5(self, mocked_timezone, single_portfolio, dummy_action):
-        mocked_timezone.return_value = datetime.datetime(2023, 1, 29, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 1, 29, 12, 0, 0, tzinfo=pytz.utc
+        )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
@@ -708,20 +721,18 @@ class TestPortfolioAnalyzer:
         assert p.twrr == pytest.approx(-0.73, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_mwrr1(
         self, mocked_timezone, single_portfolio, dummy_action, determined_security
     ):
-        mocked_timezone.return_value = datetime.datetime(2023, 1, 31, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 1, 31, 12, 0, 0, tzinfo=pytz.utc
+        )
 
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=100,
-            deposit_volume=1561.35,
+            deposit_volume=1561,
             deposit_price=1_00,
             total_paid_amount=1,
             security=determined_security,
@@ -777,15 +788,11 @@ class TestPortfolioAnalyzer:
         assert p.monthly_mwrr == p.mwrr == pytest.approx(-1.2, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_mwrr2(
         self, mocked_timezone, single_portfolio, dummy_action, determined_security
     ):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
         end_date = start_date + datetime.timedelta(days=60)
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
@@ -830,13 +837,9 @@ class TestPortfolioAnalyzer:
         assert p.mwrr == pytest.approx(-0.96, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_mwrr3(self, mocked_timezone, single_portfolio, dummy_action):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
         end_date = start_date + datetime.timedelta(days=90)
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
@@ -876,13 +879,9 @@ class TestPortfolioAnalyzer:
         assert p.mwrr == pytest.approx(69, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_mwrr4(self, mocked_timezone, single_portfolio, dummy_action):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
         end_date = start_date + datetime.timedelta(days=180)
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
@@ -909,13 +908,9 @@ class TestPortfolioAnalyzer:
         assert p.mwrr == pytest.approx(-2.92, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_mwrr5(self, mocked_timezone, single_portfolio, dummy_action):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
         end_date = start_date + datetime.timedelta(days=365)
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
@@ -956,15 +951,11 @@ class TestPortfolioAnalyzer:
         assert p.annual_mwrr == p.mwrr == pytest.approx(0.74, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_portfolioWithOneYearOfDataExists_portfolioAnalyzerCreated_annualAndMonthlyMWRRCalculatedCorrectly(
         self, mocked_timezone, single_portfolio, dummy_action
     ):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
         end_date = start_date + datetime.timedelta(days=365)
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
@@ -1005,15 +996,13 @@ class TestPortfolioAnalyzer:
         assert p.monthly_mwrr == pytest.approx(0.92, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_portfolioWithMoreThanOneYearOfDataExists_analyzerCreated_AnnualTWRRCaluculatedCorrectly(
         self, mocked_timezone, single_portfolio, dummy_action
     ):
-        mocked_timezone.return_value = datetime.datetime(2024, 1, 1, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2024, 1, 1, 12, 0, 0, tzinfo=pytz.utc
+        )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
@@ -1060,15 +1049,13 @@ class TestPortfolioAnalyzer:
         assert p.twrr == p.annual_twrr == pytest.approx(-0.73, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_portfolioWithMoreThanOneYearOfDataExists_analyzerCreated_monthlyTWRRCaluculatedCorrectly(
         self, mocked_timezone, single_portfolio, dummy_action
     ):
-        mocked_timezone.return_value = datetime.datetime(2023, 3, 31, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 3, 31, 12, 0, 0, tzinfo=pytz.utc
+        )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
@@ -1120,7 +1107,9 @@ class TestPortfolioAnalyzer:
     def test_portfolioWithDataExists_portfolioAnalyzed_dailyTWRRDataCalculatedCorrectly(
         self, mocked_timezone, single_portfolio, dummy_action
     ):
-        mocked_timezone.return_value = datetime.datetime(2023, 1, 3, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 1, 3, 12, 0, 0, tzinfo=pytz.utc
+        )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=100,
@@ -1155,10 +1144,6 @@ class TestPortfolioAnalyzer:
         assert p.daily_twrr == pytest.approx(0.090, abs=1e-02)
         assert p.daily_mwrr == pytest.approx(0.090, abs=1e-02)
 
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_portfolioWithDataExists_portfolioAnalyzedForADate_twrrCalculatedCorrectly(
         self, single_portfolio, dummy_action
@@ -1212,10 +1197,6 @@ class TestPortfolioAnalyzer:
         p = PortfolioPerformanceAnalyzer(single_portfolio, target_date)
         assert p.twrr == p.annual_twrr == pytest.approx(-0.72, abs=1e-02)
 
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_portfolioWithDataExists_portfolioAnalyzedForADate_gainCalculatedCorrectly(
         self, single_portfolio, dummy_action, determined_security, dummy_dps_action
@@ -1288,10 +1269,6 @@ class TestPortfolioAnalyzer:
         assert int(p.annual_gain) == -162387
 
     @mock.patch('django.utils.timezone.now')
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_mwrrWithCheckoutAndWithdrawal(
         self,
@@ -1301,7 +1278,7 @@ class TestPortfolioAnalyzer:
         determined_security,
         dummy_dps_action,
     ):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
         end_date = start_date + datetime.timedelta(days=60)
         mocked_timezone.return_value = end_date
         start_date = start_date.date()
@@ -1360,10 +1337,6 @@ class TestPortfolioAnalyzer:
         p = PortfolioPerformanceAnalyzer(single_portfolio)
         assert p.mwrr == pytest.approx(-0.96, abs=1e-02)
 
-    @mock.patch(
-        'portfolios.portfolio_analyzer.PortfolioPerformanceAnalyzer._get_portfolio_start_date',
-        mocked_start_date,
-    )
     @pytest.mark.django_db()
     def test_portfolioWithDataExists_portfolioAnalyzedForADateThatIsBeforePortflioStartDate_gainIsNone(
         self, single_portfolio, dummy_action, determined_security, receivable
@@ -1423,7 +1396,9 @@ class TestPortfolioAnalyzer:
     def test_portfolioWithDataExist_denominatorOfTWRRIsZero_TWRRIsNone(
         self, mocked_timezone, single_portfolio, determined_security
     ):
-        mocked_timezone.return_value = datetime.datetime(2023, 1, 4, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 1, 4, 12, 0, 0, tzinfo=pytz.utc
+        )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issued_units=110,
