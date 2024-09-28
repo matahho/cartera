@@ -8,8 +8,16 @@ from snapshottest import Snapshot
 snapshots = Snapshot()
 
 snapshots[
-    'TestReadNotificationAPI.test_multipleNotificationsExists_readMultipleNotifications_notificationsRead 1'
-] = b'{"notification_ids":["f9a81ad9-3a66-4a30-879d-d2aaa58bd400","f9a81ad9-3a66-4a30-879d-d2aaa58bd401"]}'
+    'TestReadNotificationAPI.test_multipleNotificationsExists_readAllNotifications_notificationsRead 1'
+] = b'{"updated_count":5}'
+
+snapshots[
+    'TestReadNotificationAPI.test_multipleNotificationsExists_readMultipleNotificationsByDateFilter_notificationsRead 1'
+] = b'{"updated_count":1}'
+
+snapshots[
+    'TestReadNotificationAPI.test_multipleNotificationsExists_readMultipleNotificationsByPortfolioFilter_notificationsRead 1'
+] = b'{"updated_count":1}'
 
 snapshots[
     'TestReadNotificationAPI.test_unReadNotificationExists_readSingleNotificationWithData_dataIgnored 1'
@@ -25,8 +33,4 @@ snapshots[
 
 snapshots[
     'TestReadNotificationAPI.test_userIsNotOwnerOfNotification_readSingleNotification_errorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
-
-snapshots[
-    'TestReadNotificationAPI.test_userNotOwningAllNotifications_readMultipleNotifications_errorReturned 1'
-] = b'["Wrong Notification IDs"]'
+] = b'{"detail":"Not found."}'

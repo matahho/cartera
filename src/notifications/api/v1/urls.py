@@ -1,23 +1,10 @@
-from django.urls import path
-
+from core.routers import NoPutRouter
 from notifications.api.v1.views import (
-    MarkAsReadAPIView,
-    MarkMultipleAsReadAPIView,
-    NotificationListView,
-    UnreadNotificationsCountAPIView,
+    NotificationViewSet,
 )
 
 app_name = 'v1.notifications'
+router = NoPutRouter()
 
-urlpatterns = [
-    path('multi-read/', MarkMultipleAsReadAPIView.as_view(), name='multi-read'),
-    path(
-        '<uuid:uuid>/read/',
-        MarkAsReadAPIView.as_view(),
-        name='read',
-    ),
-    path(
-        'unread-count/', UnreadNotificationsCountAPIView.as_view(), name='unread-count'
-    ),
-    path('', NotificationListView.as_view(), name='list'),
-]
+router.register('', NotificationViewSet, 'notifications')
+urlpatterns = router.urls

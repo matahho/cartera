@@ -5,7 +5,7 @@ from rest_framework.reverse import reverse
 
 
 class TestNotificationsAPI:
-    notifications_url_name = 'accounts:notifications:list'
+    notifications_url_name = 'accounts:notifications:notifications-list'
 
     @pytest.mark.django_db
     def test_notificationsExists_listAPICalled_correctResponseReturned(

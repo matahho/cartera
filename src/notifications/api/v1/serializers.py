@@ -12,13 +12,6 @@ class NotificationSerializer(serializers.ModelSerializer):
         fields = ['id', 'message', 'read_at', 'portfolio']
 
 
-class MarkMultipleAsReadSerializer(serializers.Serializer):
-    notification_ids = serializers.ListField(child=serializers.CharField())
-
-    class Meta:
-        fields = ('notification_ids',)
-
-
 class PortfolioManagerUnreadNotificationCountSerializer(serializers.Serializer):
     count = serializers.IntegerField()
 
