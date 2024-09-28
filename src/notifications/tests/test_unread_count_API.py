@@ -5,7 +5,7 @@ from rest_framework.reverse import reverse
 
 
 class TestUnreadNotificationsCountAPI:
-    unread_count_url_name = 'accounts:notifications:unread-count'
+    unread_count_url_name = 'accounts:notifications:notifications-unread-count'
 
     @pytest.mark.django_db
     def test_notificationsExists_unreadAPICalled_correctResponseReturned(
