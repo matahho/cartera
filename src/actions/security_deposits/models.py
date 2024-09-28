@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import SecurityChange
 from securities.price import get_price_of_security_for_a_date
 from units.models import UnitsChange
@@ -45,11 +46,18 @@ class SecurityDeposit(BaseAction, BaseCashFlowAction):
         return self.deposit_volume * self.deposit_price
 
     def get_net_cash_flow(self):
-        return self.deposit_volume * (
-            get_price_of_security_for_a_date(
-                self.security.enigma_id, self.datetime.date()
+        commission_rate = get_portfolio_preferences(
+            self.portfolio, self.datetime.date()
+        ).stock_sale_commission_rate
+        return (
+            self.deposit_volume
+            * (
+                get_price_of_security_for_a_date(
+                    self.security.enigma_id, self.datetime.date()
+                )
+                or self.deposit_price
             )
-            or self.deposit_price
+            * (1 - commission_rate)
         )
 
     class Meta:
