@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import SecurityChange
 from securities.price import get_price_of_security_for_a_date
 from units.models import UnitsChange
@@ -44,6 +45,9 @@ class SecurityWithdrawal(BaseAction, BaseCashFlowAction):
         return self.withdrawal_price * self.withdrawal_volume
 
     def get_net_cash_flow(self):
+        commission_rate = get_portfolio_preferences(
+            self.portfolio, self.datetime.date()
+        ).stock_sale_commission_rate
         return (
             self.withdrawal_volume
             * (
@@ -52,6 +56,7 @@ class SecurityWithdrawal(BaseAction, BaseCashFlowAction):
                 )
                 or self.withdrawal_price
             )
+            * (1 - commission_rate)
             * -1
         )
 
