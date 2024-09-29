@@ -19,10 +19,20 @@ class DDNImportRequestSerializer(serializers.ModelSerializer):
         read_only=True, choices=DDNImportStatusChoices.choices
     )
     id = serializers.UUIDField(source='uuid', read_only=True)
+    apply_dps = serializers.BooleanField(default=False)
+    apply_capital_raise = serializers.BooleanField(default=False)
 
     class Meta:
         model = DDNImportRequest
-        fields = ('created', 'status', 'id', 'import_file', 'portfolio')
+        fields = (
+            'created',
+            'status',
+            'id',
+            'import_file',
+            'portfolio',
+            'apply_dps',
+            'apply_capital_raise',
+        )
         read_only_fields = (
             'created',
             'status',

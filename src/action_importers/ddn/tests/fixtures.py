@@ -12,6 +12,8 @@ def ddn_import_request(single_portfolio) -> DDNImportRequest:
     return baker.make(
         'ddn.DDNImportRequest',
         portfolio=single_portfolio,
+        apply_capital_raise=False,
+        apply_dps=False,
         uuid='c502ded7-7b1f-4e12-8350-542f022ce118',
         status=DDNImportStatusChoices.PENDING,
         created=datetime.datetime(2024, 1, 1, 12, 12, 12),
@@ -59,4 +61,38 @@ def ddn_json_records(ddn_securities):
             'sale_average_price': (1 - i % 2) * 40,
         }
         for i in range(20)
+    ]
+
+
+@pytest.fixture
+def capital_raise_data_from_core(ddn_securities):
+    return [
+        {
+            'security_id': ddn_securities[0].enigma_id,
+            'decision_date': str(datetime.date(2023, 2, 1)),
+            'tracing_number': '71827398127398',
+            'license_id': '71827398127398',
+            'capital_before_raise': '300_000',
+            'outsiders_equity_amount': '0',
+            'outsiders_equity_with_stock_right_denial_amount': '0',
+            'accumulated_profit_amount': '50_000',
+            'retained_earnings_amount': '50_000',
+            'revaluation_amount': '50_000',
+            'share_premium_amount': '50_000',
+            'market_cap_before_raise': '600_000',
+        },
+        {
+            'security_id': ddn_securities[1].enigma_id,
+            'decision_date': str(datetime.date(2023, 2, 2)),
+            'tracing_number': '94781254839136',
+            'license_id': '94781254839136',
+            'capital_before_raise': '100_000',
+            'outsiders_equity_amount': '0',
+            'outsiders_equity_with_stock_right_denial_amount': '0',
+            'accumulated_profit_amount': '20_000',
+            'retained_earnings_amount': '30_000',
+            'revaluation_amount': '30_000',
+            'share_premium_amount': '10_000',
+            'market_cap_before_raise': '400_000',
+        },
     ]

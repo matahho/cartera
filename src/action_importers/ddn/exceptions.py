@@ -87,3 +87,10 @@ class DuplicateImportRequestError(DDNException):
 
 class DDNUnknownError(Exception):
     pass
+
+
+class CoreAPIError(DDNException):
+    def __init__(self, api_exception):
+        self.message = _('Enigma-Core API Error.')
+        self.message += api_exception
+        super().__init__(self.message)

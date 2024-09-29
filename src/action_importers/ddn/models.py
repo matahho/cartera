@@ -40,6 +40,10 @@ class DDNImportRequest(TimeStampedModel):
     uuid = models.UUIDField(
         default=uuid.uuid4, editable=False, db_index=True, unique=True
     )
+    apply_capital_raise = models.BooleanField(
+        verbose_name='Create Corresponding Capital Raises'
+    )
+    apply_dps = models.BooleanField(verbose_name='Create Corresponding DPS')
 
     def save(self, *args, **kwargs):
         from action_importers.ddn.tasks import execute_import_ddn_request_task

@@ -351,6 +351,21 @@ IMPORTER_ACCESS_KEY_ID = environ.get('IMPORTER_ACCESS_KEY_ID')
 IMPORTER_STORAGE_BUCKET_NAME = environ.get('IMPORTER_STORAGE_BUCKET_NAME')
 IMPORTER_FILES_LOCATION = environ.get('IMPORTER_FILES_LOCATION', 'ddn')
 IMPORTER_STORAGE = None
+
+
+CAPITAL_RAISES_OF_SELECT_SECURITIES_URL_POSTFIX = environ.get(
+    'CAPITAL_RAISES_OF_SELECT_SECURITIES_URL_POSTFIX',
+    default='capital_raises_of_select_securities',
+)
+CAPITAL_RAISE_REGISTRATIONS_OF_SELECT_SECURITIES_URL_POSTFIX = environ.get(
+    'CAPITAL_RAISE_REGISTRATIONS_OF_SELECT_SECURITIES_URL_POSTFIX',
+    default='capital_raise_registrations_of_select_securities',
+)
+DPS_OF_SELECT_SECURITIES_URL_POSTFIX = environ.get(
+    'DPS_OF_SELECT_SECURITIES_URL_POSTFIX', default='dps_of_select_securities'
+)
+
+
 SILK_ENABLE = environ.get('SILK_ENABLE', 'false').lower() == 'true'
 SILKY_PYTHON_PROFILER = environ.get('SILKY_PYTHON_PROFILER', 'false').lower() == 'true'
 SILKY_PYTHON_PROFILER_BINARY = (

@@ -1,9 +1,15 @@
 import logging
 
+from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from action_importers.ddn.ddn_excel_importer import DDNExcelImporter
 from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
+from action_importers.ddn.appliers.capital_raise_applier import CapitalRaiseApplier
+from action_importers.ddn.appliers.capital_raise_registration_applier import (
+    CapitalRaiseRegistrationApplier,
+)
+from action_importers.ddn.appliers.dps_applier import DPSApplier
 from action_importers.ddn.models import DDNImportRequest, DDNImportStatusChoices
 from actions.models import BaseAction, ActorChoice
 from notifications.models import PortfolioNotification
@@ -33,17 +39,17 @@ class DDNHandler:
 
         self._mark_request_as_processing()
         try:
-            created = self.importer.create_all_trades()
+            is_created = self._create_actions()
+
         except Exception as e:
             ddn_error = DDNUnknownError(_('Unknown error.'))
-            logger.error(e)
             self.ddn_import_request.status = DDNImportStatusChoices.FAIL
             self.ddn_import_request.error_message = str(ddn_error)
             self.ddn_import_request.save(update_fields=['status', 'error_message'])
             self._notify_user_of_error()
             raise ddn_error from e
 
-        if created:
+        if is_created:
             self.ddn_import_request.status = DDNImportStatusChoices.SUCCESS
             self._notify_user_of_success()
         else:
@@ -61,6 +67,20 @@ class DDNHandler:
             portfolio=self.ddn_import_request.portfolio,
             message=_('DDN Excel File Processed successfully'),
         )
+
+    def _create_actions(self):
+        with transaction.atomic():
+            trades_created = self.importer.create_all_trades()
+            if self.ddn_import_request.apply_capital_raise:
+                CapitalRaiseApplier(
+                    ddn_import_request=self.ddn_import_request
+                ).execute()
+                CapitalRaiseRegistrationApplier(
+                    ddn_import_request=self.ddn_import_request
+                ).execute()
+            if self.ddn_import_request.apply_dps:
+                DPSApplier(ddn_import_request=self.ddn_import_request).execute()
+        return trades_created
 
     def _notify_user_of_error(self):
         PortfolioNotification.objects.create(
