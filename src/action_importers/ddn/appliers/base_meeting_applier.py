@@ -73,7 +73,7 @@ class BaseMeetingApplier:
             )
             return sorted_data
         except Exception as e:
-            raise CoreAPIError(api_exception=e) from e
+            raise CoreAPIError from e
 
     def execute(self):
         all_meetings_data = self._get_meetings_data()

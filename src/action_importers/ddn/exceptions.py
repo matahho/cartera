@@ -90,7 +90,6 @@ class DDNUnknownError(Exception):
 
 
 class CoreAPIError(DDNException):
-    def __init__(self, api_exception):
+    def __init__(self):
         self.message = _('Enigma-Core API Error.')
-        self.message += api_exception
         super().__init__(self.message)
