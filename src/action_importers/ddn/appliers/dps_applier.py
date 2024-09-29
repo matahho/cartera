@@ -1,6 +1,6 @@
 from django.conf import settings
 from action_importers.ddn.appliers.base_meeting_applier import BaseMeetingApplier
-from actions.dps.consumers import create_dps_for_respective_portfolios
+from actions.dps.utils import create_dps_for_respective_portfolios
 
 
 class DPSApplier(BaseMeetingApplier):

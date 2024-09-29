@@ -57,7 +57,8 @@ class BaseMeetingApplier:
                 'date': start_date,
             },
         )
-        return response.json()
+        response.raise_for_status()
+        return response.json().get('data')
 
     def _get_meetings_data(self):
         start_date = self._find_start_date()

@@ -4,10 +4,10 @@ import pytest
 from django.conf import settings
 from django.db import IntegrityError
 from actions.buys.models import Buy
-from actions.capital_raise.consumers.capital_raise import (
+from actions.capital_raise.utils import (
     create_capital_raise_for_respective_portfolios,
 )
-from actions.capital_raise.consumers.capital_raise_registration import (
+from actions.capital_raise.utils import (
     create_capital_raise_registration_for_respective_portfolios,
 )
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration

@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
 
 from actions.buys.models import Buy
-from actions.dps.consumers import create_dps_for_respective_portfolios
+from actions.dps.utils import create_dps_for_respective_portfolios
 from actions.dps.models import DPS
 from actions.models import ActorChoice
 from portfolios.models import Portfolio
