@@ -1,6 +1,6 @@
 import datetime
+import zoneinfo
 
-import pytz
 from django.db.models import Q
 from django.utils import timezone
 from django_filters import rest_framework as filters
@@ -21,14 +21,14 @@ class ReceivablesFilter(filters.FilterSet):
         max_date = datetime.datetime.combine(max_date, datetime.time(0, 0, 0))
         max_date = max_date + datetime.timedelta(days=1)
         max_datetime = timezone.make_aware(
-            max_date, timezone=pytz.timezone('Asia/Tehran')
+            max_date, timezone=zoneinfo.ZoneInfo('Asia/Tehran')
         )
         return qs.filter(datetime__lt=max_datetime)
 
     def filter_by_min_date(self, qs, field_name, min_date):
         min_date = datetime.datetime.combine(min_date, datetime.time(0, 0, 0))
         min_datetime = timezone.make_aware(
-            min_date, timezone=pytz.timezone('Asia/Tehran')
+            min_date, timezone=zoneinfo.ZoneInfo('Asia/Tehran')
         )
         return qs.filter(datetime__gte=min_datetime)
 

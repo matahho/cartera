@@ -1,8 +1,7 @@
 import datetime
 import logging
 from typing import Type, Dict, List
-
-import pytz
+import zoneinfo
 from django.db import transaction
 from django.db.models import Q
 from actions.buys.models import Buy
@@ -199,9 +198,9 @@ class _TradeRow:
             security=self.security,
             datetime=datetime.datetime.combine(
                 date=self.date,
-                time=datetime.time(8, 0, 0, tzinfo=pytz.timezone('Asia/Tehran'))
+                time=datetime.time(8, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran'))
                 if self.action_class == Buy
-                else datetime.time(12, 0, 0, tzinfo=pytz.timezone('Asia/Tehran')),
+                else datetime.time(12, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')),
             ),
             portfolio=self.ddn_import_request.portfolio,
             tracing_number=self.ddn_import_request.uuid,
