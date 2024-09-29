@@ -49,7 +49,7 @@ class BaseMeetingApplier:
     def _get_meetings_from_core_api(
         self, start_date: datetime.date, list_of_securities: List[Security]
     ):
-        response = requests.get(
+        response = requests.post(
             self.url,
             headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'},
             data={
