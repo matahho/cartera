@@ -9,6 +9,7 @@ from actions.buys.models import Buy
 from actions.dps.consumers import create_dps_for_respective_portfolios
 from actions.dps.models import DPS
 from actions.models import ActorChoice
+from portfolios.models import Portfolio
 from securities.models import SecurityChange
 
 
@@ -43,9 +44,12 @@ class TestDividendConsumers:
                 total_value=100 * 100,
                 datetime='2023-10-10 12:00:00',
             )
-
+        dividend_data = self.get_mocked_dividend_data(determined_security)
         create_dps_for_respective_portfolios(
-            self.get_mocked_dividend_data(determined_security)
+            dividend_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=dividend_data['tracing_number'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
         )
         for item in portfolios:
             dps = DPS.objects.get(portfolio=item)
@@ -67,8 +71,12 @@ class TestDividendConsumers:
                 datetime='2024-01-10 12:00:00',
             )
 
+        dividend_data = self.get_mocked_dividend_data(determined_security)
         create_dps_for_respective_portfolios(
-            self.get_mocked_dividend_data(determined_security)
+            dividend_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=dividend_data['tracing_number'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
         )
         assert DPS.objects.all().exists() is False
 
@@ -77,8 +85,12 @@ class TestDividendConsumers:
         self, portfolios, determined_security
     ):
         assert not DPS.objects.exists()
+        dividend_data = self.get_mocked_dividend_data(determined_security)
         create_dps_for_respective_portfolios(
-            self.get_mocked_dividend_data(determined_security)
+            dividend_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=dividend_data['tracing_number'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
         )
         assert not DPS.objects.exists()
 
@@ -103,7 +115,10 @@ class TestDividendConsumers:
                     'decision_date': '2023-01-02',
                     'dps': '1000',
                     'tracing_number': '71827398127398',
-                }
+                },
+                portfolio_qs=Portfolio.objects.all(),
+                tracing_number='71827398127398',
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
             )
         with pytest.raises(KeyError):
             create_dps_for_respective_portfolios(
@@ -111,7 +126,10 @@ class TestDividendConsumers:
                     'security_id': determined_security.enigma_id,
                     'decision_date': '2023-01-02',
                     'tracing_number': '71827398127398',
-                }
+                },
+                portfolio_qs=Portfolio.objects.all(),
+                tracing_number='71827398127398',
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
             )
         with pytest.raises(KeyError):
             create_dps_for_respective_portfolios(
@@ -119,7 +137,10 @@ class TestDividendConsumers:
                     'security_id': determined_security.enigma_id,
                     'dps': '1000',
                     'decision_date': '2023-01-02',
-                }
+                },
+                portfolio_qs=Portfolio.objects.all(),
+                tracing_number='71827398127398',
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
             )
         with pytest.raises(KeyError):
             create_dps_for_respective_portfolios(
@@ -127,7 +148,10 @@ class TestDividendConsumers:
                     'security_id': determined_security.enigma_id,
                     'dps': '1000',
                     'tracing_number': '71827398127398',
-                }
+                },
+                portfolio_qs=Portfolio.objects.all(),
+                tracing_number='71827398127398',
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
             )
         with pytest.raises(KeyError):
             create_dps_for_respective_portfolios(
@@ -135,10 +159,18 @@ class TestDividendConsumers:
                     'decision_date': '2023-01-02',
                     'dps': '1000',
                     'tracing_number': '71827398127398',
-                }
+                },
+                portfolio_qs=Portfolio.objects.all(),
+                tracing_number='71827398127398',
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
             )
         with pytest.raises(KeyError):
-            create_dps_for_respective_portfolios({})
+            create_dps_for_respective_portfolios(
+                {},
+                portfolio_qs=Portfolio.objects.all(),
+                tracing_number=None,
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+            )
         assert not DPS.objects.exists()
 
     @pytest.mark.django_db()
@@ -155,8 +187,12 @@ class TestDividendConsumers:
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
 
+        dividend_data = self.get_mocked_dividend_data(determined_security)
         create_dps_for_respective_portfolios(
-            self.get_mocked_dividend_data(determined_security)
+            dividend_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=dividend_data['tracing_number'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
         )
 
         assert not DPS.objects.exists()
@@ -184,8 +220,12 @@ class TestDividendConsumers:
             datetime='2023-10-10 12:00:00',
         )
 
+        dividend_data = self.get_mocked_dividend_data(determined_security)
         create_dps_for_respective_portfolios(
-            self.get_mocked_dividend_data(determined_security)
+            dividend_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=dividend_data['tracing_number'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
         )
 
         dps = DPS.objects.get(portfolio=single_portfolio)
@@ -210,9 +250,14 @@ class TestDividendConsumers:
                 datetime='2023-10-10 12:00:00',
             )
 
+        dividend_data = self.get_mocked_dividend_data(determined_security)
         create_dps_for_respective_portfolios(
-            self.get_mocked_dividend_data(determined_security)
+            dividend_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=dividend_data['tracing_number'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
         )
+
         expected_decision_datetime = datetime.datetime.combine(
             datetime.datetime.strptime(
                 self.get_mocked_dividend_data(determined_security)['decision_date'],

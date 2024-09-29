@@ -43,7 +43,7 @@ LOGGING = {
     },
     'loggers': {
         'django': {
-            'handlers': ['console'],
+            'appliers': ['console'],
             'propagate': True,
         },
     },

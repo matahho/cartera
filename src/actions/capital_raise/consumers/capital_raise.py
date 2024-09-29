@@ -10,6 +10,7 @@ from actions.capital_raise.models import CapitalRaise
 from actions.models import ActorChoice
 from core.consumer import CarteraKafkaConsumer
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
+from portfolios.models import Portfolio
 from securities import utils as security_util
 from securities.models import Security, SecurityChange
 
@@ -33,14 +34,21 @@ def consume_capital_raises():
                 f'Received Capital Raise event with following data: {msg.value().decode("utf-8")}'
             )
             capital_raise_data = json.loads(msg.value().decode('utf-8'))
-            create_capital_raise_for_respective_portfolios(capital_raise_data)
+            create_capital_raise_for_respective_portfolios(
+                capital_raise_data=capital_raise_data,
+                portfolio_qs=Portfolio.objects.all(),
+                tracing_number=capital_raise_data['license_id'],
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+            )
         except Exception as e:
             logger.error(e)
 
     consumer.close()
 
 
-def create_capital_raise_for_respective_portfolios(capital_raise_data):
+def create_capital_raise_for_respective_portfolios(
+    capital_raise_data, portfolio_qs, tracing_number, actor
+):
     security = Security.objects.get(enigma_id=capital_raise_data['security_id'])
     stock_right_security = None
     decision_date = datetime.datetime.strptime(
@@ -54,7 +62,9 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
     )
     portfolios_owning_the_security = list(
         SecurityChange.objects.filter(
-            datetime__lte=end_datetime, security=security, is_tradable=True
+            datetime__lte=end_datetime,
+            security=security,
+            portfolio__in=portfolio_qs,
         )
         .values('portfolio_id')
         .order_by('portfolio_id')
@@ -74,13 +84,13 @@ def create_capital_raise_for_respective_portfolios(capital_raise_data):
     with transaction.atomic():
         for portfolio_data in portfolios_owning_the_security:
             CapitalRaise.objects.create_with_explicit_actor(
-                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+                actor=actor,
                 capital_before_raise=capital_raise_data['capital_before_raise'],
                 portfolio_id=portfolio_data['portfolio_id'],
                 security=security,
                 owned_share_count_before_raise=portfolio_data['total'],
                 datetime=decision_datetime,
-                tracing_number=capital_raise_data['license_id'],
+                tracing_number=tracing_number,
                 outsiders_equity_amount=outsider_amount,
                 accumulated_profit_amount=capital_raise_data[
                     'accumulated_profit_amount'

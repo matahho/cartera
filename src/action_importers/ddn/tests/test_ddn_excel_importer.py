@@ -8,6 +8,7 @@ from action_importers.ddn.ddn_handler import DDNHandler
 from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
 from action_importers.ddn.models import DDNImportStatusChoices
 from actions.buys.models import Buy
+from actions.capital_raise.models import CapitalRaise
 from actions.models import BaseAction, ActionTypeChoice
 from actions.sales.models import Sale
 from notifications.models import PortfolioNotification
@@ -500,3 +501,29 @@ class TestDDNExcelImporter:
         assert action.total_value == int(
             action.inoperative_price * action.volume * (1 - commission)
         )
+
+    @pytest.mark.django_db()
+    def test_tradesCreatedSuccessfully_failToCreatedCorrespondingCapitalRaises_noTradeCreated(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        capital_raise_data_from_core,
+    ):
+        ddn_import_request.apply_capital_raise = True
+        ddn_import_request.save()
+        mocked_records.return_value = ddn_json_records
+        with pytest.raises(Exception):
+            with mock.patch(
+                'action_importers.ddn.appliers.capital_raise_handler.'
+                'CapitalRaiseHandler._get_all_corresponding_data_from_core',
+                side_effect=Exception,
+            ):  # NOQA
+                assert BaseAction.objects.count() == 0
+                DDNHandler(ddn_import_request).execute()
+
+        assert BaseAction.objects.count() == 0
+        assert Buy.objects.count() == 0
+        assert Sale.objects.count() == 0
+        assert CapitalRaise.objects.count() == 0

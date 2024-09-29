@@ -32,6 +32,8 @@ class TestDDNImportRequestAPI:
         baker.make(
             'ddn.DDNImportRequest',
             portfolio=single_portfolio,
+            apply_capital_raise=False,
+            apply_dps=False,
             uuid='c502ded7-7b1f-4e12-8350-542f022ce128',
             status=DDNImportStatusChoices.SUCCESS,
             created=datetime.datetime(2024, 1, 1, 12, 12, 15),
@@ -58,6 +60,8 @@ class TestDDNImportRequestAPI:
         ddn = baker.make(
             'ddn.DDNImportRequest',
             portfolio=single_portfolio,
+            apply_capital_raise=False,
+            apply_dps=False,
             uuid='c502ded7-7b1f-4e12-8350-542f022ce128',
             status=DDNImportStatusChoices.SUCCESS,
             created=datetime.datetime(2024, 1, 1, 12, 12, 15),
@@ -111,6 +115,8 @@ class TestDDNImportRequestAPI:
             portfolio=single_portfolio,
             uuid='c502ded7-7b1f-4e12-8350-542f022ce118',
             status=DDNImportStatusChoices.FAIL,
+            apply_capital_raise=False,
+            apply_dps=False,
             created=datetime.datetime(2024, 1, 1, 12, 12, 12),
             import_file='http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_213.xlsx',
             error_message=f'{DDNRowExceptionWrapper.MESSAGE_PREFIX} 1: shit happened.'

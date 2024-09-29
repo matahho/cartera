@@ -24,7 +24,7 @@ LOGGING = {
             'style': '{',
         },
     },
-    'handlers': {
+    'appliers': {
         'console': {
             'level': 'INFO',
             'class': 'logging.StreamHandler',
@@ -33,7 +33,7 @@ LOGGING = {
     },
     'loggers': {
         'django': {
-            'handlers': ['console'],
+            'appliers': ['console'],
             'propagate': True,
         },
     },
