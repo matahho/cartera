@@ -22,4 +22,6 @@ class AllPortfolioManagerActionsListAPIView(ListAPIView):
 
     def list(self, request, *args, **kwargs):
         translation.activate(settings.ACTION_DESCRIPTION_LANGUAGE_CODE)
-        return super().list(request, *args, **kwargs)
+        response = super().list(request, *args, **kwargs)
+        translation.deactivate_all()
+        return response
