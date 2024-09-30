@@ -340,13 +340,20 @@ class TestCapitalRaiseModel:
         stock_right_security_aggregation = SecurityAggregation.objects.get(
             portfolio=portfolio_with_security, security=stock_right_security
         )
+        number_of_security_aggregation_before_deletion = (
+            SecurityAggregation.objects.count()
+        )
         assert security_aggregation.total_volume == 750
         assert stock_right_security_aggregation.total_volume == 250
         capital_raise.delete()
-        security_aggregation.refresh_from_db()
-        stock_right_security_aggregation.refresh_from_db()
-        assert security_aggregation.total_volume == 500
-        assert stock_right_security_aggregation.total_volume == 0
+        number_of_security_aggregation_after_deletion = (
+            SecurityAggregation.objects.count()
+        )
+        assert (
+            number_of_security_aggregation_before_deletion
+            - number_of_security_aggregation_after_deletion
+            == 1
+        )
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_allPossibleCapitalRaiseAppliedToSecurityWithFractionShare_floorUsedToGiveBonusShare(

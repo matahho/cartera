@@ -72,3 +72,24 @@ class TestSecurityAggregationTask:
             portfolio=single_portfolio, security=securities[0]
         )
         assert aggregation.total_tradable_volume == 5
+
+    @pytest.mark.django_db()
+    def test_securityChangeExists_deleteSecurityChange_securityAggregationDeleted(
+        self, single_portfolio, securities, dummy_action
+    ):
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            volume_change=10,
+            security=securities[0],
+            action=dummy_action,
+            datetime=timezone.now(),
+        )
+        assert SecurityChange.objects.count() == 1
+
+        aggregation = SecurityAggregation.objects.get(
+            portfolio=single_portfolio, security=securities[0]
+        )
+        assert aggregation.total_tradable_volume == 10
+        SecurityChange.objects.first().delete()
+
+        assert SecurityAggregation.objects.count() == 0
