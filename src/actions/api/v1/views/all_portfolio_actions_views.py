@@ -1,5 +1,8 @@
+from django.conf import settings
+from django.utils import translation
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import ListAPIView
+
 from actions.api.filters import AllActionsFilter
 from actions.api.v1.serializers.general_action_serializers import (
     GeneralPortfolioActionSerializer,
@@ -15,3 +18,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
     pagination_class = CarteraPageNumberPagination
     filter_backends = [DjangoFilterBackend]
     filterset_class = AllActionsFilter
+
+    def list(self, request, *args, **kwargs):
+        translation.activate(settings.ACTION_DESCRIPTION_LANGUAGE_CODE)
+        return super().list(request, *args, **kwargs)

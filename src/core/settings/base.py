@@ -380,3 +380,5 @@ if SILK_ENABLE:
     MIDDLEWARE = MIDDLEWARE + [
         'silk.middleware.SilkyMiddleware',
     ]
+
+ACTION_DESCRIPTION_LANGUAGE_CODE = environ.get('ACTION_DESCRIPTION_LANGUAGE_CODE', 'fa')
