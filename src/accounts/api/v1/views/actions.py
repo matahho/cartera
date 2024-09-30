@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.utils import translation
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import ListAPIView
 
@@ -17,3 +19,7 @@ class AllPortfolioManagerActionsListAPIView(ListAPIView):
     def get_queryset(self):
         qs = super().get_queryset()
         return qs.filter(portfolio__portfolio_manager=self.request.user)
+
+    def list(self, request, *args, **kwargs):
+        translation.activate(settings.ACTION_DESCRIPTION_LANGUAGE_CODE)
+        return super().list(request, *args, **kwargs)
