@@ -43,4 +43,5 @@ class MarketIndexChartAPIMixin:
                 data[i]['market_index_return'] = md_return_sliced[i]['return']
             except IndexError:
                 break
+        data[-1]['market_index_return'] = None
         return Response(data)
