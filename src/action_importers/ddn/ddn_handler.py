@@ -3,13 +3,13 @@ import logging
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
-from action_importers.ddn.ddn_excel_importer import DDNExcelImporter
-from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
 from action_importers.ddn.appliers.capital_raise_applier import CapitalRaiseApplier
 from action_importers.ddn.appliers.capital_raise_registration_applier import (
     CapitalRaiseRegistrationApplier,
 )
 from action_importers.ddn.appliers.dps_applier import DPSApplier
+from action_importers.ddn.ddn_excel_importer import DDNExcelImporter
+from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
 from action_importers.ddn.models import DDNImportRequest, DDNImportStatusChoices
 from actions.models import BaseAction, ActorChoice
 from notifications.models import PortfolioNotification
@@ -71,6 +71,8 @@ class DDNHandler:
     def _create_actions(self):
         with transaction.atomic():
             trades_created = self.importer.create_all_trades()
+            if not trades_created:
+                return
             if self.ddn_import_request.apply_capital_raise:
                 CapitalRaiseApplier(
                     ddn_import_request=self.ddn_import_request

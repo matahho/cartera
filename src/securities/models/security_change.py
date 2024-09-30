@@ -66,6 +66,6 @@ def update_security_aggregation_after_deletion(sender, instance, **kwargs):
     if not SecurityChange.objects.filter(
         portfolio=instance.portfolio.id, security=instance.security.id
     ).exists():
-        SecurityAggregation.objects.get(
+        SecurityAggregation.objects.filter(
             security=instance.security.id, portfolio=instance.portfolio.id
         ).delete()
