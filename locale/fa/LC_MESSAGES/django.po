@@ -418,12 +418,12 @@ msgstr "ابطال {units} واحد به قیمت هر واحد {nav} ریال"
 #: actions/visitors/description_visitor.py:56
 #, python-brace-format
 msgid "{volume} number of {name} as stock right security"
-msgstr" عدد حق تقدم {name}{volume}"
+msgstr"  {volume} عدد حق تقدم نماد {name}"
 
 #: actions/visitors/description_visitor.py:64
 #, python-brace-format
 msgid "{volume} number of {name} as bonus shares"
-msgstr" عدد سهام جایزه {name}{volume}"
+msgstr" {volume} سهم از نماد {name} به عنوان سهام جایزه"
 
 #: actions/visitors/description_visitor.py:76
 msgid "Earned "
