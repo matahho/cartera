@@ -60,3 +60,10 @@ class DDNImportRequest(TimeStampedModel):
 
     class Meta:
         ordering = ('-created',)
+
+
+class SecuritySymbolAlias(models.Model):
+    alias = models.CharField(max_length=255, unique=True, verbose_name='Alias')
+    original_symbol = models.CharField(
+        max_length=255, verbose_name='Replacement symbol'
+    )

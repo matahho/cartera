@@ -3,7 +3,11 @@ import datetime
 import pytest
 from model_bakery import baker
 
-from action_importers.ddn.models import DDNImportStatusChoices, DDNImportRequest
+from action_importers.ddn.models import (
+    DDNImportStatusChoices,
+    DDNImportRequest,
+    SecuritySymbolAlias,
+)
 from securities.models.security import SecurityTypeChoices
 
 
@@ -96,3 +100,18 @@ def capital_raise_data_from_core(ddn_securities):
             'market_cap_before_raise': '400_000',
         },
     ]
+
+
+@pytest.fixture
+def security_symbol_aliases():
+    special_cases = {
+        'ضتن': 'ضتوان',
+        'گکه 3س 01پ': 'سکه0312پ01',
+        'گکه 2ب 02پ': 'سكه0211پ02',
+        'گکه 4س 03پ': 'سكه0412پ03',
+        'گکه 3د 04پ': 'سكه0310پ04',
+        'گکه 4ب 05پ': 'سكه0411پ05',
+        'غپاذر': 'غپآذر',
+    }
+    for key, value in special_cases.items():
+        SecuritySymbolAlias.objects.create(alias=key, original_symbol=value)
