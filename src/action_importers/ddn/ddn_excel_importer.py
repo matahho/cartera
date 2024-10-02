@@ -4,6 +4,8 @@ from typing import Type, Dict, List
 import zoneinfo
 from django.db import transaction
 from django.db.models import Q
+
+from action_importers.ddn.models import SecuritySymbolAlias
 from actions.buys.models import Buy
 from actions.sales.models import Sale
 from openpyxl import load_workbook
@@ -95,17 +97,8 @@ class _SecurityCache:
         return symbol.replace('\u200c', target_char).replace('\u200f', target_char)
 
     def _lookup_special_cases(self, symbol):
-        special_cases = {
-            'ضتن': 'ضتوان',
-            'گکه 3س 01پ': 'سکه0312پ01',
-            'گکه 2ب 02پ': 'سكه0211پ02',
-            'گکه 4س 03پ': 'سكه0412پ03',
-            'گکه 3د 04پ': 'سكه0310پ04',
-            'گکه 4ب 05پ': 'سكه0411پ05',
-            'غپاذر': 'غپآذر',
-        }
-        for key, value in special_cases.items():
-            symbol = symbol.replace(key, value)
+        for obj in SecuritySymbolAlias.objects.all():
+            symbol = symbol.replace(obj.alias, obj.original_symbol)
         return symbol
 
     def all_possible_normalized_symbol(self, symbol: str) -> set[str]:

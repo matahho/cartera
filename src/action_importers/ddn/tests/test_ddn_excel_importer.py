@@ -5,7 +5,6 @@ from unittest import mock
 import jdatetime
 import pytest
 from model_bakery import baker
-
 from action_importers.ddn.ddn_handler import DDNHandler
 from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
 from action_importers.ddn.models import DDNImportStatusChoices
@@ -397,7 +396,11 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     def test_securityExists_tryToLoadSecurityContainsHalfSpaceAndAlsoZal_loadCorrectly2(
-        self, mocked_records, ddn_import_request, determined_security
+        self,
+        mocked_records,
+        ddn_import_request,
+        determined_security,
+        security_symbol_aliases,
     ):
         symbol_with_half_space = 'ذضتن‌706'
         corrected_symbol = 'ضتوان 706'
@@ -423,7 +426,11 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     def test_securityExists_tryToLoadSecurityContainsSpecialCases_loadCorrectly(
-        self, mocked_records, ddn_import_request, determined_security
+        self,
+        mocked_records,
+        ddn_import_request,
+        determined_security,
+        security_symbol_aliases,
     ):
         symbol_with_half_space = 'گکه‌3س‌01پ'
         corrected_symbol = 'سکه0312پ01'
