@@ -529,3 +529,34 @@ class TestDDNExcelImporter:
         assert Buy.objects.count() == 0
         assert Sale.objects.count() == 0
         assert CapitalRaise.objects.count() == 0
+
+    @pytest.mark.django_db()
+    def test_ddnWithAppliDPSAndCapitalRaise_tradesFailedToCreate_noDPSAndCapitalRaiseApplied(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        capital_raise_data_from_core,
+        determined_security,
+        snapshot,
+    ):
+        ddn_import_request.apply_dps = True
+        ddn_import_request.apply_capital_raise = True
+        ddn_import_request.save()
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': 'Random',
+                'security_symbol_12chars': '',
+                'date_str': '1398/05/26',
+                'buy_volume': 0,
+                'sale_volume': 10000,
+                'buy_average_price': 0,
+                'sale_average_price': 100,
+            }
+        ]
+
+        DDNHandler(ddn_import_request).execute()
+        ddn_import_request.refresh_from_db()
+        snapshot.assert_match(ddn_import_request.error_message)

@@ -16,6 +16,10 @@ snapshots[
 ] = 'An Error Occurred While Processing DDN Excel File'
 
 snapshots[
+    'TestDDNExcelImporter.test_ddnWithAppliDPSAndCapitalRaise_tradesFailedToCreate_noDPSAndCapitalRaiseApplied 1'
+] = 'Error in row 1: Invalid security symbol Random.'
+
+snapshots[
     'TestDDNExcelImporter.test_noActionExists_faceWithUnexpectedExceptionInBaseActionSaveMethod_handlerMarkRequestAsFailed 1'
 ] = 'Unknown error.'
 
