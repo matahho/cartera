@@ -9,7 +9,7 @@ class NotificationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PortfolioNotification
-        fields = ['id', 'message', 'read_at', 'portfolio', 'created']
+        fields = ['id', 'content', 'read_at', 'portfolio', 'created']
 
 
 class PortfolioManagerUnreadNotificationCountSerializer(serializers.Serializer):

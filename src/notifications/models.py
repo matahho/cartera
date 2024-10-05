@@ -8,7 +8,7 @@ class PortfolioNotification(TimeStampedModel, UUIDModel):
         on_delete=models.CASCADE,
         related_name='notifications',
     )
-    message = models.TextField()
+    content = models.TextField()
     read_at = models.DateTimeField(default=None, null=True, blank=True)
 
     class Meta:

@@ -65,7 +65,7 @@ class DDNHandler:
     def _notify_user_of_success(self):
         PortfolioNotification.objects.create(
             portfolio=self.ddn_import_request.portfolio,
-            message=_('DDN Excel File Processed successfully'),
+            content=_('DDN Excel File Processed successfully'),
         )
 
     def _create_actions(self):
@@ -87,5 +87,5 @@ class DDNHandler:
     def _notify_user_of_error(self):
         PortfolioNotification.objects.create(
             portfolio=self.ddn_import_request.portfolio,
-            message=_('An Error Occurred While Processing DDN Excel File'),
+            content=_('An Error Occurred While Processing DDN Excel File'),
         )
