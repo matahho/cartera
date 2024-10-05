@@ -112,10 +112,11 @@ class NAVCalculator:
                 stocks_dict.get(item.security.enigma_id, 0)
                 + item.get_dynamic_issued_bonus_share_volume()
             )
-            stocks_dict[item.security.enigma_id] = (
-                stocks_dict.get(item.security.enigma_id, 0)
-                + item.get_dynamic_issued_stocks_right_volume()
-            )
+            if item.stock_right_security:
+                stocks_dict[item.security.enigma_id] = (
+                    stocks_dict.get(item.security.enigma_id, 0)
+                    + item.get_dynamic_issued_stocks_right_volume()
+                )
 
         owned_stocks = [
             {'security__enigma_id': k, 'total_volume': v}
