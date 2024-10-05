@@ -78,7 +78,7 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
             )
             if item.stock_right_security:
                 stocks_dict[item.stock_right_security.enigma_id] = (
-                    stocks_dict.get(item.security.enigma_id, 0)
+                    stocks_dict.get(item.stock_right_security.enigma_id, 0)
                     + item.get_dynamic_issued_stocks_right_volume()
                 )
 
