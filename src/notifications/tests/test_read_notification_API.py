@@ -38,28 +38,28 @@ class TestReadNotificationAPI:
     def test_unReadNotificationExists_readSingleNotificationWithData_dataIgnored(
         self, notification, api_client_with_auth_header, snapshot
     ):
-        before_message = notification.message
+        before_content = notification.content
         response = api_client_with_auth_header.patch(
-            self.get_single_read_url(notification.id), data={'message': 'hello'}
+            self.get_single_read_url(notification.id), data={'content': 'hello'}
         )
         notification.refresh_from_db()
         snapshot.assert_match(response.content)
         assert notification.read_at is not None
-        assert notification.message == before_message
+        assert notification.content == before_content
 
     @pytest.mark.django_db()
     def test_unReadNotificationExists_readSingleNotificationWithPut_methodNotAllowed(
         self, notification, api_client_with_auth_header, snapshot
     ):
-        before_message = notification.message
+        before_content = notification.content
         response = api_client_with_auth_header.put(
-            self.get_single_read_url(notification.id), data={'message': 'hello'}
+            self.get_single_read_url(notification.id), data={'content': 'hello'}
         )
         notification.refresh_from_db()
 
         snapshot.assert_match(response.content)
         assert notification.read_at is None
-        assert notification.message == before_message
+        assert notification.content == before_content
         assert response.status_code == status.HTTP_405_METHOD_NOT_ALLOWED
 
     @pytest.mark.django_db()

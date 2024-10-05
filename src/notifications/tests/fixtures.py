@@ -13,7 +13,7 @@ def notifications_of_multiple_portfolios(portfolios):
                 'notifications.PortfolioNotification',
                 portfolio=portfolios[i],
                 id=portfolios[i].uuid,
-                message=f'notification for portfolio {portfolios[i]}',
+                content=f'notification for portfolio {portfolios[i]}',
                 created=datetime.datetime(2023, 10, 10, 10, 10 + i, 10),
             )
         )
@@ -26,7 +26,7 @@ def notification(single_portfolio):
         'notifications.PortfolioNotification',
         portfolio=single_portfolio,
         id=single_portfolio.uuid,
-        message=f'notification for portfolio {single_portfolio}',
+        content=f'notification for portfolio {single_portfolio}',
         created=datetime.datetime(2023, 10, 11, 10, 10, 10),
     )
 

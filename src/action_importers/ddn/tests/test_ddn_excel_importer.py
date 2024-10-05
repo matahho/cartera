@@ -60,7 +60,7 @@ class TestDDNExcelImporter:
         notif = PortfolioNotification.objects.filter(
             portfolio=ddn_import_request.portfolio
         ).first()
-        snapshot.assert_match(notif.message)
+        snapshot.assert_match(notif.content)
 
     @pytest.mark.django_db()
     def test_ddnRequestExists_ddnExecutionFails_failNotificationCreated(
@@ -81,7 +81,7 @@ class TestDDNExcelImporter:
         notif = PortfolioNotification.objects.filter(
             portfolio=ddn_import_request.portfolio
         ).first()
-        snapshot.assert_match(notif.message)
+        snapshot.assert_match(notif.content)
 
     @pytest.mark.django_db()
     def test_someActionsCreatedUsingDDNImporter_tryToDeleteAllInABlink_deletedCorrectlyUsingTracingNumber(
