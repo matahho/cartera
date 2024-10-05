@@ -21,7 +21,7 @@ snapshots[
 
 snapshots[
     'TestReadNotificationAPI.test_unReadNotificationExists_readSingleNotificationWithData_dataIgnored 1'
-] = b'{"id":"f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff","message":"notification for portfolio porfto","read_at":"2024-10-10T10:10:10.000010Z","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff","name":"porfto"}}'
+] = b'{"id":"f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff","message":"notification for portfolio porfto","read_at":"2024-10-10T10:10:10.000010Z","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff","name":"porfto"},"created":"2023-10-11T10:10:10Z"}'
 
 snapshots[
     'TestReadNotificationAPI.test_unReadNotificationExists_readSingleNotificationWithPut_methodNotAllowed 1'
@@ -29,7 +29,7 @@ snapshots[
 
 snapshots[
     'TestReadNotificationAPI.test_unReadNotificationExists_readSingleNotification_notificationRead 1'
-] = b'{"id":"f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff","message":"notification for portfolio porfto","read_at":"2024-10-10T10:10:10.000010Z","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff","name":"porfto"}}'
+] = b'{"id":"f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff","message":"notification for portfolio porfto","read_at":"2024-10-10T10:10:10.000010Z","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff","name":"porfto"},"created":"2023-10-11T10:10:10Z"}'
 
 snapshots[
     'TestReadNotificationAPI.test_userIsNotOwnerOfNotification_readSingleNotification_errorReturned 1'
