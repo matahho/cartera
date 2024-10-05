@@ -6,6 +6,7 @@ from action_importers.ddn.models import DDNImportRequest, SecuritySymbolAlias
 @admin.register(DDNImportRequest)
 class DDNImportRequestAdmin(admin.ModelAdmin):
     list_display = ('id', 'portfolio', 'created', 'status')
+    list_filter = ('portfolio',)
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -14,4 +15,6 @@ class DDNImportRequestAdmin(admin.ModelAdmin):
         return False
 
 
-admin.site.register(SecuritySymbolAlias)
+@admin.register(SecuritySymbolAlias)
+class SecuritySymbolAliasAdmin(admin.ModelAdmin):
+    list_display = ('id', 'text_to_replace', 'replaced_text')

@@ -114,4 +114,4 @@ def security_symbol_aliases():
         'غپاذر': 'غپآذر',
     }
     for key, value in special_cases.items():
-        SecuritySymbolAlias.objects.create(alias=key, original_symbol=value)
+        SecuritySymbolAlias.objects.create(text_to_replace=key, replaced_text=value)

@@ -98,7 +98,7 @@ class _SecurityCache:
 
     def _lookup_special_cases(self, symbol):
         for obj in SecuritySymbolAlias.objects.all():
-            symbol = symbol.replace(obj.alias, obj.original_symbol)
+            symbol = symbol.replace(obj.text_to_replace, obj.replaced_text)
         return symbol
 
     def all_possible_normalized_symbol(self, symbol: str) -> set[str]:
