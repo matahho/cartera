@@ -97,7 +97,8 @@ def create_capital_raise_registration_for_respective_portfolios(
         )
         .values('portfolio')
         .order_by('portfolio_id')
-        .annotate(issued_bonus_share_volume=Sum('volume_change'))
+        .annotate(total_non_tradable=Sum('volume_change'))
+        .filter(total_non_tradable__gt=0)
     )
     with transaction.atomic():
         for sec_change in non_tradable_security_changes:
@@ -108,9 +109,7 @@ def create_capital_raise_registration_for_respective_portfolios(
                 security=security,
                 portfolio=portfolio,
                 datetime=decision_datetime,
-                registered_bonus_share_counts=sec_change.get(
-                    'issued_bonus_share_volume'
-                ),
+                registered_bonus_share_counts=sec_change.get('total_non_tradable'),
             )
     logger.info(
         f'Registered {len(non_tradable_security_changes)} capital raises with tracing number of '

@@ -9,6 +9,8 @@ from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from actions.capital_raise.models import CapitalRaise
+from actions.models import ActionTypeChoice
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities import price
@@ -93,24 +95,52 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
         return self.get_queryset_for_a_date(timezone.now())
 
     def get_queryset_for_a_date(self, target_datetime):
-        qs = (
-            SecurityChange.objects.exclude(security__security_type__in=OPTION_TYPES)
-            .filter(datetime__lte=target_datetime, portfolio=self.request.portfolio)
-            .values('security')
-            .order_by('security_id')
-            .annotate(total=Sum('volume_change'))
+        owned_stocks = (
+            SecurityChange.objects.filter(
+                datetime__lte=target_datetime, portfolio=self.request.portfolio
+            )
+            .exclude(security__security_type__in=OPTION_TYPES)
+            .exclude(action__action_type=ActionTypeChoice.CAPITAL_RAISE)
+            .values('security__enigma_id')
+            .order_by('security__enigma_id')
+            .annotate(total_volume=Sum('volume_change'))
         )
-        if self._include_sold():
-            owned_security_ids = qs.values_list('security', flat=True)
-        else:
-            owned_security_ids = qs.exclude(total=0).values_list('security', flat=True)
-        owned_securities = Security.objects.filter(id__in=owned_security_ids)
+        stocks_dict = {}
+        for item in owned_stocks:
+            stocks_dict[item['security__enigma_id']] = item['total_volume']
+        capital_raises = CapitalRaise.objects.filter(
+            datetime__lte=target_datetime, portfolio=self.request.portfolio
+        ).select_related('security')
+        for item in capital_raises:
+            stocks_dict[item.security.enigma_id] = (
+                stocks_dict.get(item.security.enigma_id, 0)
+                + item.get_dynamic_issued_bonus_share_volume()
+            )
+            stocks_dict[item.security.enigma_id] = (
+                stocks_dict.get(item.security.enigma_id, 0)
+                + item.get_dynamic_issued_stocks_right_volume()
+            )
+
+        if not self._include_sold():
+            stocks_dict = {
+                k: volume for k, volume in stocks_dict.items() if volume != 0
+            }
+
+        owned_stocks_security_objs = Security.objects.filter(
+            enigma_id__in=stocks_dict.keys()
+        )
+        owned_stocks_security_objs = {
+            item.enigma_id: item for item in owned_stocks_security_objs
+        }
 
         security_performances = [
             get_security_performance_for_a_datetime(
-                self.request.portfolio, security, target_datetime
+                self.request.portfolio,
+                security,
+                target_datetime,
+                stocks_dict[enigma_id],
             )
-            for security in owned_securities
+            for enigma_id, security in owned_stocks_security_objs.items()
         ]
 
         aggregations = [

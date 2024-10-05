@@ -4,8 +4,10 @@ from functools import cache
 from django.db.models import F, BigIntegerField, Sum, Q
 from django.db.models.functions import Cast
 
+from actions.capital_raise.models import CapitalRaise
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
+from actions.models import ActionTypeChoice
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
@@ -94,11 +96,33 @@ class NAVCalculator:
                 datetime__lte=datetime, **self.filter_of_changes
             )
             .exclude(self.OPTION_QUERY_FILTER)
+            .exclude(action__action_type=ActionTypeChoice.CAPITAL_RAISE)
             .values('security__enigma_id')
             .order_by('security__enigma_id')
             .annotate(total_volume=Sum('volume_change'))
-            .exclude(total_volume=0)
         )
+        stocks_dict = {}
+        for item in owned_stocks:
+            stocks_dict[item['security__enigma_id']] = item['total_volume']
+        capital_raises = CapitalRaise.objects.filter(
+            datetime__lte=datetime, **self.filter_of_changes
+        ).select_related('security')
+        for item in capital_raises:
+            stocks_dict[item.security.enigma_id] = (
+                stocks_dict.get(item.security.enigma_id, 0)
+                + item.get_dynamic_issued_bonus_share_volume()
+            )
+            stocks_dict[item.security.enigma_id] = (
+                stocks_dict.get(item.security.enigma_id, 0)
+                + item.get_dynamic_issued_stocks_right_volume()
+            )
+
+        owned_stocks = [
+            {'security__enigma_id': k, 'total_volume': v}
+            for k, v in stocks_dict.items()
+            if v != 0
+        ]
+
         return sum(
             (
                 get_price_of_security_for_a_date(

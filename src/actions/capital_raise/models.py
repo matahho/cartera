@@ -1,7 +1,8 @@
 import math
+from decimal import Decimal
 
 from django.db import models
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.utils.translation import gettext_lazy as _
 
 from actions.models import BaseAction, ActionTypeChoice
@@ -68,23 +69,61 @@ class CapitalRaise(BaseAction):
     def _set_type(self):
         self.action_type = ActionTypeChoice.CAPITAL_RAISE
 
-    def get_issued_stocks_right_volume(self):
-        return math.floor(
-            self.owned_share_count_before_raise
-            * (self.outsiders_equity_amount)
-            / self.capital_before_raise
-        )
+    def get_external_capital_raise_rate(self) -> Decimal:
+        return Decimal(self.outsiders_equity_amount / self.capital_before_raise)
 
-    def get_issued_bonus_share_volume(self):
-        return math.floor(
-            self.owned_share_count_before_raise
-            * (
+    def get_internal_capital_raise_rate(self) -> Decimal:
+        return Decimal(
+            (
                 self.accumulated_profit_amount
                 + self.retained_earnings_amount
                 + self.revaluation_amount
                 + self.share_premium_amount
             )
             / self.capital_before_raise
+        )
+
+    def get_issued_stocks_right_volume(self):
+        return math.floor(
+            int(self.owned_share_count_before_raise)
+            * self.get_external_capital_raise_rate()
+        )
+
+    def get_issued_bonus_share_volume(self):
+        return math.floor(
+            int(self.owned_share_count_before_raise)
+            * self.get_internal_capital_raise_rate()
+        )
+
+    def get_dynamic_issued_stocks_right_volume(self):
+        owned_share_count_before_raise = int(
+            SecurityChange.objects.filter(
+                security=self.security,
+                portfolio=self.portfolio,
+                datetime__lt=self.datetime,
+            )
+            .aggregate(total=Sum('volume_change'))
+            .get('total')
+            or 0
+        )
+        return math.floor(
+            owned_share_count_before_raise * self.get_external_capital_raise_rate()
+        )
+
+    def get_dynamic_issued_bonus_share_volume(self):
+        owned_share_count_before_raise = int(
+            SecurityChange.objects.filter(
+                security=self.security,
+                portfolio=self.portfolio,
+                datetime__lt=self.datetime,
+            )
+            .aggregate(total=Sum('volume_change'))
+            .get('total')
+            or 0
+        )
+
+        return math.floor(
+            owned_share_count_before_raise * self.get_internal_capital_raise_rate()
         )
 
     class Meta:

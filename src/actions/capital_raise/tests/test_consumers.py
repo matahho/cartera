@@ -1,16 +1,18 @@
 import datetime
 from unittest import mock
+
 import pytest
 from django.conf import settings
 from django.db import IntegrityError
+
 from actions.buys.models import Buy
+from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.capital_raise.utils import (
     create_capital_raise_for_respective_portfolios,
 )
 from actions.capital_raise.utils import (
     create_capital_raise_registration_for_respective_portfolios,
 )
-from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.models import ActorChoice
 from portfolios.models import Portfolio
 from securities.models import SecurityChange
@@ -782,3 +784,43 @@ class TestCapitalRaiseRegistrationConsumer:
             == 1000
         )
         assert CapitalRaiseRegistration.objects.all()[0].portfolio == portfolios[0]
+
+    @pytest.mark.django_db()
+    def test_portfolioDoesNotOwnUntradableSecurity_createCRRegistrationCalled_noRegistrationCreated(
+        self, single_portfolio, determined_security, dummy_action
+    ):
+        assert not CapitalRaiseRegistration.objects.exists()
+        SecurityChange.objects.create(
+            security=determined_security,
+            portfolio=single_portfolio,
+            volume_change=100,
+            is_tradable=False,
+            datetime=datetime.datetime(2023, 1, 1, 10, 10, 10),
+            action=dummy_action,
+        )
+        SecurityChange.objects.create(
+            security=determined_security,
+            portfolio=single_portfolio,
+            volume_change=-100,
+            is_tradable=False,
+            datetime=datetime.datetime(2023, 1, 1, 10, 20, 10),
+            action=dummy_action,
+        )
+        SecurityChange.objects.create(
+            security=determined_security,
+            portfolio=single_portfolio,
+            volume_change=100,
+            is_tradable=True,
+            datetime=datetime.datetime(2023, 1, 1, 10, 20, 10),
+            action=dummy_action,
+        )
+        capital_raise_registration_data = (
+            self.get_mocked_capital_raise_registration_data(determined_security)
+        )
+        create_capital_raise_registration_for_respective_portfolios(
+            capital_raise_registration_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=capital_raise_registration_data['license_id'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        )
+        assert not CapitalRaiseRegistration.objects.exists()

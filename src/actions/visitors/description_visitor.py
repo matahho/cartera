@@ -54,18 +54,18 @@ class DescriptionActionVisitor(BaseVisitor):
     def visit_capital_raise(self, capital_raise: CapitalRaise):
         stock_right_description = (
             _('{volume} number of {name} as stock right security').format(
-                volume=capital_raise.get_issued_stocks_right_volume(),
+                volume=capital_raise.get_dynamic_issued_stocks_right_volume(),
                 name=str(capital_raise.stock_right_security),
             )
-            if capital_raise.get_issued_stocks_right_volume() > 0
+            if capital_raise.get_dynamic_issued_stocks_right_volume() > 0
             else ''
         )
         bonus_share_description = (
             _('{volume} number of {name} as bonus shares').format(
-                volume=capital_raise.get_issued_bonus_share_volume(),
+                volume=capital_raise.get_dynamic_issued_bonus_share_volume(),
                 name=str(capital_raise.security),
             )
-            if capital_raise.get_issued_bonus_share_volume() > 0
+            if capital_raise.get_dynamic_issued_bonus_share_volume() > 0
             else ''
         )
         description = []
