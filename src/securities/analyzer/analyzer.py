@@ -11,6 +11,7 @@ class SecurityAnalyzer:
         SecurityTypeChoices.STOCK_RIGHT: StockRightStrategy,
         SecurityTypeChoices.OPTION: OptionStrategy,
         SecurityTypeChoices.INSURER_OPTION: OptionStrategy,
+        'default': SecurityStrategy,
     }
 
     def __init__(

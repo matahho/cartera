@@ -31,7 +31,7 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
         pass
 
     def visit_capital_raise(self, capital_raise):
-        self.volume += capital_raise.get_issued_bonus_share_volume()
+        self.volume += capital_raise.get_dynamic_issued_bonus_share_volume()
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission

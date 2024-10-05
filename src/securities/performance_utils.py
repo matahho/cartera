@@ -2,16 +2,20 @@ from securities.analyzer import SecurityAnalyzer
 from securities.models import SecurityAggregation, SecurityPerformance
 
 
-def get_security_performance_for_a_datetime(portfolio, security, datetime):
+def get_security_performance_for_a_datetime(
+    portfolio, security, datetime, total_volume=None
+):
     aggregation_for_a_date = SecurityAggregation(
         portfolio=portfolio,
         security=security,
-        total_tradable_volume=SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
-            security, datetime, portfolio
+        total_tradable_volume=(
+            total_volume
+            if total_volume is not None
+            else SecurityAggregation.get_total_shares_count_for_a_datetime(
+                security, datetime, portfolio
+            )
         ),
-        total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_shares_count_for_a_datetime(
-            security, datetime, portfolio
-        ),
+        total_non_tradable_volume=0,
     )
 
     analyzer = SecurityAnalyzer(
