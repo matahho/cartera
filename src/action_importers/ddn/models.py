@@ -63,7 +63,8 @@ class DDNImportRequest(TimeStampedModel):
 
 
 class SecuritySymbolAlias(models.Model):
-    alias = models.CharField(max_length=255, unique=True, verbose_name='Alias')
-    original_symbol = models.CharField(
-        max_length=255, verbose_name='Replacement symbol'
-    )
+    text_to_replace = models.CharField(max_length=255, unique=True)
+    replaced_text = models.CharField(max_length=255)
+
+    class Meta:
+        verbose_name_plural = 'Security Symbol Aliases'
