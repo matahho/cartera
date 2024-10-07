@@ -34,11 +34,7 @@ class NotificationViewSet(
             portfolio__portfolio_manager=self.request.user
         ).order_by('-created')
 
-    @action(
-        detail=False,
-        url_name='read-all',
-        methods=['post'],
-    )
+    @action(detail=False, url_name='read-all', methods=['post'], url_path='read-all')
     def read_all(self, request, *args, **kwargs):
         notifications = self.filter_queryset(self.get_queryset())
         updated_count = notifications.update(read_at=timezone.now())
@@ -55,6 +51,7 @@ class NotificationViewSet(
         serializer_class=PortfolioManagerUnreadNotificationCountSerializer,
         detail=False,
         url_name='unread-count',
+        url_path='unread-count',
     )
     def unread_count(self, request, *args, **kwargs):
         queryset = self.filter_queryset(
