@@ -1,3 +1,5 @@
+from functools import cache
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel, UUIDModel
@@ -35,9 +37,6 @@ class Receivable(TimeStampedModel, UUIDModel):
     datetime = models.DateTimeField(
         _('Datetime'),
     )
-    amount = models.FloatField(
-        _('Amount'),
-    )
     forecasted_payday = models.DateField(
         _('Payday'),
         null=True,
@@ -66,9 +65,13 @@ class Receivable(TimeStampedModel, UUIDModel):
         if checkout_action and date >= self.checkout_datetime.date():
             return 0
         if self.forecasted_payday is None or date >= self.forecasted_payday:
-            return self.amount
+            return self.get_amount()
         remaining_days = (self.forecasted_payday - date).days
         interest_rate = get_portfolio_preferences(
             portfolio=self.portfolio_id, date=date
         ).interest_rate
-        return self.amount / ((1 + interest_rate) ** (remaining_days / 365))
+        return self.get_amount() / ((1 + interest_rate) ** (remaining_days / 365))
+
+    @cache
+    def get_amount(self):
+        return self.causal_action.get_subclass_related_instance().get_total_amount()

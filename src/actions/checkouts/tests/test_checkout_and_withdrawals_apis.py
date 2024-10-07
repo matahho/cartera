@@ -59,11 +59,14 @@ class TestCheckoutAndWithdrawalsAPI:
         self, receivable, checkout_and_withdraw, api_client_with_auth_header
     ):
         assert CheckoutAndWithdrawal.objects.count() == 1
-        dps_ = receivable.causal_action
+        dismissal = receivable.causal_action
         api_client_with_auth_header.patch(
             reverse(
-                'portfolios:dps:dps-detail',
-                kwargs={'portfolio_uuid': receivable.portfolio.uuid, 'uuid': dps_.uuid},
+                'portfolios:stock-right-dismissals:stock-right-dismissals-detail',
+                kwargs={
+                    'portfolio_uuid': receivable.portfolio.uuid,
+                    'uuid': dismissal.uuid,
+                },
             ),
             data={'datetime': datetime.datetime(2023, 10, 12, 12, 10, 12)},
         )

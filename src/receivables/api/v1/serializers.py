@@ -35,6 +35,7 @@ class ReceivableSerializer(
     is_checked_out = serializers.SerializerMethodField()
     checkout_datetime = serializers.SerializerMethodField()
     portfolio = PortfolioMinimalSerializer(read_only=True, required=False)
+    amount = serializers.IntegerField(read_only=True, source='get_amount')
 
     class Meta:
         model = Receivable
@@ -65,6 +66,7 @@ class CheckoutReceivableAndDepositSerializer(
     security = SecurityMinimalSerializer(read_only=True)
     checkout_datetime = serializers.DateTimeField(required=True)
     portfolio = PortfolioMinimalSerializer(read_only=True, required=False)
+    amount = serializers.IntegerField(read_only=True, source='get_amount')
 
     class Meta:
         model = Receivable
@@ -123,6 +125,7 @@ class CheckoutReceivableAndWithdrawSerializer(
     redemption_nav_per_unit = serializers.FloatField(write_only=True)
     checkout_datetime = serializers.DateTimeField(required=True)
     portfolio = PortfolioMinimalSerializer(read_only=True, required=False)
+    amount = serializers.IntegerField(read_only=True, source='get_amount')
 
     class Meta:
         model = Receivable

@@ -29,7 +29,16 @@ class TestReceivableCheckoutAndDepositAPI:
         dps,
         api_client_with_auth_header,
         snapshot,
+        determined_security,
+        dummy_action,
     ):
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 18, 0, 0),
+            volume_change=-100,
+            security=determined_security,
+            action=dummy_action,
+        )
         receivable = Receivable.objects.get(causal_action=dps)
         response = api_client_with_auth_header.post(
             reverse(
@@ -311,8 +320,21 @@ class TestReceivableCheckoutAndWithdrawAPI:
 
     @pytest.mark.django_db()
     def test_receivableExists_checkoutAndWithdrawAPICalled_receivableCheckedOutCorrectly(
-        self, single_portfolio, dps, api_client_with_auth_header, snapshot
+        self,
+        single_portfolio,
+        dps,
+        api_client_with_auth_header,
+        snapshot,
+        determined_security,
+        dummy_action,
     ):
+        SecurityChange.objects.create(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 1, 18, 0, 0),
+            volume_change=-100,
+            security=determined_security,
+            action=dummy_action,
+        )
         receivable = Receivable.objects.get(causal_action=dps)
         response = api_client_with_auth_header.post(
             reverse(

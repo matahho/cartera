@@ -34,7 +34,7 @@ class CheckoutAndDeposit(BaseAction):
         return self.receivable.security
 
     def get_amount(self):
-        return self.receivable.amount
+        return self.receivable.get_amount()
 
     def clean(self):
         if CheckoutAndWithdrawal.objects.filter(
@@ -76,7 +76,7 @@ class CheckoutAndWithdrawal(BaseAction, BaseCashFlowAction):
         return self.receivable.security
 
     def get_amount(self):
-        return self.receivable.amount
+        return self.receivable.get_amount()
 
     def clean(self):
         if CheckoutAndDeposit.objects.filter(receivable_id=self.receivable).exists():

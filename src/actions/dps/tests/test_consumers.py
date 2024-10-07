@@ -233,7 +233,7 @@ class TestDividendConsumers:
 
         assert dps.security == determined_security
         assert dps.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
-        assert dps.share_count == buy.volume
+        assert dps.get_dynamic_share_count() == buy.volume
 
     @pytest.mark.django_db()
     def test_portfoliosOwningTheSecurityExists_dividendEventPublished_DPSesCreatedWithCorrectDesionDate(

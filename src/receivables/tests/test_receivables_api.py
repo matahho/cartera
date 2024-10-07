@@ -1,12 +1,12 @@
 import datetime
 
 import pytest
-from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
 
 from actions.checkouts.models import CheckoutAndDeposit
-from receivables.models import Receivable, ReceivableTypeChoice
+from actions.dps.models import DPS
+from securities.models import SecurityChange
 
 
 class TestReceivableAPI:
@@ -132,15 +132,21 @@ class TestReceivableAPI:
         single_portfolio,
         receivables,
         api_client_with_auth_header,
-        dummy_dps_action,
+        dummy_action,
         determined_security,
     ):
         target_time = datetime.datetime(2020, 1, 1, 2, 0, 0)
-        Receivable.objects.create(
+        SecurityChange.objects.create(
+            datetime=target_time - datetime.timedelta(hours=1),
+            security=determined_security,
+            volume_change=100,
+            portfolio=single_portfolio,
+            action=dummy_action,
+        )
+        DPS.objects.create_manual(
             datetime=target_time,
             portfolio=single_portfolio,
-            amount=100,
-            causal_action=dummy_dps_action,
+            dividend_per_share=100,
             security=determined_security,
         )
         url = (
@@ -178,19 +184,24 @@ class TestReceivableAPI:
         snapshot,
         single_portfolio,
         api_client_with_auth_header,
-        dummy_dps_action,
+        dummy_action,
         determined_security,
     ):
-        baker.make(
-            Receivable,
-            causal_action=dummy_dps_action,
-            portfolio=single_portfolio,
+        target_time = datetime.datetime(2023, 10, 10, 12, 0, 0)
+        SecurityChange.objects.create(
+            datetime=target_time - datetime.timedelta(hours=1),
             security=determined_security,
-            amount=10000,
-            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
-            type=ReceivableTypeChoice.dps,
-            _quantity=100,
+            volume_change=100,
+            portfolio=single_portfolio,
+            action=dummy_action,
         )
+        for i in range(100):
+            DPS.objects.create_manual(
+                datetime=target_time,
+                portfolio=single_portfolio,
+                dividend_per_share=100,
+                security=determined_security,
+            )
         response = api_client_with_auth_header.get(
             reverse(
                 self.receivables_list_url_name,

@@ -26,7 +26,8 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
         pass
 
     def visit_capital_raise(self, capital_raise):
-        self.volume += capital_raise.get_issued_stocks_right_volume()
+        self.volume *= 1 + capital_raise.get_external_capital_raise_rate()
+        self.volume = int(self.volume)
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission

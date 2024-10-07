@@ -11,7 +11,6 @@ from portfolios.view_mixins import BasePortfolioViewMixin
 class CapitalRaiseViewSet(
     BasePortfolioViewMixin,
     viewsets.GenericViewSet,
-    mixins.UpdateModelMixin,
     mixins.DestroyModelMixin,
 ):
     serializer_class = CapitalRaiseSerializer
@@ -23,7 +22,6 @@ class CapitalRaiseViewSet(
 class CapitalRaiseRegistrationViewSet(
     BasePortfolioViewMixin,
     viewsets.GenericViewSet,
-    mixins.UpdateModelMixin,
     mixins.DestroyModelMixin,
 ):
     serializer_class = CapitalRaiseRegistrationSerializer

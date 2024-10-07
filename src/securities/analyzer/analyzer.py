@@ -1,9 +1,11 @@
+from actions.capital_raise.models import CapitalRaise
 from securities import price
 from securities.analyzer.strategies.option_strategy import OptionStrategy
 from securities.analyzer.strategies.security_strategy import SecurityStrategy
 from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
 from securities.models import Security, SecurityChange
 from securities.models.security import SecurityTypeChoices
+from securities.utils import get_original_security_of_a_stock_right
 
 
 class SecurityAnalyzer:
@@ -44,7 +46,7 @@ class SecurityAnalyzer:
 
     def calculate_all(self):
         last_opened_position_datetime = (
-            self.get_last_opened_position_on_security_datetime()
+            self._get_last_opened_position_on_security_datetime()
         )
         actions = self.security_performance_strategy.get_queryset(
             last_opened_position_datetime=last_opened_position_datetime
@@ -61,17 +63,67 @@ class SecurityAnalyzer:
         self.sold_value = security_performance_visitor.sold_value
         self.volume = security_performance_visitor.volume
 
-    def get_last_opened_position_on_security_datetime(self):
+    def _get_last_opened_position_on_security_datetime(self):
+        if self.security.security_type == SecurityTypeChoices.STOCK_RIGHT:
+            return self._get_stock_right_last_opened_position_on_security_datetime()
+
         last_buy_security_changes = list()
         volume_change = 0
-        for security_change in self.security_changes:
+        capital_raises = CapitalRaise.objects.filter(
+            security=self.security,
+            datetime__lte=self.target_datetime,
+            **self.filter_kwargs
+        ).select_related('security')
+        security_changes = list(
+            sorted([*self.security_changes, *capital_raises], key=lambda x: x.datetime)
+        )
+        for security_change in security_changes:
             if (
                 security_change.security_id != self.security.id
                 or security_change.datetime > self.target_datetime
             ):
                 continue
-            volume_change += security_change.volume_change
-            last_buy_security_changes.append(security_change)
+            if isinstance(security_change, CapitalRaise):
+                volume_change *= 1 + security_change.get_internal_capital_raise_rate()
+                volume_change = int(volume_change)
+            else:
+                volume_change += security_change.volume_change
+                volume_change = int(volume_change)
+                last_buy_security_changes.append(security_change)
+            if volume_change == 0:
+                last_buy_security_changes.clear()
+
+        if not last_buy_security_changes:
+            return
+
+        return last_buy_security_changes[0].datetime
+
+    def _get_stock_right_last_opened_position_on_security_datetime(self):
+        last_buy_security_changes = list()
+        volume_change = 0
+        original_security = get_original_security_of_a_stock_right(
+            security=self.security
+        )
+        capital_raises = CapitalRaise.objects.filter(
+            security=original_security,
+            datetime__lte=self.target_datetime,
+            **self.filter_kwargs
+        )
+        security_changes = list(
+            sorted([*self.security_changes, *capital_raises], key=lambda x: x.datetime)
+        )
+        for security_change in security_changes:
+            if security_change.datetime > self.target_datetime:
+                continue
+            if isinstance(security_change, CapitalRaise):
+                volume_change *= 1 + security_change.get_external_capital_raise_rate()
+                volume_change = int(volume_change)
+                last_buy_security_changes.append(security_change)
+            else:
+                if security_change.security_id != self.security.id:
+                    continue
+                volume_change += security_change.volume_change
+                last_buy_security_changes.append(security_change)
             if volume_change == 0:
                 last_buy_security_changes.clear()
 

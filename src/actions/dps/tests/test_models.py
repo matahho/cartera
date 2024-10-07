@@ -15,7 +15,7 @@ class TestDPSModel:
             2023, 1, 1, 12, 0, 0, tzinfo=datetime.timezone.utc
         )
         receivable_obj = Receivable.objects.first()
-        assert receivable_obj.amount == 2000 * 100
+        assert receivable_obj.get_amount() == 2000 * 100
         assert receivable_obj.type == ReceivableTypeChoice.dps
         assert receivable_obj.forecasted_payday == dps.payday
         assert receivable_obj.portfolio == single_portfolio
@@ -31,7 +31,7 @@ class TestDPSModel:
             2023, 1, 1, 12, 0, 0, tzinfo=datetime.timezone.utc
         )
         receivable_obj = Receivable.objects.first()
-        assert receivable_obj.amount == 2000 * 100
+        assert receivable_obj.get_amount() == 2000 * 100
         assert receivable_obj.type == ReceivableTypeChoice.dps
         assert receivable_obj.forecasted_payday == datetime.date(2024, 1, 1)
         assert receivable_obj.portfolio == single_portfolio
@@ -50,7 +50,7 @@ class TestDPSModel:
         assert Receivable.objects.count() == 1
         rec = Receivable.objects.first()
         assert rec.datetime.date() == dps.datetime.date()
-        assert rec.amount == dps.get_total_amount()
+        assert rec.get_amount() == dps.get_total_amount()
         assert rec.forecasted_payday == dps.payday
 
         dps.payday = datetime.datetime(2023, 11, 25, 12, 0, 0)

@@ -52,17 +52,20 @@ class PortfolioManagerStatisticsSerializer(
 
         return [
             SecurityAggregation(
-                portfolio=change.portfolio,
                 security=change.security,
                 total_tradable_volume=SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
-                    security=change.security,
-                    portfolio=change.portfolio,
-                    target_datetime=max_datetime,
+                    change.security,
+                    {
+                        'portfolio': change.portfolio,
+                        'datetime__lte': max_datetime,
+                    },
                 ),
                 total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_shares_count_for_a_datetime(
-                    security=change.security,
-                    portfolio=change.portfolio,
-                    target_datetime=max_datetime,
+                    change.security,
+                    {
+                        'portfolio': change.portfolio,
+                        'datetime__lte': max_datetime,
+                    },
                 ),
             )
             for change in changes

@@ -49,7 +49,6 @@ def all_actions(
         portfolio=single_portfolio,
         security=determined_security,
         dividend_per_share=20,
-        share_count=15,
         datetime=make_aware(datetime.datetime(2023, 1, 6, 13, 0, 0)),
         uuid='892dccda-12a5-4e8e-8b16-a7d64a9bf3db',
     )
@@ -99,7 +98,6 @@ def all_actions(
             portfolio=single_portfolio,
             security=determined_security,
             datetime=make_aware(datetime.datetime(2023, 1, 5, 12, 0, 0)),
-            owned_share_count_before_raise=10,
             capital_before_raise=100_000,
             market_cap_before_raise=100_000,
             outsiders_equity_amount=50_000,
@@ -162,8 +160,7 @@ def all_actions(
         CapitalRaiseRegistration.objects.create_manual(
             portfolio=single_portfolio,
             security=determined_security,
-            datetime=make_aware(datetime.datetime(2023, 1, 5, 12, 0, 0)),
-            registered_bonus_share_counts=120,
+            datetime=make_aware(datetime.datetime(2023, 1, 6, 12, 0, 0)),
             uuid='812dccda-12a5-4e8e-8b16-a3d64a9bf2db',
         ),
         InvestmentYield.objects.create_manual(

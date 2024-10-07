@@ -1,12 +1,15 @@
 import math
 from decimal import Decimal
 
-from django.db import models
-from django.db.models import Q, Sum
+from django.db import models, transaction
+from django.db.models import Q
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
-from actions.models import BaseAction, ActionTypeChoice
-from securities.models import SecurityChange
+from actions.models import BaseAction, ActionTypeChoice, ActorChoice
+from securities.models import SecurityAggregation
+from securities.tasks import update_security_aggregation_task
 
 
 class CapitalRaise(BaseAction):
@@ -15,9 +18,6 @@ class CapitalRaise(BaseAction):
     )
     market_cap_before_raise = models.FloatField(
         _('Market Cap Before Raise'),
-    )
-    owned_share_count_before_raise = models.FloatField(
-        _('Owned Share Count Before Raise'),
     )
     outsiders_equity_amount = models.FloatField(_('Outsider\'s Equity'), default=0)
     share_premium_amount = models.FloatField(_('Share Premium'), default=0)
@@ -40,31 +40,22 @@ class CapitalRaise(BaseAction):
     )
 
     def _apply_changes(self):
-        self._issue_stock_rights()
-        self._issue_bonus_shares()
+        pass
 
-    def _issue_stock_rights(self):
-        issued_stock_right_count = self.get_issued_stocks_right_volume()
-        if issued_stock_right_count > 0:
-            SecurityChange.objects.create(
-                security=self.stock_right_security,
-                portfolio=self.portfolio,
-                volume_change=issued_stock_right_count,
-                datetime=self.datetime,
-                action=self,
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if self.actor is not ActorChoice.DDN_IMPORTER:
+            transaction.on_commit(
+                lambda: update_security_aggregation_task.delay(
+                    self.portfolio.id, self.security.id
+                )
             )
-
-    def _issue_bonus_shares(self):
-        issued_bonus_share_volume = self.get_issued_bonus_share_volume()
-        if issued_bonus_share_volume > 0:
-            SecurityChange.objects.create(
-                security=self.security,
-                portfolio=self.portfolio,
-                volume_change=issued_bonus_share_volume,
-                is_tradable=False,
-                datetime=self.datetime,
-                action=self,
-            )
+            if self.stock_right_security:
+                transaction.on_commit(
+                    lambda: update_security_aggregation_task.delay(
+                        self.portfolio.id, self.stock_right_security.id
+                    )
+                )
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.CAPITAL_RAISE
@@ -83,47 +74,25 @@ class CapitalRaise(BaseAction):
             / self.capital_before_raise
         )
 
-    def get_issued_stocks_right_volume(self):
+    def get_dynamic_issued_stocks_right_volume(self):
         return math.floor(
-            int(self.owned_share_count_before_raise)
+            self.get_dynamic_owned_shares_count_before_raise()
             * self.get_external_capital_raise_rate()
         )
 
-    def get_issued_bonus_share_volume(self):
+    def get_dynamic_issued_bonus_share_volume(self):
         return math.floor(
-            int(self.owned_share_count_before_raise)
+            self.get_dynamic_owned_shares_count_before_raise()
             * self.get_internal_capital_raise_rate()
         )
 
-    def get_dynamic_issued_stocks_right_volume(self):
-        owned_share_count_before_raise = int(
-            SecurityChange.objects.filter(
-                security=self.security,
-                portfolio=self.portfolio,
-                datetime__lt=self.datetime,
-            )
-            .aggregate(total=Sum('volume_change'))
-            .get('total')
-            or 0
-        )
-        return math.floor(
-            owned_share_count_before_raise * self.get_external_capital_raise_rate()
-        )
-
-    def get_dynamic_issued_bonus_share_volume(self):
-        owned_share_count_before_raise = int(
-            SecurityChange.objects.filter(
-                security=self.security,
-                portfolio=self.portfolio,
-                datetime__lt=self.datetime,
-            )
-            .aggregate(total=Sum('volume_change'))
-            .get('total')
-            or 0
-        )
-
-        return math.floor(
-            owned_share_count_before_raise * self.get_internal_capital_raise_rate()
+    def get_dynamic_owned_shares_count_before_raise(self):
+        return SecurityAggregation.get_total_shares_count_of_a_security(
+            security=self.security,
+            filter_kwargs={
+                'portfolio': self.portfolio,
+                'datetime__lt': self.datetime,
+            },
         )
 
     class Meta:
@@ -168,30 +137,58 @@ class CapitalRaiseRegistration(BaseAction):
         verbose_name=_('Security'),
         related_name='capital_raise_registrations',
     )
-    registered_bonus_share_counts = models.IntegerField(
-        _('registered_bonus_share_counts'),
-    )
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.CAPITAL_RAISE_REGISTRATION
+
+    def get_registered_bonus_shares_count(self):
+        return SecurityAggregation.get_total_non_tradable_shares_count_for_a_datetime(
+            security=self.security,
+            filter_kwargs={
+                'portfolio': self.portfolio,
+                'datetime__lt': self.datetime,
+            },
+        )
 
     def __str__(self):
         return f'Capital Raise Registration of security {self.security} for portfolio {self.portfolio}'
 
     def _apply_changes(self):
-        SecurityChange.objects.create(
-            security=self.security,
-            volume_change=self.registered_bonus_share_counts * -1,
-            portfolio=self.portfolio,
-            datetime=self.datetime,
-            action=self,
-            is_tradable=False,
-        )
-        SecurityChange.objects.create(
-            security=self.security,
-            volume_change=self.registered_bonus_share_counts,
-            portfolio=self.portfolio,
-            datetime=self.datetime,
-            action=self,
-            is_tradable=True,
-        )
+        pass
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if self.actor is not ActorChoice.DDN_IMPORTER:
+            transaction.on_commit(
+                lambda: update_security_aggregation_task.delay(
+                    self.portfolio.id, self.security.id
+                )
+            )
+
+
+@receiver(post_delete, sender=CapitalRaise)
+def update_security_aggregation_after_capital_raise_deletion(
+    sender, instance: CapitalRaise, **kwargs
+):
+    """
+    DISCLAIMER :(
+     Unfortunately we have to use this signal in order to update security aggregations if a security is deleted in
+     case of cascade deletion of an action.
+     delete() method is not called in that case, and we use this signal to apply the logic.
+     related issue ticket: https://code.djangoproject.com/ticket/12034
+    """
+    update_security_aggregation_task.delay(instance.portfolio.id, instance.security.id)
+
+
+@receiver(post_delete, sender=CapitalRaiseRegistration)
+def update_security_aggregation_after_capital_raise_registration_deletion(
+    sender, instance: CapitalRaiseRegistration, **kwargs
+):
+    """
+    DISCLAIMER :(
+     Unfortunately we have to use this signal in order to update security aggregations if a security is deleted in
+     case of cascade deletion of an action.
+     delete() method is not called in that case, and we use this signal to apply the logic.
+     related issue ticket: https://code.djangoproject.com/ticket/12034
+    """
+    update_security_aggregation_task.delay(instance.portfolio.id, instance.security.id)

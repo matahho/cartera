@@ -99,19 +99,21 @@ class PortfolioCodalExporter:
             )
             end_analyzer.calculate_all()
             start_shares_count = (
-                SecurityAggregation.get_total_shares_count_for_a_datetime(
-                    security=security,
-                    target_datetime=start_datetime,
-                    portfolio=self.portfolio,
+                SecurityAggregation.get_total_shares_count_of_a_security(
+                    security,
+                    {
+                        'datetime__lte': start_datetime,
+                        'portfolio': self.portfolio,
+                    },
                 )
             )
 
-            end_shares_count = (
-                SecurityAggregation.get_total_shares_count_for_a_datetime(
-                    security=security,
-                    target_datetime=end_datetime,
-                    portfolio=self.portfolio,
-                )
+            end_shares_count = SecurityAggregation.get_total_shares_count_of_a_security(
+                security,
+                {
+                    'datetime__lte': end_datetime,
+                    'portfolio': self.portfolio,
+                },
             )
 
             end_capital = market_data.get('shares_count')
@@ -122,9 +124,11 @@ class PortfolioCodalExporter:
                 'start_cost': start_analyzer.cost,
                 'end_share_counts': end_shares_count,
                 'end_cost': end_analyzer.cost,
-                'ownership_percentage': end_shares_count / end_capital
-                if end_capital and end_capital > 0
-                else 0,
+                'ownership_percentage': (
+                    end_shares_count / end_capital
+                    if end_capital and end_capital > 0
+                    else 0
+                ),
                 'start_value': start_shares_count
                 * (
                     price.get_price_of_security_for_a_date(
@@ -147,9 +151,9 @@ class PortfolioCodalExporter:
                     )
                     or 0
                 ),
-                'end_break_even_price': end_analyzer.cost / end_shares_count
-                if end_shares_count > 0
-                else 0,
+                'end_break_even_price': (
+                    end_analyzer.cost / end_shares_count if end_shares_count > 0 else 0
+                ),
             }
             securities_data.append(data)
         return securities_data

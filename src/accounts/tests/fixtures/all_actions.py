@@ -38,10 +38,9 @@ def all_portfolio_manager_actions(
         uuid='892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
     )
     dps_ = DPS.objects.create_manual(
-        portfolio=portfolios[3],
+        portfolio=portfolios[1],
         security=determined_security,
         dividend_per_share=20,
-        share_count=15,
         datetime=make_aware(datetime.datetime(2023, 1, 6, 13, 0, 0)),
         uuid='892dccda-12a5-4e8e-8b16-a7d64a9bf3db',
     )
@@ -84,7 +83,6 @@ def all_portfolio_manager_actions(
             portfolio=portfolios[1],
             security=determined_security,
             datetime=make_aware(datetime.datetime(2023, 1, 5, 12, 0, 0)),
-            owned_share_count_before_raise=10,
             capital_before_raise=100_000,
             market_cap_before_raise=100_000,
             outsiders_equity_amount=50_000,
@@ -148,7 +146,6 @@ def all_portfolio_manager_actions(
             portfolio=portfolios[1],
             security=determined_security,
             datetime=make_aware(datetime.datetime(2023, 1, 6, 12, 0, 0)),
-            registered_bonus_share_counts=100,
             uuid='812dccda-12a5-4e8e-8b16-a3d64a9bf6fb',
         ),
         InvestmentYield.objects.create_manual(

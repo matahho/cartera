@@ -95,7 +95,6 @@ def stock_right_performance_actions(
         portfolio=single_portfolio,
         security=determined_security,
         datetime=timezone.now(),
-        owned_share_count_before_raise=100,
         capital_before_raise=100_000,
         market_cap_before_raise=100_000,
         outsiders_equity_amount=50_000,
