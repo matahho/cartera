@@ -1,7 +1,6 @@
 from datetime import datetime
 
 from django.conf import settings
-from django.db.models import Sum
 from django.forms import NullBooleanField
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
@@ -9,8 +8,6 @@ from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from actions.capital_raise.models import CapitalRaise
-from actions.models import ActionTypeChoice
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities import price
@@ -19,7 +16,6 @@ from securities.api.v1.serializers import (
 )
 from securities.models import (
     SecurityAggregation,
-    SecurityChange,
     Security,
 )
 from securities.models.security import OPTION_TYPES
@@ -95,40 +91,14 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
         return self.get_queryset_for_a_date(timezone.now())
 
     def get_queryset_for_a_date(self, target_datetime):
-        owned_stocks = (
-            SecurityChange.objects.filter(
-                datetime__lte=target_datetime, portfolio=self.request.portfolio
-            )
-            .exclude(security__security_type__in=OPTION_TYPES)
-            .exclude(action__action_type=ActionTypeChoice.CAPITAL_RAISE)
-            .values('security__enigma_id')
-            .order_by('security__enigma_id')
-            .annotate(total_volume=Sum('volume_change'))
+        owned_stocks_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
+            datetime=target_datetime,
+            filter_kwargs={'portfolio': self.request.portfolio},
+            include_sold=self._include_sold(),
         )
-        stocks_dict = {}
-        for item in owned_stocks:
-            stocks_dict[item['security__enigma_id']] = item['total_volume']
-        capital_raises = CapitalRaise.objects.filter(
-            datetime__lte=target_datetime, portfolio=self.request.portfolio
-        ).select_related('security')
-        for item in capital_raises:
-            stocks_dict[item.security.enigma_id] = (
-                stocks_dict.get(item.security.enigma_id, 0)
-                + item.get_dynamic_issued_bonus_share_volume()
-            )
-            if item.stock_right_security:
-                stocks_dict[item.stock_right_security.enigma_id] = (
-                    stocks_dict.get(item.stock_right_security.enigma_id, 0)
-                    + item.get_dynamic_issued_stocks_right_volume()
-                )
-
-        if not self._include_sold():
-            stocks_dict = {
-                k: volume for k, volume in stocks_dict.items() if volume != 0
-            }
 
         owned_stocks_security_objs = Security.objects.filter(
-            enigma_id__in=stocks_dict.keys()
+            enigma_id__in=owned_stocks_dict.keys()
         )
         owned_stocks_security_objs = {
             item.enigma_id: item for item in owned_stocks_security_objs
@@ -139,7 +109,7 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
                 self.request.portfolio,
                 security,
                 target_datetime,
-                stocks_dict[enigma_id],
+                total_volume=owned_stocks_dict[enigma_id],
             )
             for enigma_id, security in owned_stocks_security_objs.items()
         ]

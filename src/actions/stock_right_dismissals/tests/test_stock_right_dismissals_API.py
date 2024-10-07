@@ -43,7 +43,7 @@ class TestStockRightDismissalsAPI:
         )
         receivable_obj = Receivable.objects.get(portfolio=single_portfolio)
         assert deducted_security.volume_change == -1000
-        assert receivable_obj.amount == 2000000
+        assert receivable_obj.get_amount() == 2000000
         assert receivable_obj.type == ReceivableTypeChoice.dismissed_stock_right
         snapshot.assert_match(response.content)
 
@@ -118,7 +118,7 @@ class TestStockRightDismissalsAPI:
         )
         assert stock_right_change.volume_change == -2000
         assert response.status_code == status.HTTP_200_OK
-        assert receivable_obj.amount == 6000000
+        assert receivable_obj.get_amount() == 6000000
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()

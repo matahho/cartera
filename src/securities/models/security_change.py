@@ -60,12 +60,3 @@ def update_security_aggregation_after_deletion(sender, instance, **kwargs):
      related issue ticket: https://code.djangoproject.com/ticket/12034
     """
     update_security_aggregation_task.delay(instance.portfolio.id, instance.security.id)
-
-    from securities.models import SecurityAggregation
-
-    if not SecurityChange.objects.filter(
-        portfolio=instance.portfolio.id, security=instance.security.id
-    ).exists():
-        SecurityAggregation.objects.filter(
-            security=instance.security.id, portfolio=instance.portfolio.id
-        ).delete()

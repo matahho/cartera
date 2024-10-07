@@ -5,7 +5,7 @@ import pytest
 from rest_framework.reverse import reverse
 
 from actions.checkouts.models import CheckoutAndDeposit
-from actions.dps.models import DPS
+from actions.stock_right_dismissals.models import StockRightDismissal
 from receivables.models import Receivable
 
 
@@ -21,15 +21,15 @@ def mocked_security_change_on_commit():
 def portfolio_manager_receivables(portfolios, determined_security):
     receivables = []
     for i in range(10):
-        _dps = DPS.objects.create_manual(
+        _stock_right_dismissal = StockRightDismissal.objects.create_manual(
             portfolio=portfolios[i // 5],
-            security=determined_security,
-            share_count=100 + i,
-            dividend_per_share=100 + i,
-            datetime=datetime.datetime(2023, 10, 11, 12, 0, 0)
+            stock_right_security=determined_security,
+            dismissed_volume=100 + i,
+            total_receivable_amount=(100 + i) * (100 + i),
+            datetime=datetime.datetime(2023, 5, 10, 12, 0, 0)
             + datetime.timedelta(seconds=10) * i,
         )
-        receivables.append(Receivable.objects.get(causal_action=_dps))
+        receivables.append(Receivable.objects.get(causal_action=_stock_right_dismissal))
     return receivables
 
 
@@ -44,6 +44,7 @@ class TestPortfolioMangerReceivableAPI:
         receivables,
         portfolio_manager_receivables,
         api_client_with_auth_header,
+        dps,
     ):
         response = api_client_with_auth_header.get(
             reverse(self.receivables_list_url_name)
@@ -164,7 +165,6 @@ class TestPortfolioMangerReceivableAPI:
         Receivable.objects.create(
             datetime=target_time,
             portfolio=single_portfolio,
-            amount=100,
             causal_action=dummy_dps_action,
             security=determined_security,
         )

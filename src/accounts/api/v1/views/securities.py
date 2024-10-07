@@ -1,7 +1,6 @@
 from datetime import datetime
 
 from django.conf import settings
-from django.db.models import Sum
 from django.forms import NullBooleanField
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
@@ -9,15 +8,12 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 
 from accounts.api.adapters import PortfolioManagerSecurityAdapter
-from actions.capital_raise.models import CapitalRaise
-from actions.models import ActionTypeChoice
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities import price
 from securities.api.v1.serializers.security import (
     SecurityForPortfolioManagerPerformanceSerializer,
 )
-from securities.models import SecurityChange, Security
-from securities.models.security import OPTION_TYPES
+from securities.models import Security, SecurityAggregation
 
 
 class PortfolioManagerSecurityAPIView(GenericAPIView):
@@ -53,39 +49,11 @@ class PortfolioManagerSecurityAPIView(GenericAPIView):
         target_datetime = timezone.now()
         if date is not None:
             target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
-        owned_stocks = (
-            SecurityChange.objects.filter(
-                datetime__lte=target_datetime,
-                portfolio__portfolio_manager=self.request.user,
-            )
-            .exclude(security__security_type__in=OPTION_TYPES)
-            .exclude(action__action_type=ActionTypeChoice.CAPITAL_RAISE)
-            .values('security__enigma_id')
-            .order_by('security__enigma_id')
-            .annotate(total_volume=Sum('volume_change'))
+        stocks_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
+            datetime=target_datetime,
+            filter_kwargs={'portfolio__portfolio_manager': self.request.user},
+            include_sold=self._include_sold(),
         )
-        stocks_dict = {}
-        for item in owned_stocks:
-            stocks_dict[item['security__enigma_id']] = item['total_volume']
-        capital_raises = CapitalRaise.objects.filter(
-            datetime__lte=target_datetime,
-            portfolio__portfolio_manager=self.request.user,
-        ).select_related('security')
-        for item in capital_raises:
-            stocks_dict[item.security.enigma_id] = (
-                stocks_dict.get(item.security.enigma_id, 0)
-                + item.get_dynamic_issued_bonus_share_volume()
-            )
-            if item.stock_right_security:
-                stocks_dict[item.stock_right_security.enigma_id] = (
-                    stocks_dict.get(item.stock_right_security.enigma_id, 0)
-                    + item.get_dynamic_issued_stocks_right_volume()
-                )
-
-        if not self._include_sold():
-            stocks_dict = {
-                k: volume for k, volume in stocks_dict.items() if volume != 0
-            }
 
         owned_stocks_security_objs = Security.objects.filter(
             enigma_id__in=stocks_dict.keys()

@@ -14,11 +14,12 @@ from actions.models import ActorChoice
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
+from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
-from receivables.models import Receivable, ReceivableTypeChoice
-from securities.models import Security
+from receivables.models import Receivable
+from securities.models import Security, SecurityChange
 
 
 def mocked_start_datetime(self):
@@ -281,29 +282,40 @@ class TestPortfolioAnalyzer:
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')
     def test_portfolioWithReceivableWithPaydaysExists_checkIfReceivablesAreAdjustedCorrectly_allOK(
-        self, mocked_timezone, single_portfolio, dummy_action, determined_security
+        self,
+        mocked_timezone,
+        single_portfolio,
+        dummy_action,
+        determined_security,
     ):
         mocked_timezone.return_value = datetime.datetime(
             2023, 1, 2, 10, 50, 0, tzinfo=pytz.utc
         )
 
-        Receivable.objects.create(
-            amount=5_000_000,
+        SecurityChange.objects.create(
+            datetime=datetime.datetime(2023, 1, 1, 5, 0, 0),
             portfolio=single_portfolio,
-            causal_action=dummy_action,
+            security=determined_security,
+            action=dummy_action,
+            volume_change=1,
+        )
+
+        DPS.objects.create_manual(
+            dividend_per_share=5_000_000,
+            portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
-            forecasted_payday=datetime.date(2024, 1, 2),
+            payday=datetime.date(2024, 1, 2),
             security=determined_security,
         )
 
-        Receivable.objects.create(
-            amount=1_000_000,
+        DPS.objects.create_manual(
+            dividend_per_share=1_000_000,
             portfolio=single_portfolio,
-            causal_action=dummy_action,
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
-            forecasted_payday=datetime.date(2024, 1, 2),
+            payday=datetime.date(2024, 1, 2),
             security=determined_security,
         )
+
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert analyzer.nav_calculator.value_of_receivables == 4_800_000
 
@@ -1199,20 +1211,33 @@ class TestPortfolioAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioWithDataExists_portfolioAnalyzedForADate_gainCalculatedCorrectly(
-        self, single_portfolio, dummy_action, determined_security, dummy_dps_action
+        self,
+        single_portfolio,
+        dummy_action,
+        determined_security,
+        dummy_dps_action,
+        stock_right_security_with_original_security,
     ):
         start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
         target_date = start_date + datetime.timedelta(days=365)
         target_date = target_date.date()
 
-        receivable_ = Receivable.objects.create(
-            causal_action=dummy_dps_action,
+        SecurityChange.objects.create(
+            datetime=datetime.datetime(2024, 1, 1, 10, 0, 0),
             portfolio=single_portfolio,
-            security=determined_security,
-            amount=135643 * 0.2628,
-            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
-            type=ReceivableTypeChoice.dps,
+            security=stock_right_security_with_original_security,
+            action=dummy_action,
+            volume_change=1,
         )
+
+        dismissal = StockRightDismissal.objects.create_manual(
+            total_receivable_amount=135643 * 0.2628,
+            dismissed_volume=1,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+            stock_right_security=stock_right_security_with_original_security,
+        )
+        receivable_ = Receivable.objects.get(causal_action=dismissal)
 
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -1277,6 +1302,7 @@ class TestPortfolioAnalyzer:
         dummy_action,
         determined_security,
         dummy_dps_action,
+        stock_right_security_with_original_security,
     ):
         start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
         end_date = start_date + datetime.timedelta(days=60)
@@ -1284,15 +1310,22 @@ class TestPortfolioAnalyzer:
         start_date = start_date.date()
         end_date = end_date.date()
 
-        receivable_ = Receivable.objects.create(
-            causal_action=dummy_dps_action,
+        SecurityChange.objects.create(
+            datetime=datetime.datetime(2023, 10, 10, 10, 0, 0),
             portfolio=single_portfolio,
-            security=determined_security,
-            amount=23422,
-            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
-            type=ReceivableTypeChoice.dps,
-            id='adffa5ec-f9a8-4684-b091-cb5d964f150c',
+            security=stock_right_security_with_original_security,
+            action=dummy_action,
+            volume_change=1,
         )
+
+        dismissal = StockRightDismissal.objects.create_manual(
+            total_receivable_amount=23422,
+            dismissed_volume=1,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
+            stock_right_security=stock_right_security_with_original_security,
+        )
+        receivable_ = Receivable.objects.get(causal_action=dismissal)
 
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -1416,14 +1449,12 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
             security=determined_security,
             dividend_per_share=11,
-            share_count=10,
         )
         DPS.objects.create_manual(
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
             security=determined_security,
             dividend_per_share=11,
-            share_count=10,
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)

@@ -22,7 +22,7 @@ class TestDPSAPI:
         assert not DPS.objects.exists()
 
     @pytest.mark.django_db()
-    def test_dpsExists_udpateAPICalled_dpsDeleted(
+    def test_dpsExists_updateAPICalled_dpsUpdated(
         self, api_client_with_auth_header, snapshot, dps, single_portfolio
     ):
         response = api_client_with_auth_header.patch(
@@ -40,7 +40,7 @@ class TestDPSAPI:
         assert DPS.objects.count() == 1
         dps = DPS.objects.first()
         assert dps.dividend_per_share == 4_000
-        assert dps.share_count == 2_000
+        assert dps.get_dynamic_share_count() == 100
         assert dps.payday == datetime.date(2023, 9, 9)
 
     @pytest.mark.django_db()
@@ -67,4 +67,4 @@ class TestDPSAPI:
         assert DPS.objects.count() == 1
         dps = DPS.objects.first()
         assert dps.dividend_per_share == 2_000
-        assert dps.share_count == 100
+        assert dps.get_dynamic_share_count() == 100

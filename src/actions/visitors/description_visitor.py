@@ -92,9 +92,9 @@ class DescriptionActionVisitor(BaseVisitor):
             'Earned {total} Rials from dividend profit of {name} security for holding {share_count} of shares for a '
             'profit of {dividend} Rials per share.'
         ).format(
-            total=dps.dividend_per_share * dps.share_count,
+            total=dps.get_total_amount(),
             name=str(dps.security),
-            share_count=dps.share_count,
+            share_count=dps.get_dynamic_share_count(),
             dividend=dps.dividend_per_share,
         )
 
@@ -164,7 +164,7 @@ class DescriptionActionVisitor(BaseVisitor):
         return _(
             'Total volume of {share_count} made tradable by registration of capital raise of security {security}'
         ).format(
-            share_count=capital_raise_registration.registered_bonus_share_counts,
+            share_count=capital_raise_registration.get_registered_bonus_shares_count(),
             security=str(capital_raise_registration.security),
         )
 

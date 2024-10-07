@@ -79,7 +79,6 @@ class TestSecurityPerformanceTask:
         CapitalRaise.objects.create_manual(
             security=securities[0],
             portfolio=single_portfolio,
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
@@ -129,7 +128,6 @@ class TestSecurityPerformanceTask:
         CapitalRaise.objects.create_manual(
             security=securities[0],
             portfolio=single_portfolio,
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=5_000_000_000,

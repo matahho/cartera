@@ -45,7 +45,7 @@ class ReceivableActionVisitor(BaseVisitor):
 
     def visit_dps(self, dps: DPS):
         self.share_count, self.amount_per_share = (
-            dps.share_count,
+            dps.get_dynamic_share_count(),
             dps.dividend_per_share,
         )
 

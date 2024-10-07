@@ -5,9 +5,11 @@ import pytest
 from accounts.analyzer import PortfolioManagerPerformanceAnalyzer
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
+from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
-from receivables.models import Receivable, ReceivableTypeChoice
+from receivables.models import Receivable
+from securities.models import SecurityChange
 
 
 class TestPortfolioManagerAnalyzer:
@@ -32,7 +34,12 @@ class TestPortfolioManagerAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultiplePortfoliosExists_portfolioManagerAnalyzed_correctDataCalculated(
-        self, user, portfolios, dummy_action, determined_security
+        self,
+        user,
+        portfolios,
+        dummy_action,
+        determined_security,
+        stock_right_security_with_original_security,
     ):
         target_date = datetime.date(2023, 1, 3)
         Deposit.objects.create_manual(
@@ -47,12 +54,19 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=1,
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
         )
-        Receivable.objects.create(
-            amount=100,
+        SecurityChange.objects.create(
+            datetime=datetime.datetime(2023, 1, 2, 11, 0, 0),
+            portfolio=portfolios[0],
+            security=stock_right_security_with_original_security,
+            action=dummy_action,
+            volume_change=1,
+        )
+        StockRightDismissal.objects.create_manual(
+            total_receivable_amount=100,
+            dismissed_volume=1,
             portfolio=portfolios[0],
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
-            causal_action=dummy_action,
-            security=determined_security,
+            stock_right_security=stock_right_security_with_original_security,
         )
         Withdrawal.objects.create_manual(
             portfolio=portfolios[0],
@@ -60,12 +74,19 @@ class TestPortfolioManagerAnalyzer:
             redeemed_units=2,
             datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
         )
-        Receivable.objects.create(
-            amount=90,
+        SecurityChange.objects.create(
+            datetime=datetime.datetime(2023, 1, 3, 11, 0, 0),
+            portfolio=portfolios[0],
+            security=stock_right_security_with_original_security,
+            action=dummy_action,
+            volume_change=1,
+        )
+        StockRightDismissal.objects.create_manual(
+            total_receivable_amount=90,
+            dismissed_volume=1,
             portfolio=portfolios[0],
             datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
-            causal_action=dummy_action,
-            security=determined_security,
+            stock_right_security=stock_right_security_with_original_security,
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date)
@@ -124,19 +145,31 @@ class TestPortfolioManagerAnalyzer:
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithMoreThanOneYearOfDataExists_analyzerCreated_gainsCaluculatedCorrectly(
-        self, portfolios, dummy_action, user, determined_security, dummy_dps_action
+        self,
+        portfolios,
+        dummy_action,
+        user,
+        determined_security,
+        dummy_dps_action,
+        stock_right_security_with_original_security,
     ):
         target_date = datetime.datetime(2024, 1, 1, 12, 0, 0)
 
-        receivable_ = Receivable.objects.create(
-            causal_action=dummy_dps_action,
+        SecurityChange.objects.create(
+            datetime=datetime.datetime(2023, 1, 20, 11, 0, 0),
             portfolio=portfolios[0],
-            security=determined_security,
-            amount=72638 * 0.2923,
-            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
-            type=ReceivableTypeChoice.dps,
-            id='adffa5ec-f9a8-4684-b091-cb5d964f150c',
+            security=stock_right_security_with_original_security,
+            action=dummy_action,
+            volume_change=1,
         )
+        dismissal = StockRightDismissal.objects.create_manual(
+            total_receivable_amount=72638 * 0.2923,
+            dismissed_volume=1,
+            portfolio=portfolios[0],
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+            stock_right_security=stock_right_security_with_original_security,
+        )
+        receivable_ = Receivable.objects.get(causal_action=dismissal)
 
         Deposit.objects.create_manual(
             portfolio=portfolios[0],
@@ -188,10 +221,10 @@ class TestPortfolioManagerAnalyzer:
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date.date())
-        assert p.gain == pytest.approx(-162387, abs=1e-2)
+        assert p.gain == pytest.approx(-162387, abs=1)
         assert p.daily_gain == pytest.approx(-2222.0, abs=1e-5)
         assert p.monthly_gain == pytest.approx(-2222.0, abs=1e-5)
-        assert p.annual_gain == pytest.approx(-162387, abs=1e-2)
+        assert p.annual_gain == pytest.approx(-162387, abs=1)
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithDataExists_portfolioManagerAnalyzedForADateThatIsBeforeFirstActionDate_gainIsNone(

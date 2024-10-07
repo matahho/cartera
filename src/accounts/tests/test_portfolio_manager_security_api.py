@@ -308,7 +308,6 @@ class TestPortfolioManagerSecurityAPI:
         CapitalRaise.objects.create_manual(
             security=securities[0],
             portfolio=portfolios[0],
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
@@ -341,7 +340,6 @@ class TestPortfolioManagerSecurityAPI:
         CapitalRaise.objects.create_manual(
             security=securities[1],
             portfolio=portfolios[0],
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
@@ -367,7 +365,6 @@ class TestPortfolioManagerSecurityAPI:
         CapitalRaise.objects.create_manual(
             security=securities[0],
             portfolio=portfolios[1],
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
@@ -400,7 +397,6 @@ class TestPortfolioManagerSecurityAPI:
         CapitalRaise.objects.create_manual(
             security=securities[1],
             portfolio=portfolios[1],
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
@@ -463,7 +459,6 @@ class TestPortfolioManagerSecurityAPI:
         CapitalRaise.objects.create_manual(
             security=securities[0],
             portfolio=portfolios[0],
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
@@ -496,7 +491,6 @@ class TestPortfolioManagerSecurityAPI:
         CapitalRaise.objects.create_manual(
             security=securities[1],
             portfolio=portfolios[0],
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
@@ -522,7 +516,6 @@ class TestPortfolioManagerSecurityAPI:
         CapitalRaise.objects.create_manual(
             security=securities[0],
             portfolio=portfolios[1],
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
@@ -555,7 +548,6 @@ class TestPortfolioManagerSecurityAPI:
         CapitalRaise.objects.create_manual(
             security=securities[1],
             portfolio=portfolios[1],
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,

@@ -1,5 +1,6 @@
 import datetime
 
+from actions.capital_raise.models import CapitalRaise
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.visitors.base_visitor import BaseVisitor
 
@@ -30,8 +31,9 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
     def visit_withdrawal(self, withdrawal):
         pass
 
-    def visit_capital_raise(self, capital_raise):
-        self.volume += capital_raise.get_dynamic_issued_bonus_share_volume()
+    def visit_capital_raise(self, capital_raise: CapitalRaise):
+        self.volume *= 1 + capital_raise.get_internal_capital_raise_rate()
+        self.volume = int(self.volume)
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission

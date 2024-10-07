@@ -41,7 +41,6 @@ class TestActionGeneralScenarios:
                 datetime=timezone.now(),
                 portfolio=single_portfolio,
                 dividend_per_share=100,
-                share_count=100,
                 security=determined_security,
             )
         with pytest.raises(IntegrityError):
@@ -66,7 +65,6 @@ class TestActionGeneralScenarios:
                 datetime=timezone.now(),
                 portfolio=single_portfolio,
                 dividend_per_share=100,
-                share_count=100,
                 security=determined_security,
             )
 
@@ -79,7 +77,6 @@ class TestActionGeneralScenarios:
             datetime=timezone.now(),
             portfolio=single_portfolio,
             dividend_per_share=100,
-            share_count=100,
             security=determined_security,
             tracing_number=1231313,
         )
@@ -90,7 +87,6 @@ class TestActionGeneralScenarios:
             datetime=timezone.now(),
             portfolio=single_portfolio,
             dividend_per_share=100,
-            share_count=100,
             security=determined_security,
             tracing_number=1231323113,
         )
@@ -100,7 +96,6 @@ class TestActionGeneralScenarios:
             datetime=timezone.now(),
             portfolio=single_portfolio,
             dividend_per_share=100,
-            share_count=100,
             security=determined_security,
         )
         assert dps.actor == ActorChoice.MANUAL

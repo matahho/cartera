@@ -543,11 +543,10 @@ class TestCapitalRaiseConsumers:
         )
 
         capital_raise = CapitalRaise.objects.get(portfolio=single_portfolio)
-        Buy.objects.get(portfolio=single_portfolio)
 
         assert capital_raise.security == determined_security
         assert capital_raise.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
-        assert capital_raise.owned_share_count_before_raise == 1250
+        assert capital_raise.get_dynamic_owned_shares_count_before_raise() == 1250
 
     @pytest.mark.django_db()
     def test_portfoliosOwningTheSecurityExists_capitalRaiseEventPublished_capitalRaisesCreatedWithCorrectDecisionDate(
@@ -608,6 +607,14 @@ class TestCapitalRaiseRegistrationConsumer:
     ):
         assert not CapitalRaiseRegistration.objects.exists()
         for item in portfolios:
+            Buy.objects.create_manual(
+                portfolio=item,
+                security=determined_security,
+                volume=10,
+                datetime=datetime.datetime(2022, 12, 1, 12, 0, 0),
+                inoperative_price=100,
+                total_value=100 * 10,
+            )
             CapitalRaise.objects.create_with_explicit_actor(
                 portfolio=item,
                 actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
@@ -618,7 +625,6 @@ class TestCapitalRaiseRegistrationConsumer:
                 capital_before_raise=100_000,
                 outsiders_equity_amount=50_000,
                 retained_earnings_amount=50_000,
-                owned_share_count_before_raise=100,
                 datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             )
         capital_raise_registration_data = (
@@ -734,7 +740,7 @@ class TestCapitalRaiseRegistrationConsumer:
 
         assert CapitalRaiseRegistration.objects.count() == 1
         assert (
-            CapitalRaiseRegistration.objects.first().registered_bonus_share_counts
+            CapitalRaiseRegistration.objects.first().get_registered_bonus_shares_count()
             == 1000
         )
 
@@ -780,7 +786,9 @@ class TestCapitalRaiseRegistrationConsumer:
         )
         assert CapitalRaiseRegistration.objects.count() == 1
         assert (
-            CapitalRaiseRegistration.objects.all()[0].registered_bonus_share_counts
+            CapitalRaiseRegistration.objects.all()[
+                0
+            ].get_registered_bonus_shares_count()
             == 1000
         )
         assert CapitalRaiseRegistration.objects.all()[0].portfolio == portfolios[0]

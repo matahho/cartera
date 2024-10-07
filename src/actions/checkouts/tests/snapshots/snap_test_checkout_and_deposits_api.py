@@ -9,4 +9,4 @@ snapshots = Snapshot()
 
 snapshots[
     'TestCheckoutAndDepositDeleteAPI.test_checkoutAndDepositExists_updateAPICalled_checkoutUpdatedCorrectly 1'
-] = b'{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar"},"uuid":"39b903ec-0ec0-4d29-bad4-07c63edff391","action_type":"checkout_and_deposit","datetime":"2023-10-12T12:10:12Z","amount":10000}'
+] = b'{"security":{"id":"9090","name":"sec2-stock-right","symbol":"bar\xd8\xad"},"uuid":"39b903ec-0ec0-4d29-bad4-07c63edff391","action_type":"checkout_and_deposit","datetime":"2023-10-12T12:10:12Z","amount":21232}'

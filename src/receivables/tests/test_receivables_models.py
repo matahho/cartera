@@ -3,6 +3,7 @@ import datetime
 import pytest
 
 from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdrawal
+from actions.models import ActorChoice
 from actions.stock_right_dismissals.models import StockRightDismissal
 from receivables.models import Receivable
 
@@ -12,20 +13,22 @@ class TestReceivablesModel:
     def test_checkedoutReceivableExist_modifyCausalActionDPSDate_checkoutAndDepositActionDeleted(
         self, receivable, checkout_and_deposit
     ):
-        dps = receivable.causal_action
+        causal_action = receivable.causal_action.get_subclass_related_instance()
         assert CheckoutAndDeposit.objects.count() == 1
-        dps.datetime = datetime.datetime(2024, 10, 10, 10, 10, 0)
-        dps.save()
+        causal_action.datetime = datetime.datetime(2024, 10, 10, 10, 10, 0)
+        causal_action.set_actor(ActorChoice.MANUAL)
+        causal_action.save()
         assert CheckoutAndDeposit.objects.count() == 0
 
     @pytest.mark.django_db()
     def test_checkedoutReceivableExist_modifyCausalActionDPSDate_checkoutAndWithdrawActionDeleted(
         self, receivable, checkout_and_withdraw
     ):
-        dps = receivable.causal_action
+        causal_action = receivable.causal_action.get_subclass_related_instance()
         assert CheckoutAndWithdrawal.objects.count() == 1
-        dps.datetime = datetime.datetime(2024, 10, 10, 10, 10, 0)
-        dps.save()
+        causal_action.datetime = datetime.datetime(2024, 10, 10, 10, 10, 0)
+        causal_action.set_actor(ActorChoice.MANUAL)
+        causal_action.save()
         assert CheckoutAndWithdrawal.objects.count() == 0
 
     @pytest.mark.django_db()

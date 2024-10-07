@@ -2,6 +2,7 @@ import datetime
 from unittest import mock
 
 import pytest
+
 from action_importers.ddn.appliers.capital_raise_registration_applier import (
     CapitalRaiseRegistrationApplier,
 )
@@ -25,16 +26,28 @@ class TestDDNCapitalRaiseRegistrationHandler:
 
     @pytest.mark.django_db()
     def test_actionsImportedByDDNImporter_capitalRaiseRegistrationCalled_CorrespondingCapitalRaiseRegistratinsCreated(
-        self, mocked_capital_raise_registration_data, ddn_import_request, ddn_securities
+        self,
+        mocked_capital_raise_registration_data,
+        ddn_import_request,
+        ddn_securities,
+        buy,
+        single_portfolio,
     ):
         ddn_import_request.apply_capital_raise = True
         mocked_capital_raise_registration_data.return_value = (
             self.mocked_capital_raise_registration_data_from_core(ddn_securities)
         )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=ddn_securities[0],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime='2022-10-10 12:00:00',
+        )
         CapitalRaise.objects.create_manual(
             security=ddn_securities[0],
             portfolio=ddn_import_request.portfolio,
-            owned_share_count_before_raise=2000,
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,

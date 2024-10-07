@@ -21,7 +21,11 @@ class TestCheckoutAndDepositModel:
     def test_portfolioExists_checkoutActionWithDepositCreated_changesCreatedCorrectly(
         self, single_portfolio, checkout_and_deposit
     ):
-        balance_change = BalanceChange.objects.filter(portfolio=single_portfolio).last()
+        balance_change = (
+            BalanceChange.objects.filter(portfolio=single_portfolio)
+            .order_by('created')
+            .last()
+        )
 
         assert balance_change.action == checkout_and_deposit.baseaction_ptr
         assert balance_change.datetime == checkout_and_deposit.datetime
@@ -37,7 +41,7 @@ class TestCheckoutAndDepositModel:
         self, single_portfolio, checkout_and_deposit, receivable
     ):
         checkout_and_deposit.delete()
-        assert BalanceChange.objects.count() == 1
+        assert BalanceChange.objects.count() == 2
         _cash_flows = list(
             BaseAction.objects.filter(
                 portfolio=single_portfolio,
@@ -102,7 +106,7 @@ class TestCheckoutAndDepositModel:
             derivatives_actions=derivative_actions,
         )
         calculator.calculate_all()
-        assert calculator.value_of_receivables == receivable.amount
+        assert calculator.value_of_receivables == receivable.get_amount()
         assert calculator.balance == 2000
         assert calculator.units == 2
 
@@ -113,7 +117,7 @@ class TestCheckoutAndWithdrawalModel:
         self, single_portfolio, checkout_and_withdraw, receivable
     ):
         checkout_and_withdraw.delete()
-        assert BalanceChange.objects.count() == 1
+        assert BalanceChange.objects.count() == 2
         _cash_flows = list(
             BaseAction.objects.filter(
                 portfolio=single_portfolio,
@@ -178,7 +182,7 @@ class TestCheckoutAndWithdrawalModel:
             derivatives_actions=derivative_actions,
         )
         calculator.calculate_all()
-        assert calculator.value_of_receivables == receivable.amount
+        assert calculator.value_of_receivables == receivable.get_amount()
         assert calculator.balance == 2000
         assert calculator.units == 2
 
@@ -186,8 +190,12 @@ class TestCheckoutAndWithdrawalModel:
     def test_portfolioExists_checkoutActionWithoutDepositCreated_changesCreatedCorrectly(
         self, single_portfolio, checkout_and_withdraw
     ):
-        unit_change = UnitsChange.objects.filter(portfolio=single_portfolio).last()
-        assert unit_change.volume_change == -10
+        unit_change = (
+            UnitsChange.objects.filter(portfolio=single_portfolio)
+            .order_by('created')
+            .last()
+        )
+        assert unit_change.volume_change == -21.232
         assert unit_change.action == checkout_and_withdraw.baseaction_ptr
         assert unit_change.datetime == checkout_and_withdraw.datetime
 
