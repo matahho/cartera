@@ -1,1 +1,1 @@
-from .portfolio_fixtures import portfolios, single_portfolio
+from .portfolio_fixtures import *  # NoQA
