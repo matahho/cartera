@@ -1,16 +1,13 @@
 import datetime
 import logging
-from typing import Type, Dict, List
 import zoneinfo
+from typing import Type, Dict, List
+
 from django.db import transaction
 from django.db.models import Q
-
-from action_importers.ddn.models import SecuritySymbolAlias
-from actions.buys.models import Buy
-from actions.sales.models import Sale
-from openpyxl import load_workbook
 from jdatetime import datetime as jdatetime
-from actions.models import ActorChoice, ActionTypeChoice
+from openpyxl import load_workbook
+
 from action_importers.ddn.exceptions import (
     DDNRowExceptionWrapper,
     DDNException,
@@ -21,10 +18,18 @@ from action_importers.ddn.exceptions import (
     DDNTradeTypeError,
     DDNImportRequest,
 )
+from action_importers.ddn.models import SecuritySymbolAlias
+from actions.buys.models import Buy
+from actions.models import ActorChoice, ActionTypeChoice
+from actions.sales.models import Sale
+from commissions.commission_calculator import (
+    CommissionCalculatorWithCache,
+    DEFAULT_COMMISSIONS,
+)
 from core.utils.persian import str_permutations
-from securities.models import Security
+from securities.exceptions import CommissionDoesNotExists
+from securities.models import SecurityWithTradeMarket
 from securities.tasks.security_aggregation_tasks import update_security_aggregation_task
-from securities.commission import get_commission_rate_with_sign
 
 logger = logging.getLogger('django')
 
@@ -36,6 +41,7 @@ class _SecurityCache:
         self.preloaded_securities = self._preload_relevant_securities(
             symbols, symbol_12chars
         )
+        self._commission_cache = CommissionCalculatorWithCache()
 
     def _preload_relevant_securities(
         self, symbols: set[str], symbol_12chars: set[str]
@@ -48,7 +54,7 @@ class _SecurityCache:
 
         symbols_or_symbol_12chars = normalized_symbols.union(symbol_12chars)
 
-        securities = Security.objects.filter(
+        securities = SecurityWithTradeMarket.objects.filter(
             Q(symbol_12chars__in=symbols_or_symbol_12chars)
             | Q(symbol__in=symbols_or_symbol_12chars)
             | Q(
@@ -66,18 +72,40 @@ class _SecurityCache:
             securities_dict[security.symbol] = security
         return securities_dict
 
-    def get_security(self, symbol_or_symbol_12chars) -> Security | None:
+    def get_commission(
+        self,
+        security_with_market,
+        action_type,
+        date,
+        trade_value,
+        today_trade_value_before_this_trade,
+    ):
+        try:
+            return self._commission_cache.get_commission_amount_with_sign(
+                security_with_market,
+                action_type,
+                date,
+                trade_value=trade_value,
+                today_trade_value_before_this_trade=today_trade_value_before_this_trade,
+            )
+        except CommissionDoesNotExists:
+            commission_rate = DEFAULT_COMMISSIONS.get(
+                security_with_market.security_type, DEFAULT_COMMISSIONS['default']
+            )
+            return commission_rate.get(action_type, 0) * (
+                -1 if action_type == ActionTypeChoice.BUY else 1
+            )
+
+    def get_security(self, symbol_or_symbol_12chars) -> SecurityWithTradeMarket | None:
         all_possible_symbols = self.all_possible_normalized_symbol(
             symbol=symbol_or_symbol_12chars
         )
 
-        # Try all possible normalized symbols
         for possible_symbol in all_possible_symbols:
             security = self.preloaded_securities.get(possible_symbol)
             if security:
                 return security
 
-            # Check if it starts with the FARABOURSE symbol prefix and remove it
             if possible_symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
                 stripped_symbol = self._remove_farabourse_symbol_first_char(
                     possible_symbol
@@ -112,12 +140,12 @@ class _SecurityCache:
         all_permutations = set(base_permutations).union(
             space_permutations, no_space_permutations
         )
-        all = set()
+        to_ret = set()
         for symbol in all_permutations:
-            all.add(self._lookup_special_cases(symbol))
-        return all
+            to_ret.add(self._lookup_special_cases(symbol))
+        return to_ret
 
-    def get_all_securities(self) -> List[Security]:
+    def get_all_securities(self) -> List[SecurityWithTradeMarket]:
         return list(self.preloaded_securities.values())
 
 
@@ -137,6 +165,8 @@ class _TradeRow:
         ddn_import_request: DDNImportRequest,
         security_cache: _SecurityCache,
     ):
+        self.volume = None
+        self.price = None
         self.security_cache = security_cache
         self.ddn_import_request = ddn_import_request
         self.security = self.security_cache.get_security(
@@ -149,6 +179,7 @@ class _TradeRow:
         self.action_class = self._get_action_class(
             buy_volume, sale_volume, buy_average_price, sale_average_price
         )
+        self.today_trade_value_before_this_trade = None
 
     def _parse_date(self, date_str: str) -> datetime.date:
         try:
@@ -180,20 +211,28 @@ class _TradeRow:
 
     def create_corresponding_action_in_memory(self):
         action_type = self.Action_type_mapping.get(self.action_class)
-        commission_rate_with_sign = get_commission_rate_with_sign(
-            self.security, action_type, self.date
+        commission_with_sign = self.security_cache.get_commission(
+            self.security,
+            action_type,
+            self.date,
+            trade_value=(self.price * self.volume),
+            today_trade_value_before_this_trade=self.today_trade_value_before_this_trade,
         )
 
         trade = self.action_class(
             volume=self.volume,
             inoperative_price=self.price,
-            total_value=self.price * self.volume * (1 - commission_rate_with_sign),
+            total_value=(self.price * self.volume) + commission_with_sign,
             security=self.security,
             datetime=datetime.datetime.combine(
                 date=self.date,
-                time=datetime.time(8, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran'))
-                if self.action_class == Buy
-                else datetime.time(12, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')),
+                time=(
+                    datetime.time(8, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran'))
+                    if self.action_class == Buy
+                    else datetime.time(
+                        12, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+                    )
+                ),
             ),
             portfolio=self.ddn_import_request.portfolio,
             tracing_number=self.ddn_import_request.uuid,
@@ -201,6 +240,9 @@ class _TradeRow:
         trade.set_actor(ActorChoice.DDN_IMPORTER)
 
         return trade
+
+    def set_today_trade_value_before_this_trade(self, amount):
+        self.today_trade_value_before_this_trade = amount
 
 
 class DDNExcelImporter:
@@ -294,16 +336,25 @@ class DDNExcelImporter:
         )
         security_cache = _SecurityCache(symbols=symbols, symbol_12chars=symbol_12chars)
         row_counter = 1
-        trades = []
+        trade_rows = []
         for row in json_records:
             try:
-                trades.append(
-                    _TradeRow(
-                        **row,
-                        ddn_import_request=self.ddn_import_request,
-                        security_cache=security_cache
-                    ).create_corresponding_action_in_memory()
+                trade_row = _TradeRow(
+                    **row,
+                    ddn_import_request=self.ddn_import_request,
+                    security_cache=security_cache
                 )
+                trade_value_so_far = 0
+                for item in trade_rows:
+                    if (
+                        item.security == trade_row.security
+                        and item.date == trade_row.date
+                        and item.action_class is trade_row.action_class
+                    ):
+                        trade_value_so_far += item.price * item.volume
+                trade_row.set_today_trade_value_before_this_trade(trade_value_so_far)
+                trade_rows.append(trade_row)
+
             except DDNException as e:
                 self.exceptions.append(
                     DDNRowExceptionWrapper(ddn_exception=e, row_number=row_counter)
@@ -312,6 +363,10 @@ class DDNExcelImporter:
 
         if self.exceptions:
             return False
+        trades = [
+            trade_row.create_corresponding_action_in_memory()
+            for trade_row in trade_rows
+        ]
         with transaction.atomic():
             for trade in trades:
                 trade.save()

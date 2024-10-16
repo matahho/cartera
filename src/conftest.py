@@ -24,6 +24,7 @@ pytest_plugins = [
     'actions.stock_right_dismissals.tests.fixtures',
     'action_importers.ddn.tests.fixtures',
     'notifications.tests.fixtures',
+    'commissions.tests.fixtures',
 ]
 
 

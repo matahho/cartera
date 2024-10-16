@@ -4,6 +4,7 @@ import pytest
 from model_bakery import baker
 
 from securities import utils as security_utils
+from securities.models import SecurityWithTradeMarket
 from securities.models.option_details import OptionTypeChoices
 from securities.models.security import SecurityTypeChoices
 
@@ -33,6 +34,11 @@ def determined_security():
         industry_code=1,
         security_type=SecurityTypeChoices.STOCK,
     )
+
+
+@pytest.fixture
+def determined_security_with_market(determined_security):
+    return SecurityWithTradeMarket.objects.get(id=determined_security.id)
 
 
 @pytest.fixture

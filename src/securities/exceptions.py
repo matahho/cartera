@@ -6,6 +6,14 @@ class InvalidIndustryException(Exception):
     pass
 
 
+class CommissionDoesNotExists(Exception):
+    pass
+
+
+class NegativeTradeValue(Exception):
+    pass
+
+
 class NotStockRightSecurityError(ValidationError):
     default_detail = _('Provided security is not type of a stock right security')
     default_code = 'not a stock right security'

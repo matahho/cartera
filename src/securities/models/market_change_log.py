@@ -4,13 +4,19 @@ from model_utils.models import TimeStampedModel
 
 
 class MarketChoice(models.TextChoices):
-    BOURSE = ('bourse', 'Bourse')
-    FARA_BOURSE = ('fara_bourse', 'Fara Bourse')
+    BOURSE = ('bourse', _('Bourse'))
+    FARA_BOURSE = ('fara_bourse', _('Fara Bourse'))
+    COMMODITY = ('commodity', _('Commodity'))
+    ENERGY = ('energy', _('Energy'))
+    DERIVATIVE = ('derivative', _('Derivative'))
 
 
 class SecurityMarketChangeLog(TimeStampedModel):
     security = models.ForeignKey(
-        'securities.Security', on_delete=models.CASCADE, verbose_name=_('Security')
+        'securities.Security',
+        on_delete=models.CASCADE,
+        verbose_name=_('Security'),
+        related_name='market_change_logs',
     )
     date = models.DateField(
         _('Date'),
