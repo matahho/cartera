@@ -62,6 +62,7 @@ APPS = [
     'securities',
     'portfolios',
     'balance',
+    'commissions',
     'receivables',
     'units',
     'actions',
@@ -387,3 +388,8 @@ if SILK_ENABLE:
     ]
 
 ACTION_DESCRIPTION_LANGUAGE_CODE = environ.get('ACTION_DESCRIPTION_LANGUAGE_CODE', 'fa')
+
+USE_THOUSAND_SEPARATOR = True
+THOUSAND_SEPARATOR = ','
+DECIMAL_SEPARATOR = '.'
+NUMBER_GROUPING = 3

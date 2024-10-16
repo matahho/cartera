@@ -5,6 +5,7 @@ from unittest import mock
 import jdatetime
 import pytest
 from model_bakery import baker
+
 from action_importers.ddn.ddn_handler import DDNHandler
 from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
 from action_importers.ddn.models import DDNImportStatusChoices
@@ -12,8 +13,10 @@ from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.models import BaseAction, ActionTypeChoice
 from actions.sales.models import Sale
+from commissions.commission_calculator import (
+    CommissionCalculatorWithCache,
+)
 from notifications.models import PortfolioNotification
-from securities.commission import get_commission_rate_with_sign
 from securities.models import Security
 from securities.models.security import SecurityTypeChoices
 
@@ -24,7 +27,12 @@ from securities.models.security import SecurityTypeChoices
 class TestDDNExcelImporter:
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDDNimporter_allCreatedCorrectly(
-        self, mocked_records, ddn_import_request, ddn_securities, ddn_json_records
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
 
@@ -52,6 +60,7 @@ class TestDDNExcelImporter:
         ddn_securities,
         ddn_json_records,
         snapshot,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
 
@@ -70,6 +79,7 @@ class TestDDNExcelImporter:
         ddn_securities,
         ddn_json_records,
         snapshot,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[5]['security_symbol_12chars'] = ''
@@ -91,6 +101,7 @@ class TestDDNExcelImporter:
         ddn_import_request,
         ddn_securities,
         ddn_json_records,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
 
@@ -120,6 +131,7 @@ class TestDDNExcelImporter:
         ddn_securities,
         ddn_json_records,
         snapshot,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[5]['security_symbol_12chars'] = ''
@@ -133,7 +145,12 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDDNimporterWithInvalidSecuritySymbol12charsAndValidSymbol_allCreated(
-        self, mocked_records, ddn_import_request, ddn_securities, ddn_json_records
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[5]['security_symbol_12chars'] = 'Random-ISIN'
@@ -145,7 +162,12 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDDNimporterWithInvalidSecuritySymbolAndValidSymbol12Chars_allCreated(
-        self, mocked_records, ddn_import_request, ddn_securities, ddn_json_records
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[5]['security_symbol'] = 'Random-symbol'
@@ -163,6 +185,7 @@ class TestDDNExcelImporter:
         ddn_securities,
         ddn_json_records,
         snapshot,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[5]['date_str'] = '1399.11.1'
@@ -181,6 +204,7 @@ class TestDDNExcelImporter:
         ddn_securities,
         ddn_json_records,
         snapshot,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[5]['date_str'] = '1399'
@@ -199,6 +223,7 @@ class TestDDNExcelImporter:
         ddn_securities,
         ddn_json_records,
         snapshot,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[5]['buy_volume'] = 0
@@ -218,6 +243,7 @@ class TestDDNExcelImporter:
         ddn_securities,
         ddn_json_records,
         snapshot,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[5]['buy_average_price'] = 0
@@ -233,13 +259,14 @@ class TestDDNExcelImporter:
     def test_noActionExists_importActionsUsingDDNimporter_queryOnSecurityCoverAllPossibleSymbolsCorrectly(
         self,
         mocked_records,
-        determined_security,
+        determined_security_with_market,
         ddn_import_request,
         ddn_securities,
         ddn_json_records,
+        commissions,
     ):
-        determined_security.symbol = 'ذرت'
-        determined_security.save()
+        determined_security_with_market.symbol = 'ذرت'
+        determined_security_with_market.save()
 
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[0]['security_symbol'] = 'ذرت'
@@ -249,11 +276,11 @@ class TestDDNExcelImporter:
         DDNHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 20
-        assert Sale.objects.first().security == determined_security
+        assert Sale.objects.first().security == determined_security_with_market
 
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDDNimporter_queryOnSecurityCoverAllPossibleSymbolsCorrectly2(
-        self, mocked_records, ddn_import_request, ddn_securities
+        self, mocked_records, ddn_import_request, ddn_securities, commissions
     ):
         baker.make(
             'securities.Security',
@@ -286,7 +313,12 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     def test_DDNRequestImportedBefore_tryToCreateItAgain_failed(
-        self, mocked_records, ddn_import_request, ddn_securities, ddn_json_records
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
 
@@ -310,6 +342,7 @@ class TestDDNExcelImporter:
         ddn_securities,
         ddn_json_records,
         snapshot,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[5]['buy_average_price'] = 0
@@ -330,6 +363,7 @@ class TestDDNExcelImporter:
         ddn_json_records,
         ddn_import_request,
         snapshot,
+        commissions,
     ):
         mocked_records.return_value = ddn_json_records
 
@@ -344,13 +378,17 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     def test_securityExists_tryToLoadSecurityContainsHalfSpace_loadCorrectly(
-        self, mocked_records, ddn_import_request, determined_security
+        self,
+        mocked_records,
+        ddn_import_request,
+        determined_security_with_market,
+        commissions,
     ):
         symbol_with_half_space = 'ض‌ه'
         corrected_symbol = 'ض ه'
 
-        determined_security.symbol = corrected_symbol
-        determined_security.save()
+        determined_security_with_market.symbol = corrected_symbol
+        determined_security_with_market.save()
 
         mocked_records.return_value = [
             {
@@ -370,13 +408,17 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     def test_securityExists_tryToLoadSecurityContainsHalfSpaceAndAlsoZal_loadCorrectly1(
-        self, mocked_records, ddn_import_request, determined_security
+        self,
+        mocked_records,
+        ddn_import_request,
+        determined_security_with_market,
+        commissions,
     ):
         symbol_with_half_space = 'ذانرژی‌3'
         corrected_symbol = 'انرژی 3'
 
-        determined_security.symbol = corrected_symbol
-        determined_security.save()
+        determined_security_with_market.symbol = corrected_symbol
+        determined_security_with_market.save()
 
         mocked_records.return_value = [
             {
@@ -399,14 +441,15 @@ class TestDDNExcelImporter:
         self,
         mocked_records,
         ddn_import_request,
-        determined_security,
+        determined_security_with_market,
         security_symbol_aliases,
+        commissions,
     ):
         symbol_with_half_space = 'ذضتن‌706'
         corrected_symbol = 'ضتوان 706'
 
-        determined_security.symbol = corrected_symbol
-        determined_security.save()
+        determined_security_with_market.symbol = corrected_symbol
+        determined_security_with_market.save()
 
         mocked_records.return_value = [
             {
@@ -429,14 +472,15 @@ class TestDDNExcelImporter:
         self,
         mocked_records,
         ddn_import_request,
-        determined_security,
+        determined_security_with_market,
         security_symbol_aliases,
+        commissions,
     ):
         symbol_with_half_space = 'گکه‌3س‌01پ'
         corrected_symbol = 'سکه0312پ01'
 
-        determined_security.symbol = corrected_symbol
-        determined_security.save()
+        determined_security_with_market.symbol = corrected_symbol
+        determined_security_with_market.save()
 
         mocked_records.return_value = [
             {
@@ -456,11 +500,16 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDDNimporter_buyCommissionAppliedCorrectly(
-        self, mocked_records, ddn_import_request, determined_security, ddn_json_records
+        self,
+        mocked_records,
+        ddn_import_request,
+        determined_security_with_market,
+        ddn_json_records,
+        commissions,
     ):
         mocked_records.return_value = [
             {
-                'security_symbol': determined_security.symbol,
+                'security_symbol': determined_security_with_market.symbol,
                 'security_symbol_12chars': '',
                 'date_str': '1398/05/26',
                 'buy_volume': 10000,
@@ -474,21 +523,31 @@ class TestDDNExcelImporter:
         DDNHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 1
         action = Buy.objects.first()
-        assert action.security == determined_security
-        commission = get_commission_rate_with_sign(
-            determined_security, ActionTypeChoice.BUY, action_date
+        assert action.security == determined_security_with_market
+        commission_calculator = CommissionCalculatorWithCache()
+        commission = commission_calculator.get_commission_amount_with_sign(
+            determined_security_with_market,
+            ActionTypeChoice.BUY,
+            action_date,
+            action.inoperative_price * action.volume,
+            0,
         )
         assert action.total_value == int(
-            action.inoperative_price * action.volume * (1 - commission)
+            action.inoperative_price * action.volume + commission
         )
 
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDDNimporter_saleCommissionAppliedCorrectly(
-        self, mocked_records, ddn_import_request, determined_security, ddn_json_records
+        self,
+        mocked_records,
+        ddn_import_request,
+        determined_security_with_market,
+        ddn_json_records,
+        commissions,
     ):
         mocked_records.return_value = [
             {
-                'security_symbol': determined_security.symbol,
+                'security_symbol': determined_security_with_market.symbol,
                 'security_symbol_12chars': '',
                 'date_str': '1398/05/26',
                 'buy_volume': 0,
@@ -503,12 +562,17 @@ class TestDDNExcelImporter:
         DDNHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 1
         action = Sale.objects.first()
-        assert action.security == determined_security
-        commission = get_commission_rate_with_sign(
-            determined_security, ActionTypeChoice.SALE, action_date
+        assert action.security == determined_security_with_market
+        commission_calculator = CommissionCalculatorWithCache()
+        commission = commission_calculator.get_commission_amount_with_sign(
+            determined_security_with_market,
+            ActionTypeChoice.SALE,
+            action_date,
+            action.inoperative_price * action.volume,
+            0,
         )
         assert action.total_value == int(
-            action.inoperative_price * action.volume * (1 - commission)
+            action.inoperative_price * action.volume + commission
         )
 
     @pytest.mark.django_db()
@@ -519,6 +583,7 @@ class TestDDNExcelImporter:
         ddn_securities,
         ddn_json_records,
         capital_raise_data_from_core,
+        commissions,
     ):
         ddn_import_request.apply_capital_raise = True
         ddn_import_request.save()
@@ -545,8 +610,9 @@ class TestDDNExcelImporter:
         ddn_securities,
         ddn_json_records,
         capital_raise_data_from_core,
-        determined_security,
+        determined_security_with_market,
         snapshot,
+        commissions,
     ):
         ddn_import_request.apply_dps = True
         ddn_import_request.apply_capital_raise = True

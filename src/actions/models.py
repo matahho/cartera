@@ -60,6 +60,11 @@ class ActionTypeChoice(models.TextChoices):
     OPTION_SETTLEMENT = 'option_settlement', _('Option Settlement')
 
 
+class TradeTypeChoices(models.TextChoices):
+    BUY = ActionTypeChoice.BUY, ActionTypeChoice.BUY.label
+    SALE = ActionTypeChoice.SALE, ActionTypeChoice.SALE.label
+
+
 ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.DEPOSIT: 'deposits.Deposit',
     ActionTypeChoice.WITHDRAWAL: 'withdrawals.Withdrawal',

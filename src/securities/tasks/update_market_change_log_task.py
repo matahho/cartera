@@ -73,5 +73,13 @@ def _fetch_market_change_logs_from_core():
 
 
 def _map_market_id_to_market_choice(market_enigma_id):
-    market_enigma_id_map = {1: MarketChoice.BOURSE, 2: MarketChoice.FARA_BOURSE}
+    market_enigma_id_map = {
+        32: MarketChoice.BOURSE,
+        31: MarketChoice.FARA_BOURSE,
+        29: MarketChoice.FARA_BOURSE,  # Fara Bourse basic
+        28: MarketChoice.FARA_BOURSE,  # Fara Bourse basic
+        30: MarketChoice.DERIVATIVE,
+        27: MarketChoice.ENERGY,
+        24: MarketChoice.COMMODITY,
+    }
     return market_enigma_id_map[market_enigma_id]
