@@ -29,32 +29,57 @@ class TradeCommission(TimeStampedModel):
         max_length=30,
     )
 
-    brokers_rate = models.FloatField(_('Brokers Rate'))
+    brokers_rate = models.DecimalField(
+        _('Brokers Rate'), max_digits=12, decimal_places=10
+    )
     brokers_cap = models.BigIntegerField(
         _('Brokers Commission Cap'),
+        help_text=_(
+            'You can use comma for ease of use, commas are ignored while saving'
+        ),
     )
 
-    bourse_retail_trades_rate = models.FloatField('Bourse Retail Trades Rate')
+    bourse_retail_trades_rate = models.DecimalField(
+        'Bourse Retail Trades Rate', max_digits=12, decimal_places=10
+    )
     bourse_retail_trades_cap = models.BigIntegerField(
         'Bourse Retail Trades Commission Cap',
+        help_text=_(
+            'You can use comma for ease of use, commas are ignored while saving'
+        ),
     )
 
-    central_depository_rate = models.FloatField(_('Central Depository Rate'))
+    central_depository_rate = models.DecimalField(
+        _('Central Depository Rate'), max_digits=12, decimal_places=10
+    )
     central_depository_cap = models.BigIntegerField(
         _('Central Depository Commission Cap'),
+        help_text=_(
+            'You can use comma for ease of use, commas are ignored while saving'
+        ),
     )
 
-    IT_management_rate = models.FloatField(_('IT Management Rate'))
+    IT_management_rate = models.DecimalField(
+        _('IT Management Rate'), max_digits=12, decimal_places=10
+    )
     IT_management_cap = models.BigIntegerField(
         _('IT Management Commission Cap'),
+        help_text=_(
+            'You can use comma for ease of use, commas are ignored while saving'
+        ),
     )
 
-    bourse_supervision_rate = models.FloatField(_('Bourse Supervision Rate'))
+    bourse_supervision_rate = models.DecimalField(
+        _('Bourse Supervision Rate'), max_digits=12, decimal_places=10
+    )
     bourse_supervision_cap = models.BigIntegerField(
         _('Bourse Supervision Commission Cap'),
+        help_text=_(
+            'You can use comma for ease of use, commas are ignored while saving'
+        ),
     )
 
-    tax_rate = models.FloatField(_('Tax Rate'))
+    tax_rate = models.DecimalField(_('Tax Rate'), max_digits=12, decimal_places=10)
 
     def get_total_commission_amount(
         self, trade_total_value, today_trade_value_before_this_trade

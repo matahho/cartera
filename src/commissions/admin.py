@@ -1,7 +1,52 @@
+import decimal
+
+from django import forms
 from django.contrib import admin
 from jalali_date.templatetags.jalali_tags import to_jalali
 
 from commissions.models import TradeCommission
+
+
+class CustomDecimalWidget(forms.widgets.NumberInput):
+    def render(self, name, value, attrs=None, renderer=None):
+        if value is not None and isinstance(value, decimal.Decimal):
+            value = value.normalize()
+        return super().render(name, value, attrs, renderer)
+
+
+class ThousandSeparatedNumber(forms.widgets.TextInput):
+    def format_value(self, value):
+        return f'{int(super().format_value(value)):,}'
+
+
+class ThousandSeparatedIntegerField(forms.CharField):
+    def clean(self, value):
+        return int(super().clean(value).replace(',', ''))
+
+
+class CommissionAdminForm(forms.ModelForm):
+    brokers_rate = forms.DecimalField(widget=CustomDecimalWidget)
+    brokers_cap = ThousandSeparatedIntegerField(widget=ThousandSeparatedNumber)
+
+    bourse_retail_trades_rate = forms.DecimalField(widget=CustomDecimalWidget)
+    bourse_retail_trades_cap = ThousandSeparatedIntegerField(
+        widget=ThousandSeparatedNumber()
+    )
+
+    central_depository_rate = forms.DecimalField(widget=CustomDecimalWidget)
+    central_depository_cap = ThousandSeparatedIntegerField(
+        widget=ThousandSeparatedNumber()
+    )
+
+    IT_management_rate = forms.DecimalField(widget=CustomDecimalWidget)
+    IT_management_cap = ThousandSeparatedIntegerField(widget=ThousandSeparatedNumber())
+
+    bourse_supervision_rate = forms.DecimalField(widget=CustomDecimalWidget)
+    bourse_supervision_cap = ThousandSeparatedIntegerField(
+        widget=ThousandSeparatedNumber()
+    )
+
+    tax_rate = forms.DecimalField(widget=CustomDecimalWidget)
 
 
 @admin.register(TradeCommission)
@@ -20,9 +65,10 @@ class TradeCommissionAdmin(admin.ModelAdmin):
         'start_date',
         'security_type',
     ]
+    form = CommissionAdminForm
 
     def total_rate(self, obj):
-        return round(obj.get_total_rate(), 8)
+        return obj.get_total_rate().normalize()
 
     def start_exercise_date(self, obj):
         return to_jalali(obj.start_date)
