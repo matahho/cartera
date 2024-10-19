@@ -16,12 +16,14 @@ class CustomDecimalWidget(forms.widgets.NumberInput):
 
 class ThousandSeparatedNumber(forms.widgets.TextInput):
     def format_value(self, value):
-        return f'{int(super().format_value(value)):,}'
+        value = super().format_value(value)
+        return value and f'{int(value):,}'
 
 
 class ThousandSeparatedIntegerField(forms.CharField):
     def clean(self, value):
-        return int(super().clean(value).replace(',', ''))
+        value = super().clean(value).replace(',', '')
+        return value and int(value)
 
 
 class CommissionAdminForm(forms.ModelForm):
