@@ -15,9 +15,9 @@ class CustomDecimalWidget(forms.widgets.NumberInput):
 
 
 class ThousandSeparatedNumber(forms.widgets.TextInput):
-    def format_value(self, value):
-        value = super().format_value(value)
-        return value and f'{int(value):,}'
+    def render(self, name, value, attrs=None, renderer=None):
+        value = value and f'{int(value):,}'
+        return super().render(name, value, attrs, renderer)
 
 
 class ThousandSeparatedIntegerField(forms.CharField):
