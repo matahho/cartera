@@ -19,8 +19,6 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
     filter_backends = [DjangoFilterBackend]
     filterset_class = AllActionsFilter
 
+    @translation.override(settings.DESCRIPTION_LANGUAGE_CODE)
     def list(self, request, *args, **kwargs):
-        translation.activate(settings.ACTION_DESCRIPTION_LANGUAGE_CODE)
-        response = super().list(request, *args, **kwargs)
-        translation.deactivate_all()
-        return response
+        return super().list(request, *args, **kwargs)

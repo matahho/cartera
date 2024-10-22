@@ -4,8 +4,11 @@ from model_utils.models import TimeStampedModel
 
 from actions.models import TradeTypeChoices
 from securities.exceptions import NegativeTradeValue
+from securities.models.fund_details import FundTypeChoices
 from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices
+
+CommissionChoices = [*SecurityTypeChoices.choices, *FundTypeChoices.choices]
 
 
 class TradeCommission(TimeStampedModel):
@@ -23,9 +26,9 @@ class TradeCommission(TimeStampedModel):
     )
     trade_market = models.CharField(_('Trade Market'), choices=MarketChoice.choices)
     start_date = models.DateField(_('Start Exercise Date'))
-    security_type = models.CharField(
-        _('Security Type'),
-        choices=SecurityTypeChoices.choices,
+    asset_type = models.CharField(
+        _('Asset Type'),
+        choices=CommissionChoices,
         max_length=30,
     )
 

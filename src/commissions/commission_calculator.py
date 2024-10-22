@@ -66,7 +66,8 @@ class CommissionCalculatorWithCache:
             lambda x: x.trade_type == action_type,
             lambda x: x.trade_market == market,
             lambda x: x.start_date <= date,
-            lambda x: x.security_type == security_with_trade_market.security_type,
+            lambda x: x.asset_type
+            == self.get_commission_asset_type_of_a_security(security_with_trade_market),
         ]
         try:
             commission = next(
@@ -83,3 +84,6 @@ class CommissionCalculatorWithCache:
         return commission.get_total_commission_amount(
             trade_value, today_trade_value_before_this_trade
         ) * (-1 if action_type == ActionTypeChoice.SALE else 1)
+
+    def get_commission_asset_type_of_a_security(self, security):
+        return security.security_type
