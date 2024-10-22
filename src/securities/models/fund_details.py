@@ -5,9 +5,9 @@ from model_utils.models import TimeStampedModel
 
 class FundTypeChoices(models.TextChoices):
     FIXED_INCOME_FUND = ('fixed_income_fund', _('Fixed income fund'))
-    EXCHANGE_TRADED_COMMODITY = (
+    COMMODITY_FUND = (
         'exchange_traded_commodity',
-        _('Exchange traded commodity'),
+        _('Commodity fund'),
     )
     MUTUAL_FUND = ('mutual_fund', _('Mutual fund'))
     MIXED_FUND = ('mixed_fund', _('Mixed fund'))

@@ -8,7 +8,23 @@ from securities.models.fund_details import FundTypeChoices
 from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices
 
-CommissionChoices = [*SecurityTypeChoices.choices, *FundTypeChoices.choices]
+
+class CommodityChoices(models.TextChoices):
+    NON_GOLD_COIN_COMMODITY = ('non_gold_coin_commodity', _('None Gold Coin Commodity'))
+    GOLD_COIN_COMMODITY = ('gold_coin_commodity', _('Gold Coin Commodity'))
+
+
+class EnergyChoices(models.TextChoices):
+    NORMAL_ENERGY = ('normal_energy', _('Normal Energy'))
+    CAPACITY_ENERGY = ('capacity_energy', _('Capacity Energy'))
+
+
+CommissionChoices = [
+    *SecurityTypeChoices.choices,
+    *FundTypeChoices.choices,
+    *CommodityChoices.choices,
+    *EnergyChoices.choices,
+]
 
 
 class TradeCommission(TimeStampedModel):

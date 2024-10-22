@@ -6,18 +6,18 @@ from securities.models.industry_choices import INDUSTRY_CHOICE
 
 
 class SecurityTypeChoices(models.TextChoices):
-    STOCK = ('stock', 'Stock')
-    OUT_OF_EXCHANGE_STOCK = ('out_of_exchange_stock', 'Out of exchange stock')
-    BOND = ('bond', 'Bond')
-    OPTION = ('option', 'Option')
-    FUND = ('fund', 'Fund')
-    FUTURE = ('future', 'Future')
-    COMMODITY = ('commodity', 'Commodity')
-    LOAN = ('loan', 'Loan')
-    INTANGIBLE = ('intangible', 'Intangible')
-    STOCK_RIGHT = ('stock_right', 'Stock right')
-    OUT_OF_EXCHANGE_FUND = ('out_of_exchange_fund', 'Out of exchange fund')
-    INSURER_OPTION = ('insurer_option', 'Insurer option')
+    STOCK = ('stock', _('Stock'))
+    OUT_OF_EXCHANGE_STOCK = ('out_of_exchange_stock', _('Out of exchange stock'))
+    BOND = ('bond', _('Bond'))
+    OPTION = ('option', _('Option'))
+    FUND = ('fund', _('Fund'))
+    FUTURE = ('future', _('Future'))
+    COMMODITY = ('commodity', _('Commodity'))
+    LOAN = ('loan', _('Loan'))
+    INTANGIBLE = ('intangible', _('Intangible'))
+    STOCK_RIGHT = ('stock_right', _('Stock right'))
+    OUT_OF_EXCHANGE_FUND = ('out_of_exchange_fund', _('Out of exchange fund'))
+    INSURER_OPTION = ('insurer_option', _('Insurer option'))
 
 
 OPTION_TYPES = (SecurityTypeChoices.OPTION, SecurityTypeChoices.INSURER_OPTION)
