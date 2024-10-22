@@ -58,14 +58,14 @@ class TradeCommissionAdmin(admin.ModelAdmin):
         'trade_type',
         'trade_market',
         'start_exercise_date',
-        'security_type',
+        'asset_type',
         'total_rate',
     ]
     list_filter = [
         'trade_type',
         'trade_market',
         'start_date',
-        'security_type',
+        'asset_type',
     ]
     form = CommissionAdminForm
 

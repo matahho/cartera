@@ -83,11 +83,11 @@ msgstr ""
 
 #: action_importers/ddn/ddn_handler.py:68
 msgid "DDN Excel File Processed successfully"
-msgstr ""
+msgstr "پردازش فایل سامانه ذینفعان با موفقیت انجام شد"
 
 #: action_importers/ddn/ddn_handler.py:88
 msgid "An Error Occurred While Processing DDN Excel File"
-msgstr ""
+msgstr "پردازش فایل سامانه ذینفعان با خطا مواجه شد"
 
 #: action_importers/ddn/exceptions.py:12
 msgid "Error in row"

@@ -20,8 +20,6 @@ class AllPortfolioManagerActionsListAPIView(ListAPIView):
         qs = super().get_queryset()
         return qs.filter(portfolio__portfolio_manager=self.request.user)
 
+    @translation.override(settings.DESCRIPTION_LANGUAGE_CODE)
     def list(self, request, *args, **kwargs):
-        translation.activate(settings.ACTION_DESCRIPTION_LANGUAGE_CODE)
-        response = super().list(request, *args, **kwargs)
-        translation.deactivate_all()
-        return response
+        return super().list(request, *args, **kwargs)
