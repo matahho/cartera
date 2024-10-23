@@ -117,12 +117,11 @@ class DescriptionActionVisitor(BaseVisitor):
 
     def visit_stock_right_usage(self, usage: StockRightUsage):
         return _(
-            'Change {volume} number of {stock_right_name} to'
+            'Change {volume} number of stock right of {original_name} to'
             ' {original_name} for a total value of {amount} Rials'
             ' by using the stock securities of security {original_name}'
         ).format(
             volume=usage.used_volume,
-            stock_right_name=str(usage.stock_right_security),
             original_name=str(usage.original_security),
             amount=abs(usage.get_balance_change_amount()),
         )
