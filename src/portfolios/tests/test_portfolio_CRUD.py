@@ -1,9 +1,9 @@
+import zoneinfo
 import pytest
 from django.utils import timezone
 from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
-
 from actions.deposits.models import Deposit
 from portfolios.models import Portfolio
 from portfolios.models.portfolio import PortfolioStatusChoice
@@ -178,7 +178,7 @@ class TestPortfolioWithStatisticsAPI:
         )
         Deposit.objects.create_manual(
             portfolio=portfolios[0],
-            datetime=timezone.now(),
+            datetime=timezone.now().astimezone(tz=zoneinfo.ZoneInfo('Asia/Tehran')),
             issuance_nav_per_unit=100,
             issued_units=90,
         )

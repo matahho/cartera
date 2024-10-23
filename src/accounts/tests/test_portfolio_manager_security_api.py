@@ -1,4 +1,5 @@
 import datetime
+import zoneinfo
 from unittest import mock
 
 import pytest
@@ -561,18 +562,29 @@ class TestPortfolioManagerSecurityAPI:
             security=securities[2],
             datetime=timezone.now() - timezone.timedelta(days=3),
         )
-        response = api_client_with_auth_header.get(
-            reverse(
-                'accounts:securities',
-            )
-            + f'?target_date={(timezone.now() - timezone.timedelta(days=4)).date()}'
+        target_date = (
+            (timezone.now() - timezone.timedelta(days=4))
+            .astimezone(tz=zoneinfo.ZoneInfo('Asia/Tehran'))
+            .date()
         )
-        snapshot.assert_match(response.content)
         response = api_client_with_auth_header.get(
             reverse(
                 'accounts:securities',
             )
-            + f'?target_date={(timezone.now() - timezone.timedelta(days=6)).date()}'
+            + f'?target_date={target_date}'
+        )
+
+        snapshot.assert_match(response.content)
+        target_date = (
+            (timezone.now() - timezone.timedelta(days=6))
+            .astimezone(tz=zoneinfo.ZoneInfo('Asia/Tehran'))
+            .date()
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:securities',
+            )
+            + f'?target_date={target_date}'
         )
         snapshot.assert_match(response.content)
 

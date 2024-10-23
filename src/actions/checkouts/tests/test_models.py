@@ -94,7 +94,6 @@ class TestCheckoutAndDepositModel:
         )
         calculator = NAVCalculator(
             {'portfolio': single_portfolio},
-            target_date=timezone.now().date(),
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,
@@ -170,7 +169,6 @@ class TestCheckoutAndWithdrawalModel:
         )
         calculator = NAVCalculator(
             {'portfolio': single_portfolio},
-            target_date=timezone.now().date(),
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,

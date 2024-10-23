@@ -1,4 +1,5 @@
 import datetime
+import zoneinfo
 from unittest import mock
 
 import pytest
@@ -329,6 +330,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             security=securities[0],
             action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
         baker.make(
             'securities.SecurityChange',
@@ -337,6 +339,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             security=securities[0],
             action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
         )
         baker.make(
             'securities.SecurityChange',
@@ -344,6 +347,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             security=securities[1],
             action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
         )
         baker.make(
             'securities.SecurityChange',
@@ -352,6 +356,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             security=securities[1],
             action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert analyzer.nav_calculator.value_of_stocks == 80_000
@@ -366,12 +371,14 @@ class TestPortfolioAnalyzer:
             change_amount=100_000,
             portfolio=single_portfolio,
             action=dummy_action,
+            datetime=datetime.datetime(2024, 1, 3, 12, 0, 0),
         )
         baker.make(
             'units.UnitsChange',
             volume_change=1000,
             portfolio=single_portfolio,
             action=dummy_action,
+            datetime=datetime.datetime(2024, 1, 4, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert analyzer.nav_calculator.units == 1000
@@ -383,6 +390,7 @@ class TestPortfolioAnalyzer:
             change_amount=-100_000,
             portfolio=single_portfolio,
             action=dummy_action,
+            datetime=datetime.datetime(2024, 1, 5, 12, 0, 0),
         )
         baker.make(
             'securities.SecurityChange',
@@ -390,6 +398,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             security=securities[1],
             action=dummy_action,
+            datetime=datetime.datetime(2024, 1, 6, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert analyzer.nav_calculator.units == 1000
@@ -401,6 +410,7 @@ class TestPortfolioAnalyzer:
             change_amount=50_000,
             portfolio=single_portfolio,
             action=dummy_action,
+            datetime=datetime.datetime(2024, 1, 7, 12, 0, 0),
         )
         baker.make(
             'securities.SecurityChange',
@@ -408,6 +418,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             security=securities[1],
             action=dummy_action,
+            datetime=datetime.datetime(2024, 1, 8, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert analyzer.nav_calculator.units == 1000
@@ -420,7 +431,9 @@ class TestPortfolioAnalyzer:
     ):
         deposit = baker.prepare(
             Deposit,
-            datetime=datetime.datetime.now(),
+            datetime=(timezone.now() - datetime.timedelta(days=1)).astimezone(
+                tz=zoneinfo.ZoneInfo('Asia/Tehran')
+            ),
             issuance_nav_per_unit=150_000,
             issued_units=300,
             portfolio=single_portfolio,
@@ -437,7 +450,9 @@ class TestPortfolioAnalyzer:
 
         withdrawal = baker.prepare(
             Withdrawal,
-            datetime=datetime.datetime.now(),
+            datetime=(timezone.now() - datetime.timedelta(days=1)).astimezone(
+                tz=zoneinfo.ZoneInfo('Asia/Tehran')
+            ),
             redemption_nav_per_unit=100_000,
             redeemed_units=200,
             portfolio=single_portfolio,
