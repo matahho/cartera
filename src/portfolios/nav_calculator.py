@@ -3,13 +3,13 @@ from functools import cache
 
 from django.db.models import F, BigIntegerField, Sum, Q
 from django.db.models.functions import Cast
+from django.utils import timezone
 
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
-from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.analyzer import SecurityAnalyzer
 from securities.models import Security, SecurityAggregation
 from securities.models.security import OPTION_TYPES
@@ -33,14 +33,12 @@ class NAVCalculator:
         unit_change_qs,
         balance_change_qs,
         derivatives_actions,
-        target_date=None,
+        target_datetime=timezone.now(),
         stock_sale_commission_rate=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
         cash_flow_qs=None,
     ):
         self.filter_of_changes = filter_of_changes
-        self.target_datetime = (
-            target_date and get_timezone_adjusted_max_datetime_of_a_date(target_date)
-        )
+        self.target_datetime = target_datetime
         self.units = None
         self.balance = None
         self.value_of_receivables = None

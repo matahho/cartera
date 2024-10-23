@@ -1,4 +1,5 @@
 import datetime
+import zoneinfo
 from unittest import mock
 
 import pytest
@@ -147,11 +148,16 @@ class TestPortfolioManagerOptionPerformanceAPI:
             security=call_security_1100,
             datetime=timezone.now() - timezone.timedelta(days=5),
         )
+        target_date = (
+            (timezone.now() - timezone.timedelta(days=5))
+            .astimezone(tz=zoneinfo.ZoneInfo('Asia/Tehran'))
+            .date()
+        )
         response = api_client_with_auth_header.get(
             reverse(
                 'accounts:options',
             )
-            + f'?target_date={(timezone.now() - timezone.timedelta(days=5)).date()}'
+            + f'?target_date={target_date}'
         )
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK

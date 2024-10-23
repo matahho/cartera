@@ -1,7 +1,8 @@
 import datetime
 from unittest import mock
-
 import pytest
+import pytz
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.reverse import reverse
 
@@ -39,17 +40,22 @@ class TestPortfolioStatisticsAPI:
         assert response.status_code == status.HTTP_200_OK
 
     @pytest.mark.django_db()
+    @mock.patch('django.utils.timezone.now')
     def test_portfolioHasASecurityWithNullIndustry_getStatisticsCalled_noErrorReturned(
         self,
+        mocked_timezone,
         snapshot,
         portfolio_with_security_change_data,
         null_industry_security,
         api_client_with_auth_header,
     ):
+        mocked_timezone.return_value = datetime.datetime(
+            2024, 1, 2, 10, 50, 0, tzinfo=pytz.utc
+        )
         Buy.objects.create_manual(
             portfolio=portfolio_with_security_change_data,
             security=null_industry_security,
-            datetime=datetime.datetime.now(),
+            datetime=timezone.now() - datetime.timedelta(seconds=1),
             inoperative_price=100,
             volume=1000,
             total_value=1000 * 100,

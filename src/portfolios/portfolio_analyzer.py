@@ -85,7 +85,7 @@ class PortfolioPerformanceAnalyzer:
             derivative_change_qs=derivatives_security_changes,
             unit_change_qs=unit_changes,
             balance_change_qs=balance_changes,
-            target_date=self.target_datetime.date(),
+            target_datetime=self.target_datetime,
             stock_sale_commission_rate=self.stock_sale_commission_rate,
             cash_flow_qs=self._cash_flows,
             derivatives_actions=derivative_actions,
