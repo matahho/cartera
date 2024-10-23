@@ -7,15 +7,16 @@ from django.db import transaction
 from django.db.models import Q
 from jdatetime import datetime as jdatetime
 from openpyxl import load_workbook
+from openpyxl.cell.cell import Cell
 
 from action_importers.ddn.exceptions import (
     DDNRowExceptionWrapper,
-    DDNException,
-    DDNSecurityError,
+    DDNRowException,
+    DDNRowSecurityError,
     DDNTemplateError,
-    DDNCellTypeError,
-    DDNDateStrError,
-    DDNTradeTypeError,
+    DDNRowCellTypeError,
+    DDNRowDateStrError,
+    DDNRowTradeTypeError,
     DDNImportRequest,
 )
 from action_importers.ddn.models import SecuritySymbolAlias
@@ -173,7 +174,7 @@ class _TradeRow:
             security_symbol_12chars
         ) or self.security_cache.get_security(security_symbol)
         if not self.security:
-            raise DDNSecurityError(security_symbol, security_symbol_12chars)
+            raise DDNRowSecurityError(security_symbol, security_symbol_12chars)
 
         self.date = self._parse_date(date_str=date_str)
         self.action_class = self._get_action_class(
@@ -189,7 +190,7 @@ class _TradeRow:
                 .date()
             )
         except (ValueError, TypeError):
-            raise DDNDateStrError()
+            raise DDNRowDateStrError()
 
     def _get_action_class(
         self,
@@ -207,7 +208,7 @@ class _TradeRow:
             self.price = sale_average_price
             return Sale
         else:
-            raise DDNTradeTypeError()
+            raise DDNRowTradeTypeError()
 
     def create_corresponding_action_in_memory(self):
         action_type = self.Action_type_mapping.get(self.action_class)
@@ -286,6 +287,8 @@ class DDNExcelImporter:
         row_counter = 1
         headers = list(self.columns_info.keys())
         for row in sheet.iter_rows(min_row=2, values_only=True):
+            if self._is_row_empty(row):
+                continue
             row_data = {}
             for header, cell_value in zip(headers, row):
                 if header not in necessary_titles:
@@ -294,7 +297,7 @@ class DDNExcelImporter:
                     row_data[header] = self._cast_cell_value_to_expected_type(
                         cell_value, header
                     )
-                except DDNCellTypeError as e:
+                except DDNRowCellTypeError as e:
                     self.exceptions.append(DDNRowExceptionWrapper(e, row_counter))
             data.append(row_data)
             row_counter += 1
@@ -303,9 +306,12 @@ class DDNExcelImporter:
     def _cast_cell_value_to_expected_type(self, cell_value, header):
         expected_type = self.columns_info.get(header)['type']
         try:
-            return expected_type(cell_value)
+            return expected_type(cell_value) if cell_value is not None else None
         except (ValueError, TypeError):
-            raise DDNCellTypeError(expected_type, type(cell_value))
+            raise DDNRowCellTypeError(expected_type, type(cell_value), header)
+
+    def _is_row_empty(self, row: tuple[Cell]) -> bool:
+        return all(cell.value is None or not cell.value.strip() for cell in row)
 
     def _validate_excel_template(self, sheet):
         expected_column_titles = list(
@@ -355,7 +361,7 @@ class DDNExcelImporter:
                 trade_row.set_today_trade_value_before_this_trade(trade_value_so_far)
                 trade_rows.append(trade_row)
 
-            except DDNException as e:
+            except DDNRowException as e:
                 self.exceptions.append(
                     DDNRowExceptionWrapper(ddn_exception=e, row_number=row_counter)
                 )

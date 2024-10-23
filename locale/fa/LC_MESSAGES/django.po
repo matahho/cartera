@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-10-23 10:56+0000\n"
+"POT-Creation-Date: 2024-10-23 11:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -116,22 +116,24 @@ msgstr "مقادیر ستون‌های خرید و فروش نامعتبر اس�
 msgid "Invalid date string."
 msgstr "فرمت تاریخ اشتباه است. فرمت تاریخ باید مانند 1400-01-01 باشد."
 
-#: action_importers/ddn/exceptions.py:58
+#: action_importers/ddn/exceptions.py:59
 #, python-brace-format
-msgid "Invalid cell type.expected {expected}, got {actual_type}."
-msgstr ""
+msgid ""
+"Invalid cell type. Expected {expected}, got {actual_type} in {column_title} "
+"column."
+msgstr "فرمت داده در ستون {column_title} اشتباه است. فرمت مورد انتظار {expected}است اما فرمت داده وارد شده {actual_type} است."
 
-#: action_importers/ddn/exceptions.py:70
+#: action_importers/ddn/exceptions.py:73
 #, python-brace-format
 msgid "Invalid column title {actual} ,Expected title {expected}."
 msgstr "عنوان ستون {actual} نامعتبر است. عنوان این ستون باید {expected} باشد."
 
-#: action_importers/ddn/exceptions.py:81
+#: action_importers/ddn/exceptions.py:84
 #, python-brace-format
 msgid "Duplicate import request for {ddn_import_request_id} "
 msgstr ""
 
-#: action_importers/ddn/exceptions.py:94
+#: action_importers/ddn/exceptions.py:97
 msgid "Enigma-Core API Error."
 msgstr ""
 

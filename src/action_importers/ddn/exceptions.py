@@ -3,7 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from action_importers.ddn.models import DDNImportRequest
 
 
-class DDNException(Exception):
+class DDNRowException(Exception):
     def __init__(self, *args, **kwargs):
         super().__init__(*args)
 
@@ -20,7 +20,7 @@ class DDNRowExceptionWrapper(Exception):
         super().__init__(self.message)
 
 
-class DDNSecurityError(DDNException):
+class DDNRowSecurityError(DDNRowException):
     def __init__(self, symbol, symbol_12chars):
         self.symbol = symbol
         self.symbol_12chars = symbol_12chars
@@ -38,31 +38,34 @@ class DDNSecurityError(DDNException):
         super().__init__(self.message)
 
 
-class DDNTradeTypeError(DDNException):
+class DDNRowTradeTypeError(DDNRowException):
     def __init__(self):
         self.message = _('Invalid action type.')
         super().__init__(self.message)
 
 
-class DDNDateStrError(DDNException):
+class DDNRowDateStrError(DDNRowException):
     def __init__(self):
         self.message = _('Invalid date string.')
         super().__init__(self.message)
 
 
-class DDNCellTypeError(DDNException):
-    def __init__(self, expected_type, actual_type):
+class DDNRowCellTypeError(DDNRowException):
+    def __init__(self, expected_type, actual_type, column_title):
         self.expected = expected_type
         self.actual_type = actual_type
+        self.column_title = column_title
         self.message = _(
-            'Invalid cell type.expected {expected}, got {actual_type}.'.format(
-                expected=self.expected, actual_type=self.actual_type
+            'Invalid cell type. Expected {expected}, got {actual_type} in {column_title} column.'.format(
+                expected=self.expected,
+                actual_type=self.actual_type,
+                column_title=self.column_title,
             )
         )
         super().__init__(self.message)
 
 
-class DDNTemplateError(DDNException):
+class DDNTemplateError(Exception):
     def __init__(self, expected, actual):
         self.actual = actual
         self.expected = expected
@@ -74,7 +77,7 @@ class DDNTemplateError(DDNException):
         super().__init__(self.message)
 
 
-class DuplicateImportRequestError(DDNException):
+class DuplicateImportRequestError(Exception):
     def __init__(self, ddn_import_request: DDNImportRequest):
         self.ddn_import_request = ddn_import_request
         self.message = _(
@@ -89,7 +92,7 @@ class DDNUnknownError(Exception):
     pass
 
 
-class CoreAPIError(DDNException):
+class DDNCoreAPIError(Exception):
     def __init__(self):
         self.message = _('Enigma-Core API Error.')
         super().__init__(self.message)

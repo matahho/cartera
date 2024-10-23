@@ -3,7 +3,7 @@ from typing import List
 import requests
 from django.conf import settings
 from django.db import transaction
-from action_importers.ddn.exceptions import CoreAPIError
+from action_importers.ddn.exceptions import DDNCoreAPIError
 from action_importers.ddn.models import DDNImportRequest
 from actions.buys.models import Buy
 from actions.models import BaseAction, ActorChoice
@@ -74,7 +74,7 @@ class BaseMeetingApplier:
             )
             return sorted_data
         except Exception as e:
-            raise CoreAPIError from e
+            raise DDNCoreAPIError from e
 
     def execute(self):
         all_meetings_data = self._get_meetings_data()
