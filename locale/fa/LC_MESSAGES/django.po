@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-10-23 11:59+0000\n"
+"POT-Creation-Date: 2024-10-27 06:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -89,51 +89,48 @@ msgstr "پردازش فایل سامانه ذینفعان با موفقیت ان
 msgid "An Error Occurred While Processing DDN Excel File"
 msgstr "پردازش فایل سامانه ذینفعان با خطا مواجه شد."
 
-#: action_importers/ddn/exceptions.py:12
+#: action_importers/ddn/exceptions.py:10
 msgid "Error in row"
 msgstr "خطا در ردیف"
 
-#: action_importers/ddn/exceptions.py:16
-#, python-brace-format
-msgid " {row_number}: {ddn_exception}"
-msgstr ""
-
-#: action_importers/ddn/exceptions.py:29
+#: action_importers/ddn/exceptions.py:25
 #, python-brace-format
 msgid "Invalid security symbol {symbol} or {symbol_12chars}."
 msgstr "سهم با نماد {symbol} یا کد {symbol_12chars} پیدا نشد."
 
-#: action_importers/ddn/exceptions.py:35
+#: action_importers/ddn/exceptions.py:30
 #, python-brace-format
 msgid "Invalid security symbol {symbol}."
 msgstr "سهم با نام {symbol} پیدا نشد."
 
-#: action_importers/ddn/exceptions.py:43
+#: action_importers/ddn/exceptions.py:39
 msgid "Invalid action type."
 msgstr "مقادیر ستون‌های خرید و فروش نامعتبر است."
 
-#: action_importers/ddn/exceptions.py:49
+#: action_importers/ddn/exceptions.py:45
 msgid "Invalid date string."
 msgstr "فرمت تاریخ اشتباه است. فرمت تاریخ باید مانند 1400-01-01 باشد."
 
-#: action_importers/ddn/exceptions.py:59
+#: action_importers/ddn/exceptions.py:54
 #, python-brace-format
 msgid ""
 "Invalid cell type. Expected {expected}, got {actual_type} in {column_title} "
 "column."
-msgstr "فرمت داده در ستون {column_title} اشتباه است. فرمت مورد انتظار {expected}است اما فرمت داده وارد شده {actual_type} است."
+msgstr ""
+"در ستون {column_title} به جای فرمت داده {expected} از فرمت {actual_type} "
+"استفاده شده است."
 
-#: action_importers/ddn/exceptions.py:73
+#: action_importers/ddn/exceptions.py:67
 #, python-brace-format
 msgid "Invalid column title {actual} ,Expected title {expected}."
 msgstr "عنوان ستون {actual} نامعتبر است. عنوان این ستون باید {expected} باشد."
 
-#: action_importers/ddn/exceptions.py:84
+#: action_importers/ddn/exceptions.py:77
 #, python-brace-format
 msgid "Duplicate import request for {ddn_import_request_id} "
 msgstr ""
 
-#: action_importers/ddn/exceptions.py:97
+#: action_importers/ddn/exceptions.py:89
 msgid "Enigma-Core API Error."
 msgstr ""
 

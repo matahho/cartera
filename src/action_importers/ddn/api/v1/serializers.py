@@ -3,7 +3,7 @@ from typing import List, Tuple, TypedDict
 
 from rest_framework import serializers
 
-from action_importers.ddn.exceptions import DDNRowExceptionWrapper
+from action_importers.ddn.exceptions import DDNRowErrorWrapper
 from action_importers.ddn.models import DDNImportRequest, DDNImportStatusChoices
 from portfolios.serializers_utils import CurrentPortfolioDefault
 
@@ -62,7 +62,7 @@ class DDNImportRequestWithErrorsSerializer(DDNImportRequestSerializer):
         return errors
 
     def _is_row_error(self, error):
-        return error.startswith(str(DDNRowExceptionWrapper.MESSAGE_PREFIX))
+        return error.startswith(str(DDNRowErrorWrapper.MESSAGE_PREFIX))
 
     def _parse_row_error(self, row_error) -> Tuple[int | None, str]:
         try:
