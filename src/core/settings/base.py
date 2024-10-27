@@ -223,9 +223,9 @@ LOGGING = {
 # Internationalization
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fa-ir'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Tehran'
 
 USE_I18N = True
 
@@ -386,5 +386,3 @@ if SILK_ENABLE:
     MIDDLEWARE = MIDDLEWARE + [
         'silk.middleware.SilkyMiddleware',
     ]
-
-DESCRIPTION_LANGUAGE_CODE = environ.get('DESCRIPTION_LANGUAGE_CODE', 'fa')

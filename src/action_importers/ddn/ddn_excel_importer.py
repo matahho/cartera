@@ -10,8 +10,8 @@ from openpyxl import load_workbook
 from openpyxl.cell.cell import Cell
 
 from action_importers.ddn.exceptions import (
-    DDNRowExceptionWrapper,
-    DDNRowException,
+    DDNRowErrorWrapper,
+    DDNRowError,
     DDNRowSecurityError,
     DDNTemplateError,
     DDNRowCellTypeError,
@@ -298,7 +298,7 @@ class DDNExcelImporter:
                         cell_value, header
                     )
                 except DDNRowCellTypeError as e:
-                    self.exceptions.append(DDNRowExceptionWrapper(e, row_counter))
+                    self.exceptions.append(DDNRowErrorWrapper(e, row_counter))
             data.append(row_data)
             row_counter += 1
         return data
@@ -361,9 +361,9 @@ class DDNExcelImporter:
                 trade_row.set_today_trade_value_before_this_trade(trade_value_so_far)
                 trade_rows.append(trade_row)
 
-            except DDNRowException as e:
+            except DDNRowError as e:
                 self.exceptions.append(
-                    DDNRowExceptionWrapper(ddn_exception=e, row_number=row_counter)
+                    DDNRowErrorWrapper(ddn_exception=e, row_number=row_counter)
                 )
             row_counter += 1
 
