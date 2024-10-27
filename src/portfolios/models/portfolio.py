@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
 from accounts.models import User
@@ -14,14 +15,18 @@ class PortfolioStatusChoice(models.TextChoices):
 
 class Portfolio(TimeStampedModel):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
-    name = models.CharField(max_length=256)
+    name = models.CharField(max_length=256, verbose_name=_('Portfolio Name'))
     status = models.CharField(
         max_length=20,
         choices=PortfolioStatusChoice.choices,
         default=PortfolioStatusChoice.ACTIVE,
     )
     portfolio_manager = models.ForeignKey(
-        User, on_delete=models.PROTECT, related_name='portfolios', to_field='enigma_id'
+        User,
+        on_delete=models.PROTECT,
+        related_name='portfolios',
+        to_field='enigma_id',
+        verbose_name=_('Portfolio Manager'),
     )
     bourse_code = models.CharField(
         max_length=100,

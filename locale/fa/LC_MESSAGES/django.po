@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-10-27 06:54+0000\n"
+"POT-Creation-Date: 2024-10-27 11:39+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -89,11 +89,11 @@ msgstr "پردازش فایل سامانه ذینفعان با موفقیت ان
 msgid "An Error Occurred While Processing DDN Excel File"
 msgstr "پردازش فایل سامانه ذینفعان با خطا مواجه شد."
 
-#: action_importers/ddn/exceptions.py:10
+#: action_importers/ddn/exceptions.py:12
 msgid "Error in row"
 msgstr "خطا در ردیف"
 
-#: action_importers/ddn/exceptions.py:25
+#: action_importers/ddn/exceptions.py:27
 #, python-brace-format
 msgid "Invalid security symbol {symbol} or {symbol_12chars}."
 msgstr "سهم با نماد {symbol} یا کد {symbol_12chars} پیدا نشد."
@@ -111,7 +111,7 @@ msgstr "مقادیر ستون‌های خرید و فروش نامعتبر اس�
 msgid "Invalid date string."
 msgstr "فرمت تاریخ اشتباه است. فرمت تاریخ باید مانند 1400-01-01 باشد."
 
-#: action_importers/ddn/exceptions.py:54
+#: action_importers/ddn/exceptions.py:55
 #, python-brace-format
 msgid ""
 "Invalid cell type. Expected {expected}, got {actual_type} in {column_title} "
@@ -120,12 +120,12 @@ msgstr ""
 "در ستون {column_title} به جای فرمت داده {expected} از فرمت {actual_type} "
 "استفاده شده است."
 
-#: action_importers/ddn/exceptions.py:67
+#: action_importers/ddn/exceptions.py:69
 #, python-brace-format
 msgid "Invalid column title {actual} ,Expected title {expected}."
 msgstr "عنوان ستون {actual} نامعتبر است. عنوان این ستون باید {expected} باشد."
 
-#: action_importers/ddn/exceptions.py:77
+#: action_importers/ddn/exceptions.py:78
 #, python-brace-format
 msgid "Duplicate import request for {ddn_import_request_id} "
 msgstr ""
@@ -614,6 +614,14 @@ msgstr ""
 #: portfolios/api/v1/views/portfolio.py:66
 msgid "end_date query param is required"
 msgstr ""
+
+#: portfolios/models/portfolio.py:18
+msgid "Portfolio Name"
+msgstr "نام سبد"
+
+#: portfolios/models/portfolio.py:29
+msgid "Portfolio Manager"
+msgstr "کاربر"
 
 #: portfolios/models/portfolio_statistics.py:19
 #: securities/models/market_change_log.py:22
