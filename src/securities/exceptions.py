@@ -6,6 +6,14 @@ class InvalidIndustryException(Exception):
     pass
 
 
+class InvalidSecurityTypeError(Exception):
+    pass
+
+
+class InvalidFundTypeError(Exception):
+    pass
+
+
 class CommissionDoesNotExists(Exception):
     pass
 

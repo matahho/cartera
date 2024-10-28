@@ -9,21 +9,21 @@ from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices
 
 
-class CommodityChoices(models.TextChoices):
+class CommodityMarketCommodityChoices(models.TextChoices):
     NON_GOLD_COIN_COMMODITY = ('non_gold_coin_commodity', _('None Gold Coin Commodity'))
     GOLD_COIN_COMMODITY = ('gold_coin_commodity', _('Gold Coin Commodity'))
 
 
-class EnergyChoices(models.TextChoices):
-    NORMAL_ENERGY = ('normal_energy', _('Normal Energy'))
-    CAPACITY_ENERGY = ('capacity_energy', _('Capacity Energy'))
+class EnergyMarketCommodityChoices(models.TextChoices):
+    NORMAL_ENERGY_COMMODITY = ('normal_energy', _('Normal Energy Commodity'))
+    CAPACITY_ENERGY_COMMODITY = ('capacity_energy', _('Capacity Energy Commodity'))
 
 
 CommissionChoices = [
     *SecurityTypeChoices.choices,
     *FundTypeChoices.choices,
-    *CommodityChoices.choices,
-    *EnergyChoices.choices,
+    *CommodityMarketCommodityChoices.choices,
+    *EnergyMarketCommodityChoices.choices,
 ]
 
 

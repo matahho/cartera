@@ -33,7 +33,7 @@ snapshots[
 
 snapshots[
     'TestPortfolioAPI.test_postPortfolio_createWithExistingName_errorReturned 1'
-] = b'{"non_field_errors":["The fields name, portfolio_manager must make a unique set."]}'
+] = b'{"non_field_errors":["Portfolio with this name already exists."]}'
 
 snapshots[
     'TestPortfolioWithStatisticsAPI.test_getPortfolioWithStatisticsList_noCondition_shouldPass 1'

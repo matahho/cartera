@@ -6,8 +6,9 @@ import pytest
 from model_bakery import baker
 
 from core.redis import redis_db
-from securities.exceptions import InvalidIndustryException
+from securities.exceptions import InvalidIndustryException, InvalidSecurityTypeError
 from securities.models import Security
+from securities.models.industry_choices import INDUSTRY_CHOICE
 from securities.tasks.update_security_list import update_security_list_task
 
 core_security_data = []
@@ -101,6 +102,30 @@ class TestUpdateSecurityListTask:
         update_security_list_task()
         assert Security.objects.all().count() == 100
         assert not Security.objects.filter(symbol_12chars__isnull=True).exists()
+
+    @mock.patch('securities.tasks.update_security_list.fetch_security_list_from_core')
+    @pytest.mark.django_db()
+    def test_coreReturnSecuritiesWithInvalidSecurityType_taskRun_errorRaised(
+        self, mocked_fetch, determined_security
+    ):
+        mocked_fetch.return_value = [
+            {
+                'id': determined_security.enigma_id,
+                'name': determined_security.name,
+                'symbol': determined_security.symbol,
+                'security_type': 928172,
+                'industry': {
+                    'id': 12,
+                    'name': 'does not matter',
+                    'industry_code': INDUSTRY_CHOICE[0][0],
+                },
+                'symbol_12chars': 'null',
+                'latest_last_price': 202,
+                'latest_close_price': 203,
+            }
+        ]
+        with pytest.raises(InvalidSecurityTypeError):
+            update_security_list_task()
 
     @mock.patch(
         'securities.tasks.update_security_list.fetch_security_list_from_core',
