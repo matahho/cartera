@@ -1,4 +1,5 @@
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 from rest_framework.validators import UniqueTogetherValidator
@@ -37,6 +38,7 @@ class PortfolioSerializer(serializers.ModelSerializer):
             UniqueTogetherValidator(
                 queryset=Portfolio.objects.all(),
                 fields=['name', 'portfolio_manager'],
+                message=_('Portfolio with this name already exists.'),
             )
         ]
 

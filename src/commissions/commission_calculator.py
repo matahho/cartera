@@ -1,9 +1,18 @@
+import logging
+
 from actions.models import ActionTypeChoice, TradeTypeChoices
-from commissions.models import TradeCommission
+from commissions.models import (
+    TradeCommission,
+    EnergyMarketCommodityChoices,
+    CommodityMarketCommodityChoices,
+)
 from securities.exceptions import NotTradeError, CommissionDoesNotExists
 from securities.models import SecurityWithTradeMarket
-from securities.models.security import SecurityTypeChoices
+from securities.models.fund_details import FundTypeChoices, FundDetail
+from securities.models.market_change_log import MarketChoice
+from securities.models.security import SecurityTypeChoices, OPTION_TYPES
 
+logger = logging.getLogger('django')
 DEFAULT_COMMISSIONS = {
     SecurityTypeChoices.STOCK: {
         ActionTypeChoice.BUY: 0.003712,
@@ -44,6 +53,9 @@ DEFAULT_COMMISSIONS = {
     'default': {ActionTypeChoice.BUY: 0.003712, ActionTypeChoice.SALE: 0.0088},
 }
 
+CAPACITY_SYMBOL_KEYWORD = 'ظرفیت'
+GOLD_COIN_SYMBOL_KEYWORD = 'سکه'
+
 
 class CommissionCalculatorWithCache:
     def __init__(self):
@@ -61,13 +73,18 @@ class CommissionCalculatorWithCache:
     ):
         if action_type not in [ActionTypeChoice.BUY, ActionTypeChoice.SALE]:
             raise NotTradeError
-        market = security_with_trade_market.get_trade_market(date)
+        market = self._validate_market(
+            security_with_trade_market,
+            security_with_trade_market.get_trade_market(date),
+        )
+        asset_type = self.get_commission_asset_type_of_a_security(
+            security_with_trade_market, market
+        )
         commission_match_conditions = [
             lambda x: x.trade_type == action_type,
             lambda x: x.trade_market == market,
             lambda x: x.start_date <= date,
-            lambda x: x.asset_type
-            == self.get_commission_asset_type_of_a_security(security_with_trade_market),
+            lambda x: x.asset_type == asset_type,
         ]
         try:
             commission = next(
@@ -85,5 +102,53 @@ class CommissionCalculatorWithCache:
             trade_value, today_trade_value_before_this_trade
         ) * (-1 if action_type == ActionTypeChoice.SALE else 1)
 
-    def get_commission_asset_type_of_a_security(self, security):
+    def get_commission_asset_type_of_a_security(
+        self, security: SecurityWithTradeMarket, market
+    ):
+        if security.security_type == SecurityTypeChoices.FUND:
+            return self._get_fund_asset_type(security)
+        if security.security_type == SecurityTypeChoices.COMMODITY:
+            return self._get_commodity_asset_type(security, market)
         return security.security_type
+
+    def _get_fund_asset_type(self, security):
+        try:
+            return security.fund_detail.fund_type
+        except FundDetail.DoesNotExist:
+            logger.exception(f'Fund Detail for security {security} not found')
+            return FundTypeChoices.MUTUAL_FUND
+
+    def _get_commodity_asset_type(self, security, market):
+        if market == MarketChoice.ENERGY:
+            return self._get_energy_market_commodity_asset_type(security)
+
+        if market == MarketChoice.COMMODITY:
+            return self._get_commodity_market_commodity_asset_type(security)
+        return security.security_type
+
+    def _get_energy_market_commodity_asset_type(self, security):
+        if CAPACITY_SYMBOL_KEYWORD in security.symbol:
+            return EnergyMarketCommodityChoices.CAPACITY_ENERGY_COMMODITY
+        return EnergyMarketCommodityChoices.NORMAL_ENERGY_COMMODITY
+
+    def _get_commodity_market_commodity_asset_type(self, security):
+        if GOLD_COIN_SYMBOL_KEYWORD in security.symbol:
+            return CommodityMarketCommodityChoices.GOLD_COIN_COMMODITY
+        return CommodityMarketCommodityChoices.NON_GOLD_COIN_COMMODITY
+
+    def _validate_market(self, security, market):
+        # TODO
+        """
+        Disclaimer: This method may look funny because it only returns Bourse in every condition,
+        but in order to preserve the logic of how we get to it, we developed this method as is.
+        The efficient and clean solution involves a complex lookup that should be looked into later.
+        """
+        if market == MarketChoice.DERIVATIVE:
+            if security.security_type in [*OPTION_TYPES, SecurityTypeChoices.FUTURE]:
+                # for now bourse and fara bourse has same exact commission for options and futures, this should change
+                # later if there is a difference between two
+                return market.BOURSE
+            if security.security_type == SecurityTypeChoices.BOND:
+                # For some reason every security with this condition is from Bourse market
+                return MarketChoice.BOURSE
+        return MarketChoice.BOURSE

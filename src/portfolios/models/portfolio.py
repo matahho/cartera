@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
@@ -43,7 +44,8 @@ class Portfolio(TimeStampedModel):
         ]
         constraints = [
             models.UniqueConstraint(
-                fields=['name', 'portfolio_manager'],
+                Lower('name'),
+                'portfolio_manager',
                 name='portfolio_manager_name_unique_together',
                 violation_error_message=_('Portfolio with this name already exists.'),
             )

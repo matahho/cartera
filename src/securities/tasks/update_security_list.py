@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from core.celery_config import app
 from securities import price
-from securities.exceptions import InvalidIndustryException
+from securities.exceptions import InvalidIndustryException, InvalidSecurityTypeError
 from securities.models import Security
 from securities.models.industry_choices import INDUSTRY_CHOICE
 from securities.models.security import SecurityTypeChoices
@@ -101,18 +101,21 @@ def fetch_security_list_from_core():
 
 
 def _map_core_security_type_to_cartera(security_type_number):
-    security_type_map = {
-        1: SecurityTypeChoices.STOCK,
-        2: SecurityTypeChoices.OUT_OF_EXCHANGE_STOCK,
-        3: SecurityTypeChoices.BOND,
-        4: SecurityTypeChoices.OPTION,
-        5: SecurityTypeChoices.FUND,
-        6: SecurityTypeChoices.FUTURE,
-        7: SecurityTypeChoices.COMMODITY,
-        8: SecurityTypeChoices.LOAN,
-        9: SecurityTypeChoices.INTANGIBLE,
-        10: SecurityTypeChoices.STOCK_RIGHT,
-        11: SecurityTypeChoices.OUT_OF_EXCHANGE_FUND,
-        12: SecurityTypeChoices.INSURER_OPTION,
-    }
-    return security_type_map[security_type_number]
+    try:
+        security_type_map = {
+            1: SecurityTypeChoices.STOCK,
+            2: SecurityTypeChoices.OUT_OF_EXCHANGE_STOCK,
+            3: SecurityTypeChoices.BOND,
+            4: SecurityTypeChoices.OPTION,
+            5: SecurityTypeChoices.FUND,
+            6: SecurityTypeChoices.FUTURE,
+            7: SecurityTypeChoices.COMMODITY,
+            8: SecurityTypeChoices.LOAN,
+            9: SecurityTypeChoices.INTANGIBLE,
+            10: SecurityTypeChoices.STOCK_RIGHT,
+            11: SecurityTypeChoices.OUT_OF_EXCHANGE_FUND,
+            12: SecurityTypeChoices.INSURER_OPTION,
+        }
+        return security_type_map[security_type_number]
+    except KeyError as e:
+        raise InvalidSecurityTypeError from e
