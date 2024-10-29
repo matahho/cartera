@@ -58,6 +58,7 @@ class ActionTypeChoice(models.TextChoices):
     )
     INVESTMENT_YIELD = 'investment_yield', _('Investment Yield')
     OPTION_SETTLEMENT = 'option_settlement', _('Option Settlement')
+    UNDERWRITE = 'underwrite', _('Underwrite')
 
 
 class TradeTypeChoices(models.TextChoices):
@@ -83,6 +84,7 @@ ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: 'capital_raise.CapitalRaiseRegistration',
     ActionTypeChoice.INVESTMENT_YIELD: 'investment_yields.InvestmentYield',
     ActionTypeChoice.OPTION_SETTLEMENT: 'option_settlements.OptionSettlement',
+    ActionTypeChoice.UNDERWRITE: 'underwrites.Underwrite',
 }
 
 

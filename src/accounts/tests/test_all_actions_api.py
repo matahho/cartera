@@ -62,6 +62,7 @@ class TestAllPortfolioManagerActionsAPI:
         all_portfolio_manager_actions,
         determined_security,
         fund_security,
+        underwrite_security,
     ):
         response = api_client_with_auth_header.get(
             reverse(
@@ -70,7 +71,7 @@ class TestAllPortfolioManagerActionsAPI:
             + f'?security_id={determined_security.enigma_id}',
         )
 
-        assert len(response.json()['results']) == 10
+        assert len(response.json()['results']) == 11
 
         snapshot.assert_match(response.content)
 
@@ -82,6 +83,15 @@ class TestAllPortfolioManagerActionsAPI:
         )
         assert len(response_for_fund.json()['results']) == 1
         snapshot.assert_match(response_for_fund.content)
+
+        response_for_underwrite = api_client_with_auth_header.get(
+            reverse(
+                'accounts:actions-list',
+            )
+            + f'?security_id={underwrite_security.enigma_id}',
+        )
+        assert len(response_for_underwrite.json()['results']) == 1
+        snapshot.assert_match(response_for_underwrite.content)
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithAllActionsExists_listAPICalledWithAnotherSecurityFilter_correctResponseReturned(

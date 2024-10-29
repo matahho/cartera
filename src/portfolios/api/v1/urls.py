@@ -106,6 +106,13 @@ urlpatterns = [
         ),
     ),
     path(
+        '<uuid:portfolio_uuid>/underwrites/',
+        include(
+            'actions.underwrites.api.v1.urls',
+            namespace='underwrite',
+        ),
+    ),
+    path(
         '<uuid:portfolio_uuid>/performance-chart/',
         PerformanceChartListAPIView.as_view(),
         name='performance',
