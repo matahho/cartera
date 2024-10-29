@@ -1,4 +1,5 @@
 from actions.option_settlements.models import OptionSettlement
+from actions.underwrites.models import Underwrite
 from actions.visitors.base_visitor import BaseVisitor
 
 
@@ -98,3 +99,6 @@ class OptionPerformanceActionVisitor(BaseVisitor):
             else 1
         )
         self.volume += option_settlement.get_option_volume_change()
+
+    def visit_underwrite(self, underwrite: Underwrite):
+        pass

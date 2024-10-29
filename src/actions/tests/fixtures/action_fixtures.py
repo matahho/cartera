@@ -17,6 +17,7 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
+from actions.underwrites.models import Underwrite
 from actions.withdrawals.models import Withdrawal
 from actions.investment_yields.models import InvestmentYield
 from receivables.models import Receivable
@@ -44,6 +45,7 @@ def all_actions(
     industry_one_security,
     put_security_900,
     fund_security,
+    underwrite_security,
 ):
     dps_ = DPS.objects.create_manual(
         portfolio=single_portfolio,
@@ -183,5 +185,15 @@ def all_actions(
             option_type=OptionTypeChoices.CALL,
             datetime=make_aware(datetime.datetime(2023, 10, 10, 13, 0, 0)),
             uuid='5b2ce62c-8431-4f28-be44-a8174fbf2d18',
+        ),
+        Underwrite.objects.create_manual(
+            security=underwrite_security,
+            portfolio=single_portfolio,
+            underlying_asset=determined_security,
+            inoperative_price=100,
+            volume=10,
+            datetime=datetime.datetime(2023, 10, 11, 12, 35),
+            total_value=1_000,
+            uuid='073ee46a-0a40-4183-aaee-1527afa2dfc5',
         ),
     ]

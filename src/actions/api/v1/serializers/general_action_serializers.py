@@ -30,6 +30,7 @@ from actions.stock_right_dismissals.api.v1.serializers import (
     StockRightDismissalSerializer,
 )
 from actions.stock_right_usages.api.v1.serializers import StockRightUsageSerializer
+from actions.underwrites.api.v1.serializers import UnderwriteSerializer
 from actions.visitors import DescriptionActionVisitor
 from actions.withdrawals.api.v1.serializers import WithdrawalSerializer
 from balance.models import BalanceChange
@@ -52,6 +53,7 @@ ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: CapitalRaiseRegistrationSerializer,
     ActionTypeChoice.INVESTMENT_YIELD: YieldSerializer,
     ActionTypeChoice.OPTION_SETTLEMENT: OptionSettlementRetrieveSerializer,
+    ActionTypeChoice.UNDERWRITE: UnderwriteSerializer,
 }
 
 

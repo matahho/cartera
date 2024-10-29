@@ -17,6 +17,7 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
+from actions.underwrites.models import Underwrite
 
 
 class AllActionsFilter(filters.FilterSet):
@@ -122,6 +123,13 @@ class AllActionsFilter(filters.FilterSet):
                 **default_filters
             ).values_list('id', flat=True)
         )
+        underwrite_ids = list(
+            Underwrite.objects.filter(
+                Q(underlying_asset__enigma_id=security_enigma_id)
+                | Q(security__enigma_id=security_enigma_id),
+                **default_filters
+            ).values_list('id', flat=True)
+        )
         action_ids = (
             buy_ids
             + sale_ids
@@ -136,6 +144,7 @@ class AllActionsFilter(filters.FilterSet):
             + capital_raise_registration_ids
             + investment_yields_ids
             + option_settlement_ids
+            + underwrite_ids
         )
 
         return qs.filter(id__in=action_ids)

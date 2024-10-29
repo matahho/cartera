@@ -82,6 +82,7 @@ APPS = [
     'actions.security_withdrawals',
     'actions.investment_yields',
     'actions.option_settlements',
+    'actions.underwrites',
     'action_importers.ddn',
     'notifications',
     'xtra',

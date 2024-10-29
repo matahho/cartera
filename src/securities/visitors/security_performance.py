@@ -113,3 +113,7 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
                 underlying_asset_volume_change * option_settlement.strike_price
             )
         self.volume += underlying_asset_volume_change
+
+    def visit_underwrite(self, underwrite):
+        self.cost += underwrite.total_value
+        self.volume += underwrite.volume
