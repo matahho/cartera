@@ -1,11 +1,18 @@
 from datetime import datetime
+from unittest import mock
+
 import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
-from actions.security_deposits.models import SecurityDeposit
+
 from actions.deposits.models import Deposit
+from actions.security_deposits.models import SecurityDeposit
 
 
+@mock.patch(
+    'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
+    lambda x, y, z: [],
+)
 class TestBulkDepositAPI:
     target_datetime = datetime(2024, 6, 18, 9, 1, 41, 660000)
     security_deposits_empty_types = ['without', None, []]

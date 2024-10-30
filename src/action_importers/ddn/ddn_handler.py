@@ -70,19 +70,35 @@ class DDNHandler:
 
     def _create_actions(self):
         with transaction.atomic():
-            trades_created = self.importer.create_all_trades()
-            if not trades_created:
+            created_trades = self.importer.create_all_trades()
+            if not created_trades:
                 return
+            start_date = min(created_trades, key=lambda x: x.datetime).datetime.date()
+            securities = list(set([trade.security for trade in created_trades]))
             if self.ddn_import_request.apply_capital_raise:
                 CapitalRaiseApplier(
-                    ddn_import_request=self.ddn_import_request
-                ).execute()
+                    portfolio=self.ddn_import_request.portfolio,
+                    securities=securities,
+                    start_date=start_date,
+                    tracing_number=self.ddn_import_request.uuid,
+                    actor=ActorChoice.DDN_IMPORTER,
+                ).apply()
                 CapitalRaiseRegistrationApplier(
-                    ddn_import_request=self.ddn_import_request
-                ).execute()
+                    portfolio=self.ddn_import_request.portfolio,
+                    securities=securities,
+                    start_date=start_date,
+                    tracing_number=self.ddn_import_request.uuid,
+                    actor=ActorChoice.DDN_IMPORTER,
+                ).apply()
             if self.ddn_import_request.apply_dps:
-                DPSApplier(ddn_import_request=self.ddn_import_request).execute()
-        return trades_created
+                DPSApplier(
+                    portfolio=self.ddn_import_request.portfolio,
+                    securities=securities,
+                    start_date=start_date,
+                    tracing_number=self.ddn_import_request.uuid,
+                    actor=ActorChoice.DDN_IMPORTER,
+                ).apply()
+        return created_trades
 
     def _notify_user_of_error(self):
         PortfolioNotification.objects.create(

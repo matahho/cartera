@@ -263,6 +263,7 @@ SECURITIES_ROUTING_KEY = 'securities'
 PORTFOLIO_ROUTING_KEY = 'portfolio'
 ACCOUNTS_ROUTING_KEY = 'accounts'
 IMPORTERS_ROUTING_KEY = 'importers'
+ACTIONS_ROUTING_KEY = 'actions'
 
 CELERY_TASK_QUEUES = (
     Queue('cartera_default', routing_key=DEFAULT_ROUTING_KEY),
@@ -271,6 +272,7 @@ CELERY_TASK_QUEUES = (
     Queue('securities', routing_key=SECURITIES_ROUTING_KEY),
     Queue('portfolio', routing_key=PORTFOLIO_ROUTING_KEY),
     Queue('importers', routing_key=IMPORTERS_ROUTING_KEY),
+    Queue('actions', routing_key=ACTIONS_ROUTING_KEY),
 )
 
 ENIGMA_CORE_BASE_URL = environ.get('ENIGMA_CORE_BASE_URL')

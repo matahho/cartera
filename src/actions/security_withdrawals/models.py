@@ -2,7 +2,7 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from actions.mixins import BaseCashFlowAction
+from actions.mixins import BaseCashFlowAction, ActionModelWithMeetingSideEffectMixin
 from actions.models import BaseAction, ActionTypeChoice
 from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import SecurityChange
@@ -10,7 +10,9 @@ from securities.price import get_price_of_security_for_a_date
 from units.models import UnitsChange
 
 
-class SecurityWithdrawal(BaseAction, BaseCashFlowAction):
+class SecurityWithdrawal(
+    BaseAction, BaseCashFlowAction, ActionModelWithMeetingSideEffectMixin
+):
     security = models.ForeignKey(
         'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
     )
@@ -59,6 +61,9 @@ class SecurityWithdrawal(BaseAction, BaseCashFlowAction):
             * (1 - commission_rate)
             * -1
         )
+
+    def get_affected_security(self):
+        return self.security
 
     class Meta:
         constraints = [

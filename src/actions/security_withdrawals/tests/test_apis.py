@@ -1,4 +1,5 @@
 from datetime import datetime
+from unittest import mock
 
 import pytest
 from model_bakery import baker
@@ -8,6 +9,10 @@ from rest_framework.reverse import reverse
 from actions.security_withdrawals.models import SecurityWithdrawal
 
 
+@mock.patch(
+    'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
+    lambda x, y, z: [],
+)
 class TestSecurityWithdrawalAPI:
     @pytest.mark.django_db()
     def test_portfolioExists_createAPICalled_securityWithdrawalCreated(

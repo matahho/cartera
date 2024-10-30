@@ -1,13 +1,11 @@
 from datetime import datetime
 from typing import List
+
 import requests
 from django.conf import settings
 from django.db import transaction
+
 from action_importers.ddn.exceptions import DDNCoreAPIError
-from action_importers.ddn.models import DDNImportRequest
-from actions.buys.models import Buy
-from actions.models import BaseAction, ActorChoice
-from actions.sales.models import Sale
 from securities.models import Security
 
 
@@ -16,35 +14,14 @@ class BaseMeetingApplier:
     create_meeting_actions_static_function = None
     sort_field = None
 
-    def __init__(self, ddn_import_request: DDNImportRequest):
-        self.ddn_import_request = ddn_import_request
-
-    def _find_start_date(self):
-        first_trade = (
-            BaseAction.objects.filter(tracing_number=self.ddn_import_request.uuid)
-            .order_by('datetime')
-            .first()
-        )
-        return first_trade.datetime.date() if first_trade else None
-
-    def _find_imported_securities(self):
-        imported_buys_securities = set(
-            Buy.objects.filter(tracing_number=self.ddn_import_request.uuid)
-            .distinct('security')
-            .order_by('security_id')
-            .values_list('security_id', flat=True)
-        )
-        imported_sales_securities = set(
-            Sale.objects.filter(tracing_number=self.ddn_import_request.uuid)
-            .distinct('security')
-            .order_by('security_id')
-            .values_list('security_id', flat=True)
-        )
-        traded_securities_ids = imported_buys_securities.union(
-            imported_sales_securities
-        )
-
-        return Security.objects.filter(id__in=traded_securities_ids)
+    def __init__(
+        self, portfolio, securities: list[Security], start_date, tracing_number, actor
+    ):
+        self.securities = securities
+        self.start_date = start_date
+        self.portfolio = portfolio
+        self.tracing_number = tracing_number
+        self.actor = actor
 
     def _get_meetings_from_core_api(
         self, start_date: datetime.date, list_of_securities: List[Security]
@@ -61,10 +38,9 @@ class BaseMeetingApplier:
         return response.json().get('data')
 
     def _get_meetings_data(self):
-        start_date = self._find_start_date()
         try:
             response = self._get_meetings_from_core_api(
-                start_date, self._find_imported_securities()
+                self.start_date, self.securities
             )
             sorted_data = sorted(
                 response,
@@ -76,13 +52,13 @@ class BaseMeetingApplier:
         except Exception as e:
             raise DDNCoreAPIError from e
 
-    def execute(self):
+    def apply(self):
         all_meetings_data = self._get_meetings_data()
         with transaction.atomic():
             for meeting_data in all_meetings_data:
                 self.create_meeting_actions_static_function(
                     meeting_data,
-                    portfolio_qs=[self.ddn_import_request.portfolio],
-                    tracing_number=self.ddn_import_request.uuid,
-                    actor=ActorChoice.DDN_IMPORTER,
+                    portfolio_qs=[self.portfolio],
+                    tracing_number=self.tracing_number,
+                    actor=self.actor,
                 )

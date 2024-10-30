@@ -1,6 +1,7 @@
 import datetime
 import logging
 import zoneinfo
+from functools import cache
 from typing import Type, Dict, List
 
 from django.db import transaction
@@ -39,7 +40,7 @@ class _SecurityCache:
     FARABOURSE_SYMBOL_FIRST_CHAR = 'ذ'
 
     def __init__(self, symbols: set[str], symbol_12chars: set[str]):
-        self.preloaded_securities = self._preload_relevant_securities(
+        self.preloaded_security_map = self._preload_relevant_securities(
             symbols, symbol_12chars
         )
         self._commission_cache = CommissionCalculatorWithCache()
@@ -103,7 +104,7 @@ class _SecurityCache:
         )
 
         for possible_symbol in all_possible_symbols:
-            security = self.preloaded_securities.get(possible_symbol)
+            security = self.preloaded_security_map.get(possible_symbol)
             if security:
                 return security
 
@@ -111,7 +112,7 @@ class _SecurityCache:
                 stripped_symbol = self._remove_farabourse_symbol_first_char(
                     possible_symbol
                 )
-                security = self.preloaded_securities.get(stripped_symbol)
+                security = self.preloaded_security_map.get(stripped_symbol)
                 if security:
                     return security
 
@@ -147,7 +148,7 @@ class _SecurityCache:
         return to_ret
 
     def get_all_securities(self) -> List[SecurityWithTradeMarket]:
-        return list(self.preloaded_securities.values())
+        return list(self.preloaded_security_map.values())
 
 
 class _TradeRow:
@@ -265,7 +266,10 @@ class DDNExcelImporter:
     def __init__(self, ddn_import_request: DDNImportRequest):
         self.exceptions = []
         self.ddn_import_request = ddn_import_request
+        self.security_cache: _SecurityCache | None = None
+        self._prepare_security_cache()
 
+    @cache
     def _convert_file_to_json(self):
         necessary_titles = [
             'security_symbol',
@@ -334,13 +338,20 @@ class DDNExcelImporter:
                 self.ddn_import_request.portfolio.id, security.id
             )
 
-    def create_all_trades(self) -> bool:
+    def _prepare_security_cache(self):
+        if self.security_cache:
+            return
         json_records = self._convert_file_to_json()
         symbols = set(record.get('security_symbol') for record in json_records)
         symbol_12chars = set(
             record.get('security_symbol_12chars') for record in json_records
         )
-        security_cache = _SecurityCache(symbols=symbols, symbol_12chars=symbol_12chars)
+        self.security_cache = _SecurityCache(
+            symbols=symbols, symbol_12chars=symbol_12chars
+        )
+
+    def create_all_trades(self) -> list:
+        json_records = self._convert_file_to_json()
         row_counter = 1
         trade_rows = []
         for row in json_records:
@@ -348,7 +359,7 @@ class DDNExcelImporter:
                 trade_row = _TradeRow(
                     **row,
                     ddn_import_request=self.ddn_import_request,
-                    security_cache=security_cache
+                    security_cache=self.security_cache
                 )
                 trade_value_so_far = 0
                 for item in trade_rows:
@@ -368,7 +379,7 @@ class DDNExcelImporter:
             row_counter += 1
 
         if self.exceptions:
-            return False
+            return []
         trades = [
             trade_row.create_corresponding_action_in_memory()
             for trade_row in trade_rows
@@ -376,5 +387,5 @@ class DDNExcelImporter:
         with transaction.atomic():
             for trade in trades:
                 trade.save()
-        self._update_securities_aggregation(security_cache=security_cache)
-        return True
+        self._update_securities_aggregation(security_cache=self.security_cache)
+        return trades

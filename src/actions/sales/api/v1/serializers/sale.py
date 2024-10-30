@@ -3,13 +3,16 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from actions.sales.models import Sale
-from actions.serializers import ManualActionModelSerializer
+from actions.serializers import (
+    ManualActionModelSerializer,
+    ManualActionWithMeetingSideEffectModelSerializer,
+)
 from portfolios.serializers_utils import CurrentPortfolioDefault
 from securities.api.v1.serializers import SecurityMinimalSerializer
 from securities.models import Security
 
 
-class SaleCreateSerializer(ManualActionModelSerializer):
+class SaleCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     security_id = serializers.CharField(write_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
     security = SecurityMinimalSerializer(read_only=True)
