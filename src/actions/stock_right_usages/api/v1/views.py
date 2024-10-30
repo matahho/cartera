@@ -1,6 +1,7 @@
 from rest_framework import mixins
 from rest_framework.viewsets import GenericViewSet
 
+from actions.mixins import DestroyActionWithMeetingSideEffectModelMixin
 from actions.stock_right_usages.api.v1.serializers import (
     StockRightUsageCreateSerializer,
     StockRightUsageUpdateSerializer,
@@ -14,7 +15,7 @@ class StockRightUsageViewSet(
     GenericViewSet,
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
-    mixins.DestroyModelMixin,
+    DestroyActionWithMeetingSideEffectModelMixin,
 ):
     serializer_class = StockRightUsageCreateSerializer
     queryset = StockRightUsage.objects.all()

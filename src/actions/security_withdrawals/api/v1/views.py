@@ -1,6 +1,7 @@
-from rest_framework.mixins import DestroyModelMixin, CreateModelMixin, UpdateModelMixin
+from rest_framework.mixins import CreateModelMixin, UpdateModelMixin
 from rest_framework.viewsets import GenericViewSet
 
+from actions.mixins import DestroyActionWithMeetingSideEffectModelMixin
 from actions.security_withdrawals.api.v1.serializers import (
     SecurityWithdrawalCreateSerializer,
     SecurityWithdrawalUpdateSerializer,
@@ -14,7 +15,7 @@ class SecurityWithdrawalViewSet(
     GenericViewSet,
     CreateModelMixin,
     UpdateModelMixin,
-    DestroyModelMixin,
+    DestroyActionWithMeetingSideEffectModelMixin,
 ):
     serializer_class = SecurityWithdrawalCreateSerializer
     queryset = SecurityWithdrawal.objects.all().select_related('security')

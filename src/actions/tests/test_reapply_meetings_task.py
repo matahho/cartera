@@ -9,7 +9,7 @@ from actions.deposits.models import Deposit
 from actions.dps.models import DPS
 from actions.exceptions import NotWithMeetingSideEffectActionError
 from actions.models import ActorChoice
-from actions.reapply_meetings import reapply_meetings
+from actions.reapply_meetings import reapply_meetings_side_effect
 
 
 @mock.patch(
@@ -48,7 +48,7 @@ class TestReApplyMeetingsTask:
             datetime=datetime.datetime(2022, 1, 1, 0, 0, 0),
             portfolio=single_portfolio,
         )
-        reapply_meetings(buy_action.id)
+        reapply_meetings_side_effect(buy_action)
         assert CapitalRaise.objects.count() == 1
         assert CapitalRaiseRegistration.objects.count() == 1
         assert DPS.objects.count() == 1
@@ -93,7 +93,7 @@ class TestReApplyMeetingsTask:
             datetime=datetime.datetime(2022, 1, 1, 0, 0, 0),
             portfolio=single_portfolio,
         )
-        reapply_meetings(buy_action.id)
+        reapply_meetings_side_effect(buy_action)
         assert CapitalRaise.objects.count() == 1
         assert CapitalRaiseRegistration.objects.count() == 1
         assert DPS.objects.count() == 1
@@ -120,7 +120,7 @@ class TestReApplyMeetingsTask:
             datetime=datetime.datetime(2022, 2, 1, 0, 0, 0),
             portfolio=single_portfolio,
         )
-        reapply_meetings(second_buy.id)
+        reapply_meetings_side_effect(second_buy)
         assert CapitalRaise.objects.count() == 1
         assert CapitalRaiseRegistration.objects.count() == 1
         assert DPS.objects.count() == 1
@@ -164,4 +164,4 @@ class TestReApplyMeetingsTask:
             portfolio=single_portfolio,
         )
         with pytest.raises(NotWithMeetingSideEffectActionError):
-            reapply_meetings(buy_action.id)
+            reapply_meetings_side_effect(buy_action)

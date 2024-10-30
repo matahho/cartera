@@ -1,9 +1,10 @@
-from rest_framework.mixins import DestroyModelMixin, CreateModelMixin, UpdateModelMixin
+from rest_framework.mixins import CreateModelMixin, UpdateModelMixin
 from rest_framework.viewsets import GenericViewSet
 
 from actions.buys.api.v1.serializers import BuyCreateSerializer
 from actions.buys.api.v1.serializers.buy import BuyUpdateSerializer
 from actions.buys.models import Buy
+from actions.mixins import DestroyActionWithMeetingSideEffectModelMixin
 from portfolios.view_mixins import BasePortfolioViewMixin
 
 
@@ -12,7 +13,7 @@ class BuyViewSet(
     GenericViewSet,
     CreateModelMixin,
     UpdateModelMixin,
-    DestroyModelMixin,
+    DestroyActionWithMeetingSideEffectModelMixin,
 ):
     serializer_class = BuyCreateSerializer
     queryset = Buy.objects.all().select_related('security')

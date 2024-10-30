@@ -832,3 +832,64 @@ class TestCapitalRaiseRegistrationConsumer:
             actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
         )
         assert not CapitalRaiseRegistration.objects.exists()
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningTheSecurityExists_capitalRaiseWithInvalidDataPublished_noCapitalRaisesCreated(
+        self,
+        portfolios,
+        determined_security,
+        stock_right_security_with_original_security,
+    ):
+        assert not CapitalRaise.objects.exists()
+        for item in portfolios:
+            Buy.objects.create_manual(
+                portfolio=item,
+                security=determined_security,
+                inoperative_price=100,
+                volume=100,
+                total_value=100 * 100,
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            )
+
+        capital_raise_data = {
+            'security_id': determined_security.enigma_id,
+            'decision_date': str(datetime.date(2023, 12, 2)),
+            'tracing_number': '71827398127398',
+            'license_id': '71827398127398',
+            'capital_before_raise': '300_000',
+            'outsiders_equity_amount': '0',
+            'outsiders_equity_with_stock_right_denial_amount': '0',
+            'accumulated_profit_amount': '0',
+            'retained_earnings_amount': '0',
+            'revaluation_amount': '0',
+            'share_premium_amount': '0',
+            'market_cap_before_raise': '0',
+        }
+        create_capital_raise_for_respective_portfolios(
+            capital_raise_data=capital_raise_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=capital_raise_data['license_id'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        )
+        assert not CapitalRaise.objects.exists()
+
+        capital_raise_data = {
+            'security_id': determined_security.enigma_id,
+            'decision_date': str(datetime.date(2023, 12, 2)),
+            'tracing_number': '71827398127398',
+            'license_id': '71827398127398',
+            'capital_before_raise': '0',
+            'outsiders_equity_amount': '300_000_000',
+            'outsiders_equity_with_stock_right_denial_amount': '0',
+            'accumulated_profit_amount': '0',
+            'retained_earnings_amount': '0',
+            'revaluation_amount': '0',
+            'share_premium_amount': '0',
+            'market_cap_before_raise': '0',
+        }
+        create_capital_raise_for_respective_portfolios(
+            capital_raise_data=capital_raise_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=capital_raise_data['license_id'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        )

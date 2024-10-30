@@ -6,7 +6,7 @@ from rest_framework.serializers import raise_errors_on_nested_writes
 from rest_framework.utils import model_meta
 
 from actions.models import ActorChoice, BaseAction
-from actions.reapply_meetings import reapply_meetings
+from actions.reapply_meetings import reapply_meetings_side_effect
 
 
 class ManualActionModelSerializer(serializers.ModelSerializer):
@@ -66,5 +66,5 @@ class ManualActionWithMeetingSideEffectModelSerializer(ManualActionModelSerializ
     def create(self, validated_data):
         with transaction.atomic():
             instance = super().create(validated_data)
-            reapply_meetings(instance.id)
+            reapply_meetings_side_effect(instance)
             return instance
