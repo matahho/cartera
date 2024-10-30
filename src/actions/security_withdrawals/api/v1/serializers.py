@@ -1,15 +1,20 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from actions.security_withdrawals.models import SecurityWithdrawal
-from actions.serializers import ManualActionModelSerializer
+from actions.serializers import (
+    ManualActionModelSerializer,
+    ManualActionWithMeetingSideEffectModelSerializer,
+)
 from portfolios.serializers_utils import CurrentPortfolioDefault
 from securities.api.v1.serializers import SecurityMinimalSerializer
 from securities.models import Security
-from django.utils.translation import gettext_lazy as _
 
 
-class SecurityWithdrawalCreateSerializer(ManualActionModelSerializer):
+class SecurityWithdrawalCreateSerializer(
+    ManualActionWithMeetingSideEffectModelSerializer
+):
     security = SecurityMinimalSerializer(read_only=True)
     security_id = serializers.CharField(write_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())

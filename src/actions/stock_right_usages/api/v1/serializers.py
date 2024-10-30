@@ -1,7 +1,11 @@
 from rest_framework import serializers
 
-from actions.serializers import ManualActionModelSerializer
+from actions.serializers import (
+    ManualActionModelSerializer,
+    ManualActionWithMeetingSideEffectModelSerializer,
+)
 from actions.stock_right_usages.models import StockRightUsage
+from actions.tasks import reapply_meetings_task
 from portfolios.serializers_utils import CurrentPortfolioDefault
 from securities.api.v1.serializers import SecurityMinimalSerializer
 from securities.models import Security
@@ -11,7 +15,7 @@ from securities.utils import (
 )
 
 
-class StockRightUsageSerializer(ManualActionModelSerializer):
+class StockRightUsageSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     stock_right_security_id = serializers.CharField(
         source='stock_right_security.enigma_id', write_only=True
     )
@@ -60,7 +64,9 @@ class StockRightUsageCreateSerializer(ManualActionModelSerializer):
         validated_data['stock_right_security'] = stock_right_security
         original_security = get_original_security_of_a_stock_right(stock_right_security)
         validated_data['original_security'] = original_security
-        return super().create(validated_data)
+        instance = super().create(validated_data)
+        reapply_meetings_task.delay(instance.id)
+        return instance
 
 
 class StockRightUsageUpdateSerializer(ManualActionModelSerializer):

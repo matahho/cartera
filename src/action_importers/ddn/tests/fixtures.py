@@ -103,6 +103,29 @@ def capital_raise_data_from_core(ddn_securities):
 
 
 @pytest.fixture
+def dps_data_from_core(ddn_securities):
+    return [
+        {
+            'security_id': ddn_securities[0].enigma_id,
+            'decision_date': '2023-12-02',
+            'tracing_number': '71827398127398',
+            'dps': '1000',
+        }
+    ]
+
+
+@pytest.fixture
+def capital_raise_registration_data_from_core(ddn_securities):
+    return [
+        {
+            'security_id': ddn_securities[0].enigma_id,
+            'registration_date': str(datetime.date(2023, 10, 2)),
+            'license_id': 'a-trace-num',
+        }
+    ]
+
+
+@pytest.fixture
 def security_symbol_aliases():
     special_cases = {
         'ضتن': 'ضتوان',

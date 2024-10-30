@@ -3,12 +3,14 @@ from unittest import mock
 import pytest
 
 from securities.models.market_change_log import SecurityMarketChangeLog
-from securities.tasks.update_market_change_log_task import update_market_change_log_task
+from securities.tasks.update_market_change_log_tasks import (
+    update_market_change_log_task,
+)
 
 
 class TestUpdateMarketChangeLogTask:
     @mock.patch(
-        'securities.tasks.update_market_change_log_task._get_single_page_of_market_change_logs'
+        'securities.tasks.update_market_change_log_tasks._get_single_page_of_market_change_logs'
     )
     @pytest.mark.django_db()
     def test_updateMarketChangeLogTaskExecuted_validDataReturned_marketChangeLogsUpdated(

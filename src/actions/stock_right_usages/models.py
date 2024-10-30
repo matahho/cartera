@@ -1,12 +1,13 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from actions.mixins import ActionModelWithMeetingSideEffectMixin
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from securities.models import SecurityChange, Security
 
 
-class StockRightUsage(BaseAction):
+class StockRightUsage(BaseAction, ActionModelWithMeetingSideEffectMixin):
     stock_right_security = models.ForeignKey(
         'securities.Security',
         on_delete=models.PROTECT,
@@ -49,3 +50,6 @@ class StockRightUsage(BaseAction):
 
     def get_balance_change_amount(self):
         return self.used_volume * Security.SECURITY_NOMINAL_PRICE * -1
+
+    def get_affected_security(self):
+        return self.original_security

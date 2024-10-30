@@ -1,4 +1,5 @@
 import datetime
+from unittest import mock
 
 import pytest
 from rest_framework import status
@@ -11,6 +12,10 @@ from securities.models import SecurityChange, Security
 from securities.utils import get_original_security_of_a_stock_right
 
 
+@mock.patch(
+    'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
+    lambda x, y, z: [],
+)
 class TestStockRightUsageAPI:
     stock_right_usage_list_url_name = (
         'portfolios:stock-right-usages:stock-right-usages-list'

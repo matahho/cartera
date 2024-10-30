@@ -1,12 +1,13 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from actions.mixins import ActionModelWithMeetingSideEffectMixin
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from securities.models import Security, SecurityChange
 
 
-class Buy(BaseAction):
+class Buy(BaseAction, ActionModelWithMeetingSideEffectMixin):
     volume = models.PositiveBigIntegerField(verbose_name=_('Volume'))
     total_value = models.PositiveBigIntegerField(verbose_name=_('Total Value'))
     inoperative_price = models.PositiveBigIntegerField(
@@ -36,3 +37,6 @@ class Buy(BaseAction):
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.BUY
+
+    def get_affected_security(self):
+        return self.security

@@ -5,6 +5,7 @@ from rest_framework.serializers import raise_errors_on_nested_writes
 from rest_framework.utils import model_meta
 
 from actions.models import ActorChoice, BaseAction
+from actions.tasks import reapply_meetings_task
 
 
 class ManualActionModelSerializer(serializers.ModelSerializer):
@@ -58,3 +59,10 @@ class ManualActionModelSerializer(serializers.ModelSerializer):
     def update(self, instance: BaseAction, validated_data):
         instance.set_actor(ActorChoice.MANUAL)
         return super().update(instance, validated_data)
+
+
+class ManualActionWithMeetingSideEffectModelSerializer(ManualActionModelSerializer):
+    def create(self, validated_data):
+        instance = super().create(validated_data)
+        reapply_meetings_task.delay(instance.id)
+        return instance
