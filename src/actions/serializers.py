@@ -1,11 +1,12 @@
 import traceback
 
+from django.db import transaction
 from rest_framework import serializers
 from rest_framework.serializers import raise_errors_on_nested_writes
 from rest_framework.utils import model_meta
 
 from actions.models import ActorChoice, BaseAction
-from actions.tasks import reapply_meetings_task
+from actions.reapply_meetings import reapply_meetings
 
 
 class ManualActionModelSerializer(serializers.ModelSerializer):
@@ -63,6 +64,7 @@ class ManualActionModelSerializer(serializers.ModelSerializer):
 
 class ManualActionWithMeetingSideEffectModelSerializer(ManualActionModelSerializer):
     def create(self, validated_data):
-        instance = super().create(validated_data)
-        reapply_meetings_task.delay(instance.id)
-        return instance
+        with transaction.atomic():
+            instance = super().create(validated_data)
+            reapply_meetings(instance.id)
+            return instance

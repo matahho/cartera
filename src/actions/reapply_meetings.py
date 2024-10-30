@@ -1,14 +1,4 @@
-from django.conf import settings
-from django.db import transaction
-
-from core.celery_config import app
-
-
-@app.task(
-    name='reapply_meetings_task',
-    routing_key=settings.ACTIONS_ROUTING_KEY,
-)
-def reapply_meetings_task(action_caused_side_effect_id):
+def reapply_meetings(action_caused_side_effect_id):
     from action_importers.ddn.appliers.capital_raise_applier import CapitalRaiseApplier
     from action_importers.ddn.appliers.capital_raise_registration_applier import (
         CapitalRaiseRegistrationApplier,
@@ -47,22 +37,21 @@ def reapply_meetings_task(action_caused_side_effect_id):
         CapitalRaiseRegistrationApplier(**appliers_kwargs),
         DPSApplier(**appliers_kwargs),
     ]
-    with transaction.atomic():
-        DPS.objects.filter(
-            portfolio=action.portfolio,
-            datetime__gte=action.datetime,
-            security=action.get_affected_security(),
-        ).delete()
-        CapitalRaise.objects.filter(
-            portfolio=action.portfolio,
-            datetime__gte=action.datetime,
-            security=action.get_affected_security(),
-        ).delete()
-        CapitalRaiseRegistration.objects.filter(
-            portfolio=action.portfolio,
-            datetime__gte=action.datetime,
-            security=action.get_affected_security(),
-        ).delete()
+    DPS.objects.filter(
+        portfolio=action.portfolio,
+        datetime__gte=action.datetime,
+        security=action.get_affected_security(),
+    ).delete()
+    CapitalRaise.objects.filter(
+        portfolio=action.portfolio,
+        datetime__gte=action.datetime,
+        security=action.get_affected_security(),
+    ).delete()
+    CapitalRaiseRegistration.objects.filter(
+        portfolio=action.portfolio,
+        datetime__gte=action.datetime,
+        security=action.get_affected_security(),
+    ).delete()
 
-        for meeting_applier in ordered_appliers:
-            meeting_applier.apply()
+    for meeting_applier in ordered_appliers:
+        meeting_applier.apply()
