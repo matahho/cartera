@@ -5,6 +5,11 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import Sum
 
+from actions.capital_raise.exceptions import (
+    CapitalRaiseWithInvalidRaiseAmountError,
+    CapitalRaiseWithInvalidCapitalBeforeRaiseError,
+    CapitalRaiseInvalidDataError,
+)
 from actions.capital_raise.models import CapitalRaise
 from actions.capital_raise.models import CapitalRaiseRegistration
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
@@ -14,9 +19,41 @@ from securities.models import Security, SecurityChange
 logger = logging.getLogger('django')
 
 
+def validate_capital_raise_data(capital_raise_data):
+    if (
+        sum(
+            [
+                int(capital_raise_data['outsiders_equity_amount']),
+                int(
+                    capital_raise_data[
+                        'outsiders_equity_with_stock_right_denial_amount'
+                    ]
+                ),
+                int(capital_raise_data['accumulated_profit_amount']),
+                int(capital_raise_data['retained_earnings_amount']),
+                int(capital_raise_data['revaluation_amount']),
+                int(capital_raise_data['share_premium_amount']),
+            ]
+        )
+        <= 0
+    ):
+        raise CapitalRaiseWithInvalidRaiseAmountError(
+            f'Capital raise with invalid raise amount with license ID: {capital_raise_data["license_id"]}'
+        )
+    if int(capital_raise_data['capital_before_raise']) <= 0:
+        raise CapitalRaiseWithInvalidCapitalBeforeRaiseError(
+            f'Capital raise with invalid capital before raise with license ID: {capital_raise_data["license_id"]}'
+        )
+
+
 def create_capital_raise_for_respective_portfolios(
     capital_raise_data, portfolio_qs, tracing_number, actor
 ):
+    try:
+        validate_capital_raise_data(capital_raise_data)
+    except CapitalRaiseInvalidDataError as e:
+        logger.exception(e)
+        return
     security = Security.objects.get(enigma_id=capital_raise_data['security_id'])
     stock_right_security = None
     decision_date = datetime.datetime.strptime(

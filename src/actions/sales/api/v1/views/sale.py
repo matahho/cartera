@@ -1,6 +1,7 @@
-from rest_framework.mixins import DestroyModelMixin, CreateModelMixin, UpdateModelMixin
+from rest_framework.mixins import CreateModelMixin, UpdateModelMixin
 from rest_framework.viewsets import GenericViewSet
 
+from actions.mixins import DestroyActionWithMeetingSideEffectModelMixin
 from actions.sales.api.v1.serializers import SaleCreateSerializer
 from actions.sales.api.v1.serializers.sale import SaleUpdateSerializer
 from actions.sales.models import Sale
@@ -12,7 +13,7 @@ class SaleViewSet(
     GenericViewSet,
     CreateModelMixin,
     UpdateModelMixin,
-    DestroyModelMixin,
+    DestroyActionWithMeetingSideEffectModelMixin,
 ):
     serializer_class = SaleCreateSerializer
     queryset = Sale.objects.all().select_related('security')
