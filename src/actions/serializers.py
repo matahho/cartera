@@ -68,3 +68,9 @@ class ManualActionWithMeetingSideEffectModelSerializer(ManualActionModelSerializ
             instance = super().create(validated_data)
             reapply_meetings_side_effect(instance)
             return instance
+
+    def update(self, instance: BaseAction, validated_data):
+        with transaction.atomic():
+            instance = super().update(instance, validated_data)
+            reapply_meetings_side_effect(instance)
+            return instance

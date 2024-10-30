@@ -67,7 +67,7 @@ class StockRightUsageCreateSerializer(ManualActionWithMeetingSideEffectModelSeri
         return instance
 
 
-class StockRightUsageUpdateSerializer(ManualActionModelSerializer):
+class StockRightUsageUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     stock_right_security = SecurityMinimalSerializer(read_only=True)
     original_security = SecurityMinimalSerializer(read_only=True)
 

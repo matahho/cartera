@@ -4,7 +4,6 @@ from rest_framework.exceptions import ValidationError
 
 from actions.security_deposits.models import SecurityDeposit
 from actions.serializers import (
-    ManualActionModelSerializer,
     ManualActionWithMeetingSideEffectModelSerializer,
 )
 from portfolios.serializers_utils import CurrentPortfolioDefault
@@ -42,7 +41,7 @@ class SecurityDepositCreateSerializer(ManualActionWithMeetingSideEffectModelSeri
         return security.id
 
 
-class SecurityDepositUpdateSerializer(ManualActionModelSerializer):
+class SecurityDepositUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     security = SecurityMinimalSerializer(read_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
 

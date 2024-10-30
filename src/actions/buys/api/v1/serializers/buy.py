@@ -4,7 +4,6 @@ from rest_framework.exceptions import ValidationError
 
 from actions.buys.models import Buy
 from actions.serializers import (
-    ManualActionModelSerializer,
     ManualActionWithMeetingSideEffectModelSerializer,
 )
 from portfolios.serializers_utils import CurrentPortfolioDefault
@@ -40,7 +39,7 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
         return security.id
 
 
-class BuyUpdateSerializer(ManualActionModelSerializer):
+class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     security = SecurityMinimalSerializer(read_only=True)
 
     class Meta:

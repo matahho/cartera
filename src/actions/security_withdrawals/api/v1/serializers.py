@@ -4,7 +4,6 @@ from rest_framework.exceptions import ValidationError
 
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.serializers import (
-    ManualActionModelSerializer,
     ManualActionWithMeetingSideEffectModelSerializer,
 )
 from portfolios.serializers_utils import CurrentPortfolioDefault
@@ -42,7 +41,9 @@ class SecurityWithdrawalCreateSerializer(
         return security.id
 
 
-class SecurityWithdrawalUpdateSerializer(ManualActionModelSerializer):
+class SecurityWithdrawalUpdateSerializer(
+    ManualActionWithMeetingSideEffectModelSerializer
+):
     security = SecurityMinimalSerializer(read_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
 
