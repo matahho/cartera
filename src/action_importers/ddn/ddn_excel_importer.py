@@ -8,7 +8,6 @@ from django.db import transaction
 from django.db.models import Q
 from jdatetime import datetime as jdatetime
 from openpyxl import load_workbook
-from openpyxl.cell.cell import Cell
 
 from action_importers.ddn.exceptions import (
     DDNRowErrorWrapper,
@@ -314,8 +313,8 @@ class DDNExcelImporter:
         except (ValueError, TypeError):
             raise DDNRowCellTypeError(expected_type, type(cell_value), header)
 
-    def _is_row_empty(self, row: tuple[Cell]) -> bool:
-        return all(cell.value is None or not cell.value.strip() for cell in row)
+    def _is_row_empty(self, row: tuple[str]) -> bool:
+        return all(cell is None or not cell.strip() for cell in row)
 
     def _validate_excel_template(self, sheet):
         expected_column_titles = list(
