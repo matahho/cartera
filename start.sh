@@ -19,6 +19,8 @@ elif [[ "$PROCESS_TYPE" = "beat" ]]; then
         --scheduler django_celery_beat.schedulers:DatabaseScheduler
 elif [[ "$PROCESS_TYPE" = "worker" ]]; then
     python manage.py compilemessages && celery -A core worker --loglevel INFO
+elif [[ "$PROCESS_TYPE" = "importers_worker" ]]; then
+    python manage.py compilemessages && celery -A core worker -Q importers --loglevel INFO
 elif [ "$PROCESS_TYPE" = "dps_consumer" ]; then
     python /app/src/manage.py consume_dps
 

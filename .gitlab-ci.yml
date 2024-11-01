@@ -119,6 +119,9 @@ darkube_deploy_cartera_enigma_hamravesh-c13:
     - darkube deploy --token ${DEPLOY_TOKEN_CARTER_CAPITAL_RAISE_REGISTRATION_CONSUMER_ENIGMA_HAMRAVESH_C13}
       --app-id ${APP_ID_CARTER_CAPITAL_RAISE_REGISTRATION_CONSUMER_ENIGMA_HAMRAVESH_C13}
       --image-tag ${CI_COMMIT_SHORT_SHA} --job-id ${CI_JOB_ID}
+    - darkube deploy --token ${DEPLOY_TOKEN_CARTERA_WORKER_2_ENIGMA_HAMRAVESH_C13} --app-id
+      ${APP_ID_CARTERA_WORKER_2_ENIGMA_HAMRAVESH_C13} --image-tag ${CI_COMMIT_SHORT_SHA}
+      --job-id ${CI_JOB_ID}
 
 
   stage: deploy
