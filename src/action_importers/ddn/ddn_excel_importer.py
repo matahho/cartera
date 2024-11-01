@@ -309,7 +309,7 @@ class DDNExcelImporter:
     def _cast_cell_value_to_expected_type(self, cell_value, header):
         expected_type = self.columns_info.get(header)['type']
         try:
-            return expected_type(cell_value) if cell_value is not None else None
+            return expected_type(cell_value) if cell_value is not None else ''
         except (ValueError, TypeError):
             raise DDNRowCellTypeError(expected_type, type(cell_value), header)
 
