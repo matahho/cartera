@@ -341,9 +341,15 @@ class DDNExcelImporter:
         if self.security_cache:
             return
         json_records = self._convert_file_to_json()
-        symbols = set(record.get('security_symbol') for record in json_records)
+        symbols = set(
+            record.get('security_symbol')
+            for record in json_records
+            if record.get('security_symbol')
+        )
         symbol_12chars = set(
-            record.get('security_symbol_12chars') for record in json_records
+            record.get('security_symbol_12chars')
+            for record in json_records
+            if record.get('security_symbol_12chars')
         )
         self.security_cache = _SecurityCache(
             symbols=symbols, symbol_12chars=symbol_12chars
