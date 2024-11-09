@@ -117,3 +117,6 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
     def visit_underwrite(self, underwrite):
         self.cost += underwrite.total_value
         self.volume += underwrite.volume
+
+    def visit_income(self, income):
+        pass

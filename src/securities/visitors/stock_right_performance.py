@@ -85,3 +85,6 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
 
     def visit_underwrite(self, underwrite):
         pass
+
+    def visit_income(self, income):
+        pass

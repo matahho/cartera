@@ -54,7 +54,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalled_correctResponseReturned 1'
 ] = {
-    'count': 18,
+    'count': 19,
     'next': None,
     'previous': None,
     'results': [
@@ -317,6 +317,15 @@ snapshots[
             },
             'id': '073ee46a-0a40-4183-aaee-1527afa2dfc5',
             'remaining_balance': -199986200.0,
+        },
+        {
+            'action_type': 'income',
+            'balance_change': 1000.0,
+            'datetime': '2023-10-11T12:40:00Z',
+            'description': 'Earned 1000 Rials as income.',
+            'details': {'amount': 1000, 'portfolio_manager_description': None},
+            'id': '3dd14c27-0cc8-4f91-9505-55f0c88c92cb',
+            'remaining_balance': -199985200.0,
         },
     ],
     'total_pages': 1,
@@ -325,7 +334,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPIWithFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 18,
+    'count': 19,
     'next': None,
     'previous': None,
     'results': [
@@ -588,6 +597,15 @@ snapshots[
             },
             'id': '073ee46a-0a40-4183-aaee-1527afa2dfc5',
             'remaining_balance': -199986200.0,
+        },
+        {
+            'action_type': 'income',
+            'balance_change': 1000.0,
+            'datetime': '2023-10-11T12:40:00Z',
+            'description': 'Earned 1000 Rials as income.',
+            'details': {'amount': 1000, 'portfolio_manager_description': None},
+            'id': '3dd14c27-0cc8-4f91-9505-55f0c88c92cb',
+            'remaining_balance': -199985200.0,
         },
     ],
     'total_pages': 1,
@@ -596,7 +614,7 @@ snapshots[
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 18,
+    'count': 19,
     'next': None,
     'previous': None,
     'results': [
@@ -859,6 +877,15 @@ snapshots[
             },
             'id': '073ee46a-0a40-4183-aaee-1527afa2dfc5',
             'remaining_balance': -199986200.0,
+        },
+        {
+            'action_type': 'income',
+            'balance_change': 1000.0,
+            'datetime': '2023-10-11T12:40:00Z',
+            'description': 'Earned 1000 Rials as income.',
+            'details': {'amount': 1000, 'portfolio_manager_description': None},
+            'id': '3dd14c27-0cc8-4f91-9505-55f0c88c92cb',
+            'remaining_balance': -199985200.0,
         },
     ],
     'total_pages': 1,

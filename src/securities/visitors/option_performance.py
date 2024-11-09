@@ -102,3 +102,6 @@ class OptionPerformanceActionVisitor(BaseVisitor):
 
     def visit_underwrite(self, underwrite: Underwrite):
         pass
+
+    def visit_income(self, income):
+        pass

@@ -52,7 +52,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalled_correctResponseReturned 1'
 ] = {
-    'count': 18,
+    'count': 19,
     'next': None,
     'previous': None,
     'results': [
@@ -329,6 +329,17 @@ snapshots[
             'portfolio': {
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'income',
+            'datetime': '2023-10-11T12:40:00Z',
+            'description': 'Earned 1000 Rials as income.',
+            'details': {'amount': 1000, 'portfolio_manager_description': None},
+            'id': '9da86c92-0571-42ea-98a5-9d1d337519c2',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
         },
         {
@@ -363,7 +374,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPIWithFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 18,
+    'count': 19,
     'next': None,
     'previous': None,
     'results': [
@@ -640,6 +651,17 @@ snapshots[
             'portfolio': {
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'income',
+            'datetime': '2023-10-11T12:40:00Z',
+            'description': 'Earned 1000 Rials as income.',
+            'details': {'amount': 1000, 'portfolio_manager_description': None},
+            'id': '9da86c92-0571-42ea-98a5-9d1d337519c2',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
         },
         {
@@ -674,7 +696,7 @@ snapshots[
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly 1'
 ] = {
-    'count': 18,
+    'count': 19,
     'next': None,
     'previous': None,
     'results': [
@@ -951,6 +973,17 @@ snapshots[
             'portfolio': {
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'income',
+            'datetime': '2023-10-11T12:40:00Z',
+            'description': 'Earned 1000 Rials as income.',
+            'details': {'amount': 1000, 'portfolio_manager_description': None},
+            'id': '9da86c92-0571-42ea-98a5-9d1d337519c2',
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
         },
         {

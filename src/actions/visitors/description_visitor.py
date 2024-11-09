@@ -2,6 +2,7 @@ from django.utils.translation import gettext_lazy as _
 
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
+from actions.income.models import Income
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
 from actions.deposits.models import Deposit
 from actions.dps.models import DPS
@@ -205,4 +206,16 @@ class DescriptionActionVisitor(BaseVisitor):
             underlying_asset_name=str(underwrite.underlying_asset),
             price=underwrite.inoperative_price,
             total_value=underwrite.total_value,
+        )
+
+    def visit_income(self, income: Income):
+        return (
+            _(
+                'Earned {amount} Rials as income for {portfolio_manager_description}.'
+            ).format(
+                amount=income.amount,
+                portfolio_manager_description=income.portfolio_manager_description,
+            )
+            if income.portfolio_manager_description
+            else _('Earned {amount} Rials as income.').format(amount=income.amount)
         )

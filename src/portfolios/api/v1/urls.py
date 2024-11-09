@@ -113,6 +113,13 @@ urlpatterns = [
         ),
     ),
     path(
+        '<uuid:portfolio_uuid>/incomes/',
+        include(
+            'actions.income.api.v1.urls',
+            namespace='incomes',
+        ),
+    ),
+    path(
         '<uuid:portfolio_uuid>/performance-chart/',
         PerformanceChartListAPIView.as_view(),
         name='performance',
