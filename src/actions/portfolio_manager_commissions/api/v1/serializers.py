@@ -15,6 +15,7 @@ class PortfolioManagerCommissionSerializer(ManualActionModelSerializer):
             'uuid',
             'datetime',
             'portfolio',
+            'portfolio_manager_description',
         )
 
         read_only_fields = [

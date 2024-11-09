@@ -79,9 +79,16 @@ class DescriptionActionVisitor(BaseVisitor):
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission
     ):
-        return _(
-            'Withdraw {amount} Rials from portfolio as portfolio manager commission.'
-        ).format(amount=pm_commission.amount)
+        return (
+            _('Withdraw {amount} Rials from portfolio for {description}.').format(
+                amount=pm_commission.amount,
+                description=pm_commission.portfolio_manager_description,
+            )
+            if pm_commission.portfolio_manager_description
+            else _(
+                'Withdraw {amount} Rials from portfolio as portfolio manager commission.'
+            ).format(amount=pm_commission.amount)
+        )
 
     def visit_financial_cost(self, f_cost: FinancialCost):
         return _('Withdraw {amount} Rials from portfolio as financial cost.').format(
