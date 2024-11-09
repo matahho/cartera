@@ -802,6 +802,35 @@ snapshots[
 }
 
 snapshots[
+    'TestReceivableAPI.test_portfolioWithReceivablesExists_receivablesListAPICalledWithSecurityTypeFilter_correctResponseReturned 1'
+] = {
+    'count': 1,
+    'next': None,
+    'previous': None,
+    'results': [
+        {
+            'amount': 10000,
+            'amount_per_share': 100.0,
+            'checkout_datetime': None,
+            'datetime': '2020-01-01T02:00:00Z',
+            'is_checked_out': False,
+            'portfolio': {
+                'name': 'porfto',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
+            },
+            'security': {
+                'id': 'a_commodity_is_here',
+                'name': 'foo-commodity',
+                'symbol': 'barCommodity',
+            },
+            'share_count': 100,
+            'type': 'dps',
+        }
+    ],
+    'total_pages': 1,
+}
+
+snapshots[
     'TestReceivableAPI.test_portfolioWithReceivablesExists_receivablesListAPICalled_correctResponseReturned 1'
 ] = {
     'count': 10,

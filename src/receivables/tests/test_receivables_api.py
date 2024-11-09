@@ -7,6 +7,7 @@ from rest_framework.reverse import reverse
 from actions.checkouts.models import CheckoutAndDeposit
 from actions.dps.models import DPS
 from securities.models import SecurityChange
+from securities.models.security import SecurityTypeChoices
 
 
 class TestReceivableAPI:
@@ -217,4 +218,56 @@ class TestReceivableAPI:
         response_json = response.json()
         for item in response_json['results']:
             item.pop('id')
+        snapshot.assert_match(response_json)
+
+    @pytest.mark.django_db()
+    def test_portfolioWithReceivablesExists_receivablesListAPICalledWithSecurityTypeFilter_correctResponseReturned(
+        self,
+        snapshot,
+        single_portfolio,
+        receivables,
+        api_client_with_auth_header,
+        dummy_action,
+        determined_security,
+        commodity_security,
+    ):
+        target_time = datetime.datetime(2020, 1, 1, 2, 0, 0)
+        SecurityChange.objects.create(
+            datetime=target_time - datetime.timedelta(hours=1),
+            security=commodity_security,
+            volume_change=100,
+            portfolio=single_portfolio,
+            action=dummy_action,
+        )
+        DPS.objects.create_manual(
+            datetime=target_time,
+            portfolio=single_portfolio,
+            dividend_per_share=100,
+            security=commodity_security,
+        )
+        SecurityChange.objects.create(
+            datetime=target_time - datetime.timedelta(hours=1),
+            security=determined_security,
+            volume_change=100,
+            portfolio=single_portfolio,
+            action=dummy_action,
+        )
+        DPS.objects.create_manual(
+            datetime=target_time,
+            portfolio=single_portfolio,
+            dividend_per_share=100,
+            security=determined_security,
+        )
+        url = (
+            reverse(
+                self.receivables_list_url_name,
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+            + f'?security_type={SecurityTypeChoices.COMMODITY}&security_type={SecurityTypeChoices.OPTION}'
+        )
+        response = api_client_with_auth_header.get(url)
+        response_json = response.json()
+        for item in response_json['results']:
+            item.pop('id')
+        assert len(response.json()['results']) == 1
         snapshot.assert_match(response_json)

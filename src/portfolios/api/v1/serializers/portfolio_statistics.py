@@ -24,6 +24,7 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             'aum_minus_commission',
             'industry_distribution',
             'security_distribution',
+            'security_type_distribution',
             'balance',
             'daily_twrr',
             'monthly_twrr',

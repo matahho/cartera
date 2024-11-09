@@ -23,6 +23,7 @@ class PortfolioManagerStatisticsSerializer(
             'portfolio_manager',
             'industry_distribution',
             'security_distribution',
+            'security_type_distribution',
             'aum',
             'aum_minus_commission',
             'balance',

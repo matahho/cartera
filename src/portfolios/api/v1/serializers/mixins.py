@@ -19,18 +19,22 @@ class SecurityDistribution(TypedDict):
     symbol: str
 
 
+class SecurityTypeDistribution(TypedDict):
+    total_value: float
+    security_type: str
+
+
 class DistributionMixin(metaclass=SerializerMetaclass):
     industry_distribution = serializers.SerializerMethodField()
     security_distribution = serializers.SerializerMethodField()
+    security_type_distribution = serializers.SerializerMethodField()
 
     def _get_aggregation_queryset(self):
         raise NotImplementedError
 
     def get_industry_distribution(self, obj) -> List[IndustryDistribution]:
         aggregations = self._get_aggregation_queryset()
-        industry_distribution = self._get_industry_distribution_of_portfolio(
-            aggregations
-        )
+        industry_distribution = self._get_industry_distribution_raw_data(aggregations)
         industry_distribution_repr = []
         for industry_code, value in industry_distribution.items():
             if value > 0:
@@ -43,7 +47,7 @@ class DistributionMixin(metaclass=SerializerMetaclass):
                 )
         return industry_distribution_repr
 
-    def _get_industry_distribution_of_portfolio(self, aggregations):
+    def _get_industry_distribution_raw_data(self, aggregations):
         industry_distribution = {}
         for item in aggregations:
             industry_code = item.security.industry_code
@@ -55,7 +59,7 @@ class DistributionMixin(metaclass=SerializerMetaclass):
 
         return industry_distribution
 
-    def _get_security_distibution_of_portfolio_manager(self, aggregations):
+    def _get_security_distibution_raw_data(self, aggregations):
         security_distribution = {}
         for item in aggregations:
             security = item.security
@@ -69,9 +73,7 @@ class DistributionMixin(metaclass=SerializerMetaclass):
 
     def get_security_distribution(self, obj) -> List[SecurityDistribution]:
         aggregations = self._get_aggregation_queryset()
-        security_distribution = self._get_security_distibution_of_portfolio_manager(
-            aggregations
-        )
+        security_distribution = self._get_security_distibution_raw_data(aggregations)
         industry_distribution_repr = []
         for security, total_value in security_distribution.items():
             if total_value > 0:
@@ -84,3 +86,29 @@ class DistributionMixin(metaclass=SerializerMetaclass):
                     )
                 )
         return industry_distribution_repr
+
+    def get_security_type_distribution(self, obj) -> List[SecurityTypeDistribution]:
+        aggregations = self._get_aggregation_queryset()
+        security_type_dist = self._get_security_type_distribution_raw_data(aggregations)
+        security_type_distribution_repr = []
+        for security_type, value in security_type_dist.items():
+            if value > 0:
+                security_type_distribution_repr.append(
+                    SecurityTypeDistribution(
+                        security_type=security_type,
+                        total_value=value,
+                    )
+                )
+        return security_type_distribution_repr
+
+    def _get_security_type_distribution_raw_data(self, aggregations):
+        security_type_distribution = {}
+        for item in aggregations:
+            security_type = item.security.security_type
+            security_value = item.security.get_live_price() * item.total_volume
+            if security_type in security_type_distribution:
+                security_type_distribution[security_type] += security_value
+            else:
+                security_type_distribution[security_type] = security_value
+
+        return security_type_distribution
