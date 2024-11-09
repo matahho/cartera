@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-10-27 11:51+0330\n"
+"POT-Creation-Date: 2024-11-06 13:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,7 +85,7 @@ msgstr "خطای ناشناخته. با پشتیبانی تماس بگیرید."
 msgid "DDN Excel File Processed successfully"
 msgstr "پردازش فایل سامانه ذینفعان با موفقیت انجام شد."
 
-#: action_importers/ddn/ddn_handler.py:90
+#: action_importers/ddn/ddn_handler.py:106
 msgid "An Error Occurred While Processing DDN Excel File"
 msgstr "پردازش فایل سامانه ذینفعان با خطا مواجه شد."
 
@@ -142,25 +142,29 @@ msgstr "NAV واریز نمی‌تواند صفر باشد."
 msgid "At least one of the cash deposit or security deposits must be filled."
 msgstr "حداقل باید یک آورده دارایی یا آورده نقدی وارد شود."
 
-#: actions/buys/api/v1/serializers/buy.py:35
+#: actions/buys/api/v1/serializers/buy.py:37
 #: actions/investment_yields/api/v1/serializers/investment_yield.py:31
 #: actions/option_settlements/api/v1/serializers/create_serializers.py:53
-#: actions/sales/api/v1/serializers/sale.py:33
-#: actions/security_deposits/api/v1/serializers.py:37
-#: actions/security_withdrawals/api/v1/serializers.py:35
+#: actions/sales/api/v1/serializers/sale.py:35
+#: actions/security_deposits/api/v1/serializers.py:39
+#: actions/security_withdrawals/api/v1/serializers.py:39
+#: actions/underwrites/api/v1/serializers/underwrite.py:36
+#: actions/underwrites/api/v1/serializers/underwrite.py:43
 msgid "Security does not exist"
 msgstr "سهمی با این مشخصات پیدا نشد."
 
-#: actions/buys/models.py:10 actions/sales/models.py:10
+#: actions/buys/models.py:11 actions/sales/models.py:11
+#: actions/underwrites/models.py:22
 msgid "Volume"
 msgstr ""
 
-#: actions/buys/models.py:11 actions/investment_yields/models.py:11
-#: actions/sales/models.py:11
+#: actions/buys/models.py:12 actions/investment_yields/models.py:11
+#: actions/sales/models.py:12 actions/underwrites/models.py:23
 msgid "Total Value"
 msgstr ""
 
-#: actions/buys/models.py:13 actions/sales/models.py:13
+#: actions/buys/models.py:14 actions/sales/models.py:14
+#: actions/underwrites/models.py:25
 msgid "Inoperative Price Per Share"
 msgstr ""
 
@@ -194,8 +198,8 @@ msgstr ""
 
 #: actions/capital_raise/models.py:30 actions/capital_raise/models.py:137
 #: actions/option_settlements/models.py:35
-#: actions/security_deposits/models.py:15
-#: actions/security_withdrawals/models.py:15
+#: actions/security_deposits/models.py:17
+#: actions/security_withdrawals/models.py:17
 #: actions/stock_right_dismissals/models.py:14 receivables/models.py:34
 #: securities/models/market_change_log.py:18
 #: securities/models/security_aggregation.py:23
@@ -203,8 +207,8 @@ msgstr ""
 msgid "Security"
 msgstr ""
 
-#: actions/capital_raise/models.py:36 actions/stock_right_usages/models.py:13
-#: actions/stock_right_usages/models.py:19
+#: actions/capital_raise/models.py:36 actions/stock_right_usages/models.py:14
+#: actions/stock_right_usages/models.py:20
 msgid "Stock Right Security"
 msgstr ""
 
@@ -216,7 +220,7 @@ msgstr ""
 msgid "redemption_nav_per_unit"
 msgstr ""
 
-#: actions/deposits/models.py:11 actions/security_deposits/models.py:21
+#: actions/deposits/models.py:11 actions/security_deposits/models.py:23
 msgid "Issuance NAV per unit"
 msgstr ""
 
@@ -297,7 +301,11 @@ msgstr ""
 msgid "Option Settlement"
 msgstr ""
 
-#: actions/models.py:106 balance/models.py:12
+#: actions/models.py:61
+msgid "Underwrite"
+msgstr ""
+
+#: actions/models.py:109 balance/models.py:12
 #: portfolios/models/portfolio_statistics.py:14
 #: portfolios/models/preferences.py:17 receivables/models.py:28
 #: securities/models/security_aggregation.py:17
@@ -305,11 +313,11 @@ msgstr ""
 msgid "Portfolio"
 msgstr ""
 
-#: actions/models.py:111
+#: actions/models.py:114
 msgid "Actor"
 msgstr ""
 
-#: actions/models.py:117
+#: actions/models.py:120
 msgid "Tracing Number"
 msgstr ""
 
@@ -346,27 +354,35 @@ msgstr ""
 msgid "Physical Settlement Volume"
 msgstr ""
 
-#: actions/security_deposits/models.py:17
-msgid "Total Paid Amount"
-msgstr ""
+#: actions/portfolio_manager_commissions/models.py:11
+msgid "Portfolio Manager Description"
+msgstr "توضیحات مدیر سبد"
 
-#: actions/security_deposits/models.py:18
-msgid "Deposit Volume"
+#: actions/portfolio_manager_commissions/models.py:14
+msgid "Portfolio Manager Description about other costs"
 msgstr ""
 
 #: actions/security_deposits/models.py:19
+msgid "Total Paid Amount"
+msgstr ""
+
+#: actions/security_deposits/models.py:20
+msgid "Deposit Volume"
+msgstr ""
+
+#: actions/security_deposits/models.py:21
 msgid "Deposit Price"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:17
+#: actions/security_withdrawals/models.py:19
 msgid "Withdrawal Volume"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:18
+#: actions/security_withdrawals/models.py:20
 msgid "Withdrawal Price"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:20 actions/withdrawals/models.py:12
+#: actions/security_withdrawals/models.py:22 actions/withdrawals/models.py:12
 msgid "Redemption NAV per unit"
 msgstr ""
 
@@ -374,11 +390,11 @@ msgstr ""
 msgid "Total Receivable Amount"
 msgstr ""
 
-#: actions/stock_right_usages/models.py:22
+#: actions/stock_right_usages/models.py:23
 msgid "Used Volume"
 msgstr ""
 
-#: actions/visitors/description_visitor.py:24
+#: actions/visitors/description_visitor.py:25
 #, python-brace-format
 msgid ""
 "Buy {volume} number of {security_name} security for a price of {price} Rials "
@@ -387,7 +403,7 @@ msgstr ""
 "خرید {volume} عدد سهم {security_name} به قیمت هر سهم {price} ریال و به مبلغ "
 "{total_value} ریال"
 
-#: actions/visitors/description_visitor.py:35
+#: actions/visitors/description_visitor.py:36
 #, python-brace-format
 msgid ""
 "Sold {volume} number of {security_name} security for a price of {price} "
@@ -396,45 +412,50 @@ msgstr ""
 "فروش {volume} عدد سهم {security_name} به قیمت هر سهم {price} ریال و به مبلغ "
 "{total_value} ریال"
 
-#: actions/visitors/description_visitor.py:45
+#: actions/visitors/description_visitor.py:46
 #, python-brace-format
 msgid "Issued {units} units with price of {nav} Rials per unit."
 msgstr "صدور {units} واحد به قیمت هر واحد {nav} ریال"
 
-#: actions/visitors/description_visitor.py:50
+#: actions/visitors/description_visitor.py:51
 #, python-brace-format
 msgid "Redeemed {units} units with value of {nav} Rials per unit."
 msgstr "ابطال {units} واحد به قیمت هر واحد {nav} ریال"
 
-#: actions/visitors/description_visitor.py:56
+#: actions/visitors/description_visitor.py:57
 #, python-brace-format
 msgid "{volume} number of {name} as stock right security"
 msgstr "{volume} عدد حق تقدم سهم {name}"
 
-#: actions/visitors/description_visitor.py:64
+#: actions/visitors/description_visitor.py:65
 #, python-brace-format
 msgid "{volume} number of {name} as bonus shares"
 msgstr "{volume} عدد سهم {name} به عنوان سهام جایزه"
 
-#: actions/visitors/description_visitor.py:76
+#: actions/visitors/description_visitor.py:77
 msgid "Earned "
-msgstr "تعلق گرفتن "
+msgstr "تخصیص "
 
-#: actions/visitors/description_visitor.py:76
+#: actions/visitors/description_visitor.py:77
 msgid " and "
 msgstr " و "
 
-#: actions/visitors/description_visitor.py:82
+#: actions/visitors/description_visitor.py:83
+#, python-brace-format
+msgid "Withdraw {amount} Rials from portfolio for {description}."
+msgstr "برداشت {amount} ریال بابت {description}"
+
+#: actions/visitors/description_visitor.py:89
 #, python-brace-format
 msgid "Withdraw {amount} Rials from portfolio as portfolio manager commission."
 msgstr "برداشت {amount} ریال به عنوان کارمزد مدیر سبد"
 
-#: actions/visitors/description_visitor.py:86
+#: actions/visitors/description_visitor.py:94
 #, python-brace-format
 msgid "Withdraw {amount} Rials from portfolio as financial cost."
 msgstr "برداشت {amount} ریال به عنوان هزینه‌ی مالی"
 
-#: actions/visitors/description_visitor.py:92
+#: actions/visitors/description_visitor.py:100
 #, python-brace-format
 msgid ""
 "Earned {total} Rials from dividend profit of {name} security for holding "
@@ -443,7 +464,7 @@ msgstr ""
 "دریافت {total} ریال به عنوان سود تقسیمی سهم {name} برای {share_count} عدد "
 "سهم و به ازای هر سهم {dividend} ریال"
 
-#: actions/visitors/description_visitor.py:103
+#: actions/visitors/description_visitor.py:111
 #, python-brace-format
 msgid ""
 "Redeemed {redeemed_units} units for withdrawal of receivables of {name} for "
@@ -452,7 +473,7 @@ msgstr ""
 "ابطال {redeemed_units} واحد بابت برداشت مطالبه‌ی سهم {name} به ارزش {amount} "
 "ریال"
 
-#: actions/visitors/description_visitor.py:113
+#: actions/visitors/description_visitor.py:121
 #, python-brace-format
 msgid ""
 "Add {amount} Rials to balance for receiving the receivable of {name} security"
@@ -460,12 +481,8 @@ msgstr ""
 "انتقال {amount} ریال از محل حساب‌های دریافتنی تجاری به نقد کارگزاری‌ها بابت "
 "دریافت مطالبه‌ی سهم {name}"
 
-#: actions/visitors/description_visitor.py:120
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Change {volume} number of {stock_right_name} to {original_name} for a "
-#| "total value of {amount} Rials by using the stock securities of security "
-#| "{original_name}"
+#: actions/visitors/description_visitor.py:128
+#, python-brace-format
 msgid ""
 "Change {volume} number of stock right of {original_name} to {original_name} "
 "for a total value of {amount} Rials by using the stock securities of "
@@ -474,7 +491,7 @@ msgstr ""
 "تبدیل {volume} عدد حق تقدم سهم {original_name} به ارزش کل {amount} ریال بابت "
 "استفاده از حق تقدم"
 
-#: actions/visitors/description_visitor.py:131
+#: actions/visitors/description_visitor.py:139
 #, python-brace-format
 msgid ""
 "Earned {amount} Rials as receivables and lost {volume} number of {name} for "
@@ -483,21 +500,21 @@ msgstr ""
 "ثبت {amount} ریال در حساب‌های دریافتنی تجاری و کاهش {volume} عدد سهم {name} "
 "بابت عدم استفاده از حق تقدم"
 
-#: actions/visitors/description_visitor.py:142
+#: actions/visitors/description_visitor.py:150
 #, python-brace-format
 msgid ""
 "Transferred {volume} numbers of {security} for a total value of "
 "{total_value} into portfolio"
 msgstr "انتقال {volume} عدد سهم {security} به سبد، به ارزش {total_value} ریال"
 
-#: actions/visitors/description_visitor.py:152
+#: actions/visitors/description_visitor.py:160
 #, python-brace-format
 msgid ""
 "Transferred {volume} numbers of {security} for a total value of "
 "{total_value} out of portfolio"
 msgstr "برداشت {volume} عدد سهم {security} از سبد، به ارزش {total_value} ریال"
 
-#: actions/visitors/description_visitor.py:164
+#: actions/visitors/description_visitor.py:172
 #, python-brace-format
 msgid ""
 "Total volume of {share_count} made tradable by registration of capital raise "
@@ -506,14 +523,14 @@ msgstr ""
 "تبدیل {share_count} عدد سهم  {security} از حالت غیرقابل معامله به قابل "
 "معامله بابت ثبت افزایش سرمایه"
 
-#: actions/visitors/description_visitor.py:172
+#: actions/visitors/description_visitor.py:180
 #, python-brace-format
 msgid "Earned {total_value} Rials as yield of {yield_name} security ."
 msgstr ""
 "واریز {total_value} ریال به نقد کارگزاری‌ها بابت سود سرمایه گذاری سهم "
 "{yield_name}"
 
-#: actions/visitors/description_visitor.py:180
+#: actions/visitors/description_visitor.py:188
 #, python-brace-format
 msgid ""
 "Balance change of  {total_value} Rials, {option_change} change in number of "
@@ -524,6 +541,14 @@ msgstr ""
 "سهم {option_security_name} و تغییر {underlying_asset_change} عدد سهم "
 "{underlying_asset_security_name} بابت تسویه‌ی اختیار معامله"
 
+#: actions/visitors/description_visitor.py:200
+#, python-brace-format
+msgid ""
+"Earned {volume} number of {underlying_asset_name} security for underwrite of "
+"{security_name} for a price of {price} Rials per share for a total of "
+"{total_value} Rials."
+msgstr ""
+"تخصیص {volume} عدد سهم {underlying_asset_name} بابت پذیره نویسی {security_name} به قیمت هر سهم {price} ریال و به مبلغ {total_value} ریال"
 #: balance/models.py:18 securities/models/security_change.py:27
 #: units/models.py:18
 msgid "Action"
@@ -543,11 +568,11 @@ msgid "Gold Coin Commodity"
 msgstr ""
 
 #: commissions/models.py:18
-msgid "Normal Energy"
+msgid "Normal Energy Commodity"
 msgstr ""
 
 #: commissions/models.py:19
-msgid "Capacity Energy"
+msgid "Capacity Energy Commodity"
 msgstr ""
 
 #: commissions/models.py:39
@@ -607,6 +632,11 @@ msgstr ""
 msgid "Tax Rate"
 msgstr ""
 
+#: portfolios/api/v1/serializers/portfolio.py:41
+#: portfolios/models/portfolio.py:50
+msgid "Portfolio with this name already exists."
+msgstr "سبدی با این نام موجود است"
+
 #: portfolios/api/v1/views/portfolio.py:62
 msgid "start_date query param is required"
 msgstr ""
@@ -615,17 +645,13 @@ msgstr ""
 msgid "end_date query param is required"
 msgstr ""
 
-#: portfolios/models/portfolio.py:18
+#: portfolios/models/portfolio.py:19
 msgid "Portfolio Name"
 msgstr "نام سبد"
 
-#: portfolios/models/portfolio.py:29
+#: portfolios/models/portfolio.py:30
 msgid "Portfolio Manager"
 msgstr "کاربر"
-
-#: portfolios/models/portfolio.py:48
-msgid "Portfolio with this name already exists."
-msgstr "سبدی با این نام موجود است"
 
 #: portfolios/models/portfolio_statistics.py:19
 #: securities/models/market_change_log.py:22
@@ -700,11 +726,11 @@ msgstr ""
 msgid "Causal Action"
 msgstr ""
 
-#: securities/exceptions.py:18
+#: securities/exceptions.py:26
 msgid "Provided security is not type of a stock right security"
 msgstr ""
 
-#: securities/exceptions.py:23
+#: securities/exceptions.py:31
 msgid "Security with given ID does not exists"
 msgstr ""
 

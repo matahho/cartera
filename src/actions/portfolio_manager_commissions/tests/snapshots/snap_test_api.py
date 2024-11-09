@@ -17,7 +17,7 @@ snapshots[
 
 snapshots[
     'TestPortfolioManagerCommissionAPI.test_updatePortfolioManagerCommission_checkIfUpdated_allOK 1'
-] = b'{"amount":2000.0,"uuid":"417df166-a5c0-447a-ae81-951ed6b40dcf","datetime":"2023-01-05T12:00:00Z"}'
+] = b'{"amount":2000.0,"uuid":"417df166-a5c0-447a-ae81-951ed6b40dcf","datetime":"2023-01-05T12:00:00Z","portfolio_manager_description":"There is a sample description"}'
 
 snapshots[
     'TestPortfolioManagerCommissionAPI.test_updatePortfolioManagerCommission_portfolioIDIncorrectButBelongToManager_NotFound 1'

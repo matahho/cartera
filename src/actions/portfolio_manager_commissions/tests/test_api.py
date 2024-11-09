@@ -33,7 +33,11 @@ class TestPortfolioManagerCommissionAPI:
                     'portfolio_uuid': portfolio_with_change_data.uuid,
                 },
             ),
-            data=dict(datetime=str(datetime(2023, 1, 5, 12, 0, 0)), amount=1000),
+            data=dict(
+                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                amount=1000,
+                portfolio_manager_description='There is a sample description',
+            ),
         )
 
         after_create_count = PortfolioManagerCommission.objects.all().count()
@@ -59,7 +63,11 @@ class TestPortfolioManagerCommissionAPI:
                     'portfolio_uuid': portfolio_with_change_data.uuid,
                 },
             ),
-            data=dict(datetime=str(datetime(2023, 1, 5, 12, 0, 0)), amount=2000),
+            data=dict(
+                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                amount=2000,
+                portfolio_manager_description='There is a sample description',
+            ),
         )
 
         after_update_count = PortfolioManagerCommission.objects.all().count()
@@ -159,3 +167,37 @@ class TestPortfolioManagerCommissionAPI:
         )
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerCommisionExists_descriptionAdded_descriptionUpdatedAccordinglyInGeneralActionSerializer(
+        self,
+        portfolio_manager_commission,
+        snapshot,
+        api_client_with_auth_header,
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:actions-list',
+            ),
+        )
+
+        assert (
+            response.json().get('results')[0].get('description')
+            == 'Withdraw 1000.0 Rials from portfolio as portfolio manager commission.'
+        )
+
+        portfolio_manager_commission.portfolio_manager_description = (
+            'Some Extra Explanations'
+        )
+        portfolio_manager_commission.save()
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:actions-list',
+            ),
+        )
+
+        assert (
+            response.json().get('results')[0].get('description')
+            == 'Withdraw 1000.0 Rials from portfolio for Some Extra Explanations.'
+        )

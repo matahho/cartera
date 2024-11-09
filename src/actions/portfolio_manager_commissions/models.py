@@ -7,6 +7,12 @@ from balance.models import BalanceChange
 
 class PortfolioManagerCommission(BaseAction):
     amount = models.FloatField(_('Amount'))
+    portfolio_manager_description = models.TextField(
+        verbose_name=_('Portfolio Manager Description'),
+        blank=True,
+        null=True,
+        help_text=_('Portfolio Manager Description about other costs'),
+    )
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.PORTFOLIO_MANAGER_COMMISSION

@@ -137,7 +137,7 @@ snapshots[
             'action_type': 'pm_commission',
             'datetime': '2023-01-05T12:00:00Z',
             'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
-            'details': {'amount': 150.0},
+            'details': {'amount': 150.0, 'portfolio_manager_description': None},
             'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
                 'name': 'porfto2',
@@ -448,7 +448,7 @@ snapshots[
             'action_type': 'pm_commission',
             'datetime': '2023-01-05T12:00:00Z',
             'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
-            'details': {'amount': 150.0},
+            'details': {'amount': 150.0, 'portfolio_manager_description': None},
             'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
                 'name': 'porfto2',
@@ -759,7 +759,7 @@ snapshots[
             'action_type': 'pm_commission',
             'datetime': '2023-01-05T12:00:00Z',
             'description': 'Withdraw 150.0 Rials from portfolio as portfolio manager commission.',
-            'details': {'amount': 150.0},
+            'details': {'amount': 150.0, 'portfolio_manager_description': None},
             'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
                 'name': 'porfto2',
