@@ -67,5 +67,4 @@ class Security(TimeStampedModel):
         return super().save(*args, **kwargs)
 
     def get_live_price(self):
-        # TODO add a strategy to choose between last trade or close price
         return self.live_close_price or self.SECURITY_NOMINAL_PRICE

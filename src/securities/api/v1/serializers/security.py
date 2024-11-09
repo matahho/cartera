@@ -4,6 +4,7 @@ from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.models import SecurityAggregation, Security
 from securities.models.industry_choices import get_industry_name
+from securities.models.security import SecurityTypeChoices
 from securities.utils import is_stock_right_security
 
 
@@ -44,6 +45,7 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
     total_non_tradable_volume = serializers.SerializerMethodField()
     is_stock_right = serializers.SerializerMethodField()
     name = serializers.CharField(source='security.name')
+    security_type = serializers.CharField(source='security.security_type')
     symbol = serializers.CharField(source='security.symbol')
     industry_code = serializers.CharField(source='security.industry_code')
     industry_name = serializers.SerializerMethodField()
@@ -58,6 +60,7 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
             'total_tradable_volume',
             'total_non_tradable_volume',
             'is_stock_right',
+            'security_type',
         )
 
     def get_id(self, obj):
@@ -104,6 +107,9 @@ class SecuritySerializer(serializers.ModelSerializer):
     id = serializers.CharField(source='security.enigma_id')
     name = serializers.CharField(source='security.name')
     symbol = serializers.CharField(source='security.symbol')
+    security_type = serializers.ChoiceField(
+        source='security.security_type', choices=SecurityTypeChoices.choices
+    )
     performance = SecurityPerformanceSerializer(source='security_performance')
     industry_code = serializers.CharField(source='security.industry_code')
     industry_name = serializers.SerializerMethodField()
@@ -122,6 +128,7 @@ class SecuritySerializer(serializers.ModelSerializer):
             'industry_code',
             'industry_name',
             'is_stock_right',
+            'security_type',
         ]
 
     def get_industry_name(self, obj) -> str:

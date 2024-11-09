@@ -37,6 +37,18 @@ def determined_security():
 
 
 @pytest.fixture
+def commodity_security():
+    return baker.make(
+        'securities.Security',
+        name='foo-commodity',
+        symbol='barCommodity',
+        enigma_id='a_commodity_is_here',
+        industry_code=1,
+        security_type=SecurityTypeChoices.COMMODITY,
+    )
+
+
+@pytest.fixture
 def determined_security_with_market(determined_security):
     return SecurityWithTradeMarket.objects.get(id=determined_security.id)
 

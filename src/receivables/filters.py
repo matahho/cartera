@@ -6,12 +6,18 @@ from django.utils import timezone
 from django_filters import rest_framework as filters
 
 from receivables.models import Receivable
+from securities.models.security import SecurityTypeChoices
 
 
 class ReceivablesFilter(filters.FilterSet):
     not_checked_out = filters.BooleanFilter(method='filter_by_not_checked_out')
     max_date = filters.DateFilter(method='filter_by_max_date')
     min_date = filters.DateFilter(method='filter_by_min_date')
+    security_type = filters.MultipleChoiceFilter(
+        field_name='security',
+        method='filter_by_security_type',
+        choices=SecurityTypeChoices.choices,
+    )
 
     class Meta:
         model = Receivable
@@ -42,3 +48,6 @@ class ReceivablesFilter(filters.FilterSet):
                 Q(checkout_and_deposit__isnull=False)
                 | Q(checkout_and_withdrawal__isnull=False)
             )
+
+    def filter_by_security_type(self, qs, field_name, security_type_list):
+        return qs.filter(security__security_type__in=security_type_list)
