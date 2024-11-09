@@ -4,6 +4,7 @@ import pytest
 from django.utils.timezone import make_aware
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
+from actions.income.models import Income
 from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.dps.models import DPS
@@ -180,5 +181,11 @@ def all_portfolio_manager_actions(
             datetime=datetime.datetime(2023, 11, 10, 12, 35),
             total_value=1_000,
             uuid='b470e517-717f-4bea-92a5-0176778df815',
+        ),
+        Income.objects.create_manual(
+            portfolio=portfolios[1],
+            amount=1_000,
+            datetime=datetime.datetime(2023, 10, 11, 12, 40),
+            uuid='9da86c92-0571-42ea-98a5-9d1d337519c2',
         ),
     ]

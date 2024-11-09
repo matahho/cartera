@@ -5,6 +5,7 @@ from model_bakery import baker
 from django.utils.timezone import make_aware
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
+from actions.income.models import Income
 from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
 from actions.dps.models import DPS
@@ -195,5 +196,11 @@ def all_actions(
             datetime=datetime.datetime(2023, 10, 11, 12, 35),
             total_value=1_000,
             uuid='073ee46a-0a40-4183-aaee-1527afa2dfc5',
+        ),
+        Income.objects.create_manual(
+            portfolio=single_portfolio,
+            amount=1_000,
+            datetime=datetime.datetime(2023, 10, 11, 12, 40),
+            uuid='3dd14c27-0cc8-4f91-9505-55f0c88c92cb',
         ),
     ]
