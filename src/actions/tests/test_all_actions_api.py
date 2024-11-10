@@ -1,14 +1,16 @@
 import datetime
 
 import pytest
+from django.db.models import ForeignKey
 from rest_framework import status
 from rest_framework.reverse import reverse
-from django.db.models import ForeignKey
+
 from actions.deposits.models import Deposit
 from actions.models import BaseAction, ActionTypeChoice
 from actions.withdrawals.models import Withdrawal
 from receivables.models import Receivable
 from securities.models import Security
+from securities.models.security import SecurityTypeChoices
 
 
 class TestAllActionsAPI:
@@ -229,3 +231,25 @@ class TestAllActionsAPI:
         get_filtered_response(industry_one_security)
 
         assert len(action_ids) == len(actions_with_security_fk)
+
+    @pytest.mark.django_db()
+    def test_portfolioWithAllActionsExists_listAPICalledWithSecurityTypeFilter_correctResponseReturned(
+        self,
+        snapshot,
+        single_portfolio,
+        api_client_with_auth_header,
+        all_actions,
+        determined_security,
+        fund_security,
+        underwrite_security,
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+            + f'?security_type={SecurityTypeChoices.FUND}&security_type={SecurityTypeChoices.OUT_OF_EXCHANGE_STOCK}',
+        )
+
+        assert len(response.json()['results']) == 1
+        snapshot.assert_match(response.content)

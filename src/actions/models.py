@@ -16,6 +16,7 @@ from core.utils.string_utils import camel_case_to_snake_case
 from portfolios.statistics_management import (
     add_date_to_portfolio_statistics_recalculation,
 )
+from securities.models import Security
 
 
 class BaseActionManager(models.Manager):
@@ -202,6 +203,28 @@ class BaseAction(TimeStampedModel):
             camel_case_to_snake_case(subclass_name) if subclass_name != 'DPS' else 'dps'
         )
         return f'visit_{snake_case_name}'
+
+    @classmethod
+    def get_security_reference_lookups_on_base_action(cls):
+        if cls is BaseAction:
+            raise Exception('This method should only be called on inherited classes')
+        fields = cls._get_model_with_security_reference()._meta.fields
+        return [
+            f'{cls._get_security_lookup_str(item.name)}'
+            for item in filter(
+                lambda field: isinstance(field, models.ForeignKey)
+                and field.related_model is Security,
+                fields,
+            )
+        ]
+
+    @classmethod
+    def _get_model_with_security_reference(cls):
+        return cls
+
+    @classmethod
+    def _get_security_lookup_str(cls, security_field):
+        return security_field
 
     class Meta:
         constraints = [

@@ -17,7 +17,7 @@ snapshots[
 
 snapshots[
     'TestInvestmentYieldsAPI.test_createYield_securityIsOutOfExchangeFund_createdSuccessfully 1'
-] = b'{"total_value":999999,"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here_out_fund","name":"foo_out_fund","symbol":"bar_out_fund"}}'
+] = b'{"total_value":999999,"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here_out_fund","name":"foo_out_fund","symbol":"bar_out_fund","security_type":"out_of_exchange_fund"}}'
 
 snapshots[
     'TestInvestmentYieldsAPI.test_deleteYield_checkIfItHasBeenDeleted_allOK 1'
@@ -25,7 +25,7 @@ snapshots[
 
 snapshots[
     'TestInvestmentYieldsAPI.test_updateYield_checkIfIfHasBeenUpdated_allOK 1'
-] = b'{"total_value":999999,"datetime":"2023-01-05T12:00:00Z","security":{"id":"394","name":"fund_sec","symbol":"fund1"}}'
+] = b'{"total_value":999999,"datetime":"2023-01-05T12:00:00Z","security":{"id":"394","name":"fund_sec","symbol":"fund1","security_type":"fund"}}'
 
 snapshots[
     'TestInvestmentYieldsAPI.test_updateYield_portfolioIDIncorrectButBelongToManager_NotFound 1'

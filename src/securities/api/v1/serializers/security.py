@@ -96,11 +96,7 @@ class SecurityMinimalSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Security
-        fields = [
-            'id',
-            'name',
-            'symbol',
-        ]
+        fields = ['id', 'name', 'symbol', 'security_type']
 
 
 class SecuritySerializer(serializers.ModelSerializer):

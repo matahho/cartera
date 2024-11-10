@@ -21,7 +21,7 @@ snapshots[
 
 snapshots[
     'TestOptionSettlementAPI.test_longCallOptionExists_settlementAPICalled_settledSuccesfully 1'
-] = b'{"security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck"},"underlying_asset_price":1300,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"datetime":"2023-10-11T12:00:00Z"}'
+] = b'{"security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset_price":1300,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"datetime":"2023-10-11T12:00:00Z"}'
 
 snapshots[
     'TestOptionSettlementAPI.test_longCallSettlementExists_upateAPICalled_modelUpdatedCorrectly 1'
@@ -29,7 +29,7 @@ snapshots[
 
 snapshots[
     'TestOptionSettlementAPI.test_longPutOptionExists_settlementAPICalled_settledSuccesfully 1'
-] = b'{"security":{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck"},"underlying_asset_price":800,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"datetime":"2023-10-11T12:00:00Z"}'
+] = b'{"security":{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck","security_type":"insurer_option"},"underlying_asset_price":800,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"datetime":"2023-10-11T12:00:00Z"}'
 
 snapshots[
     'TestOptionSettlementAPI.test_longPutSettlementExists_upateAPICalled_modelUpdatedCorrectly 1'
@@ -37,7 +37,7 @@ snapshots[
 
 snapshots[
     'TestOptionSettlementAPI.test_shortCallOptionExists_settlementAPICalled_settledSuccesfully 1'
-] = b'{"security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck"},"underlying_asset_price":1300,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"datetime":"2023-10-11T12:00:00Z"}'
+] = b'{"security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset_price":1300,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"datetime":"2023-10-11T12:00:00Z"}'
 
 snapshots[
     'TestOptionSettlementAPI.test_shortCallSettlementExists_upateAPICalledWithInvalidFields_invalidFieldsIgnored 1'
@@ -65,7 +65,7 @@ snapshots[
 
 snapshots[
     'TestOptionSettlementAPI.test_shortPutOptionExists_settlementAPICalled_settledSuccesfully 1'
-] = b'{"security":{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck"},"underlying_asset_price":800,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"datetime":"2023-10-11T12:00:00Z"}'
+] = b'{"security":{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck","security_type":"insurer_option"},"underlying_asset_price":800,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"datetime":"2023-10-11T12:00:00Z"}'
 
 snapshots[
     'TestOptionSettlementAPI.test_shortPutSettlementExists_upateAPICalled_modelUpdatedCorrectly 1'

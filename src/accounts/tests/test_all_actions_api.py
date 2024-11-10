@@ -3,6 +3,7 @@ from rest_framework import status
 from rest_framework.reverse import reverse
 
 from actions.models import BaseAction, ActionTypeChoice
+from securities.models.security import SecurityTypeChoices
 
 
 class TestAllPortfolioManagerActionsAPI:
@@ -158,3 +159,21 @@ class TestAllPortfolioManagerActionsAPI:
         )
 
         assert len(response.json()['results']) == len(ActionTypeChoice.choices) - 1
+
+    @pytest.mark.django_db()
+    def test_portfolioManagerWithAllActionsExists_listAPICalledWithSecurityTypeFilter_correctResponseReturned(
+        self,
+        snapshot,
+        api_client_with_auth_header,
+        all_portfolio_manager_actions,
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:actions-list',
+            )
+            + f'?security_type={SecurityTypeChoices.FUND}',
+        )
+
+        assert len(response.json()['results']) == 1
+
+        snapshot.assert_match(response.content)

@@ -1,6 +1,6 @@
 import datetime
-
 import zoneinfo
+
 from django.db.models import Q
 from django.utils import timezone
 from django_filters import rest_framework as filters
@@ -18,14 +18,34 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.underwrites.models import Underwrite
+from securities.models.security import SecurityTypeChoices
 
 
 class AllActionsFilter(filters.FilterSet):
+    action_names_with_security_reference = {
+        Buy,
+        Sale,
+        CapitalRaise,
+        DPS,
+        CheckoutAndWithdrawal,
+        CheckoutAndDeposit,
+        StockRightUsage,
+        StockRightDismissal,
+        SecurityWithdrawal,
+        SecurityDeposit,
+        CapitalRaiseRegistration,
+        InvestmentYield,
+        OptionSettlement,
+        Underwrite,
+    }
     max_date = filters.DateFilter(method='filter_by_max_date')
     min_date = filters.DateFilter(method='filter_by_min_date')
     security_id = filters.CharFilter(method='filter_by_security')
     action_type = filters.MultipleChoiceFilter(
         field_name='action_type', distinct=False, choices=ActionTypeChoice.choices
+    )
+    security_type = filters.MultipleChoiceFilter(
+        method='filter_by_security_type', choices=SecurityTypeChoices.choices
     )
 
     class Meta:
@@ -51,100 +71,45 @@ class AllActionsFilter(filters.FilterSet):
         return qs.filter(datetime__gte=min_datetime)
 
     def filter_by_security(self, qs, field_name, security_enigma_id):
+        postfix = 'enigma_id'
         default_filters = self._get_default_filter()
-        buy_ids = list(
-            Buy.objects.filter(
-                security__enigma_id=security_enigma_id, **default_filters
-            ).values_list('id', flat=True)
-        )
-        sale_ids = list(
-            Sale.objects.filter(
-                security__enigma_id=security_enigma_id, **default_filters
-            ).values_list('id', flat=True)
-        )
-        capital_raise_ids = list(
-            CapitalRaise.objects.filter(
-                Q(security__enigma_id=security_enigma_id)
-                | Q(stock_right_security__enigma_id=security_enigma_id),
-                **default_filters
-            ).values_list('id', flat=True)
-        )
-        dps_ids = list(
-            DPS.objects.filter(
-                security__enigma_id=security_enigma_id, **default_filters
-            ).values_list('id', flat=True)
-        )
-        checkout_and_withdrawals_ids = list(
-            CheckoutAndWithdrawal.objects.filter(
-                receivable__security__enigma_id=security_enigma_id, **default_filters
-            ).values_list('id', flat=True)
-        )
-        checkout_and_deposit_ids = list(
-            CheckoutAndDeposit.objects.filter(
-                receivable__security__enigma_id=security_enigma_id, **default_filters
-            ).values_list('id', flat=True)
-        )
-        stock_right_usages_ids = list(
-            StockRightUsage.objects.filter(
-                Q(original_security__enigma_id=security_enigma_id)
-                | Q(stock_right_security__enigma_id=security_enigma_id),
-                **default_filters
-            ).values_list('id', flat=True)
-        )
-        stock_right_dismissal_ids = list(
-            StockRightDismissal.objects.filter(
-                stock_right_security__enigma_id=security_enigma_id, **default_filters
-            ).values_list('id', flat=True)
-        )
-        security_withdrawals_ids = list(
-            SecurityWithdrawal.objects.filter(
-                security__enigma_id=security_enigma_id, **default_filters
-            ).values_list('id', flat=True)
-        )
-        security_deposit_ids = list(
-            SecurityDeposit.objects.filter(
-                security__enigma_id=security_enigma_id, **default_filters
-            ).values_list('id', flat=True)
-        )
-        capital_raise_registration_ids = list(
-            CapitalRaiseRegistration.objects.filter(
-                security__enigma_id=security_enigma_id, **default_filters
-            ).values_list('id', flat=True)
-        )
-        investment_yields_ids = list(
-            InvestmentYield.objects.filter(
-                security__enigma_id=security_enigma_id, **default_filters
-            ).values_list('id', flat=True)
-        )
-        option_settlement_ids = list(
-            OptionSettlement.objects.filter(
-                Q(underlying_asset__enigma_id=security_enigma_id)
-                | Q(security__enigma_id=security_enigma_id),
-                **default_filters
-            ).values_list('id', flat=True)
-        )
-        underwrite_ids = list(
-            Underwrite.objects.filter(
-                Q(underlying_asset__enigma_id=security_enigma_id)
-                | Q(security__enigma_id=security_enigma_id),
-                **default_filters
-            ).values_list('id', flat=True)
-        )
-        action_ids = (
-            buy_ids
-            + sale_ids
-            + capital_raise_ids
-            + dps_ids
-            + checkout_and_deposit_ids
-            + checkout_and_withdrawals_ids
-            + stock_right_dismissal_ids
-            + stock_right_usages_ids
-            + security_withdrawals_ids
-            + security_deposit_ids
-            + capital_raise_registration_ids
-            + investment_yields_ids
-            + option_settlement_ids
-            + underwrite_ids
-        )
+        target_actions = dict()
+        for action in BaseAction.__subclasses__():
+            lookups = action.get_security_reference_lookups_on_base_action()
+            if lookups:
+                target_actions[action] = lookups
+
+        action_ids = []
+        for action, lookups in target_actions.items():
+            query = Q()
+            for lookup in lookups:
+                query |= Q(**{f'{lookup}__{postfix}': security_enigma_id})
+            action_ids += (
+                action.objects.filter(**default_filters)
+                .filter(query)
+                .values_list('id', flat=True)
+            )
+
+        return qs.filter(id__in=action_ids)
+
+    def filter_by_security_type(self, qs, field_name, security_types):
+        postfix = 'security_type__in'
+        default_filters = self._get_default_filter()
+        target_actions = dict()
+        for action in BaseAction.__subclasses__():
+            lookups = action.get_security_reference_lookups_on_base_action()
+            if lookups:
+                target_actions[action] = lookups
+
+        action_ids = []
+        for action, lookups in target_actions.items():
+            query = Q()
+            for lookup in lookups:
+                query |= Q(**{f'{lookup}__{postfix}': security_types})
+            action_ids += (
+                action.objects.filter(**default_filters)
+                .filter(query)
+                .values_list('id', flat=True)
+            )
 
         return qs.filter(id__in=action_ids)
