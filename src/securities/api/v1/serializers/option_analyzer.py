@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from portfolios.api.v1.serializers import PortfolioMinimalSerializer
 from securities import utils as security_utils
+from securities.api.v1.serializers import SecurityMinimalSerializer
 from securities.models.option_details import OptionTypeChoices, OptionPositionChoices
 
 
@@ -17,6 +18,9 @@ class OptionAnalyzerSerializer(serializers.Serializer):
     position = serializers.SerializerMethodField()
     strike_price = serializers.SerializerMethodField()
     expiration_date = serializers.SerializerMethodField()
+    underlying_asset = SecurityMinimalSerializer(
+        source='security.option_detail.underlying_asset'
+    )
 
     class Meta:
         fields = [
@@ -26,6 +30,7 @@ class OptionAnalyzerSerializer(serializers.Serializer):
             'volume',
             'value',
             'cost_per_share',
+            'underlying_asset',
         ]
 
     def get_option_type(self, obj) -> OptionTypeChoices:

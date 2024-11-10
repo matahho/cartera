@@ -6,6 +6,7 @@ from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from receivables.api.exceptions import AlreadyCheckedOutError
+from receivables.models import Receivable
 from units.models import UnitsChange
 
 
@@ -41,6 +42,14 @@ class CheckoutAndDeposit(BaseAction):
             receivable_id=self.receivable.id
         ).exists():
             raise AlreadyCheckedOutError
+
+    @classmethod
+    def _get_model_with_security_reference(cls):
+        return Receivable
+
+    @classmethod
+    def _get_security_lookup_str(cls, security_field):
+        return f'receivable__{security_field}'
 
 
 class CheckoutAndWithdrawal(BaseAction, BaseCashFlowAction):
@@ -84,6 +93,14 @@ class CheckoutAndWithdrawal(BaseAction, BaseCashFlowAction):
 
     def get_net_cash_flow(self):
         return self.get_amount() * -1
+
+    @classmethod
+    def _get_model_with_security_reference(cls):
+        return Receivable
+
+    @classmethod
+    def _get_security_lookup_str(cls, security_field):
+        return f'receivable__{security_field}'
 
     class Meta:
         constraints = [

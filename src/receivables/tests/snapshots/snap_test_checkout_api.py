@@ -18,28 +18,38 @@ snapshots[
 snapshots[
     'TestReceivableCheckoutAndDepositAPI.test_receivableExists_checkoutAndDepositAPICalled_receivableCheckedOutCorrectly 1'
 ] = {
-    'amount': 200000.0,
+    'amount': 200000,
     'amount_per_share': 2000.0,
     'checkout_datetime': '2023-01-02T12:00:00Z',
     'datetime': '2023-01-01T12:00:00Z',
     'is_checked_out': True,
     'portfolio': {'name': 'porfto', 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff'},
-    'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-    'share_count': 100.0,
+    'security': {
+        'id': 'an_id_is_here',
+        'name': 'foo',
+        'security_type': 'stock',
+        'symbol': 'bar',
+    },
+    'share_count': 100,
     'type': 'dps',
 }
 
 snapshots[
     'TestReceivableCheckoutAndDepositAPI.test_receivableWithPaydayExists_checkoutAndDepositAPICalled_receivableIsNotNegative 1'
 ] = {
-    'amount': 200000.0,
+    'amount': 200000,
     'amount_per_share': 2000.0,
     'checkout_datetime': '2023-01-02T12:00:00Z',
     'datetime': '2023-01-01T12:00:00Z',
     'is_checked_out': True,
     'portfolio': {'name': 'porfto', 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff'},
-    'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-    'share_count': 100.0,
+    'security': {
+        'id': 'an_id_is_here',
+        'name': 'foo',
+        'security_type': 'stock',
+        'symbol': 'bar',
+    },
+    'share_count': 100,
     'type': 'dps',
 }
 
@@ -62,28 +72,38 @@ snapshots[
 snapshots[
     'TestReceivableCheckoutAndWithdrawAPI.test_receivableExists_checkoutAndWithdrawAPICalled_receivableCheckedOutCorrectly 1'
 ] = {
-    'amount': 200000.0,
+    'amount': 200000,
     'amount_per_share': 2000.0,
     'checkout_datetime': '2023-01-02T12:00:00Z',
     'datetime': '2023-01-01T12:00:00Z',
     'is_checked_out': True,
     'portfolio': {'name': 'porfto', 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff'},
-    'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-    'share_count': 100.0,
+    'security': {
+        'id': 'an_id_is_here',
+        'name': 'foo',
+        'security_type': 'stock',
+        'symbol': 'bar',
+    },
+    'share_count': 100,
     'type': 'dps',
 }
 
 snapshots[
     'TestReceivableCheckoutAndWithdrawAPI.test_receivableWithPaydayExists_checkoutAndDepositAPICalled_receivableIsNotNegative 1'
 ] = {
-    'amount': 200000.0,
+    'amount': 200000,
     'amount_per_share': 2000.0,
     'checkout_datetime': '2023-01-02T12:00:00Z',
     'datetime': '2023-01-01T12:00:00Z',
     'is_checked_out': True,
     'portfolio': {'name': 'porfto', 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff'},
-    'security': {'id': 'an_id_is_here', 'name': 'foo', 'symbol': 'bar'},
-    'share_count': 100.0,
+    'security': {
+        'id': 'an_id_is_here',
+        'name': 'foo',
+        'security_type': 'stock',
+        'symbol': 'bar',
+    },
+    'share_count': 100,
     'type': 'dps',
 }
 

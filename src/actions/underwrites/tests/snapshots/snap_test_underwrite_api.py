@@ -25,8 +25,8 @@ snapshots[
 
 snapshots[
     'TestUnderwriteAPI.test_underwriteExists_tryToUpdateIt_updatedCorrectly 1'
-] = b'{"uuid":"64c4d0f9-0bf8-4632-aecb-5f429407180e","inoperative_price":1000,"total_value":999999,"volume":2000,"datetime":"2023-01-05T12:00:00Z","security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar"}}'
+] = b'{"uuid":"64c4d0f9-0bf8-4632-aecb-5f429407180e","inoperative_price":1000,"total_value":999999,"volume":2000,"datetime":"2023-01-05T12:00:00Z","security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar","security_type":"stock"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}}'
 
 snapshots[
     'TestUnderwriteAPI.test_underwriteExists_tryToUpdateItsSecurity_securityCannotBeUpdated 1'
-] = b'{"uuid":"64c4d0f9-0bf8-4632-aecb-5f429407180e","inoperative_price":1000,"total_value":999999,"volume":2000,"datetime":"2023-01-05T12:00:00Z","security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar"}}'
+] = b'{"uuid":"64c4d0f9-0bf8-4632-aecb-5f429407180e","inoperative_price":1000,"total_value":999999,"volume":2000,"datetime":"2023-01-05T12:00:00Z","security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar","security_type":"stock"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}}'
