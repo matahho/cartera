@@ -40,7 +40,7 @@ class SecurityAnalyzer:
             security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
-        ).order_by('datetime')
+        ).prefetch_related('action', 'action__sale').order_by('datetime')
         self.cost = None
         self.sold_value = None
         self.sold_volume = None
