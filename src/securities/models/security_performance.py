@@ -5,7 +5,6 @@ from django.db.models import Sum
 from django.utils.translation import gettext_lazy as _
 
 from actions.buys.models import Buy
-from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from portfolios.preferences_utils import get_portfolio_preferences
 from securities import price
@@ -22,6 +21,8 @@ class SecurityPerformance(models.Model):
     cost = models.BigIntegerField()
     sold_volume = models.BigIntegerField()
     sold_value = models.BigIntegerField()
+    sold_volume_since_start = models.BigIntegerField()
+    sold_value_since_start = models.BigIntegerField()
     datetime = models.DateTimeField(
         _('Datetime'),
         auto_now=True,
@@ -104,14 +105,6 @@ class SecurityPerformance(models.Model):
         return self.sold_value / self.sold_volume
 
     @property
-    def sold_volume_since_start(self) -> int:
-        return self.aggregated_sales.get('total_sold_volume') or 0
-
-    @property
-    def sold_value_since_start(self) -> int:
-        return self.aggregated_sales.get('total_sold_value') or 0
-
-    @property
     def sold_value_minus_commission_since_start(self) -> int:
         return self.sold_value_since_start * (1 - self._get_commission_rate())
 
@@ -149,16 +142,6 @@ class SecurityPerformance(models.Model):
             + self.sold_value_since_start
             - total_spent
             - self.held_security_profit
-        )
-
-    @property
-    def aggregated_sales(self):
-        return Sale.objects.filter(
-            portfolio=self.security_aggregation.portfolio,
-            security=self.security_aggregation.security,
-            datetime__lte=self.datetime,
-        ).aggregate(
-            total_sold_volume=Sum('volume'), total_sold_value=Sum('total_value')
         )
 
     @property

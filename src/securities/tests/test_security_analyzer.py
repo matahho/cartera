@@ -274,7 +274,6 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio__portfolio_manager': user},
         )
-
         buy = Buy.objects.create_manual(
             portfolio=portfolios[0],
             volume=2000,

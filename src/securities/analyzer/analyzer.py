@@ -1,4 +1,6 @@
 from actions.capital_raise.models import CapitalRaise
+from actions.models import ActionTypeChoice
+from actions.sales.models import Sale
 from securities import price
 from securities.analyzer.strategies.option_strategy import OptionStrategy
 from securities.analyzer.strategies.security_strategy import SecurityStrategy
@@ -43,8 +45,19 @@ class SecurityAnalyzer:
         self.sold_value = None
         self.sold_volume = None
         self.volume = None
+        (
+            self.sold_value_since_start,
+            self.sold_volume_since_start,
+        ) = (
+            None,
+            None,
+        )
 
     def calculate_all(self):
+        (
+            self.sold_value_since_start,
+            self.sold_volume_since_start,
+        ) = self._calculate_sold_value_and_volume_since_start()
         last_opened_position_datetime = (
             self._get_last_opened_position_on_security_datetime()
         )
@@ -143,3 +156,13 @@ class SecurityAnalyzer:
 
     def _get_strategy_class(self, security):
         return self.STRATEGY_MAP.get(security.security_type, SecurityStrategy)
+
+    def _calculate_sold_value_and_volume_since_start(self):
+        sold_value = 0
+        sold_volume = 0
+        for security_change in self.security_changes:
+            if security_change.action.action_type == ActionTypeChoice.SALE:
+                sale: Sale = security_change.action.get_subclass_related_instance()
+                sold_value += sale.total_value
+                sold_volume += sale.volume
+        return sold_value, sold_volume

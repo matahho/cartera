@@ -27,5 +27,7 @@ def update_security_performance_task(portfolio_id, security_id, aggregation_id):
             'cost': security_analyzer.cost,
             'sold_volume': security_analyzer.sold_volume,
             'sold_value': security_analyzer.sold_value,
+            'sold_volume_since_start': security_analyzer.sold_volume_since_start,
+            'sold_value_since_start': security_analyzer.sold_value_since_start,
         },
     )
