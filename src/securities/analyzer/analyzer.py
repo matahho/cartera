@@ -1,5 +1,4 @@
 from actions.capital_raise.models import CapitalRaise
-from actions.models import ActionTypeChoice
 from actions.sales.models import Sale
 from securities import price
 from securities.analyzer.strategies.option_strategy import OptionStrategy
@@ -40,7 +39,7 @@ class SecurityAnalyzer:
             security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
-        ).prefetch_related('action', 'action__sale').order_by('datetime')
+        ).order_by('datetime')
         self.cost = None
         self.sold_value = None
         self.sold_volume = None
@@ -158,11 +157,14 @@ class SecurityAnalyzer:
         return self.STRATEGY_MAP.get(security.security_type, SecurityStrategy)
 
     def _calculate_sold_value_and_volume_since_start(self):
+        sales = Sale.objects.filter(
+            id__in=[
+                security_change.action_id for security_change in self.security_changes
+            ]
+        )
         sold_value = 0
         sold_volume = 0
-        for security_change in self.security_changes:
-            if security_change.action.action_type == ActionTypeChoice.SALE:
-                sale: Sale = security_change.action.get_subclass_related_instance()
-                sold_value += sale.total_value
-                sold_volume += sale.volume
+        for sale in sales:
+            sold_value += sale.total_value
+            sold_volume += sale.volume
         return sold_value, sold_volume
