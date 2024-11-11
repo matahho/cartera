@@ -28,6 +28,8 @@ def get_security_performance_for_a_datetime(
         cost=analyzer.cost,
         sold_value=analyzer.sold_value,
         sold_volume=analyzer.sold_volume,
+        sold_value_since_start=analyzer.sold_value_since_start,
+        sold_volume_since_start=analyzer.sold_volume_since_start,
         security_aggregation=aggregation_for_a_date,
         datetime=datetime,
     )
