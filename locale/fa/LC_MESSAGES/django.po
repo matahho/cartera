@@ -809,7 +809,7 @@ msgstr ""
 
 #: securities/models/market_change_log.py:9 securities/models/security.py:15
 msgid "Commodity"
-msgstr ""
+msgstr "کالا"
 
 #: securities/models/market_change_log.py:10
 msgid "Energy"
@@ -825,47 +825,47 @@ msgstr ""
 
 #: securities/models/security.py:9
 msgid "Stock"
-msgstr ""
+msgstr "سهام بورسی"
 
 #: securities/models/security.py:10
 msgid "Out of exchange stock"
-msgstr ""
+msgstr "سهام غیربورسی"
 
 #: securities/models/security.py:11
 msgid "Bond"
-msgstr ""
+msgstr "اوراق قرضه"
 
 #: securities/models/security.py:12
 msgid "Option"
-msgstr ""
+msgstr "اختیار معامله"
 
 #: securities/models/security.py:13
 msgid "Fund"
-msgstr ""
+msgstr "صندوق بورسی"
 
 #: securities/models/security.py:14
 msgid "Future"
-msgstr ""
+msgstr "آتی"
 
 #: securities/models/security.py:16
 msgid "Loan"
-msgstr ""
+msgstr "تسهیلات"
 
 #: securities/models/security.py:17
 msgid "Intangible"
-msgstr ""
+msgstr "دارایی غیرملموس"
 
 #: securities/models/security.py:18
 msgid "Stock right"
-msgstr ""
+msgstr "حق تقدم"
 
 #: securities/models/security.py:19
 msgid "Out of exchange fund"
-msgstr ""
+msgstr "صندوق غیربورسی"
 
 #: securities/models/security.py:20
 msgid "Insurer option"
-msgstr ""
+msgstr "اختیار تبعی"
 
 #: securities/models/security.py:32
 msgid "Security Type"
