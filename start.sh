@@ -21,9 +21,12 @@ elif [[ "$PROCESS_TYPE" = "worker" ]]; then
     python manage.py compilemessages && celery -A core worker --loglevel INFO
 elif [[ "$PROCESS_TYPE" = "importers_worker" ]]; then
     python manage.py compilemessages && celery -A core worker -Q importers --loglevel INFO
+elif [[ "$PROCESS_TYPE" = "portfolio_worker" ]]; then
+  python manage.py compilemessages && celery -A core worker -Q portfolio --loglevel INFO
+elif [[ "$PROCESS_TYPE" = "accounts_worker" ]]; then
+    python manage.py compilemessages && celery -A core worker -Q accounts --loglevel INFO
 elif [ "$PROCESS_TYPE" = "dps_consumer" ]; then
     python /app/src/manage.py consume_dps
-
 elif [ "$PROCESS_TYPE" = "capital_raise_consumer" ]; then
     python /app/src/manage.py consume_capital_raise
 elif [ "$PROCESS_TYPE" = "capital_raise_registration_consumer" ]; then
