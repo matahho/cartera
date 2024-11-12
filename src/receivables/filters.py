@@ -13,6 +13,7 @@ class ReceivablesFilter(filters.FilterSet):
     not_checked_out = filters.BooleanFilter(method='filter_by_not_checked_out')
     max_date = filters.DateFilter(method='filter_by_max_date')
     min_date = filters.DateFilter(method='filter_by_min_date')
+    security_id = filters.CharFilter(field_name='security', lookup_expr='enigma_id')
     security_type = filters.MultipleChoiceFilter(
         field_name='security',
         method='filter_by_security_type',
