@@ -4,7 +4,12 @@ from unittest import mock
 import pytest
 from django.db import IntegrityError
 
+from actions.capital_raise.exceptions import (
+    CapitalRaiseAlreadyExistsError,
+    CapitalRaiseRegistrationAlreadyExistsError,
+)
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
+from actions.models import ActorChoice
 from securities.models import SecurityChange, SecurityAggregation
 
 
@@ -396,6 +401,28 @@ class TestCapitalRaiseModel:
         assert security_aggregation.total_volume == 2
         assert stock_right_security_aggregation.total_volume == 1
 
+    @pytest.mark.django_db()
+    def test_capitalRaiseExists_createAnotherOneWithSameData_errorRaised(
+        self,
+        single_portfolio,
+        determined_security,
+        dummy_action,
+        capital_raise,
+        stock_right_security_with_original_security,
+    ):
+        with pytest.raises(CapitalRaiseAlreadyExistsError):
+            CapitalRaise.objects.create_manual(
+                portfolio=single_portfolio,
+                security=determined_security,
+                stock_right_security=stock_right_security_with_original_security,
+                market_cap_before_raise=300_000,
+                capital_before_raise=100_000,
+                outsiders_equity_amount=50_000,
+                retained_earnings_amount=50_000,
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            )
+        assert CapitalRaise.objects.count() == 1
+
 
 class TestCapitalRaiseRegistrationModel:
     @pytest.mark.django_db()
@@ -421,3 +448,21 @@ class TestCapitalRaiseRegistrationModel:
         agg = SecurityAggregation.objects.first()
         assert agg.total_tradable_volume == 1000
         assert agg.total_non_tradable_volume == 0
+
+    @pytest.mark.django_db()
+    def test_CRRegistrationExists_createAnotherOneWithSameData_errorRaised(
+        self,
+        single_portfolio,
+        determined_security,
+        dummy_action,
+        capital_raise_registration,
+    ):
+        with pytest.raises(CapitalRaiseRegistrationAlreadyExistsError):
+            CapitalRaiseRegistration.objects.create_with_explicit_actor(
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+                tracing_number='mznq120a',
+                portfolio=single_portfolio,
+                security=determined_security,
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            )
+        assert CapitalRaiseRegistration.objects.count() == 1

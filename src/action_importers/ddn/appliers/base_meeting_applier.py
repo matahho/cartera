@@ -31,7 +31,7 @@ class BaseMeetingApplier:
             headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'},
             data={
                 'security_ids': [sec.enigma_id for sec in list_of_securities],
-                'date': start_date,
+                'start_date': start_date,
             },
         )
         response.raise_for_status()
@@ -42,15 +42,22 @@ class BaseMeetingApplier:
             response = self._get_meetings_from_core_api(
                 self.start_date, self.securities
             )
-            sorted_data = sorted(
-                response,
-                key=lambda x: datetime.strptime(
-                    x[self.sort_field], settings.DATE_STR_FORMAT
-                ),
-            )
-            return sorted_data
         except Exception as e:
             raise DDNCoreAPIError from e
+        response = filter(
+            lambda x: datetime.strptime(
+                x[self.sort_field], settings.DATE_STR_FORMAT
+            ).date()
+            >= self.start_date,
+            response,
+        )
+        sorted_data = sorted(
+            response,
+            key=lambda x: datetime.strptime(
+                x[self.sort_field], settings.DATE_STR_FORMAT
+            ),
+        )
+        return sorted_data
 
     def apply(self):
         all_meetings_data = self._get_meetings_data()

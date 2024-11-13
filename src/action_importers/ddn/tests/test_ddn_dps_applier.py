@@ -60,3 +60,27 @@ class TestDPSHandler:
                 DDNHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 0
+
+    @pytest.mark.django_db()
+    def test_actionWithMeetingSideEffectExists_coreReturnDPSWithDateLessThanStartDate_noDPSCreated(
+        self, mocked_dps_data, ddn_securities, single_portfolio, dps_data_from_core
+    ):
+        mocked_dps_data.return_value = dps_data_from_core
+
+        buy_action = Buy.objects.create_manual(
+            volume=10_000,
+            inoperative_price=2_000,
+            total_value=2_000 * 10_000,
+            security=ddn_securities[0],
+            datetime=datetime.datetime(2023, 1, 1, 0, 0, 0),
+            portfolio=single_portfolio,
+        )
+
+        DPSApplier(
+            portfolio=single_portfolio,
+            securities=ddn_securities[:1],
+            start_date=datetime.date(2024, 1, 1),
+            actor=ActorChoice.ANOTHER_ACTION_SIDE_EFFECT,
+            tracing_number=buy_action.uuid,
+        ).apply()
+        assert not DPS.objects.exists()

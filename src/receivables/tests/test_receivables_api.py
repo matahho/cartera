@@ -198,7 +198,7 @@ class TestReceivableAPI:
         )
         for i in range(100):
             DPS.objects.create_manual(
-                datetime=target_time,
+                datetime=target_time + datetime.timedelta(days=i),
                 portfolio=single_portfolio,
                 dividend_per_share=100,
                 security=determined_security,
