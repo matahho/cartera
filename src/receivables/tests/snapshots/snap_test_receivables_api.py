@@ -67,7 +67,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-11T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -86,7 +86,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-12T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -105,7 +105,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-13T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -124,7 +124,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-14T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -143,7 +143,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-15T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -162,7 +162,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-16T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -181,7 +181,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-17T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -200,7 +200,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-18T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -219,7 +219,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-19T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -238,7 +238,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-20T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -257,7 +257,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-21T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -276,7 +276,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-22T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -295,7 +295,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-23T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -314,7 +314,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-24T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -333,7 +333,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-25T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -352,7 +352,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-26T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -371,7 +371,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-27T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -390,7 +390,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-28T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -409,7 +409,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-29T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -439,7 +439,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-30T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -458,7 +458,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-10-31T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -477,7 +477,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-01T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -496,7 +496,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-02T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -515,7 +515,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-03T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -534,7 +534,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-04T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -553,7 +553,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-05T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -572,7 +572,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-06T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -591,7 +591,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-07T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -610,7 +610,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-08T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -629,7 +629,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-09T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -648,7 +648,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-10T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -667,7 +667,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-11T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -686,7 +686,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-12T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -705,7 +705,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-13T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -724,7 +724,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-14T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -743,7 +743,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-15T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -762,7 +762,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-16T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -781,7 +781,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-17T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',
@@ -800,7 +800,7 @@ snapshots[
             'amount': 10000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
-            'datetime': '2023-10-10T12:00:00Z',
+            'datetime': '2023-11-18T12:00:00Z',
             'is_checked_out': False,
             'portfolio': {
                 'name': 'porfto',

@@ -103,3 +103,31 @@ class TestDDNCapitalRaiseImporter:
         )
         cr_importer.apply()
         assert CapitalRaise.objects.count() == 0
+
+    @pytest.mark.django_db()
+    def test_actionWithMeetingSideEffectExists_coreReturnCapitalRaiseWithDateLessThanStartDate_noCapitalRaiseCreated(
+        self,
+        mocked_capital_raises_data,
+        capital_raise_data_from_core,
+        ddn_securities,
+        single_portfolio,
+    ):
+        mocked_capital_raises_data.return_value = capital_raise_data_from_core
+        buy_action = Buy.objects.create_manual(
+            volume=10_000,
+            inoperative_price=2_000,
+            total_value=2_000 * 10_000,
+            security=ddn_securities[0],
+            datetime=datetime.datetime(2023, 1, 1, 0, 0, 0),
+            portfolio=single_portfolio,
+        )
+
+        cr_importer = CapitalRaiseApplier(
+            portfolio=single_portfolio,
+            securities=ddn_securities[:1],
+            start_date=datetime.date(2024, 1, 1),
+            tracing_number=buy_action.uuid,
+            actor=ActorChoice.ANOTHER_ACTION_SIDE_EFFECT,
+        )
+        cr_importer.apply()
+        assert not CapitalRaise.objects.exists()

@@ -2,6 +2,8 @@ import datetime
 
 import pytest
 
+from actions.dps.exceptions import DPSAlreadyExistsError
+from actions.dps.models import DPS
 from actions.models import ActionTypeChoice
 from receivables.models import Receivable, ReceivableTypeChoice
 
@@ -61,3 +63,17 @@ class TestDPSModel:
         rec = Receivable.objects.first()
         assert rec.datetime.date() == datetime.datetime(2023, 11, 1, 12, 0, 0).date()
         assert rec.forecasted_payday == datetime.datetime(2023, 11, 25, 12, 0, 0).date()
+
+    @pytest.mark.django_db()
+    def test_dpsAlreadyExists_createNewDPSOnSameDayPortfolioAndSecurity_uniqueConstraintErrorRaise(
+        self, dps, determined_security, single_portfolio
+    ):
+        with pytest.raises(DPSAlreadyExistsError):
+            DPS.objects.create_manual(
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+                dividend_per_share=2000,
+                security=determined_security,
+                uuid='ef93070f-b1dc-4f57-9671-e415d7b1c9e2',
+            )
+        assert DPS.objects.count() == 1

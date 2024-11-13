@@ -287,7 +287,7 @@ class TestPortfolioAnalyzer:
         mocked_timezone,
         single_portfolio,
         dummy_action,
-        determined_security,
+        securities,
     ):
         mocked_timezone.return_value = datetime.datetime(
             2023, 1, 2, 10, 50, 0, tzinfo=pytz.utc
@@ -296,7 +296,14 @@ class TestPortfolioAnalyzer:
         SecurityChange.objects.create(
             datetime=datetime.datetime(2023, 1, 1, 5, 0, 0),
             portfolio=single_portfolio,
-            security=determined_security,
+            security=securities[0],
+            action=dummy_action,
+            volume_change=1,
+        )
+        SecurityChange.objects.create(
+            datetime=datetime.datetime(2023, 1, 1, 5, 0, 0),
+            portfolio=single_portfolio,
+            security=securities[1],
             action=dummy_action,
             volume_change=1,
         )
@@ -306,7 +313,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
             payday=datetime.date(2024, 1, 2),
-            security=determined_security,
+            security=securities[0],
         )
 
         DPS.objects.create_manual(
@@ -314,7 +321,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
             payday=datetime.date(2024, 1, 2),
-            security=determined_security,
+            security=securities[1],
         )
 
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)

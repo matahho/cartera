@@ -8,3 +8,11 @@ class CapitalRaiseWithInvalidRaiseAmountError(CapitalRaiseInvalidDataError):
 
 class CapitalRaiseWithInvalidCapitalBeforeRaiseError(CapitalRaiseInvalidDataError):
     pass
+
+
+class CapitalRaiseAlreadyExistsError(Exception):
+    pass
+
+
+class CapitalRaiseRegistrationAlreadyExistsError(Exception):
+    pass

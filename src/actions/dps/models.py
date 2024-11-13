@@ -1,6 +1,10 @@
+import datetime
+
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from actions.dps.exceptions import DPSAlreadyExistsError
 from actions.mixins import ReceivableCausalActionMixin
 from actions.models import BaseAction, ActionTypeChoice
 from receivables.models import Receivable, ReceivableTypeChoice
@@ -44,3 +48,15 @@ class DPS(BaseAction, ReceivableCausalActionMixin):
             self.security,
             {'datetime__lte': self.datetime, 'portfolio_id': self.portfolio_id},
         )
+
+    def clean(self):
+        if type(self.datetime) is str:
+            date = datetime.datetime.strptime(
+                self.datetime, settings.DATE_STR_FORMAT
+            ).date()
+        else:
+            date = self.datetime.date()
+        if DPS.objects.filter(
+            portfolio=self.portfolio, datetime__date=date, security=self.security
+        ).exists():
+            raise DPSAlreadyExistsError

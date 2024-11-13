@@ -72,30 +72,35 @@ class TestActionGeneralScenarios:
     def test_createManualAction_actorSetExplicitly_correctActorSet(
         self, single_portfolio, determined_security
     ):
-        dps = DPS.objects.create_with_explicit_actor(
+        buy = Buy.objects.create_with_explicit_actor(
             actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
-            datetime=timezone.now(),
-            portfolio=single_portfolio,
-            dividend_per_share=100,
+            datetime=datetime.now(),
+            volume=100,
+            inoperative_price=200,
+            total_value=200 * 100,
             security=determined_security,
+            portfolio=single_portfolio,
             tracing_number=1231313,
         )
-        assert dps.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
+        assert buy.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
 
-        dps = DPS.objects.create_with_explicit_actor(
+        buy = Buy.objects.create_with_explicit_actor(
             actor=ActorChoice.MANUAL,
-            datetime=timezone.now(),
-            portfolio=single_portfolio,
-            dividend_per_share=100,
+            datetime=datetime.now(),
+            volume=100,
+            inoperative_price=200,
+            total_value=200 * 100,
             security=determined_security,
-            tracing_number=1231323113,
+            portfolio=single_portfolio,
         )
-        assert dps.actor == ActorChoice.MANUAL
+        assert buy.actor == ActorChoice.MANUAL
 
-        dps = DPS.objects.create_manual(
-            datetime=timezone.now(),
-            portfolio=single_portfolio,
-            dividend_per_share=100,
+        buy = Buy.objects.create_manual(
+            datetime=datetime.now(),
+            volume=100,
+            inoperative_price=200,
+            total_value=200 * 100,
             security=determined_security,
+            portfolio=single_portfolio,
         )
-        assert dps.actor == ActorChoice.MANUAL
+        assert buy.actor == ActorChoice.MANUAL

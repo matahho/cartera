@@ -1,12 +1,18 @@
+import datetime
 import math
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import models, transaction
 from django.db.models import Q
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
+from actions.capital_raise.exceptions import (
+    CapitalRaiseAlreadyExistsError,
+    CapitalRaiseRegistrationAlreadyExistsError,
+)
 from actions.models import BaseAction, ActionTypeChoice, ActorChoice
 from securities.models import SecurityAggregation
 from securities.tasks import update_security_aggregation_task
@@ -129,6 +135,18 @@ class CapitalRaise(BaseAction):
             f'Capital Raise of security {self.security} for portfolio {self.portfolio}'
         )
 
+    def clean(self):
+        if type(self.datetime) is str:
+            date = datetime.datetime.strptime(
+                self.datetime, settings.DATE_STR_FORMAT
+            ).date()
+        else:
+            date = self.datetime.date()
+        if CapitalRaise.objects.filter(
+            portfolio=self.portfolio, datetime__date=date, security=self.security
+        ).exists():
+            raise CapitalRaiseAlreadyExistsError
+
 
 class CapitalRaiseRegistration(BaseAction):
     security = models.ForeignKey(
@@ -164,6 +182,18 @@ class CapitalRaiseRegistration(BaseAction):
                     self.portfolio.id, self.security.id
                 )
             )
+
+    def clean(self):
+        if type(self.datetime) is str:
+            date = datetime.datetime.strptime(
+                self.datetime, settings.DATE_STR_FORMAT
+            ).date()
+        else:
+            date = self.datetime.date()
+        if CapitalRaiseRegistration.objects.filter(
+            portfolio=self.portfolio, datetime__date=date, security=self.security
+        ).exists():
+            raise CapitalRaiseRegistrationAlreadyExistsError
 
 
 @receiver(post_delete, sender=CapitalRaise)
