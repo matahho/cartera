@@ -43,9 +43,12 @@ def create_dps_for_respective_portfolios(
     counter = 0
     with transaction.atomic():
         for portfolio_id in portfolios_owning_the_security:
-            if SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
-                security,
-                {'datetime__lte': decision_datetime, 'portfolio_id': portfolio_id},
+            if (
+                SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
+                    security,
+                    {'datetime__lte': decision_datetime, 'portfolio_id': portfolio_id},
+                )
+                > 0
             ):
                 DPS.objects.create_with_explicit_actor(
                     dividend_per_share=dividend_data['dps'],

@@ -30,6 +30,7 @@ from commissions.commission_calculator import (
 from core.utils.persian import str_permutations
 from securities.exceptions import CommissionDoesNotExists
 from securities.models import SecurityWithTradeMarket
+from securities.models.security import OPTION_TYPES
 from securities.tasks.security_aggregation_tasks import update_security_aggregation_task
 
 logger = logging.getLogger('django')
@@ -93,8 +94,10 @@ class _SecurityCache:
             commission_rate = DEFAULT_COMMISSIONS.get(
                 security_with_market.security_type, DEFAULT_COMMISSIONS['default']
             )
-            return commission_rate.get(action_type, 0) * (
-                -1 if action_type == ActionTypeChoice.BUY else 1
+            return (
+                trade_value
+                * commission_rate.get(action_type, 0)
+                * (-1 if action_type == ActionTypeChoice.SALE else 1)
             )
 
     def get_security(self, symbol_or_symbol_12chars) -> SecurityWithTradeMarket | None:
@@ -153,6 +156,7 @@ class _SecurityCache:
 class _TradeRow:
     DDN_DATE_STR_FORMAT = '%Y/%m/%d'
     Action_type_mapping = {Buy: ActionTypeChoice.BUY, Sale: ActionTypeChoice.SALE}
+    DEFAULT_OPTION_CONTRACT_SIZE = 1_000
 
     def __init__(
         self,
@@ -168,6 +172,7 @@ class _TradeRow:
     ):
         self.volume = None
         self.price = None
+        self.gross_value = None
         self.security_cache = security_cache
         self.ddn_import_request = ddn_import_request
         self.security = self.security_cache.get_security(
@@ -177,9 +182,19 @@ class _TradeRow:
             raise DDNRowSecurityError(security_symbol, security_symbol_12chars)
 
         self.date = self._parse_date(date_str=date_str)
-        self.action_class = self._get_action_class(
+        (
+            self.action_class,
+            self.price,
+            self.volume,
+        ) = self._get_action_class_price_volume(
             buy_volume, sale_volume, buy_average_price, sale_average_price
         )
+        if self.security.security_type in OPTION_TYPES:
+            self.gross_value = (
+                self.price * self.volume * self.DEFAULT_OPTION_CONTRACT_SIZE
+            )
+        else:
+            self.gross_value = self.price * self.volume
         self.today_trade_value_before_this_trade = None
 
     def _parse_date(self, date_str: str) -> datetime.date:
@@ -192,21 +207,17 @@ class _TradeRow:
         except (ValueError, TypeError):
             raise DDNRowDateStrError()
 
-    def _get_action_class(
+    def _get_action_class_price_volume(
         self,
         buy_volume: int,
         sale_volume: int,
         buy_average_price: int,
         sale_average_price: int,
-    ) -> Type[Buy | Sale]:
+    ) -> tuple[Type[Buy | Sale], int, int]:
         if buy_volume and buy_average_price:
-            self.volume = buy_volume
-            self.price = buy_average_price
-            return Buy
+            return Buy, buy_average_price, buy_volume
         elif sale_volume and sale_average_price:
-            self.volume = sale_volume
-            self.price = sale_average_price
-            return Sale
+            return Sale, sale_average_price, sale_volume
         else:
             raise DDNRowTradeTypeError()
 
@@ -216,14 +227,13 @@ class _TradeRow:
             self.security,
             action_type,
             self.date,
-            trade_value=(self.price * self.volume),
+            trade_value=self.gross_value,
             today_trade_value_before_this_trade=self.today_trade_value_before_this_trade,
         )
-
         trade = self.action_class(
             volume=self.volume,
             inoperative_price=self.price,
-            total_value=(self.price * self.volume) + commission_with_sign,
+            total_value=self.gross_value + commission_with_sign,
             security=self.security,
             datetime=datetime.datetime.combine(
                 date=self.date,
@@ -364,7 +374,7 @@ class DDNExcelImporter:
                 trade_row = _TradeRow(
                     **row,
                     ddn_import_request=self.ddn_import_request,
-                    security_cache=self.security_cache
+                    security_cache=self.security_cache,
                 )
                 trade_value_so_far = 0
                 for item in trade_rows:

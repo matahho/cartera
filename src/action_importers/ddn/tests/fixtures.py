@@ -69,6 +69,35 @@ def ddn_json_records(ddn_securities):
 
 
 @pytest.fixture
+def ddn_json_records_with_option(ddn_securities):
+    ddn_securities[0].security_type = SecurityTypeChoices.OPTION
+    ddn_securities[0].save(update_fields=['security_type'])
+    return [
+        {
+            'security_symbol': ddn_securities[0].symbol,
+            'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+            'date_str': '1398/05/26',
+            'buy_volume': 100,
+            'sale_volume': 0,
+            'buy_average_price': 50,
+            'sale_average_price': 0,
+        }
+        for i in range(20)
+    ] + [
+        {
+            'security_symbol': ddn_securities[0].symbol,
+            'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+            'date_str': '1398/05/26',
+            'buy_volume': 0,
+            'sale_volume': 100,
+            'buy_average_price': 0,
+            'sale_average_price': 40,
+        }
+        for i in range(20)
+    ]
+
+
+@pytest.fixture
 def capital_raise_data_from_core(ddn_securities):
     return [
         {

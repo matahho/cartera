@@ -4,6 +4,7 @@ from unittest import mock
 
 import jdatetime
 import pytest
+from django.db.models import Sum
 from model_bakery import baker
 
 from action_importers.ddn.ddn_handler import DDNHandler
@@ -51,6 +52,38 @@ class TestDDNExcelImporter:
             assert sale_.datetime == datetime(
                 2019, 8, 17, 12, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
             )
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporterWithOptionSecurity_optionValueIsMultipliedByContractSize(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records_with_option,
+        commissions,
+    ):
+        mocked_records.return_value = ddn_json_records_with_option
+        DDNHandler(ddn_import_request).execute()
+
+        assert BaseAction.objects.count() == 40
+        assert Buy.objects.count() == 20
+        assert Sale.objects.count() == 20
+
+        for buy_ in Buy.objects.all():
+            assert buy_.datetime == datetime(
+                2019, 8, 17, 8, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+            )
+        for sale_ in Sale.objects.all():
+            assert sale_.datetime == datetime(
+                2019, 8, 17, 12, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+            )
+
+        assert Buy.objects.filter(security=ddn_securities[0]).aggregate(
+            total=Sum('total_value')
+        )['total'] == int(20 * 50 * 100 * 1_000 * (1 + 0.00103))
+        assert Sale.objects.filter(security=ddn_securities[0]).aggregate(
+            total=Sum('total_value')
+        )['total'] == int(20 * 100 * 40 * 1_000 * (1 - 0.00103))
 
     @pytest.mark.django_db()
     def test_ddnRequestExists_ddnExecutedCorrectly_successNotificationCreated(

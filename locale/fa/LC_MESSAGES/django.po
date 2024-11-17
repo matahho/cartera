@@ -563,12 +563,12 @@ msgstr ""
 #, python-brace-format
 msgid "Earned {amount} Rials as income for {portfolio_manager_description}."
 msgstr ""
-"واریز {amount} ریال به نقد کارگزاری به عنوان درآمد بابت {portfolio_manager_description}."
+"واریز {amount} ریال به نقد کارگزاری به عنوان درآمد بابت {portfolio_manager_description}"
 
 #: actions/visitors/description_visitor.py:220
 #, python-brace-format
 msgid "Earned {amount} Rials as income."
-msgstr "واریز {amount} ریال به کارگزاری به عنوان درآمد."
+msgstr "واریز {amount} ریال به کارگزاری به عنوان درآمد"
 
 #: balance/models.py:18 securities/models/security_change.py:27
 #: units/models.py:18
