@@ -14,7 +14,7 @@ from actions.capital_raise.models import CapitalRaise
 from actions.capital_raise.models import CapitalRaiseRegistration
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities import utils as security_util
-from securities.models import Security, SecurityChange
+from securities.models import Security, SecurityChange, SecurityAggregation
 
 logger = logging.getLogger('django')
 
@@ -140,45 +140,30 @@ def create_capital_raise_registration_for_respective_portfolios(
     registration_datetime = datetime.datetime.combine(
         registration_date, datetime.time(12, 0, 0), datetime.timezone.utc
     )
-    portfolios_owning_non_tradable_security = (
-        SecurityChange.objects.filter(
-            security=security,
-            is_tradable=False,
-            datetime__lte=registration_datetime,
-            portfolio__in=portfolio_qs,
-        )
-        .values('portfolio')
-        .order_by('portfolio_id')
-        .annotate(total_non_tradable=Sum('volume_change'))
-    )
 
     portfolios_owning_non_tradable_security = {
-        item['portfolio']: item['total_non_tradable']
-        for item in portfolios_owning_non_tradable_security
+        portfolio: SecurityAggregation.get_total_non_tradable_shares_count_for_a_datetime(
+            security,
+            {
+                'portfolio': portfolio,
+                'datetime__lt': registration_datetime,
+            },
+        )
+        for portfolio in portfolio_qs
     }
-    capital_raises = CapitalRaise.objects.filter(
-        datetime__lte=registration_datetime,
-        security=security,
-        portfolio__in=portfolio_qs,
-    )
-    for item in capital_raises:
-        portfolios_owning_non_tradable_security[item.portfolio.id] = (
-            portfolios_owning_non_tradable_security.get(item.portfolio.id, 0)
-            + item.get_dynamic_issued_bonus_share_volume()
-        )
 
     portfolios_owning_non_tradable_security = {
-        portfolio_id: volume
-        for portfolio_id, volume in portfolios_owning_non_tradable_security.items()
+        portfolio: volume
+        for portfolio, volume in portfolios_owning_non_tradable_security.items()
         if volume > 0
     }
     with transaction.atomic():
-        for portfolio_id in portfolios_owning_non_tradable_security:
+        for portfolio in portfolios_owning_non_tradable_security:
             CapitalRaiseRegistration.objects.create_with_explicit_actor(
                 actor=actor,
                 tracing_number=tracing_number,
                 security=security,
-                portfolio_id=portfolio_id,
+                portfolio=portfolio,
                 datetime=registration_datetime,
             )
     logger.info(
