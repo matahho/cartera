@@ -32,6 +32,22 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
     target_date_kwarg = 'target_date'
     include_sold_securities_kwarg = 'include_sold'
 
+    def _get_date(self):
+        date = self.request.GET.get(self.target_date_kwarg, None)
+        if date is None or date == timezone.now().date():
+            date = timezone.now().date()
+        else:
+            date = datetime.strptime(date, settings.DATE_STR_FORMAT).date()
+        return date
+
+    def _get_datetime(self):
+        date = self.request.GET.get(self.target_date_kwarg, None)
+        if date is None or date == timezone.now().date():
+            target_datetime = timezone.now()
+        else:
+            target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
+        return target_datetime
+
     @extend_schema(
         parameters=[
             OpenApiParameter(
@@ -51,15 +67,7 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
         ],
     )
     def list(self, request, *args, **kwargs):
-        date = self.request.GET.get(self.target_date_kwarg, None)
-        if date is None or date == timezone.now().date():
-            date = timezone.now().date()
-        else:
-            date = datetime.strptime(date, settings.DATE_STR_FORMAT).date()
-
-        return self.list_for_a_date(request, date, *args, **kwargs)
-
-    def list_for_a_date(self, request, date, *args, **kwargs):
+        date = self._get_date()
         queryset = self.filter_queryset(self.get_queryset())
 
         page = self.paginate_queryset(queryset)
@@ -82,11 +90,7 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
 
     def get_queryset(self):
         if self.target_date_kwarg in self.request.GET:
-            return self.get_queryset_for_a_date(
-                get_timezone_adjusted_max_datetime_of_a_date(
-                    self.request.GET[self.target_date_kwarg]
-                )
-            )
+            return self.get_queryset_for_a_date(self._get_datetime())
         if self._include_sold():
             return SecurityAggregation.objects.exclude(
                 security__security_type__in=OPTION_TYPES
@@ -131,3 +135,8 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
                 self.request.GET[self.include_sold_securities_kwarg]
             )
         )
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context.update({'datetime': self._get_datetime()})
+        return context

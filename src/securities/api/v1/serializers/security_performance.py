@@ -1,11 +1,13 @@
 from rest_framework import serializers
 
-from securities.models import SecurityPerformance
+from securities.models.security_performance_with_datetime import (
+    SecurityPerformanceWithDateTime,
+)
 
 
 class SecurityPerformanceSerializer(serializers.ModelSerializer):
     class Meta:
-        model = SecurityPerformance
+        model = SecurityPerformanceWithDateTime
         fields = [
             'cost',
             'sold_volume',

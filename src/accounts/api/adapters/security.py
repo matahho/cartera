@@ -1,6 +1,11 @@
 from functools import cached_property
 
-from securities.models import SecurityPerformance, SecurityChange
+from django.utils import timezone
+
+from securities.models import SecurityChange
+from securities.models.security_performance_with_datetime import (
+    SecurityPerformanceWithDateTime,
+)
 from securities.performance_utils import get_security_performance_for_a_datetime
 
 
@@ -16,10 +21,13 @@ class PortfolioManagerSecurityAdapter:
 
     def _generate_performances(self, target_datetime):
         if target_datetime is None:
-            return SecurityPerformance.objects.filter(
+            performances = SecurityPerformanceWithDateTime.objects.filter(
                 security_aggregation__security=self.security,
                 security_aggregation__portfolio__portfolio_manager=self.portfolio_manager,
             ).select_related('security_aggregation')
+            for item in performances:
+                item.set_datetime(timezone.now())
+            return performances
         security_changes = SecurityChange.objects.filter(
             datetime__lte=target_datetime,
             portfolio__portfolio_manager=self.portfolio_manager,

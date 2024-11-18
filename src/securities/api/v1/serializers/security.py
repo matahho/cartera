@@ -5,6 +5,9 @@ from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.models import SecurityAggregation, Security
 from securities.models.industry_choices import get_industry_name
 from securities.models.security import SecurityTypeChoices
+from securities.models.security_performance_with_datetime import (
+    SecurityPerformanceWithDateTime,
+)
 from securities.utils import is_stock_right_security
 
 
@@ -106,7 +109,7 @@ class SecuritySerializer(serializers.ModelSerializer):
     security_type = serializers.ChoiceField(
         source='security.security_type', choices=SecurityTypeChoices.choices
     )
-    performance = SecurityPerformanceSerializer(source='security_performance')
+    performance = serializers.SerializerMethodField()
     industry_code = serializers.CharField(source='security.industry_code')
     industry_name = serializers.SerializerMethodField()
     is_stock_right = serializers.SerializerMethodField()
@@ -132,3 +135,9 @@ class SecuritySerializer(serializers.ModelSerializer):
 
     def get_is_stock_right(self, obj) -> bool:
         return is_stock_right_security(obj.security)
+
+    def get_performance(self, obj) -> SecurityPerformanceSerializer:
+        performance = obj.security_performance
+        performance.__class__ = SecurityPerformanceWithDateTime
+        performance.set_datetime(self.context['datetime'])
+        return SecurityPerformanceSerializer(performance).data
