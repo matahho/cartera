@@ -46,6 +46,7 @@ class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
             item['close_price'] = price.get_price_of_security_for_a_date(
                 item['id'], self.get_target_datetime().date()
             )
+        response_data = sorted(response_data, key=lambda x: x['value'], reverse=True)
         return Response(response_data)
 
     def get_target_date_str(self):

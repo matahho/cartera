@@ -78,5 +78,5 @@ class PortfolioManagerOptionsAPIView(GenericAPIView):
             item['yesterday_price'] = price.get_yesterday_price_of_security_for_a_date(
                 item['id'], date or target_datetime.date()
             )
-
+        response_data = sorted(response_data, key=lambda x: x['value'], reverse=True)
         return Response(response_data)
