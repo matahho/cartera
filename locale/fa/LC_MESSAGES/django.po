@@ -469,7 +469,7 @@ msgid ""
 "Earned {total} Rials from dividend profit of {name} security for holding "
 "{share_count} of shares for a profit of {dividend} Rials per share."
 msgstr ""
-"دریافت {total} ریال به عنوان سود تقسیمی سهم {name} برای {share_count} عدد "
+"تخصیص {total} ریال به عنوان سود تقسیمی سهم {name} برای {share_count} عدد "
 "سهم و به ازای هر سهم {dividend} ریال"
 
 #: actions/visitors/description_visitor.py:112

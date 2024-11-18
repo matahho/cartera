@@ -75,6 +75,9 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
             item['yesterday_price'] = price.get_yesterday_price_of_security_for_a_date(
                 item['id'], date
             )
+        response_data = sorted(
+            response_data, key=lambda x: x['performance']['value'], reverse=True
+        )
         return Response(response_data)
 
     def get_queryset(self):
