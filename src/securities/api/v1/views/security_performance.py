@@ -18,7 +18,6 @@ from securities.models import (
     SecurityAggregation,
     Security,
 )
-from securities.models.security import OPTION_TYPES
 from securities.performance_utils import get_security_performance_for_a_datetime
 
 
@@ -91,10 +90,6 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
     def get_queryset(self):
         if self.target_date_kwarg in self.request.GET:
             return self.get_queryset_for_a_date(self._get_datetime())
-        if self._include_sold():
-            return SecurityAggregation.objects.exclude(
-                security__security_type__in=OPTION_TYPES
-            ).filter(portfolio=self.request.portfolio)
         return self.get_queryset_for_a_date(timezone.now())
 
     def get_queryset_for_a_date(self, target_datetime):
