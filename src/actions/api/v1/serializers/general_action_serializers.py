@@ -80,7 +80,7 @@ class GeneralPortfolioActionSerializer(serializers.ModelSerializer):
 
     def get_details(self, obj: BaseAction) -> dict:
         ActionSerializer = ACTION_SERIALIZER_MAP[obj.action_type]
-        subclass_instance = obj.get_subclass_instance()
+        subclass_instance = obj.get_subclass_related_instance()
         data = ActionSerializer(subclass_instance).data
         data.pop('datetime', None)
         data.pop('uuid', None)
