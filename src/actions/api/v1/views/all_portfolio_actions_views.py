@@ -36,7 +36,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
             )
         ]
     )
-    def list(self, request, *args, **kwargs):
+    def get(self, request, *args, **kwargs):
         aggregate_trades = self._is_aggregated_trades()
         if aggregate_trades:
             queryset = self.filter_queryset(self.get_queryset())

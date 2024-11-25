@@ -155,9 +155,6 @@ class CheckoutReceivableAndWithdrawSerializer(
     def get_is_checked_out(self, obj: Receivable) -> bool:
         return obj.get_checkout_action() is not None
 
-    def get_checkout_datetime(self, obj: Receivable) -> str:
-        return obj.checkout_datetime if obj.get_checkout_action() is not None else None
-
     def save(self, **kwargs):
         checkout_datetime = self.validated_data['checkout_datetime']
         self._checkout_receivable(self.instance, checkout_datetime)
