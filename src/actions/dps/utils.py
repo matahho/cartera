@@ -16,8 +16,10 @@ def create_dps_for_respective_portfolios(
 ):
     is_valid = validate_dividend_data(dividend_data)
     if not is_valid:
-        logger.error(
-            f"Invalid Dividend object with tracing number: {dividend_data['tracing_number']}"
+        logger.warning(
+            'Invalid Dividend object with tracing number: %s',
+            str(dividend_data['tracing_number']),
+            exc_info=True,
         )
         return
     security = Security.objects.get(enigma_id=dividend_data['security_id'])
