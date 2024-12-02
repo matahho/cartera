@@ -54,6 +54,14 @@ class DescriptionActionVisitor(BaseVisitor):
         )
 
     def visit_capital_raise(self, capital_raise: CapitalRaise):
+        if (
+            capital_raise.get_dynamic_issued_stocks_right_volume() == 0
+            and capital_raise.get_dynamic_issued_bonus_share_volume() == 0
+        ):
+            return _(
+                'Capital raise of security {name} but in this capital raise no bonus'
+                ' share or stock right issued due to having less than minimum threshold share count'
+            ).format(name=str(capital_raise.security))
         stock_right_description = (
             _('{volume} number of {name} as stock right security').format(
                 volume=capital_raise.get_dynamic_issued_stocks_right_volume(),
