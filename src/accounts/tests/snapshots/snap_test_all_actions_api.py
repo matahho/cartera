@@ -17,7 +17,7 @@ snapshots[
         {
             'action_type': 'withdrawal',
             'datetime': '2023-01-02T12:00:00Z',
-            'description': 'Redeemed 10.0 units with value of 110 Rials per unit.',
+            'description': 'Withdraw 1100 Rials.',
             'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
             'portfolio': {
@@ -31,7 +31,7 @@ snapshots[
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalledWithAnotherSecurityFilter_correctResponseReturned 1'
-] = b'{"count":4,"next":null,"previous":null,"results":[{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"owned_shares_count_before_raise":20,"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 10 number of sec1 (das) as stock right security and 10 number of foo (bar) as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"checkout_and_withdrawal","datetime":"2023-01-07T14:00:00Z","id":"492dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"checkout_and_withdrawal","amount":200,"redemption_nav_per_unit":100.0},"description":"Redeemed 2.0 units for withdrawal of receivables of sec1 (das) for a total value of 200 Rials","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd404","name":"porfto4"}},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3000 Rials by using the stock securities of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_dismissal","dismissed_volume":2,"total_receivable_amount":200},"description":"Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}}],"total_pages":1}'
+] = b'{"count":4,"next":null,"previous":null,"results":[{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"owned_shares_count_before_raise":20,"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 10 number of sec1 (das) as stock right security and 10 number of foo (bar) as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"checkout_and_withdrawal","datetime":"2023-01-07T14:00:00Z","id":"492dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"checkout_and_withdrawal","amount":200,"redemption_nav_per_unit":100.0},"description":"Withdraw 200 Rials for withdrawal of receivables of sec1 (das) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd404","name":"porfto4"}},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3000 Rials by using the stock securities of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_dismissal","dismissed_volume":2,"total_receivable_amount":200},"description":"Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"}}],"total_pages":1}'
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalledWithSecurityFilter_correctResponseReturned 1'
@@ -63,7 +63,7 @@ snapshots[
         {
             'action_type': 'deposit',
             'datetime': '2023-01-01T12:00:00Z',
-            'description': 'Issued 100.0 units with price of 100 Rials per unit.',
+            'description': 'Deposited 10000 Rials.',
             'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
@@ -74,7 +74,7 @@ snapshots[
         {
             'action_type': 'withdrawal',
             'datetime': '2023-01-02T12:00:00Z',
-            'description': 'Redeemed 10.0 units with value of 110 Rials per unit.',
+            'description': 'Withdraw 1100 Rials.',
             'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
             'portfolio': {
@@ -244,7 +244,7 @@ snapshots[
         {
             'action_type': 'checkout_and_withdrawal',
             'datetime': '2023-01-07T14:00:00Z',
-            'description': 'Redeemed 2.0 units for withdrawal of receivables of sec1 (das) for a total value of 200 Rials',
+            'description': 'Withdraw 200 Rials for withdrawal of receivables of sec1 (das) security',
             'details': {
                 'action_type': 'checkout_and_withdrawal',
                 'amount': 200,
@@ -455,7 +455,7 @@ snapshots[
         {
             'action_type': 'deposit',
             'datetime': '2023-01-01T12:00:00Z',
-            'description': 'Issued 100.0 units with price of 100 Rials per unit.',
+            'description': 'Deposited 10000 Rials.',
             'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
@@ -466,7 +466,7 @@ snapshots[
         {
             'action_type': 'withdrawal',
             'datetime': '2023-01-02T12:00:00Z',
-            'description': 'Redeemed 10.0 units with value of 110 Rials per unit.',
+            'description': 'Withdraw 1100 Rials.',
             'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
             'portfolio': {
@@ -636,7 +636,7 @@ snapshots[
         {
             'action_type': 'checkout_and_withdrawal',
             'datetime': '2023-01-07T14:00:00Z',
-            'description': 'Redeemed 2.0 units for withdrawal of receivables of sec1 (das) for a total value of 200 Rials',
+            'description': 'Withdraw 200 Rials for withdrawal of receivables of sec1 (das) security',
             'details': {
                 'action_type': 'checkout_and_withdrawal',
                 'amount': 200,
@@ -847,7 +847,7 @@ snapshots[
         {
             'action_type': 'deposit',
             'datetime': '2023-01-01T12:00:00Z',
-            'description': 'Issued 100.0 units with price of 100 Rials per unit.',
+            'description': 'Deposited 10000 Rials.',
             'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
             'portfolio': {
@@ -858,7 +858,7 @@ snapshots[
         {
             'action_type': 'withdrawal',
             'datetime': '2023-01-02T12:00:00Z',
-            'description': 'Redeemed 10.0 units with value of 110 Rials per unit.',
+            'description': 'Withdraw 1100 Rials.',
             'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
             'portfolio': {
@@ -1028,7 +1028,7 @@ snapshots[
         {
             'action_type': 'checkout_and_withdrawal',
             'datetime': '2023-01-07T14:00:00Z',
-            'description': 'Redeemed 2.0 units for withdrawal of receivables of sec1 (das) for a total value of 200 Rials',
+            'description': 'Withdraw 200 Rials for withdrawal of receivables of sec1 (das) security',
             'details': {
                 'action_type': 'checkout_and_withdrawal',
                 'amount': 200,

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-12-02 08:05+0000\n"
+"POT-Creation-Date: 2024-12-03 16:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -133,6 +133,181 @@ msgstr ""
 #: action_importers/ddn/exceptions.py:89
 msgid "Enigma-Core API Error."
 msgstr ""
+
+#: actions/api/description_visitor.py:26
+#, python-brace-format
+msgid ""
+"Buy {volume} number of {security_name} security for a price of {price} Rials "
+"per share for a total of {total_value} Rials."
+msgstr ""
+"خرید {volume} عدد سهم {security_name} به قیمت هر سهم {price} ریال و به مبلغ "
+"{total_value} ریال"
+
+#: actions/api/description_visitor.py:37
+#, python-brace-format
+msgid ""
+"Sold {volume} number of {security_name} security for a price of {price} "
+"Rials per share for a total of {total_value} Rials."
+msgstr ""
+"فروش {volume} عدد سهم {security_name} به قیمت هر سهم {price} ریال و به مبلغ "
+"{total_value} ریال"
+
+#: actions/api/description_visitor.py:47
+#, python-brace-format
+msgid "Deposited {amount} Rials."
+msgstr "واریز {amount} ریال به نقد کارگزاری"
+
+#: actions/api/description_visitor.py:52
+#, python-brace-format
+msgid "Withdraw {amount} Rials."
+msgstr "برداشت {amount} ریال از نقد کارگزاری"
+
+#: actions/api/description_visitor.py:62
+#, python-brace-format
+msgid ""
+"Capital raise of security {name} but in this capital raise no bonus share or "
+"stock right issued due to having less than minimum threshold share count"
+msgstr ""
+"عدم تخصیص سهم جایزه یا حق تقدم {name} به دلیل نداشتن حداقل تعداد سهم مورد "
+"نیاز برای شرکت در افزایش سرمایه"
+
+#: actions/api/description_visitor.py:66
+#, python-brace-format
+msgid "{volume} number of {name} as stock right security"
+msgstr "{volume} عدد حق تقدم سهم {name}"
+
+#: actions/api/description_visitor.py:74
+#, python-brace-format
+msgid "{volume} number of {name} as bonus shares"
+msgstr "{volume} عدد سهم {name} به عنوان سهام جایزه"
+
+#: actions/api/description_visitor.py:86
+msgid "Earned "
+msgstr "تخصیص "
+
+#: actions/api/description_visitor.py:86
+msgid " and "
+msgstr " و "
+
+#: actions/api/description_visitor.py:92
+#, python-brace-format
+msgid "Withdraw {amount} Rials from portfolio for {description}."
+msgstr "برداشت {amount} ریال بابت {description}"
+
+#: actions/api/description_visitor.py:98
+#, python-brace-format
+msgid "Withdraw {amount} Rials from portfolio as portfolio manager commission."
+msgstr "برداشت {amount} ریال به عنوان کارمزد مدیر سبد"
+
+#: actions/api/description_visitor.py:103
+#, python-brace-format
+msgid "Withdraw {amount} Rials from portfolio as financial cost."
+msgstr "برداشت {amount} ریال به عنوان هزینه‌ی مالی"
+
+#: actions/api/description_visitor.py:109
+#, python-brace-format
+msgid ""
+"Earned {total} Rials from dividend profit of {name} security for holding "
+"{share_count} of shares for a profit of {dividend} Rials per share."
+msgstr ""
+"تخصیص {total} ریال به عنوان سود تقسیمی سهم {name} برای {share_count} عدد سهم "
+"و به ازای هر سهم {dividend} ریال"
+
+#: actions/api/description_visitor.py:120
+#, python-brace-format
+msgid ""
+"Withdraw {amount} Rials for withdrawal of receivables of {name} security"
+msgstr "برداشت {amount} ریال از محل حساب‌های دریافتنی تجاری بابت مطالبه‌ی سهم {name}"
+
+#: actions/api/description_visitor.py:128
+#, python-brace-format
+msgid ""
+"Add {amount} Rials to balance for receiving the receivable of {name} security"
+msgstr ""
+"انتقال {amount} ریال از محل حساب‌های دریافتنی تجاری به نقد کارگزاری‌ها بابت "
+"دریافت مطالبه‌ی سهم {name}"
+
+#: actions/api/description_visitor.py:136
+#, python-brace-format
+msgid ""
+"Change {volume} number of stock right of {original_name} to {original_name} "
+"for a total value of {amount} Rials by using the stock securities of "
+"security {original_name}"
+msgstr ""
+"تبدیل {volume} عدد حق تقدم سهم {original_name} به ارزش کل {amount} ریال بابت "
+"استفاده از حق تقدم"
+
+#: actions/api/description_visitor.py:147
+#, python-brace-format
+msgid ""
+"Earned {amount} Rials as receivables and lost {volume} number of {name} for "
+"dismissal of stock right securities"
+msgstr ""
+"ثبت {amount} ریال در حساب‌های دریافتنی تجاری و کاهش {volume} عدد سهم {name} "
+"بابت عدم استفاده از حق تقدم"
+
+#: actions/api/description_visitor.py:158
+#, python-brace-format
+msgid ""
+"Transferred {volume} numbers of {security} for a total value of "
+"{total_value} into portfolio"
+msgstr "انتقال {volume} عدد سهم {security} به سبد، به ارزش {total_value} ریال"
+
+#: actions/api/description_visitor.py:169
+#, python-brace-format
+msgid ""
+"Transferred {volume} numbers of {security} for a total value of "
+"{total_value} out of portfolio"
+msgstr "برداشت {volume} عدد سهم {security} از سبد، به ارزش {total_value} ریال"
+
+#: actions/api/description_visitor.py:183
+#, python-brace-format
+msgid ""
+"Total volume of {share_count} made tradable by registration of capital raise "
+"of security {security}"
+msgstr ""
+"تبدیل {share_count} عدد سهم  {security} از حالت غیرقابل معامله به قابل "
+"معامله بابت ثبت افزایش سرمایه"
+
+#: actions/api/description_visitor.py:191
+#, python-brace-format
+msgid "Earned {total_value} Rials as yield of {yield_name} security ."
+msgstr ""
+"واریز {total_value} ریال به نقد کارگزاری‌ها بابت سود سرمایه گذاری سهم "
+"{yield_name}"
+
+#: actions/api/description_visitor.py:199
+#, python-brace-format
+msgid ""
+"Balance change of  {total_value} Rials, {option_change} change in number of "
+"{option_security_name} option contracts and {underlying_asset_change} change "
+"in number of {underlying_asset_security_name}"
+msgstr ""
+"تغییر نقد کارگزاری‌ها به مبلغ {total_value} ریال، تغییر {option_change} عدد "
+"سهم {option_security_name} و تغییر {underlying_asset_change} عدد سهم "
+"{underlying_asset_security_name} بابت تسویه‌ی اختیار معامله"
+
+#: actions/api/description_visitor.py:211
+#, python-brace-format
+msgid ""
+"Earned {volume} number of {underlying_asset_name} security for underwrite of "
+"{security_name} for a price of {price} Rials per share for a total of "
+"{total_value} Rials."
+msgstr ""
+"تخصیص {volume} عدد سهم {underlying_asset_name} بابت پذیره نویسی "
+"{security_name} به قیمت هر سهم {price} ریال و به مبلغ {total_value} ریال"
+
+#: actions/api/description_visitor.py:224
+#, python-brace-format
+msgid "Earned {amount} Rials as income for {portfolio_manager_description}."
+msgstr ""
+"واریز {amount} ریال به نقد کارگزاری به عنوان درآمد بابت "
+"{portfolio_manager_description}"
+
+#: actions/api/description_visitor.py:230
+#, python-brace-format
+msgid "Earned {amount} Rials as income."
+msgstr "واریز {amount} ریال به کارگزاری به عنوان درآمد"
 
 #: actions/api/v1/serializers/bulk_deposit_serializers.py:45
 msgid "Issuance NAV per unit must not be zero."
@@ -401,182 +576,6 @@ msgstr ""
 #: actions/stock_right_usages/models.py:23
 msgid "Used Volume"
 msgstr ""
-
-#: actions/visitors/description_visitor.py:26
-#, python-brace-format
-msgid ""
-"Buy {volume} number of {security_name} security for a price of {price} Rials "
-"per share for a total of {total_value} Rials."
-msgstr ""
-"خرید {volume} عدد سهم {security_name} به قیمت هر سهم {price} ریال و به مبلغ "
-"{total_value} ریال"
-
-#: actions/visitors/description_visitor.py:37
-#, python-brace-format
-msgid ""
-"Sold {volume} number of {security_name} security for a price of {price} "
-"Rials per share for a total of {total_value} Rials."
-msgstr ""
-"فروش {volume} عدد سهم {security_name} به قیمت هر سهم {price} ریال و به مبلغ "
-"{total_value} ریال"
-
-#: actions/visitors/description_visitor.py:47
-#, python-brace-format
-msgid "Issued {units} units with price of {nav} Rials per unit."
-msgstr "صدور {units} واحد به قیمت هر واحد {nav} ریال"
-
-#: actions/visitors/description_visitor.py:52
-#, python-brace-format
-msgid "Redeemed {units} units with value of {nav} Rials per unit."
-msgstr "ابطال {units} واحد به قیمت هر واحد {nav} ریال"
-
-#: actions/visitors/description_visitor.py:62
-#, python-brace-format
-msgid ""
-"Capital raise of security {name} but in this capital raise no bonus share or "
-"stock right issued due to having less than minimum threshold share count"
-msgstr "عدم تخصیص سهم جایزه یا حق تقدم {name} به دلیل نداشتن حداقل تعداد سهم مورد نیاز برای شرکت در افزایش سرمایه"
-
-#: actions/visitors/description_visitor.py:66
-#, python-brace-format
-msgid "{volume} number of {name} as stock right security"
-msgstr "{volume} عدد حق تقدم سهم {name}"
-
-#: actions/visitors/description_visitor.py:74
-#, python-brace-format
-msgid "{volume} number of {name} as bonus shares"
-msgstr "{volume} عدد سهم {name} به عنوان سهام جایزه"
-
-#: actions/visitors/description_visitor.py:86
-msgid "Earned "
-msgstr "تخصیص "
-
-#: actions/visitors/description_visitor.py:86
-msgid " and "
-msgstr " و "
-
-#: actions/visitors/description_visitor.py:92
-#, python-brace-format
-msgid "Withdraw {amount} Rials from portfolio for {description}."
-msgstr "برداشت {amount} ریال بابت {description}"
-
-#: actions/visitors/description_visitor.py:98
-#, python-brace-format
-msgid "Withdraw {amount} Rials from portfolio as portfolio manager commission."
-msgstr "برداشت {amount} ریال به عنوان کارمزد مدیر سبد"
-
-#: actions/visitors/description_visitor.py:103
-#, python-brace-format
-msgid "Withdraw {amount} Rials from portfolio as financial cost."
-msgstr "برداشت {amount} ریال به عنوان هزینه‌ی مالی"
-
-#: actions/visitors/description_visitor.py:109
-#, python-brace-format
-msgid ""
-"Earned {total} Rials from dividend profit of {name} security for holding "
-"{share_count} of shares for a profit of {dividend} Rials per share."
-msgstr ""
-"تخصیص {total} ریال به عنوان سود تقسیمی سهم {name} برای {share_count} عدد سهم "
-"و به ازای هر سهم {dividend} ریال"
-
-#: actions/visitors/description_visitor.py:120
-#, python-brace-format
-msgid ""
-"Redeemed {redeemed_units} units for withdrawal of receivables of {name} for "
-"a total value of {amount} Rials"
-msgstr ""
-"ابطال {redeemed_units} واحد بابت برداشت مطالبه‌ی سهم {name} به ارزش {amount} "
-"ریال"
-
-#: actions/visitors/description_visitor.py:130
-#, python-brace-format
-msgid ""
-"Add {amount} Rials to balance for receiving the receivable of {name} security"
-msgstr ""
-"انتقال {amount} ریال از محل حساب‌های دریافتنی تجاری به نقد کارگزاری‌ها بابت "
-"دریافت مطالبه‌ی سهم {name}"
-
-#: actions/visitors/description_visitor.py:138
-#, python-brace-format
-msgid ""
-"Change {volume} number of stock right of {original_name} to {original_name} "
-"for a total value of {amount} Rials by using the stock securities of "
-"security {original_name}"
-msgstr ""
-"تبدیل {volume} عدد حق تقدم سهم {original_name} به ارزش کل {amount} ریال بابت "
-"استفاده از حق تقدم"
-
-#: actions/visitors/description_visitor.py:149
-#, python-brace-format
-msgid ""
-"Earned {amount} Rials as receivables and lost {volume} number of {name} for "
-"dismissal of stock right securities"
-msgstr ""
-"ثبت {amount} ریال در حساب‌های دریافتنی تجاری و کاهش {volume} عدد سهم {name} "
-"بابت عدم استفاده از حق تقدم"
-
-#: actions/visitors/description_visitor.py:160
-#, python-brace-format
-msgid ""
-"Transferred {volume} numbers of {security} for a total value of "
-"{total_value} into portfolio"
-msgstr "انتقال {volume} عدد سهم {security} به سبد، به ارزش {total_value} ریال"
-
-#: actions/visitors/description_visitor.py:171
-#, python-brace-format
-msgid ""
-"Transferred {volume} numbers of {security} for a total value of "
-"{total_value} out of portfolio"
-msgstr "برداشت {volume} عدد سهم {security} از سبد، به ارزش {total_value} ریال"
-
-#: actions/visitors/description_visitor.py:185
-#, python-brace-format
-msgid ""
-"Total volume of {share_count} made tradable by registration of capital raise "
-"of security {security}"
-msgstr ""
-"تبدیل {share_count} عدد سهم  {security} از حالت غیرقابل معامله به قابل "
-"معامله بابت ثبت افزایش سرمایه"
-
-#: actions/visitors/description_visitor.py:193
-#, python-brace-format
-msgid "Earned {total_value} Rials as yield of {yield_name} security ."
-msgstr ""
-"واریز {total_value} ریال به نقد کارگزاری‌ها بابت سود سرمایه گذاری سهم "
-"{yield_name}"
-
-#: actions/visitors/description_visitor.py:201
-#, python-brace-format
-msgid ""
-"Balance change of  {total_value} Rials, {option_change} change in number of "
-"{option_security_name} option contracts and {underlying_asset_change} change "
-"in number of {underlying_asset_security_name}"
-msgstr ""
-"تغییر نقد کارگزاری‌ها به مبلغ {total_value} ریال، تغییر {option_change} عدد "
-"سهم {option_security_name} و تغییر {underlying_asset_change} عدد سهم "
-"{underlying_asset_security_name} بابت تسویه‌ی اختیار معامله"
-
-#: actions/visitors/description_visitor.py:213
-#, python-brace-format
-msgid ""
-"Earned {volume} number of {underlying_asset_name} security for underwrite of "
-"{security_name} for a price of {price} Rials per share for a total of "
-"{total_value} Rials."
-msgstr ""
-"تخصیص {volume} عدد سهم {underlying_asset_name} بابت پذیره نویسی "
-"{security_name} به قیمت هر سهم {price} ریال و به مبلغ {total_value} ریال"
-
-#: actions/visitors/description_visitor.py:226
-#, python-brace-format
-msgid "Earned {amount} Rials as income for {portfolio_manager_description}."
-msgstr ""
-"واریز {amount} ریال به نقد کارگزاری به عنوان درآمد بابت "
-"{portfolio_manager_description}"
-
-#: actions/visitors/description_visitor.py:232
-#, python-brace-format
-msgid "Earned {amount} Rials as income."
-msgstr "واریز {amount} ریال به کارگزاری به عنوان درآمد"
 
 #: balance/models.py:18 securities/models/security_change.py:27
 #: units/models.py:18
@@ -913,3 +912,19 @@ msgstr ""
 #: securities/models/security_performance.py:8
 msgid "Security aggregation"
 msgstr ""
+
+#, python-brace-format
+#~ msgid "Issued {units} units with price of {nav} Rials per unit."
+#~ msgstr "صدور {units} واحد به قیمت هر واحد {nav} ریال"
+
+#, python-brace-format
+#~ msgid "Redeemed {units} units with value of {nav} Rials per unit."
+#~ msgstr "ابطال {units} واحد به قیمت هر واحد {nav} ریال"
+
+#, python-brace-format
+#~ msgid ""
+#~ "Redeemed {redeemed_units} units for withdrawal of receivables of {name} "
+#~ "for a total value of {amount} Rials"
+#~ msgstr ""
+#~ "ابطال {redeemed_units} واحد بابت برداشت مطالبه‌ی سهم {name} به ارزش "
+#~ "{amount} ریال"

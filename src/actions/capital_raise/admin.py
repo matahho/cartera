@@ -1,7 +1,7 @@
 from django.contrib import admin
 
+from actions.api.description_visitor import DescriptionActionVisitor
 from actions.capital_raise.models import CapitalRaise
-from actions.visitors import DescriptionActionVisitor
 from core.admin import market_admin_site
 
 

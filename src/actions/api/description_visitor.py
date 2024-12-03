@@ -44,13 +44,13 @@ class DescriptionActionVisitor(BaseVisitor):
         )
 
     def visit_deposit(self, deposit: Deposit):
-        return _('Issued {units} units with price of {nav} Rials per unit.').format(
-            units=deposit.issued_units, nav=int(deposit.issuance_nav_per_unit)
+        return _('Deposited {amount} Rials.').format(
+            amount=int(deposit.issued_units * deposit.issuance_nav_per_unit)
         )
 
     def visit_withdrawal(self, withdrawal: Withdrawal):
-        return _('Redeemed {units} units with value of {nav} Rials per unit.').format(
-            units=withdrawal.redeemed_units, nav=int(withdrawal.redemption_nav_per_unit)
+        return _('Withdraw {amount} Rials.').format(
+            amount=int(withdrawal.redeemed_units * withdrawal.redemption_nav_per_unit)
         )
 
     def visit_capital_raise(self, capital_raise: CapitalRaise):
@@ -117,10 +117,8 @@ class DescriptionActionVisitor(BaseVisitor):
 
     def visit_checkout_and_withdrawal(self, c_and_withdraw: CheckoutAndWithdrawal):
         return _(
-            'Redeemed {redeemed_units} units for withdrawal of receivables of {name} for a total value '
-            'of {amount} Rials'
+            'Withdraw {amount} Rials for withdrawal of receivables of {name} security'
         ).format(
-            redeemed_units=c_and_withdraw.get_number_of_units_to_redeem(),
             name=str(c_and_withdraw.get_security()),
             amount=int(c_and_withdraw.get_amount()),
         )

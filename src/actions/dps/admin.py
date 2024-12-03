@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from actions.dps.models import DPS
-from actions.visitors import DescriptionActionVisitor
+from actions.api.description_visitor import DescriptionActionVisitor
 from core.admin import market_admin_site
 
 
