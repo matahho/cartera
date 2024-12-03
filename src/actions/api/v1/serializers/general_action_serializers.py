@@ -32,7 +32,7 @@ from actions.stock_right_dismissals.api.v1.serializers import (
 )
 from actions.stock_right_usages.api.v1.serializers import StockRightUsageSerializer
 from actions.underwrites.api.v1.serializers import UnderwriteSerializer
-from actions.visitors import DescriptionActionVisitor
+from actions.api.description_visitor import DescriptionActionVisitor
 from actions.withdrawals.api.v1.serializers import WithdrawalSerializer
 from balance.models import BalanceChange
 
