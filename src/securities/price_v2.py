@@ -18,7 +18,10 @@ class Price(metaclass=SingletonMetaClass):
             prices_of_a_date = self._get_today_all_prices()
         else:
             prices_of_a_date = self._get_all_prices_of_a_date(date)
-        return prices_of_a_date.get(security_enigma_id.encode())
+        price = prices_of_a_date.get(security_enigma_id.encode())
+        if price:
+            return int(price)
+        return None
 
     @lru_cache(maxsize=365)
     def _get_all_prices_of_a_date(self, date):
@@ -45,11 +48,14 @@ class Price(metaclass=SingletonMetaClass):
             all_yesterday_prices = self._get_today_all_yesterday_prices()
         else:
             all_yesterday_prices = self._get_all_yesterday_prices_of_a_date(date)
-        return all_yesterday_prices.get(
+        price = all_yesterday_prices.get(
             security_enigma_id.encode()
         ) or self.get_price_of_security_for_a_date(
             security_enigma_id, date - datetime.timedelta(days=1)
         )
+        if price:
+            return int(price)
+        return None
 
     def _get_yesterday_price_cache_key_of_a_date(self, date):
         date_str = date.strftime(settings.DATE_STR_FORMAT)
