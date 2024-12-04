@@ -10,6 +10,7 @@ from securities.exceptions import InvalidIndustryException, InvalidSecurityTypeE
 from securities.models import Security
 from securities.models.industry_choices import INDUSTRY_CHOICE
 from securities.models.security import SecurityTypeChoices
+from securities.price_v2 import Price
 
 logger = logging.getLogger('django')
 
@@ -74,6 +75,7 @@ def update_security_list_task():
             'symbol_12chars',
         ],
     )
+    price_v2 = Price()
     for security_data in securities_data:
         if security_data['live_close_price'] is not None:
             price.set_cache_close_price_of_a_security_for_a_date(
@@ -81,11 +83,21 @@ def update_security_list_task():
                 timezone.now().date().strftime(settings.DATE_STR_FORMAT),
                 security_data['live_close_price'],
             )
+            price_v2.set_cache_close_price_of_a_security_for_a_date(
+                security_enigma_id=security_data['enigma_id'],
+                date=timezone.now(),
+                close_price=security_data['live_close_price'],
+            )
         if security_data['yesterday_price'] is not None:
             price.set_cache_yesterday_price_of_a_security_for_a_date(
                 security_data['enigma_id'],
                 timezone.now().date().strftime(settings.DATE_STR_FORMAT),
                 security_data['yesterday_price'],
+            )
+            price_v2.set_cache_yesterday_price_of_a_security_for_a_date(
+                security_enigma_id=security_data['enigma_id'],
+                date=timezone.now().date(),
+                yesterday_price=security_data['yesterday_price'],
             )
 
 
