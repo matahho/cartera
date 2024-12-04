@@ -10,7 +10,6 @@ from rest_framework.viewsets import GenericViewSet
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
-from securities import price
 from securities.api.v1.serializers import (
     SecuritySerializer,
 )
@@ -19,6 +18,7 @@ from securities.models import (
     Security,
 )
 from securities.performance_utils import get_security_performance_for_a_datetime
+from securities.price_v2 import Price
 
 
 class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
@@ -75,6 +75,7 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
             return self.get_paginated_response(serializer.data)
         serializer = self.get_serializer(queryset, many=True)
         response_data = serializer.data
+        price = Price()
         for item in response_data:
             item['close_price'] = price.get_price_of_security_for_a_date(
                 item['id'], date

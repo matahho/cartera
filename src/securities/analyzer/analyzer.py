@@ -1,6 +1,6 @@
 from actions.capital_raise.models import CapitalRaise
 from actions.sales.models import Sale
-from securities import price
+from securities.price_v2 import Price
 from securities.analyzer.strategies.option_strategy import OptionStrategy
 from securities.analyzer.strategies.security_strategy import SecurityStrategy
 from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
@@ -146,6 +146,7 @@ class SecurityAnalyzer:
 
     @property
     def value(self):
+        price = Price()
         return self.volume * (
             price.get_price_of_security_for_a_date(
                 self.security.enigma_id, self.target_datetime.date()

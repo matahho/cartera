@@ -4,8 +4,8 @@ import requests
 from django.conf import settings
 
 from core.celery_config import app
-from securities import price
 from securities.models import Security
+from securities.price_v2 import Price
 from securities.utils import get_all_price_history_a_security_from_core
 
 logger = logging.getLogger('django')
@@ -28,14 +28,17 @@ def populate_daily_prices_task():
         )
         response.raise_for_status()
         response_data = response.json()['data'].get('results', [])
+        price = Price()
         for price_data in response_data:
             price.set_cache_close_price_of_a_security_for_a_date(
-                security.enigma_id, price_data['report_date'], price_data['close_price']
+                security_enigma_id=security.enigma_id,
+                date=price_data['report_date'],
+                close_price=price_data['close_price'],
             )
             price.set_cache_yesterday_price_of_a_security_for_a_date(
-                security.enigma_id,
-                price_data['report_date'],
-                price_data['yesterday_price'],
+                security_enigma_id=security.enigma_id,
+                date=price_data['report_date'],
+                yesterday_price=price_data['yesterday_price'],
             )
 
         logger.info(f'Cached price of {progress} from total of {total} securities')
@@ -51,14 +54,17 @@ def populate_price_of_a_security_task(security_id):
     security = Security.objects.get(id=security_id)
 
     price_data = get_all_price_history_a_security_from_core(security)
+    price = Price()
     for item in price_data:
         if item['close_price']:
             price.set_cache_close_price_of_a_security_for_a_date(
-                security.enigma_id, item['date'], item['close_price']
+                security_enigma_id=security.enigma_id,
+                date=item['date'],
+                close_price=item['close_price'],
             )
         if item['yesterday_price']:
             price.set_cache_yesterday_price_of_a_security_for_a_date(
-                security.enigma_id,
-                item['date'],
-                item['yesterday_price'],
+                security_enigma_id=security.enigma_id,
+                date=item['date'],
+                yesterday_price=item['yesterday_price'],
             )

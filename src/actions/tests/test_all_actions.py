@@ -131,7 +131,7 @@ def actions(single_portfolio, security_a, security_b):
     ]
 
 
-def mocked_fetch_price_of_a_security_for_a_date(security_enigma_id, date):
+def mocked_fetch_price_of_a_security_for_a_date(self, security_enigma_id, date):
     global security_prices
     if len(security_prices) == 0:
         set_security_prices()
@@ -141,7 +141,7 @@ def mocked_fetch_price_of_a_security_for_a_date(security_enigma_id, date):
 
 
 @mock.patch(
-    'portfolios.nav_calculator.get_price_of_security_for_a_date',
+    'securities.price_v2.Price.get_price_of_security_for_a_date',
     mocked_fetch_price_of_a_security_for_a_date,
 )
 class TestAllActions:

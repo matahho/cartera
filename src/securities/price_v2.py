@@ -1,17 +1,23 @@
+import datetime
 import logging
 from functools import lru_cache
 
 from django.conf import settings
+from django.utils import timezone
 
 from core.redis import price_redis_db
 from core.singleton import SingletonMetaClass
+from xtra.ttl_cache import ttl_cache
 
 logger = logging.getLogger('django')
 
 
 class Price(metaclass=SingletonMetaClass):
     def get_price_of_security_for_a_date(self, security_enigma_id, date):
-        prices_of_a_date = self._get_all_prices_of_a_date(date)
+        if date == timezone.now().date():
+            prices_of_a_date = self._get_today_all_prices()
+        else:
+            prices_of_a_date = self._get_all_prices_of_a_date(date)
         return prices_of_a_date.get(security_enigma_id.encode())
 
     @lru_cache(maxsize=365)
@@ -19,14 +25,31 @@ class Price(metaclass=SingletonMetaClass):
         date_str = date.strftime(settings.DATE_STR_FORMAT)
         return price_redis_db.hgetall(date_str)
 
-    @lru_cache(maxsize=365)
-    def _get_all_yesterday_prices_of_a_date(self, date):
-        date_str = date.strftime(settings.DATE_STR_FORMAT)
+    @ttl_cache(ttl_in_seconds=3 * 60)
+    def _get_today_all_prices(self):
+        date_str = timezone.now().date().strftime(settings.DATE_STR_FORMAT)
         return price_redis_db.hgetall(date_str)
 
+    @lru_cache(maxsize=365)
+    def _get_all_yesterday_prices_of_a_date(self, date):
+        cache_key = self._get_yesterday_price_cache_key_of_a_date(date)
+        return price_redis_db.hgetall(cache_key)
+
+    @ttl_cache(ttl_in_seconds=3 * 60)
+    def _get_today_all_yesterday_prices(self):
+        cache_key = self._get_yesterday_price_cache_key_of_a_date(timezone.now().date())
+        return price_redis_db.hgetall(cache_key)
+
     def get_yesterday_price_of_security_for_a_date(self, security_enigma_id, date):
-        all_yesterday_prices = self._get_all_yesterday_prices_of_a_date(date)
-        return all_yesterday_prices.get(security_enigma_id.encode())
+        if date == timezone.now().date():
+            all_yesterday_prices = self._get_today_all_yesterday_prices()
+        else:
+            all_yesterday_prices = self._get_all_yesterday_prices_of_a_date(date)
+        return all_yesterday_prices.get(
+            security_enigma_id.encode()
+        ) or self.get_price_of_security_for_a_date(
+            security_enigma_id, date - datetime.timedelta(days=1)
+        )
 
     def _get_yesterday_price_cache_key_of_a_date(self, date):
         date_str = date.strftime(settings.DATE_STR_FORMAT)

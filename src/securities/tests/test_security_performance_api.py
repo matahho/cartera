@@ -104,7 +104,8 @@ def net_zero_security_actions(single_portfolio, determined_security):
 
 class TestSecurityPerformanceAPI:
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 2000,
     )
     @pytest.mark.django_db()
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_listPortfolioPerformance_allOK(
@@ -125,10 +126,8 @@ class TestSecurityPerformanceAPI:
         assert response.status_code == status.HTTP_200_OK
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
-    )
-    @mock.patch(
-        'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 2000,
     )
     @pytest.mark.django_db()
     def test_portfolioNetZeroSecurityAggregationExists_listPortfolioPerformance_noErrorHappens(
@@ -171,7 +170,8 @@ class TestSecurityPerformanceAPI:
         assert response.status_code == status.HTTP_200_OK
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 2000,
     )
     @pytest.mark.django_db()
     def test_portfolioWithBuySaleCapitalRaiseActionsOfMultipleSecurities_listPortfolioPerformanceWithDate_allOK(
@@ -210,8 +210,8 @@ class TestSecurityPerformanceAPI:
         assert response.status_code == status.HTTP_200_OK
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        new=lambda x, y: 1000 * y.day,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 1000 * y.day,
     )
     @pytest.mark.django_db()
     def test_portfolioWithMultipleActionsOnMultipleSecurities_listPortfolioPerformanceByDate_correctClosePricedReturned(

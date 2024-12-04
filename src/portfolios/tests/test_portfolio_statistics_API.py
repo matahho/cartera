@@ -21,7 +21,7 @@ def mocked_security_change_on_commit():
 
 
 @mock.patch(
-    'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+    'securities.price_v2.Price.get_price_of_security_for_a_date', lambda self, x, y: 100
 )
 class TestPortfolioStatisticsAPI:
     @pytest.mark.django_db()
@@ -120,8 +120,8 @@ class TestPortfolioStatisticsAPI:
         api_client_with_auth_header,
     ):
         with mock.patch(
-            'portfolios.nav_calculator.get_price_of_security_for_a_date',
-            lambda x, y: None,
+            'securities.price_v2.Price.get_price_of_security_for_a_date',
+            lambda z, x, y: None,
         ):
             Buy.objects.create_manual(
                 portfolio=single_portfolio,
@@ -197,7 +197,8 @@ class TestPortfolioStatisticsAPI:
         snapshot.assert_match(response.content)
 
     @mock.patch(
-        'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
     )
     @pytest.mark.django_db()
     def test_portfolioWithStocksAndDerivatives_statisticsAPICalled_commissionApplyOnlyOnStocksNotDerivatives(
@@ -245,7 +246,8 @@ class TestPortfolioStatisticsAPI:
         snapshot.assert_match(response.content)
 
     @mock.patch(
-        'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
     )
     @pytest.mark.django_db()
     def test_portfolioWithPrefrenseces_statisticsAPICalled_commissionAppliedOnlyOnStocksNotDerivatives(

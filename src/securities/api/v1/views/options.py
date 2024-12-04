@@ -9,7 +9,7 @@ from rest_framework.response import Response
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
-from securities import price
+from securities.price_v2 import Price
 from securities.analyzer import SecurityAnalyzer
 from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
 from securities.models import SecurityChange
@@ -42,6 +42,7 @@ class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
 
         serializer = self.get_serializer(queryset, many=True)
         response_data = serializer.data
+        price = Price()
         for item in response_data:
             item['close_price'] = price.get_price_of_security_for_a_date(
                 item['id'], self.get_target_datetime().date()

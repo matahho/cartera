@@ -3,9 +3,11 @@ import string
 from unittest import mock
 
 import pytest
+from django.conf import settings
+from django.utils import timezone
 from model_bakery import baker
 
-from core.redis import redis_db
+from core.redis import price_redis_db
 from securities.exceptions import InvalidIndustryException, InvalidSecurityTypeError
 from securities.models import Security
 from securities.models.industry_choices import INDUSTRY_CHOICE
@@ -171,9 +173,11 @@ class TestUpdateSecurityListTask:
         self,
     ):
         update_security_list_task()
-        a_security = mocked_fetch_security_from_core()[0]
-        prices = redis_db.hgetall(a_security['id'])
-        assert list(prices.values()) == [b'201']
+        prices = price_redis_db.hgetall(
+            timezone.now().date().strftime(settings.DATE_STR_FORMAT)
+        )
+        for sec_id, price in prices.items():
+            assert price == b'201'
 
     @mock.patch(
         'securities.tasks.update_security_list.fetch_security_list_from_core',

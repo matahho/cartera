@@ -13,7 +13,7 @@ from actions.withdrawals.models import Withdrawal
 from securities.analyzer import SecurityAnalyzer
 from securities.models import Security, SecurityAggregation
 from securities.models.security import OPTION_TYPES
-from securities.price import get_price_of_security_for_a_date
+from securities.price_v2 import Price
 
 
 @dataclass
@@ -90,10 +90,10 @@ class NAVCalculator:
         owned_stocks_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
             datetime=datetime, filter_kwargs=self.filter_of_changes, include_sold=False
         )
-
+        price = Price()
         return sum(
             (
-                get_price_of_security_for_a_date(enigma_id, datetime.date())
+                price.get_price_of_security_for_a_date(enigma_id, datetime.date())
                 or Security.SECURITY_NOMINAL_PRICE
             )
             * volume
