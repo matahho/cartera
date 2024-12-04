@@ -28,7 +28,7 @@ def mocked_start_datetime(self):
 
 
 @mock.patch(
-    'portfolios.nav_calculator.get_price_of_security_for_a_date', lambda x, y: 100
+    'securities.price_v2.Price.get_price_of_security_for_a_date', lambda self, x, y: 100
 )
 class TestPortfolioAnalyzer:
     @pytest.mark.django_db()

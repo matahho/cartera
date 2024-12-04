@@ -5,7 +5,7 @@ from django.db.models import Sum
 from actions.buys.models import Buy
 from actions.security_deposits.models import SecurityDeposit
 from portfolios.preferences_utils import get_portfolio_preferences
-from securities import price
+from securities.price_v2 import Price
 from securities.models import Security
 from securities.models import SecurityPerformance
 
@@ -28,6 +28,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @property
     def value(self):
+        price = Price()
         return self.security_aggregation.total_volume * (
             price.get_price_of_security_for_a_date(
                 self.security_aggregation.security.enigma_id, self.datetime.date()
@@ -103,6 +104,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @property
     def today_profit(self):
+        price = Price()
         yesterday_price = (
             price.get_yesterday_price_of_security_for_a_date(
                 self.security_aggregation.security.enigma_id,

@@ -171,8 +171,8 @@ class TestPortfolioCodalExportAPI:
 class TestPortfolioCodalExporter:
     @pytest.mark.django_db()
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        lambda security_enigma_id, date: 100,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, security_enigma_id, date: 100,
     )
     @mock.patch(
         'portfolios.codal_exporter.get_market_data_of_securities_for_a_date_from_core',
@@ -209,8 +209,8 @@ class TestPortfolioCodalExporter:
 
     @pytest.mark.django_db()
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        lambda security_enigma_id, date: 100,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, security_enigma_id, date: 100,
     )
     @mock.patch(
         'portfolios.codal_exporter.get_market_data_of_securities_for_a_date_from_core',

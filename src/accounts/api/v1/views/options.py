@@ -9,12 +9,12 @@ from rest_framework.response import Response
 
 from accounts.api.adapters.options import PortfolioManagerOptionAdapter
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
-from securities import price
 from securities.api.v1.serializers.option_analyzer import (
     OptionForPortfolioManagerSerializer,
 )
 from securities.models import SecurityChange
 from securities.models.security import SecurityTypeChoices
+from securities.price_v2 import Price
 
 
 class PortfolioManagerOptionsAPIView(GenericAPIView):
@@ -70,7 +70,7 @@ class PortfolioManagerOptionsAPIView(GenericAPIView):
             many=True,
         )
         response_data = serializer.data
-
+        price = Price()
         for item in response_data:
             item['close_price'] = price.get_price_of_security_for_a_date(
                 item['id'], date or target_datetime.date()

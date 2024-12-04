@@ -87,8 +87,8 @@ def net_zero_portfolio_manager_options(portfolios, call_security_1100):
 
 class TestPortfolioManagerOptionPerformanceAPI:
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        new=lambda enigma_id, y: int(enigma_id) * 20,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, enigma_id, y: int(enigma_id) * 20,
     )
     @pytest.mark.django_db()
     def test_portfolioManagerOwningMultipleOptions_optionListAPICalled_allOK(
@@ -108,7 +108,8 @@ class TestPortfolioManagerOptionPerformanceAPI:
         snapshot.assert_match(response.content)
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 2000,
     )
     @pytest.mark.django_db()
     def test_portfolioManagerNetZeroOptionExists_listOptions_emptyResponseReturned(
@@ -128,7 +129,8 @@ class TestPortfolioManagerOptionPerformanceAPI:
         assert response.status_code == status.HTTP_200_OK
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date', new=lambda x, y: 2000
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 2000,
     )
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultipleOptionsExists_listOptionsWithDate_allOK(
@@ -163,8 +165,8 @@ class TestPortfolioManagerOptionPerformanceAPI:
         assert response.status_code == status.HTTP_200_OK
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        new=lambda x, y: 1000 * y.day,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 1000 * y.day,
     )
     @pytest.mark.django_db()
     def test_portfolioMangerWithMultipleActionsOnMultipleSecurities_listOptionsForADate_correctClosePricedReturned(

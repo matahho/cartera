@@ -5,7 +5,6 @@ from django.conf import settings
 from django.utils import timezone
 
 from core.celery_config import app
-from securities import price
 from securities.exceptions import InvalidIndustryException, InvalidSecurityTypeError
 from securities.models import Security
 from securities.models.industry_choices import INDUSTRY_CHOICE
@@ -75,26 +74,16 @@ def update_security_list_task():
             'symbol_12chars',
         ],
     )
-    price_v2 = Price()
+    price = Price()
     for security_data in securities_data:
         if security_data['live_close_price'] is not None:
             price.set_cache_close_price_of_a_security_for_a_date(
-                security_data['enigma_id'],
-                timezone.now().date().strftime(settings.DATE_STR_FORMAT),
-                security_data['live_close_price'],
-            )
-            price_v2.set_cache_close_price_of_a_security_for_a_date(
                 security_enigma_id=security_data['enigma_id'],
                 date=timezone.now(),
                 close_price=security_data['live_close_price'],
             )
         if security_data['yesterday_price'] is not None:
             price.set_cache_yesterday_price_of_a_security_for_a_date(
-                security_data['enigma_id'],
-                timezone.now().date().strftime(settings.DATE_STR_FORMAT),
-                security_data['yesterday_price'],
-            )
-            price_v2.set_cache_yesterday_price_of_a_security_for_a_date(
                 security_enigma_id=security_data['enigma_id'],
                 date=timezone.now().date(),
                 yesterday_price=security_data['yesterday_price'],

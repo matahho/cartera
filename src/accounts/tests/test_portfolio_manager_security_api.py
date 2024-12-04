@@ -24,8 +24,8 @@ def mocked_security_change_on_commit():
 
 class TestPortfolioManagerSecurityAPI:
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        new=lambda x, y: 4578,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 4578,
     )
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultiplePortfolioExists_portfolioManagerSecuritiesAPICalled_correctResponseReturned(
@@ -106,8 +106,8 @@ class TestPortfolioManagerSecurityAPI:
         snapshot.assert_match(response.content)
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        new=lambda x, y: 4578,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 4578,
     )
     @pytest.mark.django_db()
     def test_portfolioManagerWithNetZeroSecurityAggregationExists_portfolioManagerSecuritiesAPICalled_noError(
@@ -196,8 +196,8 @@ class TestPortfolioManagerSecurityAPI:
         snapshot.assert_match(response.content)
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        new=lambda x, y: 4578,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 4578,
     )
     @pytest.mark.django_db()
     def test_portfolioManagerWithNetZeroSecurityExists_portfolioManagerSecuritiesAPICalledWithExcludeSold_emptyResponse(
@@ -286,8 +286,8 @@ class TestPortfolioManagerSecurityAPI:
         snapshot.assert_match(response.content)
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        new=lambda x, y: 4578,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 4578,
     )
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultipleActions_securitiesAPICalled_correctResponseReturned(
@@ -419,8 +419,8 @@ class TestPortfolioManagerSecurityAPI:
         snapshot.assert_match(response.content)
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        new=lambda x, y: 4578,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 4578,
     )
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultipleActions_securitiesAPICalledWithTargetDate_correctResponseReturned(
@@ -589,8 +589,8 @@ class TestPortfolioManagerSecurityAPI:
         snapshot.assert_match(response.content)
 
     @mock.patch(
-        'securities.price.get_price_of_security_for_a_date',
-        new=lambda x, y: 1000 * y.day,
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 1000 * y.day,
     )
     @pytest.mark.django_db()
     def test_portfolioManagerWithMultipleActions_securitiesAPICalledWithTargetDate_correctClosePricedReturned(

@@ -18,8 +18,8 @@ price_map_scenario_2 = {
 
 class TestTWRR:
     @mock.patch(
-        'portfolios.nav_calculator.get_price_of_security_for_a_date',
-        lambda x, y: (price_map_scenario_1.get(y.day, 900_000)),
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: (price_map_scenario_1.get(y.day, 900_000)),
     )
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')
@@ -62,8 +62,8 @@ class TestTWRR:
         assert analyzer.twrr == pytest.approx(0.0979, abs=1e-03)
 
     @mock.patch(
-        'portfolios.nav_calculator.get_price_of_security_for_a_date',
-        lambda x, y: (price_map_scenario_2.get(y.day, 900_000)),
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: (price_map_scenario_2.get(y.day, 900_000)),
     )
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')

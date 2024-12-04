@@ -8,7 +8,7 @@ from openpyxl.styles import Alignment, Border, Side
 
 from core.utils.jalali import jalali_date
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
-from securities import price
+from securities.price_v2 import Price
 from securities.analyzer import SecurityAnalyzer
 from securities.models import SecurityChange, SecurityAggregation, Security
 from securities.models.security import SecurityTypeChoices
@@ -72,6 +72,7 @@ class PortfolioCodalExporter:
         return output
 
     def get_securities_data(self):
+        price = Price()
         start_datetime = get_timezone_adjusted_max_datetime_of_a_date(
             self.start_date.strftime(settings.DATE_STR_FORMAT)
         )
