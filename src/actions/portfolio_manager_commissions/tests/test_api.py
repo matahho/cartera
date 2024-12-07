@@ -183,7 +183,7 @@ class TestPortfolioManagerCommissionAPI:
 
         assert (
             response.json().get('results')[0].get('description')
-            == 'Withdraw 1000 Rials from portfolio as portfolio manager commission.'
+            == 'Withdraw 1,000 Rials from portfolio as portfolio manager commission.'
         )
 
         portfolio_manager_commission.portfolio_manager_description = (
@@ -199,5 +199,5 @@ class TestPortfolioManagerCommissionAPI:
 
         assert (
             response.json().get('results')[0].get('description')
-            == 'Withdraw 1000 Rials from portfolio for Some Extra Explanations.'
+            == 'Withdraw 1,000 Rials from portfolio for Some Extra Explanations.'
         )

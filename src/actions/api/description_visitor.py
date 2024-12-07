@@ -26,10 +26,10 @@ class DescriptionActionVisitor(BaseVisitor):
             'Buy {volume} number of {security_name} security for a price of {price} Rials per share '
             'for a total of {total_value} Rials.'
         ).format(
-            volume=buy.volume,
+            volume='{:,}'.format(int(buy.volume)),
             security_name=str(buy.security),
-            price=int(buy.inoperative_price),
-            total_value=int(buy.total_value),
+            price='{:,}'.format(int(buy.inoperative_price)),
+            total_value='{:,}'.format(int(buy.total_value)),
         )
 
     def visit_sale(self, sale: Sale):
@@ -37,20 +37,24 @@ class DescriptionActionVisitor(BaseVisitor):
             'Sold {volume} number of {security_name} security for a price of {price} Rials per share'
             ' for a total of {total_value} Rials.'
         ).format(
-            volume=sale.volume,
+            volume='{:,}'.format(int(sale.volume)),
             security_name=str(sale.security),
-            price=int(sale.inoperative_price),
-            total_value=int(sale.total_value),
+            price='{:,}'.format(int(sale.inoperative_price)),
+            total_value='{:,}'.format(int(sale.total_value)),
         )
 
     def visit_deposit(self, deposit: Deposit):
         return _('Deposited {amount} Rials.').format(
-            amount=int(deposit.issued_units * deposit.issuance_nav_per_unit)
+            amount='{:,}'.format(
+                int(deposit.issued_units * deposit.issuance_nav_per_unit)
+            )
         )
 
     def visit_withdrawal(self, withdrawal: Withdrawal):
         return _('Withdraw {amount} Rials.').format(
-            amount=int(withdrawal.redeemed_units * withdrawal.redemption_nav_per_unit)
+            amount='{:,}'.format(
+                int(withdrawal.redeemed_units * withdrawal.redemption_nav_per_unit)
+            )
         )
 
     def visit_capital_raise(self, capital_raise: CapitalRaise):
@@ -64,7 +68,9 @@ class DescriptionActionVisitor(BaseVisitor):
             ).format(name=str(capital_raise.security))
         stock_right_description = (
             _('{volume} number of {name} as stock right security').format(
-                volume=capital_raise.get_dynamic_issued_stocks_right_volume(),
+                volume='{:,}'.format(
+                    int(capital_raise.get_dynamic_issued_stocks_right_volume())
+                ),
                 name=str(capital_raise.stock_right_security),
             )
             if capital_raise.get_dynamic_issued_stocks_right_volume() > 0
@@ -72,7 +78,9 @@ class DescriptionActionVisitor(BaseVisitor):
         )
         bonus_share_description = (
             _('{volume} number of {name} as bonus shares').format(
-                volume=capital_raise.get_dynamic_issued_bonus_share_volume(),
+                volume='{:,}'.format(
+                    int(capital_raise.get_dynamic_issued_bonus_share_volume())
+                ),
                 name=str(capital_raise.security),
             )
             if capital_raise.get_dynamic_issued_bonus_share_volume() > 0
@@ -90,18 +98,18 @@ class DescriptionActionVisitor(BaseVisitor):
     ):
         return (
             _('Withdraw {amount} Rials from portfolio for {description}.').format(
-                amount=int(pm_commission.amount),
+                amount='{:,}'.format(int(pm_commission.amount)),
                 description=pm_commission.portfolio_manager_description,
             )
             if pm_commission.portfolio_manager_description
             else _(
                 'Withdraw {amount} Rials from portfolio as portfolio manager commission.'
-            ).format(amount=int(pm_commission.amount))
+            ).format(amount='{:,}'.format(int(pm_commission.amount)))
         )
 
     def visit_financial_cost(self, f_cost: FinancialCost):
         return _('Withdraw {amount} Rials from portfolio as financial cost.').format(
-            amount=int(f_cost.amount)
+            amount='{:,}'.format(int(f_cost.amount))
         )
 
     def visit_dps(self, dps: DPS):
@@ -109,10 +117,10 @@ class DescriptionActionVisitor(BaseVisitor):
             'Earned {total} Rials from dividend profit of {name} security for holding {share_count} of shares for a '
             'profit of {dividend} Rials per share.'
         ).format(
-            total=int(dps.get_total_amount()),
+            total='{:,}'.format(int(dps.get_total_amount())),
             name=str(dps.security),
-            share_count=dps.get_dynamic_share_count(),
-            dividend=int(dps.dividend_per_share),
+            share_count='{:,}'.format(dps.get_dynamic_share_count()),
+            dividend='{:,}'.format(int(dps.dividend_per_share)),
         )
 
     def visit_checkout_and_withdrawal(self, c_and_withdraw: CheckoutAndWithdrawal):
@@ -120,14 +128,14 @@ class DescriptionActionVisitor(BaseVisitor):
             'Withdraw {amount} Rials for withdrawal of receivables of {name} security'
         ).format(
             name=str(c_and_withdraw.get_security()),
-            amount=int(c_and_withdraw.get_amount()),
+            amount='{:,}'.format(int(c_and_withdraw.get_amount())),
         )
 
     def visit_checkout_and_deposit(self, c_and_deposit: CheckoutAndDeposit):
         return _(
             'Add {amount} Rials to balance for receiving the receivable of {name} security'
         ).format(
-            amount=int(c_and_deposit.get_amount()),
+            amount='{:,}'.format(int(c_and_deposit.get_amount())),
             name=str(c_and_deposit.get_security()),
         )
 
@@ -137,9 +145,9 @@ class DescriptionActionVisitor(BaseVisitor):
             ' {original_name} for a total value of {amount} Rials'
             ' by using the stock securities of security {original_name}'
         ).format(
-            volume=usage.used_volume,
+            volume='{:,}'.format(int(usage.used_volume)),
             original_name=str(usage.original_security),
-            amount=int(abs(usage.get_balance_change_amount())),
+            amount='{:,}'.format(int(abs(usage.get_balance_change_amount()))),
         )
 
     def visit_stock_right_dismissal(self, dismissal: StockRightDismissal):
@@ -148,8 +156,8 @@ class DescriptionActionVisitor(BaseVisitor):
             'lost {volume} number of {name} for dismissal of'
             ' stock right securities'
         ).format(
-            amount=int(dismissal.total_receivable_amount),
-            volume=dismissal.dismissed_volume,
+            amount='{:,}'.format(int(dismissal.total_receivable_amount)),
+            volume='{:,}'.format(int(dismissal.dismissed_volume)),
             name=str(dismissal.stock_right_security),
         )
 
@@ -157,10 +165,10 @@ class DescriptionActionVisitor(BaseVisitor):
         return _(
             'Transferred {volume} numbers of {security} for a total value of {total_value} into portfolio'
         ).format(
-            volume=security_deposit.deposit_volume,
+            volume='{:,}'.format(int(security_deposit.deposit_volume)),
             security=str(security_deposit.security),
-            total_value=int(
-                security_deposit.deposit_volume * security_deposit.deposit_price
+            total_value='{:,}'.format(
+                int(security_deposit.deposit_volume * security_deposit.deposit_price)
             ),
         )
 
@@ -168,11 +176,13 @@ class DescriptionActionVisitor(BaseVisitor):
         return _(
             'Transferred {volume} numbers of {security} for a total value of {total_value} out of portfolio'
         ).format(
-            volume=security_withdrawal.withdrawal_volume,
+            volume='{:,}'.format(int(security_withdrawal.withdrawal_volume)),
             security=str(security_withdrawal.security),
-            total_value=int(
-                security_withdrawal.withdrawal_volume
-                * security_withdrawal.withdrawal_price
+            total_value='{:,}'.format(
+                int(
+                    security_withdrawal.withdrawal_volume
+                    * security_withdrawal.withdrawal_price
+                )
             ),
         )
 
@@ -190,7 +200,7 @@ class DescriptionActionVisitor(BaseVisitor):
         return _(
             'Earned {total_value} Rials as yield of {yield_name} security .'
         ).format(
-            total_value=int(investment_yield.total_value),
+            total_value='{:,}'.format(int(investment_yield.total_value)),
             yield_name=investment_yield.security,
         )
 
@@ -199,10 +209,14 @@ class DescriptionActionVisitor(BaseVisitor):
             'Balance change of  {total_value} Rials, {option_change} change in number of {option_security_name} option'
             ' contracts and {underlying_asset_change} change in number of {underlying_asset_security_name}'
         ).format(
-            total_value=int(option_settlement.get_total_balance_change()),
-            option_change=option_settlement.get_option_volume_change(),
+            total_value='{:,}'.format(
+                int(option_settlement.get_total_balance_change())
+            ),
+            option_change='{:,}'.format(option_settlement.get_option_volume_change()),
             option_security_name=str(option_settlement.security),
-            underlying_asset_change=option_settlement.get_underlying_asset_change(),
+            underlying_asset_change='{:,}'.format(
+                option_settlement.get_underlying_asset_change()
+            ),
             underlying_asset_security_name=str(option_settlement.underlying_asset),
         )
 
@@ -211,11 +225,11 @@ class DescriptionActionVisitor(BaseVisitor):
             'Earned {volume} number of {underlying_asset_name} security for underwrite of {security_name}'
             ' for a price of {price} Rials per share for a total of {total_value} Rials.'
         ).format(
-            volume=underwrite.volume,
+            volume='{:,}'.format(int(underwrite.volume)),
             security_name=str(underwrite.security),
             underlying_asset_name=str(underwrite.underlying_asset),
-            price=int(underwrite.inoperative_price),
-            total_value=int(underwrite.total_value),
+            price='{:,}'.format(int(underwrite.inoperative_price)),
+            total_value='{:,}'.format(int(underwrite.total_value)),
         )
 
     def visit_income(self, income: Income):
@@ -223,9 +237,11 @@ class DescriptionActionVisitor(BaseVisitor):
             _(
                 'Earned {amount} Rials as income for {portfolio_manager_description}.'
             ).format(
-                amount=int(income.amount),
+                amount='{:,}'.format(int(income.amount)),
                 portfolio_manager_description=income.portfolio_manager_description,
             )
             if income.portfolio_manager_description
-            else _('Earned {amount} Rials as income.').format(amount=int(income.amount))
+            else _('Earned {amount} Rials as income.').format(
+                amount='{:,}'.format(int(income.amount))
+            )
         )
