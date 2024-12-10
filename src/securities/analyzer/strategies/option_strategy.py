@@ -7,13 +7,13 @@ from securities.visitors import OptionPerformanceActionVisitor
 
 
 class OptionStrategy(BaseSecurityPerformanceStrategy):
-    def get_queryset_from_db(self, last_opened_position_datetime):
-        if not last_opened_position_datetime:
+    def get_queryset_from_db(self, start_datetime):
+        if not start_datetime:
             return []
 
-        common_actions = super().get_queryset_from_db(last_opened_position_datetime)
+        common_actions = super().get_queryset_from_db(start_datetime)
         option_settlement_queryset = OptionSettlement.objects.filter(
-            datetime__gte=last_opened_position_datetime,
+            datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
