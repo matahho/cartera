@@ -53,6 +53,20 @@ class SecurityAnalyzer:
 
     def calculate_all(self):
         self._prepare_snapshot()
+        if (
+            self.snapshot.target_datetime
+            and self.snapshot.target_datetime.date() == self.target_datetime.date()
+        ):
+            self.cost = self.snapshot.cost
+            self.sold_volume = self.snapshot.sold_volume
+            self.sold_value = self.snapshot.sold_value
+            self.volume = self.snapshot.volume
+            self.sold_value_since_start = self.snapshot.sold_value_since_start
+            self.sold_volume_since_start = self.snapshot.sold_volume_since_start
+            self.last_opened_position_datetime = (
+                self.snapshot.last_opened_position_datetime
+            )
+            return
         self._prepare_security_changes()
         self._prepare_performance_strategy()
         (
