@@ -68,6 +68,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @cached_property
     def profit_from_sold_securities_minus_commission_since_start(self) -> int:
+        return 0
         bought_value = (
             Buy.objects.filter(
                 portfolio=self.security_aggregation.portfolio,
