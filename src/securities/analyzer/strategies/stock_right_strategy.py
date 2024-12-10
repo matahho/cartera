@@ -10,24 +10,24 @@ from securities.visitors.stock_right_performance import (
 
 
 class StockRightStrategy(BaseSecurityPerformanceStrategy):
-    def get_queryset_from_db(self, last_opened_position_datetime):
-        if not last_opened_position_datetime:
+    def get_queryset_from_db(self, start_datetime):
+        if not start_datetime:
             return []
-        common_actions = super().get_queryset_from_db(last_opened_position_datetime)
+        common_actions = super().get_queryset_from_db(start_datetime)
         capital_raise_queryset = CapitalRaise.objects.filter(
-            datetime__gte=last_opened_position_datetime,
+            datetime__gte=start_datetime,
             stock_right_security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
         stock_right_usage_queryset = StockRightUsage.objects.filter(
-            datetime__gte=last_opened_position_datetime,
+            datetime__gte=start_datetime,
             stock_right_security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
         stock_right_dismissals_queryset = StockRightDismissal.objects.filter(
-            datetime__gte=last_opened_position_datetime,
+            datetime__gte=start_datetime,
             stock_right_security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs

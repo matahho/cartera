@@ -15,10 +15,10 @@ class BaseSecurityPerformanceStrategy:
         self.performance_visitor = None
         self.actions = actions
 
-    def get_queryset(self, last_opened_position_datetime):
+    def get_queryset(self, start_datetime):
         if self.actions:
-            return self._get_queryset_from_cached_qs(last_opened_position_datetime)
-        return self.get_queryset_from_db(last_opened_position_datetime)
+            return self._get_queryset_from_cached_qs(start_datetime)
+        return self.get_queryset_from_db(start_datetime)
 
     def get_performance_visitor(self):
         if self.performance_visitor is None:
@@ -28,33 +28,33 @@ class BaseSecurityPerformanceStrategy:
     def _initialize_performance_visitor(self):
         raise NotImplementedError
 
-    def get_queryset_from_db(self, last_opened_position_datetime):
+    def get_queryset_from_db(self, start_datetime):
         buy_queryset = Buy.objects.filter(
-            datetime__gte=last_opened_position_datetime,
+            datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
         sale_queryset = Sale.objects.filter(
-            datetime__gte=last_opened_position_datetime,
+            datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
         security_deposit_queryset = SecurityDeposit.objects.filter(
-            datetime__gte=last_opened_position_datetime,
+            datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
         security_withdrawal_queryset = SecurityWithdrawal.objects.filter(
-            datetime__gte=last_opened_position_datetime,
+            datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
         underwrite_queryset = Underwrite.objects.filter(
-            datetime__gte=last_opened_position_datetime,
+            datetime__gte=start_datetime,
             underlying_asset=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
@@ -71,12 +71,11 @@ class BaseSecurityPerformanceStrategy:
         )
         return actions
 
-    def _get_queryset_from_cached_qs(self, last_opened_position_datetime):
+    def _get_queryset_from_cached_qs(self, start_datetime):
         actions = []
         for action in self.actions:
             if (
-                not last_opened_position_datetime
-                or action.datetime >= last_opened_position_datetime
+                not start_datetime or action.datetime >= start_datetime
             ) and action.security_id == self.security.id:
                 actions.append(action)
         actions = sorted(

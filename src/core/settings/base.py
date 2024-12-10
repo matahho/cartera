@@ -396,3 +396,9 @@ if SILK_ENABLE:
     MIDDLEWARE = MIDDLEWARE + [
         'silk.middleware.SilkyMiddleware',
     ]
+
+SNAPSHOTS_MONGO_USER = environ.get('SNAPSHOTS_MONGO_USER', 'cartera')
+SNAPSHOTS_MONGO_PASSWORD = environ.get('SNAPSHOTS_MONGO_PASSWORD', 'cartera')
+SNAPSHOTS_MONGO_HOST = environ.get('SNAPSHOTS_MONGO_HOST', 'localhost')
+SNAPSHOTS_MONGO_PORT = environ.get('SNAPSHOTS_MONGO_PORT', '27017')
+SNAPSHOTS_MONGO_DB_NAME = environ.get('SNAPSHOTS_MONGO_DB_NAME', 'cartera')

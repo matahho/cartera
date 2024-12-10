@@ -1,4 +1,5 @@
 import datetime
+from unittest import mock
 
 import pytest
 from django.utils import timezone
@@ -12,6 +13,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from securities.analyzer import SecurityAnalyzer
+from securities.analyzer.repository.mongo import SecurityAnalyzerMongoRepository
 from securities.analyzer.strategies.option_strategy import OptionStrategy
 from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
 from securities.models.option_details import OptionTypeChoices
@@ -118,6 +120,10 @@ def stock_right_performance_actions(
 
 
 class TestSecurityAnalyzer:
+    def setup_method(self, method):
+        repo = SecurityAnalyzerMongoRepository()
+        repo.collection.drop()
+
     @pytest.mark.django_db()
     def test_optionSecurityExists_optionSecurityGotPassedToSecurityAnalyzer_performanceStrategyRetreivedCorrectly(
         self, option_performance_actions, put_security_900, single_portfolio
@@ -139,9 +145,10 @@ class TestSecurityAnalyzer:
             security=put_security_900,
             filter_kwargs={'portfolio': single_portfolio},
         )
-
+        analyzer._prepare_snapshot()
+        analyzer._prepare_performance_strategy()
         assert isinstance(
-            analyzer.security_performance_strategy.get_performance_visitor(),
+            analyzer._security_performance_strategy.get_performance_visitor(),
             OptionPerformanceActionVisitor,
         )
 
@@ -191,9 +198,10 @@ class TestSecurityAnalyzer:
             security=stock_right_security_with_original_security,
             filter_kwargs={'portfolio': single_portfolio},
         )
-
+        analyzer._prepare_snapshot()
+        analyzer._prepare_performance_strategy()
         assert isinstance(
-            analyzer.security_performance_strategy.get_performance_visitor(),
+            analyzer._security_performance_strategy.get_performance_visitor(),
             StockRightPerformanceActionVisitor,
         )
 
@@ -261,39 +269,156 @@ class TestSecurityAnalyzer:
             buy.total_value / 2
         )
 
+    @mock.patch(
+        'django.utils.timezone.now',
+        lambda: datetime.datetime(
+            2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+        ),
+    )
     @pytest.mark.django_db()
-    def test_stockRightBoughtOnAPortfoioStockRightUsageOnAnotherPortfo_securityAnalyzerCalledOnPortfolioManager_allOK(
-        self,
-        stock_right_security_with_original_security,
-        determined_security,
-        portfolios,
-        user,
+    def test_securityExists_securityAnalyzerCalledWithoutPreviousSnapshot_snapshotSavedCorrectly(
+        self, put_security_900, single_portfolio, determined_security, snapshot
     ):
+        Buy.objects.create_manual(
+            datetime=datetime.datetime(
+                2024, 10, 1, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            security=put_security_900,
+            portfolio=single_portfolio,
+        )
+        Sale.objects.create_manual(
+            datetime=datetime.datetime(
+                2024, 10, 2, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            security=put_security_900,
+            portfolio=single_portfolio,
+        )
+        OptionSettlement.objects.create_manual(
+            portfolio=single_portfolio,
+            security=put_security_900,
+            underlying_asset=determined_security,
+            strike_price=900,
+            underlying_asset_price=800,
+            cash_settlement_volume=20,
+            physical_settlement_volume=20,
+            dismissed_volume=20,
+            contract_size=1000,
+            option_type=OptionTypeChoices.CALL,
+            datetime=datetime.datetime(
+                2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+        )
         analyzer = SecurityAnalyzer(
-            security=determined_security,
             target_datetime=timezone.now(),
-            filter_kwargs={'portfolio__portfolio_manager': user},
+            security=put_security_900,
+            filter_kwargs={'portfolio': single_portfolio},
         )
-        buy = Buy.objects.create_manual(
-            portfolio=portfolios[0],
-            volume=2000,
-            inoperative_price=2000,
-            total_value=2000 * 2000,
-            security=stock_right_security_with_original_security,
-            datetime=datetime.datetime(2024, 1, 1, 10, 10, 10),
+        analyzer.calculate_all()
+
+        snapshot_repo = SecurityAnalyzerMongoRepository()
+        analyzer_snapshot = snapshot_repo.collection.find_one()
+        analyzer_snapshot.pop('_id')
+        assert analyzer_snapshot.pop('portfolioId') == single_portfolio.id
+        snapshot.assert_match(analyzer_snapshot)
+
+    @mock.patch(
+        'django.utils.timezone.now',
+        lambda: datetime.datetime(
+            2024, 10, 15, 10, 10, 10, tzinfo=datetime.timezone.utc
+        ),
+    )
+    @pytest.mark.django_db()
+    def test_snapshotExists_securityAnalyzerCalled_newDataCalculatedCorrectly(
+        self, put_security_900, single_portfolio, determined_security, snapshot
+    ):
+        Buy.objects.create_manual(
+            datetime=datetime.datetime(
+                2024, 10, 1, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            created=datetime.datetime(
+                2024, 10, 1, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            security=put_security_900,
+            portfolio=single_portfolio,
         )
-        stock_right_usage = StockRightUsage.objects.create_manual(
-            original_security=determined_security,
-            stock_right_security=stock_right_security_with_original_security,
-            used_volume=500,
-            portfolio=portfolios[1],
-            datetime=datetime.datetime(2024, 1, 2, 10, 10, 10),
+        Sale.objects.create_manual(
+            datetime=datetime.datetime(
+                2024, 10, 2, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            created=datetime.datetime(
+                2024, 10, 2, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            security=put_security_900,
+            portfolio=single_portfolio,
+        )
+        OptionSettlement.objects.create_manual(
+            portfolio=single_portfolio,
+            security=put_security_900,
+            underlying_asset=determined_security,
+            strike_price=900,
+            underlying_asset_price=800,
+            cash_settlement_volume=20,
+            physical_settlement_volume=20,
+            dismissed_volume=20,
+            contract_size=1000,
+            option_type=OptionTypeChoices.CALL,
+            datetime=datetime.datetime(
+                2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            created=datetime.datetime(
+                2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+        )
+        analyzer = SecurityAnalyzer(
+            target_datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            security=put_security_900,
+            filter_kwargs={'portfolio': single_portfolio},
+        )
+        analyzer.calculate_all()
+
+        Buy.objects.create_manual(
+            datetime=datetime.datetime(
+                2024, 10, 14, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            created=datetime.datetime(
+                2024, 10, 14, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            security=put_security_900,
+            portfolio=single_portfolio,
         )
 
-        analyzer.calculate_all()
-        assert analyzer.volume == stock_right_usage.used_volume
-        assert analyzer.cost != abs(stock_right_usage.get_balance_change_amount())
-        assert (
-            analyzer.cost
-            == abs(stock_right_usage.get_balance_change_amount()) + buy.total_value / 4
+        analyzer = SecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=put_security_900,
+            filter_kwargs={'portfolio': single_portfolio},
         )
+        analyzer.calculate_all()
+
+        assert analyzer.cost == 24000
+        assert analyzer.volume == 240
+
+        snapshot_repo = SecurityAnalyzerMongoRepository()
+        analyzer_snapshots = snapshot_repo.collection.find()
+        data = []
+        for item in analyzer_snapshots:
+            item.pop('_id')
+            assert item.pop('portfolioId') == single_portfolio.id
+            data.append(item)
+        snapshot.assert_match(data)

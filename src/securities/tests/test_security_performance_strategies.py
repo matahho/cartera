@@ -53,7 +53,7 @@ class TestSecurityStrategy:
             filter_kwargs={'portfolio': single_portfolio},
         )
         actions = security_strategy.get_queryset(
-            last_opened_position_datetime=timezone.now() - timezone.timedelta(days=100)
+            start_datetime=timezone.now() - timezone.timedelta(days=100)
         )
         assert len(actions) == 3
         assert isinstance(actions[0], Sale)
@@ -70,7 +70,7 @@ class TestSecurityStrategy:
             filter_kwargs={'portfolio': single_portfolio},
         )
         actions = security_strategy.get_queryset(
-            last_opened_position_datetime=timezone.now() - timezone.timedelta(days=100)
+            start_datetime=timezone.now() - timezone.timedelta(days=100)
         )
         assert actions == []
 
@@ -129,7 +129,7 @@ class TestOptionStrategy:
             filter_kwargs={'portfolio': single_portfolio},
         )
         actions = option_strategy.get_queryset(
-            last_opened_position_datetime=timezone.now() - timezone.timedelta(days=100)
+            start_datetime=timezone.now() - timezone.timedelta(days=100)
         )
         assert len(actions) == 3
         assert isinstance(actions[0], Sale)
@@ -146,7 +146,7 @@ class TestOptionStrategy:
             filter_kwargs={'portfolio': single_portfolio},
         )
         actions = option_strategy.get_queryset(
-            last_opened_position_datetime=timezone.now() - timezone.timedelta(days=100)
+            start_datetime=timezone.now() - timezone.timedelta(days=100)
         )
         assert actions == []
 
@@ -202,7 +202,7 @@ class TestStockRightStrategy:
             filter_kwargs={'portfolio': single_portfolio},
         )
         actions = stock_right_strategy.get_queryset(
-            last_opened_position_datetime=timezone.now() - timezone.timedelta(days=100)
+            start_datetime=timezone.now() - timezone.timedelta(days=100)
         )
         assert len(actions) == 3
         assert isinstance(actions[0], Sale)
@@ -219,7 +219,7 @@ class TestStockRightStrategy:
             filter_kwargs={'portfolio': single_portfolio},
         )
         actions = stock_right_strategy.get_queryset(
-            last_opened_position_datetime=timezone.now() - timezone.timedelta(days=100)
+            start_datetime=timezone.now() - timezone.timedelta(days=100)
         )
         assert actions == []
 

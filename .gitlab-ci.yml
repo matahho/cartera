@@ -10,6 +10,9 @@ variables:
   POSTGRES_HOST_AUTH_METHOD: trust
   IMAGE_USER: boursetech
   IMAGE_REPO: cartera-core
+  MONGO_INITDB_DATABASE: cartera
+  MONGO_INITDB_ROOT_USERNAME: cartera
+  MONGO_INITDB_ROOT_PASSWORD: carteratest
 
 
 
@@ -57,6 +60,7 @@ django-tests:
   services:
     - postgres:latest
     - redis:latest
+    - mongo:latest
   stage: test
   before_script:
     - mkdir -p /data/db
