@@ -12,6 +12,20 @@ logger = logging.getLogger('django')
 
 
 class SecurityAnalyzerMongoRepository(ISecurityAnalyzerRepository):
+    projection_fields = [
+        'volume',
+        'soldVolume',
+        'soldValue',
+        'cost',
+        'soldValueSinceStart',
+        'soldVolumeSinceStart',
+        'lastOpenedPositionDatetime',
+        'targetDate',
+        'securityEnigmaId',
+        'rehydratedAt',
+        'portfolioId',
+    ]
+
     def __init__(self):
         self.mongo_client = pymongo.MongoClient(
             f'mongodb://{settings.SNAPSHOTS_MONGO_USER}:{settings.SNAPSHOTS_MONGO_PASSWORD}@'
@@ -121,3 +135,50 @@ class SecurityAnalyzerMongoRepository(ISecurityAnalyzerRepository):
             )
         security_analyzer.last_opened_position_datetime = last_open_position_datetime
         return security_analyzer
+
+    def get_all_latest_snapshots_of_a_portfolio(
+        self, max_datetime, min_rehydration_datetime, portfolio
+    ):
+        results = self.collection.aggregate(
+            [
+                {
+                    '$sort': {'targetDate': pymongo.DESCENDING},
+                },
+                {
+                    '$match': {
+                        '$and': [
+                            {'portfolioId': portfolio.id},
+                            {'targetDate': {'$lte': max_datetime.date().isoformat()}},
+                            {
+                                'rehydratedAt': {
+                                    '$gte': min_rehydration_datetime.isoformat()
+                                }
+                            },
+                        ]
+                    },
+                },
+                {
+                    '$group': {
+                        '_id': {'securityEnigmaId': '$securityEnigmaId'},
+                        **{
+                            field_name: {'$first': f'${field_name}'}
+                            for field_name in self.projection_fields
+                        },
+                    }
+                },
+                {
+                    '$project': {
+                        '_id': 0,
+                        **{field_name: 1 for field_name in self.projection_fields},
+                    }
+                },
+            ]
+        )
+        results = list(results)
+        security_analyzers = dict()
+        for item in results:
+            security_analyzers[
+                item['securityEnigmaId']
+            ] = self._convert_document_analyzer_to_security_analyzer(item)
+
+        return security_analyzers

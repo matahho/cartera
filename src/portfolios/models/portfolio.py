@@ -34,6 +34,9 @@ class Portfolio(TimeStampedModel):
         null=True,
         blank=True,
     )
+    last_action_deletion_datetime = models.DateTimeField(
+        _('Last Action Deletion datetime'), null=True, blank=True
+    )
 
     def __str__(self):
         return self.name

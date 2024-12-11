@@ -1,14 +1,10 @@
-import datetime
-import zoneinfo
-
 from actions.capital_raise.models import CapitalRaise
-from actions.models import BaseAction
 from actions.sales.models import Sale
 from securities.analyzer.repository.mongo import SecurityAnalyzerMongoRepository
 from securities.analyzer.strategies.option_strategy import OptionStrategy
 from securities.analyzer.strategies.security_strategy import SecurityStrategy
 from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
-from securities.models import Security, SecurityChange, SecurityAggregation
+from securities.models import Security, SecurityChange
 from securities.models.security import SecurityTypeChoices
 from securities.price_v2 import Price
 from securities.utils import get_original_security_of_a_stock_right
@@ -27,6 +23,7 @@ class SecurityAnalyzer:
         target_datetime,
         security,
         filter_kwargs,
+        snapshot=None,
         security_changes=None,
         base_actions_qs=None,
     ):
@@ -35,7 +32,7 @@ class SecurityAnalyzer:
         self.target_datetime = target_datetime
         self.security = security
         self.filter_kwargs = filter_kwargs
-        self.snapshot: SecurityAnalyzer | None = None
+        self.snapshot: SecurityAnalyzer | None = snapshot
         self._new_open_position_after_snapshot = False
         self.security_changes = security_changes
         self.cost = None
@@ -233,7 +230,7 @@ class SecurityAnalyzer:
 
     def _prepare_snapshot(self):
         if not self.snapshot:
-            self.snapshot = self._get_latest_snapshot()
+            self.snapshot = self._get_empty_snapshot()
 
     def _prepare_security_changes(self):
         if not self.security_changes:
@@ -266,53 +263,6 @@ class SecurityAnalyzer:
                 security=self.security,
                 actions=base_action_subset,
             )
-
-    def _get_latest_snapshot(self):
-        actions_before_target_datetime = (
-            list(
-                filter(
-                    lambda item: item.datetime <= self.target_datetime,
-                    self._base_actions_qs,
-                )
-            )
-            if self._base_actions_qs
-            else None
-        )
-        if actions_before_target_datetime:
-            min_rehydration_datetime = max(
-                actions_before_target_datetime, key=lambda x: x.datetime
-            ).created
-        else:
-            latest_action = (
-                BaseAction.objects.filter(
-                    **self.filter_kwargs, datetime__lte=self.target_datetime
-                )
-                .order_by('-created')
-                .first()
-            )
-            if latest_action:
-                min_rehydration_datetime = latest_action.created
-            else:
-                min_rehydration_datetime = datetime.datetime(
-                    1, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
-                )
-        if 'portfolio' in self.filter_kwargs:
-            # TODO this happens in case of action deletion, refactor this in order that this class
-            #  does not depend on security aggregation
-            security_aggregation = SecurityAggregation.objects.filter(
-                security=self.security, portfolio=self.filter_kwargs['portfolio']
-            ).first()
-            if security_aggregation:
-                min_rehydration_datetime = max(
-                    [min_rehydration_datetime, security_aggregation.modified]
-                )
-        snapshot = SecurityAnalyzerMongoRepository().get_latest_snapshot(
-            security=self.security,
-            max_datetime=self.target_datetime,
-            min_rehydration_datetime=min_rehydration_datetime,
-            filter_kwargs=self.filter_kwargs,
-        )
-        return snapshot or self._get_empty_snapshot()
 
     def _get_empty_snapshot(self):
         analyzer = SecurityAnalyzer(

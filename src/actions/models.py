@@ -6,6 +6,7 @@ from django.db import models, transaction
 from django.db.models import Q
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
@@ -249,6 +250,8 @@ def update_portfolio_statistics_after_action_deletion(sender, instance, **kwargs
     add_date_to_portfolio_statistics_recalculation(
         portfolio_uuid=portfolio.uuid, date=deleted_action_date
     )
+    portfolio.last_action_deletion_datetime = timezone.now()
+    portfolio.save(update_fields=['last_action_deletion_datetime'])
 
 
 @receiver(post_delete, sender=BaseAction)
