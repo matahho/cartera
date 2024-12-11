@@ -1,6 +1,8 @@
+import zoneinfo
 from datetime import datetime
 
 from django.conf import settings
+from django.db.models import Sum
 from django.forms import NullBooleanField
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
@@ -8,8 +10,12 @@ from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from actions.buys.models import Buy
+from actions.models import BaseAction
+from actions.security_deposits.models import SecurityDeposit
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
+from securities.analyzer.repository.mongo import SecurityAnalyzerMongoRepository
 from securities.api.v1.serializers import (
     SecuritySerializer,
 )
@@ -103,16 +109,25 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
         owned_stocks_security_objs = Security.objects.filter(
             enigma_id__in=owned_stocks_dict.keys()
         )
+
         owned_stocks_security_objs = {
             item.enigma_id: item for item in owned_stocks_security_objs
         }
-
+        total_spent = self._get_total_spent(
+            security_ids=[
+                security.id for security in owned_stocks_security_objs.values()
+            ],
+            target_datetime=target_datetime,
+        )
+        snapshot_dict = self._get_snapshots(target_datetime)
         security_performances = [
             get_security_performance_for_a_datetime(
                 self.request.portfolio,
                 security,
                 target_datetime,
                 total_volume=owned_stocks_dict[enigma_id],
+                snapshot=snapshot_dict.get(enigma_id),
+                total_spent=total_spent.get(security.id, 0),
             )
             for enigma_id, security in owned_stocks_security_objs.items()
         ]
@@ -136,3 +151,64 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
         context = super().get_serializer_context()
         context.update({'datetime': self._get_datetime()})
         return context
+
+    def _get_snapshots(self, target_datetime):
+        latest_action = (
+            BaseAction.objects.filter(
+                portfolio=self.request.portfolio, datetime__lte=target_datetime
+            )
+            .order_by('-created')
+            .first()
+        )
+        if latest_action:
+            min_rehydration_datetime = latest_action.created
+        else:
+            min_rehydration_datetime = datetime(
+                1, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+            )
+
+        last_deletion_time = self.request.portfolio.last_action_deletion_datetime
+        if last_deletion_time:
+            min_rehydration_datetime = max(
+                [min_rehydration_datetime, last_deletion_time]
+            )
+        snapshots_dict = (
+            SecurityAnalyzerMongoRepository().get_all_latest_snapshots_of_a_portfolio(
+                max_datetime=target_datetime,
+                min_rehydration_datetime=min_rehydration_datetime,
+                portfolio=self.request.portfolio,
+            )
+        )
+
+        return snapshots_dict
+
+    def _get_total_spent(self, security_ids, target_datetime):
+        bought_value = (
+            Buy.objects.filter(
+                portfolio=self.request.portfolio,
+                datetime__lte=target_datetime,
+                security_id__in=security_ids,
+            )
+            .order_by('security_id')
+            .values('security_id')
+            .annotate(total_spent=Sum('total_value'))
+            or []
+        )
+
+        deposit_value = (
+            SecurityDeposit.objects.filter(
+                portfolio=self.request.portfolio,
+                datetime__lte=target_datetime,
+                security_id__in=security_ids,
+            )
+            .order_by('security_id')
+            .values('security_id')
+            .annotate(total_spent=Sum('total_paid_amount'))
+            or []
+        )
+        data = {}
+        for item in [*bought_value, *deposit_value]:
+            data[item['security_id']] = (
+                data.get(item['security_id'], 0) + item['total_spent']
+            )
+        return data

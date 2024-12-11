@@ -1,5 +1,3 @@
-from functools import cached_property
-
 from django.db.models import Sum
 
 from actions.buys.models import Buy
@@ -13,6 +11,9 @@ from securities.price_v2 import Price
 class SecurityPerformanceWithDateTime(SecurityPerformance):
     def set_datetime(self, datetime):
         self.datetime = datetime
+
+    def set_total_spent(self, total_spent):
+        self.total_spent = total_spent
 
     def _get_commission_rate(self):
         if hasattr(self, '_cached_commission_rate') and self._cached_commission_rate:
@@ -66,32 +67,32 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
     def sold_value_minus_commission_since_start(self) -> int:
         return self.sold_value_since_start * (1 - self._get_commission_rate())
 
-    @cached_property
+    @property
     def profit_from_sold_securities_minus_commission_since_start(self) -> int:
-        bought_value = (
-            Buy.objects.filter(
-                portfolio=self.security_aggregation.portfolio,
-                security=self.security_aggregation.security,
-                datetime__lte=self.datetime,
-            ).aggregate(total_spent=Sum('total_value'))['total_spent']
-            or 0
-        )
+        if not hasattr(self, 'total_spent'):
+            bought_value = (
+                Buy.objects.filter(
+                    portfolio=self.security_aggregation.portfolio,
+                    security=self.security_aggregation.security,
+                    datetime__lte=self.datetime,
+                ).aggregate(total_spent=Sum('total_value'))['total_spent']
+                or 0
+            )
 
-        deposit_value = (
-            SecurityDeposit.objects.filter(
-                portfolio=self.security_aggregation.portfolio,
-                security=self.security_aggregation.security,
-                datetime__lte=self.datetime,
-            ).aggregate(total_spent=Sum('total_paid_amount'))['total_spent']
-            or 0
-        )
+            deposit_value = (
+                SecurityDeposit.objects.filter(
+                    portfolio=self.security_aggregation.portfolio,
+                    security=self.security_aggregation.security,
+                    datetime__lte=self.datetime,
+                ).aggregate(total_spent=Sum('total_paid_amount'))['total_spent']
+                or 0
+            )
 
-        total_spent = bought_value + deposit_value
-
+            self.total_spent = bought_value + deposit_value
         return (
             self.value_minus_commission
             + self.sold_value_since_start
-            - total_spent
+            - self.total_spent
             - self.held_security_profit
         )
 

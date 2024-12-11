@@ -6,7 +6,7 @@ from securities.models.security_performance_with_datetime import (
 
 
 def get_security_performance_for_a_datetime(
-    portfolio, security, datetime, total_volume=None
+    portfolio, security, datetime, total_volume=None, snapshot=None, total_spent=None
 ):
     aggregation_for_a_date = SecurityAggregation(
         portfolio=portfolio,
@@ -25,6 +25,7 @@ def get_security_performance_for_a_datetime(
         target_datetime=datetime,
         security=aggregation_for_a_date.security,
         filter_kwargs={'portfolio': aggregation_for_a_date.portfolio},
+        snapshot=snapshot,
     )
     analyzer.calculate_all()
     performance = SecurityPerformanceWithDateTime(
@@ -36,4 +37,6 @@ def get_security_performance_for_a_datetime(
         security_aggregation=aggregation_for_a_date,
     )
     performance.set_datetime(datetime)
+    if total_spent is not None:
+        performance.set_total_spent(total_spent)
     return performance
