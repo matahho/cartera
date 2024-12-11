@@ -64,7 +64,7 @@ class TestCapitalRaiseModel:
         CapitalRaise.objects.create_manual(
             security=determined_security,
             portfolio=portfolio_with_security,
-            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            datetime=datetime.datetime(2023, 1, 2, 13, 00, 00),
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=5_000_000_000,
@@ -84,7 +84,7 @@ class TestCapitalRaiseModel:
         CapitalRaise.objects.create_manual(
             security=determined_security,
             portfolio=portfolio_with_security,
-            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            datetime=datetime.datetime(2023, 1, 2, 13, 00, 00),
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             retained_earnings_amount=5_000_000_000,
@@ -104,7 +104,7 @@ class TestCapitalRaiseModel:
         CapitalRaise.objects.create_manual(
             security=determined_security,
             portfolio=portfolio_with_security,
-            datetime=datetime.datetime(2023, 1, 1, 13, 00, 00),
+            datetime=datetime.datetime(2023, 1, 2, 13, 00, 00),
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             revaluation_amount=5_000_000_000,
@@ -356,10 +356,8 @@ class TestCapitalRaiseModel:
         number_of_security_aggregation_after_deletion = (
             SecurityAggregation.objects.count()
         )
-        assert (
-            number_of_security_aggregation_before_deletion
-            == number_of_security_aggregation_after_deletion
-        )
+        assert number_of_security_aggregation_before_deletion == 2
+        assert number_of_security_aggregation_after_deletion == 1
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_allPossibleCapitalRaiseAppliedToSecurityWithFractionShare_floorUsedToGiveBonusShare(
