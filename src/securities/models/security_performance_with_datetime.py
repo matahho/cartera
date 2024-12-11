@@ -5,9 +5,9 @@ from django.db.models import Sum
 from actions.buys.models import Buy
 from actions.security_deposits.models import SecurityDeposit
 from portfolios.preferences_utils import get_portfolio_preferences
-from securities.price_v2 import Price
 from securities.models import Security
 from securities.models import SecurityPerformance
+from securities.price_v2 import Price
 
 
 class SecurityPerformanceWithDateTime(SecurityPerformance):
@@ -68,7 +68,6 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @cached_property
     def profit_from_sold_securities_minus_commission_since_start(self) -> int:
-        return 0
         bought_value = (
             Buy.objects.filter(
                 portfolio=self.security_aggregation.portfolio,
