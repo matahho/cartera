@@ -14,7 +14,7 @@ from actions.capital_raise.exceptions import (
     CapitalRaiseRegistrationAlreadyExistsError,
 )
 from actions.models import BaseAction, ActionTypeChoice, ActorChoice
-from securities.models import SecurityAggregation
+from securities.models import SecurityAggregation, SecurityChange
 from securities.tasks import update_security_aggregation_task
 
 
@@ -46,7 +46,31 @@ class CapitalRaise(BaseAction):
     )
 
     def _apply_changes(self):
-        pass
+        self._issue_stock_rights()
+        self._issue_bonus_shares()
+
+    def _issue_stock_rights(self):
+        issued_stock_right_count = self.get_dynamic_issued_stocks_right_volume()
+        if issued_stock_right_count > 0:
+            SecurityChange.objects.create(
+                security=self.stock_right_security,
+                portfolio=self.portfolio,
+                volume_change=issued_stock_right_count,
+                datetime=self.datetime,
+                action=self,
+            )
+
+    def _issue_bonus_shares(self):
+        issued_bonus_share_volume = self.get_dynamic_issued_bonus_share_volume()
+        if issued_bonus_share_volume > 0:
+            SecurityChange.objects.create(
+                security=self.security,
+                portfolio=self.portfolio,
+                volume_change=issued_bonus_share_volume,
+                is_tradable=False,
+                datetime=self.datetime,
+                action=self,
+            )
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
@@ -172,7 +196,22 @@ class CapitalRaiseRegistration(BaseAction):
         return f'Capital Raise Registration of security {self.security} for portfolio {self.portfolio}'
 
     def _apply_changes(self):
-        pass
+        SecurityChange.objects.create(
+            security=self.security,
+            datetime=self.datetime,
+            action=self,
+            volume_change=self.get_registered_bonus_shares_count(),
+            is_tradable=True,
+            portfolio=self.portfolio,
+        )
+        SecurityChange.objects.create(
+            security=self.security,
+            datetime=self.datetime,
+            action=self,
+            volume_change=self.get_registered_bonus_shares_count() * -1,
+            is_tradable=False,
+            portfolio=self.portfolio,
+        )
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
