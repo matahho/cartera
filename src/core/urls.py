@@ -21,12 +21,6 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from core.admin import market_admin_site
 
-
-def trigger_error(request):
-    division_by_zero = 1 / 0
-    return division_by_zero
-
-
 api_v1_urlpatterns = [
     path('portfolios/', include('portfolios.api.v1.urls', namespace='portfolios')),
     path('accounts/', include('accounts.api.v1.urls', namespace='accounts')),
@@ -34,7 +28,6 @@ api_v1_urlpatterns = [
 
 urlpatterns = [
     path('api/v1/', include(api_v1_urlpatterns)),
-    path('sentry-debug/', trigger_error),
     path('admin/', admin.site.urls),
     path('market-admin/', market_admin_site.urls),
 ]
