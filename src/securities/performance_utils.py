@@ -1,4 +1,4 @@
-from securities.analyzer import SecurityAnalyzer
+from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.models import SecurityAggregation
 from securities.models.security_performance_with_datetime import (
     SecurityPerformanceWithDateTime,
@@ -21,10 +21,10 @@ def get_security_performance_for_a_datetime(
         total_non_tradable_volume=0,
     )
 
-    analyzer = SecurityAnalyzer(
+    analyzer = PortfolioSecurityAnalyzer(
         target_datetime=datetime,
         security=aggregation_for_a_date.security,
-        filter_kwargs={'portfolio': aggregation_for_a_date.portfolio},
+        portfolio=aggregation_for_a_date.portfolio,
         snapshot=snapshot,
     )
     analyzer.calculate_all()

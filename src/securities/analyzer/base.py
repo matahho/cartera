@@ -1,6 +1,5 @@
 from actions.capital_raise.models import CapitalRaise
 from actions.sales.models import Sale
-from securities.analyzer.repository.mongo import SecurityAnalyzerMongoRepository
 from securities.analyzer.strategies.option_strategy import OptionStrategy
 from securities.analyzer.strategies.security_strategy import SecurityStrategy
 from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
@@ -10,19 +9,19 @@ from securities.price_v2 import Price
 from securities.utils import get_original_security_of_a_stock_right
 
 
-class SecurityAnalyzer:
+class BaseSecurityAnalyzer:
     STRATEGY_MAP = {
         SecurityTypeChoices.STOCK_RIGHT: StockRightStrategy,
         SecurityTypeChoices.OPTION: OptionStrategy,
         SecurityTypeChoices.INSURER_OPTION: OptionStrategy,
         'default': SecurityStrategy,
     }
+    repository_class = None
 
     def __init__(
         self,
         target_datetime,
         security,
-        filter_kwargs,
         snapshot=None,
         security_changes=None,
         base_actions_qs=None,
@@ -31,8 +30,8 @@ class SecurityAnalyzer:
         self._security_performance_strategy = None
         self.target_datetime = target_datetime
         self.security = security
-        self.filter_kwargs = filter_kwargs
-        self.snapshot: SecurityAnalyzer | None = snapshot
+        self.filter_kwargs = self._create_filter_kwargs()
+        self.snapshot: BaseSecurityAnalyzer | None = snapshot
         self._new_open_position_after_snapshot = False
         self.security_changes = security_changes
         self.cost = None
@@ -103,8 +102,8 @@ class SecurityAnalyzer:
             self.sold_volume += self.snapshot.sold_volume
             self.sold_value += self.snapshot.sold_value
             self.volume += self.snapshot.volume
-
-        SecurityAnalyzerMongoRepository().save(self)
+        if self.repository_class:
+            self.repository_class().save(self)
 
     def _get_last_opened_position_on_security_datetime(self):
         if self.security.security_type == SecurityTypeChoices.STOCK_RIGHT:
@@ -265,23 +264,12 @@ class SecurityAnalyzer:
             )
 
     def _get_empty_snapshot(self):
-        analyzer = SecurityAnalyzer(
-            security=self.security,
-            target_datetime=None,
-            filter_kwargs=None,
-            security_changes=None,
-            base_actions_qs=None,
-        )
-        analyzer.sold_volume = 0
-        analyzer.sold_value = 0
-        analyzer.cost = 0
-        analyzer.sold_value_since_start = 0
-        analyzer.sold_volume_since_start = 0
-        analyzer.volume = 0
-        analyzer.last_opened_position_datetime = None
-        return analyzer
+        raise NotImplementedError
 
     def _get_filter_kwargs_after_latest_snapshot(self):
         if self.snapshot.target_datetime:
             return {**self.filter_kwargs, 'datetime__gt': self.snapshot.target_datetime}
         return self.filter_kwargs
+
+    def _create_filter_kwargs(self):
+        raise NotImplementedError

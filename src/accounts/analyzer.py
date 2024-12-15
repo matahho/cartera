@@ -15,7 +15,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from balance.models import BalanceChange
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.cash_flow_interval import DateTimeAccurateCashFlowInterval
-from portfolios.nav_calculator import NAVCalculator
+from portfolios.nav_calculator.concrete_calculators import PortfolioManagerNAVCalculator
 from receivables.models import Receivable
 from securities.models import SecurityChange
 from securities.models.security import OPTION_TYPES
@@ -80,8 +80,8 @@ class PortfolioManagerPerformanceAnalyzer:
             datetime__date__lte=self.target_datetime,
         )
         derivatives_actions = self._get_derivative_actions()
-        self.nav_calculator = NAVCalculator(
-            {'portfolio__portfolio_manager': self.portfolio_manager},
+        self.nav_calculator = PortfolioManagerNAVCalculator(
+            portfolio_manager=self.portfolio_manager,
             receivable_qs=receivables,
             derivative_change_qs=derivatives_security_changes,
             unit_change_qs=unit_changes,

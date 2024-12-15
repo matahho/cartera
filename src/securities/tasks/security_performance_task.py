@@ -11,14 +11,14 @@ from core.celery_config import app
 )
 def update_security_performance_task(portfolio_id, security_id, aggregation_id):
     from securities.models import SecurityPerformance
-    from securities.analyzer import SecurityAnalyzer
+    from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
     from securities.models import SecurityAggregation
 
     aggregation = SecurityAggregation.objects.get(id=aggregation_id)
-    security_analyzer = SecurityAnalyzer(
+    security_analyzer = PortfolioSecurityAnalyzer(
         target_datetime=timezone.now(),
         security=aggregation.security,
-        filter_kwargs={'portfolio': aggregation.portfolio},
+        portfolio=aggregation.portfolio,
     )
     security_analyzer.calculate_all()
     security_performance, _ = SecurityPerformance.objects.update_or_create(

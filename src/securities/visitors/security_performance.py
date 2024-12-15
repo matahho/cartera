@@ -6,10 +6,8 @@ from actions.visitors.base_visitor import BaseVisitor
 
 
 class SecurityPerformanceActionVisitor(BaseVisitor):
-    def __init__(self, filter_kwargs=None):
+    def __init__(self, filter_kwargs):
         self.filter_kwargs = filter_kwargs
-        if self.filter_kwargs is None:
-            self.filter_kwargs = {}
         self.cost = 0
         self.volume = 0
         self.sold_volume = 0
@@ -53,15 +51,28 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
         pass
 
     def visit_stock_right_usage(self, stock_right_usage):
-        from securities.analyzer import SecurityAnalyzer
-
-        stock_right_analyzer = SecurityAnalyzer(
-            security=stock_right_usage.stock_right_security,
-            filter_kwargs=self.filter_kwargs,
-            # We want to analyze the security and find it's cost right before applying this action
-            target_datetime=stock_right_usage.datetime
-            - datetime.timedelta(microseconds=1),
+        from securities.analyzer.concrete_analyzers import (
+            PortfolioSecurityAnalyzer,
+            PortfolioManagerSecurityAnalyzer,
         )
+
+        if 'portfolio' in self.filter_kwargs:
+            stock_right_analyzer = PortfolioSecurityAnalyzer(
+                security=stock_right_usage.stock_right_security,
+                portfolio=self.filter_kwargs['portfolio'],
+                # We want to analyze the security and find it's cost right before applying this action
+                target_datetime=stock_right_usage.datetime
+                - datetime.timedelta(microseconds=1),
+            )
+        else:
+            stock_right_analyzer = PortfolioManagerSecurityAnalyzer(
+                security=stock_right_usage.stock_right_security,
+                portfolio_manager=self.filter_kwargs['portfolio__portfolio_manager'],
+                # We want to analyze the security and find it's cost right before applying this action
+                target_datetime=stock_right_usage.datetime
+                - datetime.timedelta(microseconds=1),
+            )
+
         stock_right_analyzer.calculate_all()
         if stock_right_analyzer.volume:
             cost_per_share = stock_right_analyzer.cost / stock_right_analyzer.volume

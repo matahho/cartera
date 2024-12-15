@@ -6,12 +6,12 @@ from django.conf import settings
 from django.utils import timezone
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
-from securities.analyzer.repository.base import ISecurityAnalyzerRepository
+from securities.analyzer.repository.base import IPortfolioSecurityAnalyzerRepository
 
 logger = logging.getLogger('django')
 
 
-class SecurityAnalyzerMongoRepository(ISecurityAnalyzerRepository):
+class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerRepository):
     projection_fields = [
         'volume',
         'soldVolume',
@@ -35,15 +35,8 @@ class SecurityAnalyzerMongoRepository(ISecurityAnalyzerRepository):
         self.collection = self.mongo_client.get_default_database()[self.COLLECTION_NAME]
 
     def get_latest_snapshot(
-        self, security, max_datetime, min_rehydration_datetime, filter_kwargs
+        self, security, max_datetime, min_rehydration_datetime, portfolio
     ):
-        try:
-            portfolio = self._extract_portfolio_from_filter_kwargs(filter_kwargs)
-        except KeyError:
-            logger.warning(
-                'Unable to use security performance snapshot in portfolio manager mode'
-            )
-            return None
         results = self.collection.find(
             {
                 '$and': [
@@ -61,36 +54,21 @@ class SecurityAnalyzerMongoRepository(ISecurityAnalyzerRepository):
         return self._convert_document_analyzer_to_security_analyzer(result)
 
     def save(self, security_analyzer):
-        try:
-            portfolio = self._extract_portfolio_from_filter_kwargs(
-                security_analyzer.filter_kwargs
-            )
-        except KeyError:
-            logger.warning(
-                'Unable to save security performance as snapshot in portfolio manager mode'
-            )
-            return
         self.collection.find_one_and_replace(
             filter={
                 '$and': [
-                    {'portfolioId': portfolio.id},
+                    {'portfolioId': security_analyzer.portfolio.id},
                     {
                         'targetDate': security_analyzer.target_datetime.date().isoformat()
                     },
                     {'securityEnigmaId': security_analyzer.security.enigma_id},
                 ]
             },
-            replacement=self._convert_security_analyzer_to_json(
-                security_analyzer, portfolio
-            ),
+            replacement=self._convert_security_analyzer_to_json(security_analyzer),
             upsert=True,
         )
 
-    def _extract_portfolio_from_filter_kwargs(self, filter_kwargs):
-        portfolio = filter_kwargs['portfolio']
-        return portfolio
-
-    def _convert_security_analyzer_to_json(self, security_analyzer, portfolio):
+    def _convert_security_analyzer_to_json(self, security_analyzer):
         last_open_position_datetime = security_analyzer.last_opened_position_datetime
         if last_open_position_datetime:
             last_open_position_datetime = last_open_position_datetime.isoformat()
@@ -105,18 +83,18 @@ class SecurityAnalyzerMongoRepository(ISecurityAnalyzerRepository):
             'targetDate': security_analyzer.target_datetime.date().isoformat(),
             'securityEnigmaId': security_analyzer.security.enigma_id,
             'rehydratedAt': timezone.now().isoformat(),
-            'portfolioId': portfolio.id,
+            'portfolioId': security_analyzer.portfolio.id,
         }
 
     def _convert_document_analyzer_to_security_analyzer(self, document_json):
-        from securities.analyzer import SecurityAnalyzer
+        from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 
         target_date = datetime.date.fromisoformat(document_json['targetDate'])
         target_datetime = get_timezone_adjusted_max_datetime_of_a_date(target_date)
-        security_analyzer = SecurityAnalyzer(
+        security_analyzer = PortfolioSecurityAnalyzer(
             security=None,
             target_datetime=target_datetime,
-            filter_kwargs=None,
+            portfolio=None,
             security_changes=None,
             base_actions_qs=None,
         )
