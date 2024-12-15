@@ -1,6 +1,6 @@
 from django.utils import timezone
 
-from securities.analyzer import SecurityAnalyzer
+from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.models import SecurityChange
 
 
@@ -21,8 +21,8 @@ class PortfolioManagerOptionAdapter:
             security=self.security,
         ).distinct('security', 'portfolio')
         analyzers = [
-            SecurityAnalyzer(
-                filter_kwargs={'portfolio': item.portfolio},
+            PortfolioSecurityAnalyzer(
+                portfolio=item.portfolio,
                 security=item.security,
                 target_datetime=target_datetime,
             )

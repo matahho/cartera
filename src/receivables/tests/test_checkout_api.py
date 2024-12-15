@@ -9,7 +9,7 @@ from rest_framework.reverse import reverse
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.models import ActionTypeChoice, BaseAction
 from balance.models import BalanceChange
-from portfolios.nav_calculator import NAVCalculator
+from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.preferences_utils import get_portfolio_preferences
 from receivables.models import Receivable
@@ -106,8 +106,8 @@ class TestReceivableCheckoutAndDepositAPI:
         _unit_changes = UnitsChange.objects.filter(
             portfolio=single_portfolio,
         )
-        calculator = NAVCalculator(
-            {'portfolio': single_portfolio},
+        calculator = PortfolioNAVCalculator(
+            portfolio=single_portfolio,
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,
@@ -295,8 +295,8 @@ class TestReceivableCheckoutAndDepositAPI:
         _unit_changes = UnitsChange.objects.filter(
             portfolio=single_portfolio,
         )
-        calculator = NAVCalculator(
-            {'portfolio': single_portfolio},
+        calculator = PortfolioNAVCalculator(
+            portfolio=single_portfolio,
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,
@@ -401,8 +401,8 @@ class TestReceivableCheckoutAndWithdrawAPI:
         _unit_changes = UnitsChange.objects.filter(
             portfolio=single_portfolio,
         )
-        calculator = NAVCalculator(
-            {'portfolio': single_portfolio},
+        calculator = PortfolioNAVCalculator(
+            portfolio=single_portfolio,
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,
@@ -598,8 +598,8 @@ class TestReceivableCheckoutAndWithdrawAPI:
         _unit_changes = UnitsChange.objects.filter(
             portfolio=single_portfolio,
         )
-        calculator = NAVCalculator(
-            {'portfolio': single_portfolio},
+        calculator = PortfolioNAVCalculator(
+            portfolio=single_portfolio,
             stock_sale_commission_rate=get_portfolio_preferences(
                 portfolio=single_portfolio, date=timezone.now().date()
             ).stock_sale_commission_rate,

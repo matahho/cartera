@@ -9,7 +9,7 @@ from openpyxl.styles import Alignment, Border, Side
 from core.utils.jalali import jalali_date
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.price_v2 import Price
-from securities.analyzer import SecurityAnalyzer
+from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.models import SecurityChange, SecurityAggregation, Security
 from securities.models.security import SecurityTypeChoices
 from securities.utils import get_market_data_of_securities_for_a_date_from_core
@@ -87,16 +87,16 @@ class PortfolioCodalExporter:
         securities_data = []
         for security_id, market_data in securities_market_data.items():
             security = security_map[security_id]
-            start_analyzer = SecurityAnalyzer(
+            start_analyzer = PortfolioSecurityAnalyzer(
                 target_datetime=start_datetime,
                 security=security,
-                filter_kwargs={'portfolio': self.portfolio},
+                portfolio=self.portfolio,
             )
             start_analyzer.calculate_all()
-            end_analyzer = SecurityAnalyzer(
+            end_analyzer = PortfolioSecurityAnalyzer(
                 target_datetime=end_datetime,
                 security=security,
-                filter_kwargs={'portfolio': self.portfolio},
+                portfolio=self.portfolio,
             )
             end_analyzer.calculate_all()
             start_shares_count = (

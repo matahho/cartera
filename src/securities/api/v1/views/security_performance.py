@@ -15,7 +15,9 @@ from actions.models import BaseAction
 from actions.security_deposits.models import SecurityDeposit
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
-from securities.analyzer.repository.mongo import SecurityAnalyzerMongoRepository
+from securities.analyzer.repository.mongo import (
+    PortfolioSecurityAnalyzerMongoRepository,
+)
 from securities.api.v1.serializers import (
     SecuritySerializer,
 )
@@ -172,12 +174,10 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
             min_rehydration_datetime = max(
                 [min_rehydration_datetime, last_deletion_time]
             )
-        snapshots_dict = (
-            SecurityAnalyzerMongoRepository().get_all_latest_snapshots_of_a_portfolio(
-                max_datetime=target_datetime,
-                min_rehydration_datetime=min_rehydration_datetime,
-                portfolio=self.request.portfolio,
-            )
+        snapshots_dict = PortfolioSecurityAnalyzerMongoRepository().get_all_latest_snapshots_of_a_portfolio(
+            max_datetime=target_datetime,
+            min_rehydration_datetime=min_rehydration_datetime,
+            portfolio=self.request.portfolio,
         )
 
         return snapshots_dict

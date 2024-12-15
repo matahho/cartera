@@ -12,8 +12,10 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
-from securities.analyzer import SecurityAnalyzer
-from securities.analyzer.repository.mongo import SecurityAnalyzerMongoRepository
+from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
+from securities.analyzer.repository.mongo import (
+    PortfolioSecurityAnalyzerMongoRepository,
+)
 from securities.analyzer.strategies.option_strategy import OptionStrategy
 from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
 from securities.models.option_details import OptionTypeChoices
@@ -121,17 +123,17 @@ def stock_right_performance_actions(
 
 class TestSecurityAnalyzer:
     def setup_method(self, method):
-        repo = SecurityAnalyzerMongoRepository()
+        repo = PortfolioSecurityAnalyzerMongoRepository()
         repo.collection.drop()
 
     @pytest.mark.django_db()
     def test_optionSecurityExists_optionSecurityGotPassedToSecurityAnalyzer_performanceStrategyRetreivedCorrectly(
         self, option_performance_actions, put_security_900, single_portfolio
     ):
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=put_security_900,
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
 
         assert analyzer._get_strategy_class(put_security_900) is OptionStrategy
@@ -140,10 +142,10 @@ class TestSecurityAnalyzer:
     def test_optionSecurityExists_optionSecurityGotPassedToSecurityAnalyzer_performanceVisitorRetreivedCorrectly(
         self, option_performance_actions, put_security_900, single_portfolio
     ):
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=put_security_900,
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
         analyzer._prepare_snapshot()
         analyzer._prepare_performance_strategy()
@@ -156,10 +158,10 @@ class TestSecurityAnalyzer:
     def test_someActionsExist_optionSecurityGotPassedToSecurityAnalyzer_optionStrategyCalculateAllCorrectly(
         self, option_performance_actions, put_security_900, single_portfolio
     ):
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=put_security_900,
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
 
         analyzer.calculate_all()
@@ -175,10 +177,10 @@ class TestSecurityAnalyzer:
         stock_right_security_with_original_security,
         stock_right_performance_actions,
     ):
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=stock_right_security_with_original_security,
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
 
         assert (
@@ -193,10 +195,10 @@ class TestSecurityAnalyzer:
         stock_right_security_with_original_security,
         single_portfolio,
     ):
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=stock_right_security_with_original_security,
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
         analyzer._prepare_snapshot()
         analyzer._prepare_performance_strategy()
@@ -212,10 +214,10 @@ class TestSecurityAnalyzer:
         stock_right_security_with_original_security,
         single_portfolio,
     ):
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=stock_right_security_with_original_security,
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
 
         analyzer.calculate_all()
@@ -231,10 +233,10 @@ class TestSecurityAnalyzer:
         determined_security,
         single_portfolio,
     ):
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             security=determined_security,
             target_datetime=timezone.now(),
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
         analyzer.calculate_all()
         assert analyzer.cost == 0
@@ -256,10 +258,10 @@ class TestSecurityAnalyzer:
             datetime=datetime.datetime(2024, 1, 2, 10, 10, 10),
         )
 
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             security=determined_security,
             target_datetime=timezone.now(),
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
         analyzer.calculate_all()
 
@@ -314,14 +316,14 @@ class TestSecurityAnalyzer:
                 2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
             ),
         )
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=put_security_900,
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
         analyzer.calculate_all()
 
-        snapshot_repo = SecurityAnalyzerMongoRepository()
+        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
         analyzer_snapshot = snapshot_repo.collection.find_one()
         analyzer_snapshot.pop('_id')
         assert analyzer_snapshot.pop('portfolioId') == single_portfolio.id
@@ -381,12 +383,12 @@ class TestSecurityAnalyzer:
                 2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
             ),
         )
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             target_datetime=datetime.datetime(
                 2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
             ),
             security=put_security_900,
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
         analyzer.calculate_all()
 
@@ -404,17 +406,17 @@ class TestSecurityAnalyzer:
             portfolio=single_portfolio,
         )
 
-        analyzer = SecurityAnalyzer(
+        analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=put_security_900,
-            filter_kwargs={'portfolio': single_portfolio},
+            portfolio=single_portfolio,
         )
         analyzer.calculate_all()
 
         assert analyzer.cost == 24000
         assert analyzer.volume == 240
 
-        snapshot_repo = SecurityAnalyzerMongoRepository()
+        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
         analyzer_snapshots = snapshot_repo.collection.find()
         data = []
         for item in analyzer_snapshots:

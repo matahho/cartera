@@ -10,7 +10,7 @@ from rest_framework.response import Response
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.price_v2 import Price
-from securities.analyzer import SecurityAnalyzer
+from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
 from securities.models import SecurityChange
 from securities.models.security import SecurityTypeChoices
@@ -80,10 +80,10 @@ class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
         owned_options = [change.security for change in security_changes]
 
         option_analyzers = [
-            SecurityAnalyzer(
+            PortfolioSecurityAnalyzer(
                 target_datetime=target_datetime,
                 security=security,
-                filter_kwargs={'portfolio': self.request.portfolio},
+                portfolio=self.request.portfolio,
             )
             for security in owned_options
         ]

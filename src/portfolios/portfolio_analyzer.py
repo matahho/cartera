@@ -21,7 +21,7 @@ from portfolios.cash_flow_interval import (
     DateTimeAccurateCashFlowInterval,
     DateAccurateCashFlowInterval,
 )
-from portfolios.nav_calculator import NAVCalculator
+from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
 from portfolios.preferences_utils import get_portfolio_preferences
 from receivables.models import Receivable
 from securities.models import SecurityChange
@@ -79,8 +79,8 @@ class PortfolioPerformanceAnalyzer:
             portfolio=self.portfolio
         ).order_by()
         unit_changes = UnitsChange.objects.filter(portfolio=self.portfolio)
-        self.nav_calculator = NAVCalculator(
-            {'portfolio': self.portfolio},
+        self.nav_calculator = PortfolioNAVCalculator(
+            portfolio=self.portfolio,
             receivable_qs=receivables,
             derivative_change_qs=derivatives_security_changes,
             unit_change_qs=unit_changes,

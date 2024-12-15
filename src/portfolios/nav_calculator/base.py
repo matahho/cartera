@@ -10,7 +10,6 @@ from actions.deposits.models import Deposit
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
-from securities.analyzer import SecurityAnalyzer
 from securities.models import Security, SecurityAggregation
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
@@ -22,12 +21,11 @@ class _OwnedSecurity:
     volume: int
 
 
-class NAVCalculator:
+class BaseNAVCalculator:
     OPTION_QUERY_FILTER = Q(security__security_type__in=OPTION_TYPES)
 
     def __init__(
         self,
-        filter_of_changes,
         receivable_qs,
         derivative_change_qs,
         unit_change_qs,
@@ -37,7 +35,7 @@ class NAVCalculator:
         stock_sale_commission_rate=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
         cash_flow_qs=None,
     ):
-        self.filter_of_changes = filter_of_changes
+        self.filter_of_changes = self._create_filter_of_changes()
         self.target_datetime = target_datetime
         self.units = None
         self.balance = None
@@ -102,21 +100,7 @@ class NAVCalculator:
 
     @cache
     def _get_value_of_derivatives_for_a_datetime(self, datetime):
-        total_value = 0
-        owned_derivatives = self._get_owned_securities_for_a_datetime(
-            datetime, self._derivatives_security_changes
-        )
-        for owned_derivative in owned_derivatives:
-            analyzer = SecurityAnalyzer(
-                security=owned_derivative.security,
-                target_datetime=datetime,
-                filter_kwargs=self.filter_of_changes,
-                security_changes=self._derivatives_security_changes,
-                base_actions_qs=self._derivative_actions,
-            )
-            analyzer.calculate_all()
-            total_value += analyzer.cost
-        return total_value
+        raise NotImplementedError
 
     @cache
     def _get_value_of_securities_for_a_datetime(self, datetime):
@@ -264,3 +248,6 @@ class NAVCalculator:
                     security=item.security, volume=item.volume_change
                 )
         return list(owned_securities_dict.values())
+
+    def _create_filter_of_changes(self):
+        raise NotImplementedError

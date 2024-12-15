@@ -1,4 +1,5 @@
 import importlib
+import inspect
 import os
 
 import pytest
@@ -13,12 +14,17 @@ EXCLUDE_DIRS = ['migrations', 'venv', '__pycache__']
 class TestVisitors:
     @pytest.mark.django_db()
     def test_allVisitorsRetrived_checkIfAllActionImplementAllVisitors_allOK(
-        self, all_actions
+        self, all_actions, single_portfolio
     ):
         visitor_classes = self.__find_and_import_all_subclasses_of_base_visitor()
         assert visitor_classes, 'No visitor classes found'
         for subclass in BaseVisitor.__subclasses__():
-            visitor = subclass()
+            init_signature = list(inspect.signature(subclass.__init__).parameters)
+            init_args = {}
+            if 'filter_kwargs' in init_signature:
+                # TODO: This happens in only one of the visitors, if it happens other places we need to refactor this
+                init_args = {'filter_kwargs': {'portfolio': single_portfolio}}
+            visitor = subclass(**init_args)
             for action in all_actions:
                 action.accept(visitor)
 
