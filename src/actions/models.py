@@ -97,6 +97,7 @@ class ActorChoice(models.TextChoices):
     ENIGMA_EVENT_PUBLISHER = 'enigma_event_publisher'
     DDN_IMPORTER = 'ddn_importer'
     ANOTHER_ACTION_SIDE_EFFECT = 'action_side_effect'
+    ADMIN_IMPORTER = 'admin_importer'
 
 
 class BaseAction(TimeStampedModel):

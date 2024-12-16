@@ -54,6 +54,7 @@ THIRD_PARTIES = [
     'django_filters',
     'django_extensions',
     'silk',
+    'import_export',
 ]
 
 APPS = [
