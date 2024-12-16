@@ -9,7 +9,7 @@ snapshots = Snapshot()
 
 snapshots[
     'TestAllActionsAPI.test_actionsExistsWithSameDatetime_allActionsAPICalled_remainingBalanceCalculatedCorrectly 1'
-] = b'{"count":2,"next":null,"previous":null,"results":[{"action_type":"deposit","datetime":"2023-01-01T12:00:00Z","id":"f9178356-b180-49fe-b271-1a80275d5e36","details":{"issuance_nav_per_unit":100.0,"issued_units":100.0},"description":"Deposited 10,000 Rials.","balance_change":10000.0,"remaining_balance":10000.0},{"action_type":"withdrawal","datetime":"2023-01-01T13:00:00Z","id":"e6ac7a1e-733b-4d32-8936-dccff8b621e3","details":{"redemption_nav_per_unit":100.0,"redeemed_units":100.0},"description":"Withdraw 10,000 Rials.","balance_change":-10000.0,"remaining_balance":0}],"total_pages":1}'
+] = b'{"count":2,"next":null,"previous":null,"results":[{"action_type":"deposit","datetime":"2023-01-01T12:00:00Z","id":"f9178356-b180-49fe-b271-1a80275d5e36","details":{"issuance_nav_per_unit":100.0,"issued_units":100.0},"description":"Deposited 10,000 Rials.","balance_change":10000,"remaining_balance":10000},{"action_type":"withdrawal","datetime":"2023-01-01T13:00:00Z","id":"e6ac7a1e-733b-4d32-8936-dccff8b621e3","details":{"redemption_nav_per_unit":100.0,"redeemed_units":100.0},"description":"Withdraw 10,000 Rials.","balance_change":-10000,"remaining_balance":0}],"total_pages":1}'
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalledWithActionTypeFilter_correctResponseReturned 1'
@@ -20,12 +20,12 @@ snapshots[
     'results': [
         {
             'action_type': 'withdrawal',
-            'balance_change': -1100.0,
+            'balance_change': -1100,
             'datetime': '2023-01-02T12:00:00Z',
             'description': 'Withdraw 1,100 Rials.',
             'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
-            'remaining_balance': 8900.0,
+            'remaining_balance': 8900,
         }
     ],
     'total_pages': 1,
@@ -33,23 +33,23 @@ snapshots[
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalledWithAnotherSecurityFilter_correctResponseReturned 1'
-] = b'{"count":4,"next":null,"previous":null,"results":[{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"owned_shares_count_before_raise":10,"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares","balance_change":0,"remaining_balance":7800.0},{"action_type":"checkout_and_withdrawal","datetime":"2023-01-07T14:00:00Z","id":"492dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"checkout_and_withdrawal","amount":200,"redemption_nav_per_unit":100.0},"description":"Withdraw 200 Rials for withdrawal of receivables of sec1 (das) security","balance_change":0,"remaining_balance":7800.0},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)","balance_change":-3000.0,"remaining_balance":4800.0},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_dismissal","dismissed_volume":2,"total_receivable_amount":200},"description":"Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities","balance_change":0,"remaining_balance":4800.0}],"total_pages":1}'
+] = b'{"count":4,"next":null,"previous":null,"results":[{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"owned_shares_count_before_raise":10,"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares","balance_change":0,"remaining_balance":7800},{"action_type":"checkout_and_withdrawal","datetime":"2023-01-07T14:00:00Z","id":"492dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"checkout_and_withdrawal","amount":200,"redemption_nav_per_unit":100.0},"description":"Withdraw 200 Rials for withdrawal of receivables of sec1 (das) security","balance_change":0,"remaining_balance":7800},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)","balance_change":-3000,"remaining_balance":4800},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_dismissal","dismissed_volume":2,"total_receivable_amount":200},"description":"Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities","balance_change":0,"remaining_balance":4800}],"total_pages":1}'
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalledWithSecurityFilter_correctResponseReturned 1'
-] = b'{"count":11,"next":null,"previous":null,"results":[{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"inoperative_price":100,"total_value":2000,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.","balance_change":-2000.0,"remaining_balance":6900.0},{"action_type":"sale","datetime":"2023-01-04T12:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"inoperative_price":90,"volume":10,"total_value":900,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.","balance_change":900.0,"remaining_balance":7800.0},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"owned_shares_count_before_raise":10,"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares","balance_change":0,"remaining_balance":7800.0},{"action_type":"capital_raise_registration","datetime":"2023-01-06T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf2db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"registered_bonus_shares_count":5,"action_type":"capital_raise_registration"},"description":"Total volume of 5 made tradable by registration of capital raise of security foo (bar)","balance_change":0,"remaining_balance":7600.0},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"share_count":15,"action_type":"dps","dividend_per_share":20.0,"payday":null},"description":"Earned 300 Rials from dividend profit of foo (bar) security for holding 15 of shares for a profit of 20 Rials per share.","balance_change":0,"remaining_balance":7600.0},{"action_type":"checkout_and_deposit","datetime":"2023-01-07T13:00:00Z","id":"4e1cea33-975a-4335-a1f4-8e50711d4269","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"action_type":"checkout_and_deposit","amount":200},"description":"Add 200 Rials to balance for receiving the receivable of foo (bar) security","balance_change":200.0,"remaining_balance":7800.0},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)","balance_change":-3000.0,"remaining_balance":4800.0},{"action_type":"security_deposit","datetime":"2023-01-10T14:00:00Z","id":"892dccda-18a5-4e8e-8416-a3d64a9bf3db","details":{"total_paid_amount":5000,"deposit_volume":100,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"deposit_price":100,"issuance_nav_per_unit":100},"description":"Transferred 100 numbers of foo (bar) for a total value of 10,000 into portfolio","balance_change":0,"remaining_balance":4800.0},{"action_type":"security_withdrawal","datetime":"2023-01-11T14:00:00Z","id":"892dccda-18d5-4e8e-8616-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"withdrawal_volume":50,"withdrawal_price":100,"redemption_nav_per_unit":100.0},"description":"Transferred 50 numbers of foo (bar) for a total value of 5,000 out of portfolio","balance_change":0,"remaining_balance":4800.0},{"action_type":"option_settlement","datetime":"2023-10-10T13:00:00Z","id":"5b2ce62c-8431-4f28-be44-a8174fbf2d18","details":{"option_type":"call","security":{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck","security_type":"insurer_option"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"strike_price":900,"contract_size":1000,"underlying_asset_price":700,"dismissed_volume":30,"cash_settlement_volume":100,"physical_settlement_volume":200,"position":"long"},"description":"Balance change of  -200,000,000 Rials, -330 change in number of putin-stock (\xd8\xb7unluck) option contracts and 200,000 change in number of foo (bar)","balance_change":-200000000.0,"remaining_balance":-199985200.0},{"action_type":"underwrite","datetime":"2023-10-11T12:35:00Z","id":"073ee46a-0a40-4183-aaee-1527afa2dfc5","details":{"total_value":1000,"volume":10,"inoperative_price":100,"security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar","security_type":"stock"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Earned 10 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar) for a price of 100 Rials per share for a total of 1,000 Rials.","balance_change":-1000.0,"remaining_balance":-199986200.0}],"total_pages":1}'
+] = b'{"count":11,"next":null,"previous":null,"results":[{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"inoperative_price":100,"total_value":2000,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.","balance_change":-2000,"remaining_balance":6900},{"action_type":"sale","datetime":"2023-01-04T12:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"inoperative_price":90,"volume":10,"total_value":900,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.","balance_change":900,"remaining_balance":7800},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"owned_shares_count_before_raise":10,"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares","balance_change":0,"remaining_balance":7800},{"action_type":"capital_raise_registration","datetime":"2023-01-06T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf2db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"registered_bonus_shares_count":5,"action_type":"capital_raise_registration"},"description":"Total volume of 5 made tradable by registration of capital raise of security foo (bar)","balance_change":0,"remaining_balance":7600},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"share_count":15,"action_type":"dps","dividend_per_share":20.0,"payday":null},"description":"Earned 300 Rials from dividend profit of foo (bar) security for holding 15 of shares for a profit of 20 Rials per share.","balance_change":0,"remaining_balance":7600},{"action_type":"checkout_and_deposit","datetime":"2023-01-07T13:00:00Z","id":"4e1cea33-975a-4335-a1f4-8e50711d4269","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"action_type":"checkout_and_deposit","amount":200},"description":"Add 200 Rials to balance for receiving the receivable of foo (bar) security","balance_change":200,"remaining_balance":7800},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)","balance_change":-3000,"remaining_balance":4800},{"action_type":"security_deposit","datetime":"2023-01-10T14:00:00Z","id":"892dccda-18a5-4e8e-8416-a3d64a9bf3db","details":{"total_paid_amount":5000,"deposit_volume":100,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"deposit_price":100,"issuance_nav_per_unit":100},"description":"Transferred 100 numbers of foo (bar) for a total value of 10,000 into portfolio","balance_change":0,"remaining_balance":4800},{"action_type":"security_withdrawal","datetime":"2023-01-11T14:00:00Z","id":"892dccda-18d5-4e8e-8616-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"withdrawal_volume":50,"withdrawal_price":100,"redemption_nav_per_unit":100.0},"description":"Transferred 50 numbers of foo (bar) for a total value of 5,000 out of portfolio","balance_change":0,"remaining_balance":4800},{"action_type":"option_settlement","datetime":"2023-10-10T13:00:00Z","id":"5b2ce62c-8431-4f28-be44-a8174fbf2d18","details":{"option_type":"call","security":{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck","security_type":"insurer_option"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"strike_price":900,"contract_size":1000,"underlying_asset_price":700,"dismissed_volume":30,"cash_settlement_volume":100,"physical_settlement_volume":200,"position":"long"},"description":"Balance change of  -200,000,000 Rials, -330 change in number of putin-stock (\xd8\xb7unluck) option contracts and 200,000 change in number of foo (bar)","balance_change":-200000000,"remaining_balance":-199985200},{"action_type":"underwrite","datetime":"2023-10-11T12:35:00Z","id":"073ee46a-0a40-4183-aaee-1527afa2dfc5","details":{"total_value":1000,"volume":10,"inoperative_price":100,"security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar","security_type":"stock"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Earned 10 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar) for a price of 100 Rials per share for a total of 1,000 Rials.","balance_change":-1000,"remaining_balance":-199986200}],"total_pages":1}'
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalledWithSecurityFilter_correctResponseReturned 2'
-] = b'{"count":1,"next":null,"previous":null,"results":[{"action_type":"investment_yield","datetime":"2023-10-04T12:00:00Z","id":"1f23ccde-489f-4f6c-be9d-471dd42862c5","details":{"total_value":10000,"security":{"id":"394","name":"fund_sec","symbol":"fund1","security_type":"fund"}},"description":"Earned 10,000 Rials as yield of fund_sec (fund1) security .","balance_change":10000.0,"remaining_balance":14800.0}],"total_pages":1}'
+] = b'{"count":1,"next":null,"previous":null,"results":[{"action_type":"investment_yield","datetime":"2023-10-04T12:00:00Z","id":"1f23ccde-489f-4f6c-be9d-471dd42862c5","details":{"total_value":10000,"security":{"id":"394","name":"fund_sec","symbol":"fund1","security_type":"fund"}},"description":"Earned 10,000 Rials as yield of fund_sec (fund1) security .","balance_change":10000,"remaining_balance":14800}],"total_pages":1}'
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalledWithSecurityFilter_correctResponseReturned 3'
-] = b'{"count":1,"next":null,"previous":null,"results":[{"action_type":"underwrite","datetime":"2023-10-11T12:35:00Z","id":"073ee46a-0a40-4183-aaee-1527afa2dfc5","details":{"total_value":1000,"volume":10,"inoperative_price":100,"security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar","security_type":"stock"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Earned 10 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar) for a price of 100 Rials per share for a total of 1,000 Rials.","balance_change":-1000.0,"remaining_balance":-199986200.0}],"total_pages":1}'
+] = b'{"count":1,"next":null,"previous":null,"results":[{"action_type":"underwrite","datetime":"2023-10-11T12:35:00Z","id":"073ee46a-0a40-4183-aaee-1527afa2dfc5","details":{"total_value":1000,"volume":10,"inoperative_price":100,"security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar","security_type":"stock"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Earned 10 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar) for a price of 100 Rials per share for a total of 1,000 Rials.","balance_change":-1000,"remaining_balance":-199986200}],"total_pages":1}'
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalledWithSecurityTypeFilter_correctResponseReturned 1'
-] = b'{"count":1,"next":null,"previous":null,"results":[{"action_type":"investment_yield","datetime":"2023-10-04T12:00:00Z","id":"1f23ccde-489f-4f6c-be9d-471dd42862c5","details":{"total_value":10000,"security":{"id":"394","name":"fund_sec","symbol":"fund1","security_type":"fund"}},"description":"Earned 10,000 Rials as yield of fund_sec (fund1) security .","balance_change":10000.0,"remaining_balance":14800.0}],"total_pages":1}'
+] = b'{"count":1,"next":null,"previous":null,"results":[{"action_type":"investment_yield","datetime":"2023-10-04T12:00:00Z","id":"1f23ccde-489f-4f6c-be9d-471dd42862c5","details":{"total_value":10000,"security":{"id":"394","name":"fund_sec","symbol":"fund1","security_type":"fund"}},"description":"Earned 10,000 Rials as yield of fund_sec (fund1) security .","balance_change":10000,"remaining_balance":14800}],"total_pages":1}'
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPICalledWithWrongActionTypeFilter_correctResponseReturned 1'
@@ -64,25 +64,25 @@ snapshots[
     'results': [
         {
             'action_type': 'deposit',
-            'balance_change': 10000.0,
+            'balance_change': 10000,
             'datetime': '2023-01-01T12:00:00Z',
             'description': 'Deposited 10,000 Rials.',
             'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 10000.0,
+            'remaining_balance': 10000,
         },
         {
             'action_type': 'withdrawal',
-            'balance_change': -1100.0,
+            'balance_change': -1100,
             'datetime': '2023-01-02T12:00:00Z',
             'description': 'Withdraw 1,100 Rials.',
             'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
-            'remaining_balance': 8900.0,
+            'remaining_balance': 8900,
         },
         {
             'action_type': 'buy',
-            'balance_change': -2000.0,
+            'balance_change': -2000,
             'datetime': '2023-01-03T12:00:00Z',
             'description': 'Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.',
             'details': {
@@ -97,11 +97,11 @@ snapshots[
                 'volume': 20,
             },
             'id': '892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
-            'remaining_balance': 6900.0,
+            'remaining_balance': 6900,
         },
         {
             'action_type': 'sale',
-            'balance_change': 900.0,
+            'balance_change': 900,
             'datetime': '2023-01-04T12:00:00Z',
             'description': 'Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.',
             'details': {
@@ -116,7 +116,7 @@ snapshots[
                 'volume': 10,
             },
             'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'capital_raise',
@@ -147,25 +147,25 @@ snapshots[
                 },
             },
             'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'pm_commission',
-            'balance_change': -150.0,
+            'balance_change': -150,
             'datetime': '2023-01-05T12:00:00Z',
             'description': 'Withdraw 150 Rials from portfolio as portfolio manager commission.',
             'details': {'amount': 150.0, 'portfolio_manager_description': None},
             'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7650.0,
+            'remaining_balance': 7650,
         },
         {
             'action_type': 'financial_cost',
-            'balance_change': -50.0,
+            'balance_change': -50,
             'datetime': '2023-01-05T13:00:00Z',
             'description': 'Withdraw 50 Rials from portfolio as financial cost.',
             'details': {'amount': 50.0},
             'id': '892dccda-12a5-4e8e-8b76-a3d64a9bf3db',
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'capital_raise_registration',
@@ -183,7 +183,7 @@ snapshots[
                 },
             },
             'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf2db',
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'dps',
@@ -203,11 +203,11 @@ snapshots[
                 'share_count': 15,
             },
             'id': '892dccda-12a5-4e8e-8b16-a7d64a9bf3db',
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'checkout_and_deposit',
-            'balance_change': 200.0,
+            'balance_change': 200,
             'datetime': '2023-01-07T13:00:00Z',
             'description': 'Add 200 Rials to balance for receiving the receivable of foo (bar) security',
             'details': {
@@ -221,7 +221,7 @@ snapshots[
                 },
             },
             'id': '4e1cea33-975a-4335-a1f4-8e50711d4269',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'checkout_and_withdrawal',
@@ -240,11 +240,11 @@ snapshots[
                 },
             },
             'id': '492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'stock_right_usage',
-            'balance_change': -3000.0,
+            'balance_change': -3000,
             'datetime': '2023-01-08T14:00:00Z',
             'description': 'Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)',
             'details': {
@@ -264,7 +264,7 @@ snapshots[
                 'used_volume': 3,
             },
             'id': '292dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'stock_right_dismissal',
@@ -283,7 +283,7 @@ snapshots[
                 'total_receivable_amount': 200,
             },
             'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'security_deposit',
@@ -303,7 +303,7 @@ snapshots[
                 'total_paid_amount': 5000,
             },
             'id': '892dccda-18a5-4e8e-8416-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'security_withdrawal',
@@ -322,11 +322,11 @@ snapshots[
                 'withdrawal_volume': 50,
             },
             'id': '892dccda-18d5-4e8e-8616-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'investment_yield',
-            'balance_change': 10000.0,
+            'balance_change': 10000,
             'datetime': '2023-10-04T12:00:00Z',
             'description': 'Earned 10,000 Rials as yield of fund_sec (fund1) security .',
             'details': {
@@ -339,11 +339,11 @@ snapshots[
                 'total_value': 10000,
             },
             'id': '1f23ccde-489f-4f6c-be9d-471dd42862c5',
-            'remaining_balance': 14800.0,
+            'remaining_balance': 14800,
         },
         {
             'action_type': 'option_settlement',
-            'balance_change': -200000000.0,
+            'balance_change': -200000000,
             'datetime': '2023-10-10T13:00:00Z',
             'description': 'Balance change of  -200,000,000 Rials, -330 change in number of putin-stock (طunluck) option contracts and 200,000 change in number of foo (bar)',
             'details': {
@@ -369,11 +369,11 @@ snapshots[
                 'underlying_asset_price': 700,
             },
             'id': '5b2ce62c-8431-4f28-be44-a8174fbf2d18',
-            'remaining_balance': -199985200.0,
+            'remaining_balance': -199985200,
         },
         {
             'action_type': 'underwrite',
-            'balance_change': -1000.0,
+            'balance_change': -1000,
             'datetime': '2023-10-11T12:35:00Z',
             'description': 'Earned 10 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar) for a price of 100 Rials per share for a total of 1,000 Rials.',
             'details': {
@@ -394,16 +394,16 @@ snapshots[
                 'volume': 10,
             },
             'id': '073ee46a-0a40-4183-aaee-1527afa2dfc5',
-            'remaining_balance': -199986200.0,
+            'remaining_balance': -199986200,
         },
         {
             'action_type': 'income',
-            'balance_change': 1000.0,
+            'balance_change': 1000,
             'datetime': '2023-10-11T12:40:00Z',
             'description': 'Earned 1,000 Rials as income.',
             'details': {'amount': 1000, 'portfolio_manager_description': None},
             'id': '3dd14c27-0cc8-4f91-9505-55f0c88c92cb',
-            'remaining_balance': -199985200.0,
+            'remaining_balance': -199985200,
         },
     ],
     'total_pages': 1,
@@ -418,25 +418,25 @@ snapshots[
     'results': [
         {
             'action_type': 'deposit',
-            'balance_change': 10000.0,
+            'balance_change': 10000,
             'datetime': '2023-01-01T12:00:00Z',
             'description': 'Deposited 10,000 Rials.',
             'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 10000.0,
+            'remaining_balance': 10000,
         },
         {
             'action_type': 'withdrawal',
-            'balance_change': -1100.0,
+            'balance_change': -1100,
             'datetime': '2023-01-02T12:00:00Z',
             'description': 'Withdraw 1,100 Rials.',
             'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
-            'remaining_balance': 8900.0,
+            'remaining_balance': 8900,
         },
         {
             'action_type': 'buy',
-            'balance_change': -2000.0,
+            'balance_change': -2000,
             'datetime': '2023-01-03T12:00:00Z',
             'description': 'Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.',
             'details': {
@@ -451,11 +451,11 @@ snapshots[
                 'volume': 20,
             },
             'id': '892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
-            'remaining_balance': 6900.0,
+            'remaining_balance': 6900,
         },
         {
             'action_type': 'sale',
-            'balance_change': 900.0,
+            'balance_change': 900,
             'datetime': '2023-01-04T12:00:00Z',
             'description': 'Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.',
             'details': {
@@ -470,7 +470,7 @@ snapshots[
                 'volume': 10,
             },
             'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'capital_raise',
@@ -501,25 +501,25 @@ snapshots[
                 },
             },
             'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'pm_commission',
-            'balance_change': -150.0,
+            'balance_change': -150,
             'datetime': '2023-01-05T12:00:00Z',
             'description': 'Withdraw 150 Rials from portfolio as portfolio manager commission.',
             'details': {'amount': 150.0, 'portfolio_manager_description': None},
             'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7650.0,
+            'remaining_balance': 7650,
         },
         {
             'action_type': 'financial_cost',
-            'balance_change': -50.0,
+            'balance_change': -50,
             'datetime': '2023-01-05T13:00:00Z',
             'description': 'Withdraw 50 Rials from portfolio as financial cost.',
             'details': {'amount': 50.0},
             'id': '892dccda-12a5-4e8e-8b76-a3d64a9bf3db',
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'capital_raise_registration',
@@ -537,7 +537,7 @@ snapshots[
                 },
             },
             'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf2db',
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'dps',
@@ -557,11 +557,11 @@ snapshots[
                 'share_count': 15,
             },
             'id': '892dccda-12a5-4e8e-8b16-a7d64a9bf3db',
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'checkout_and_deposit',
-            'balance_change': 200.0,
+            'balance_change': 200,
             'datetime': '2023-01-07T13:00:00Z',
             'description': 'Add 200 Rials to balance for receiving the receivable of foo (bar) security',
             'details': {
@@ -575,7 +575,7 @@ snapshots[
                 },
             },
             'id': '4e1cea33-975a-4335-a1f4-8e50711d4269',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'checkout_and_withdrawal',
@@ -594,11 +594,11 @@ snapshots[
                 },
             },
             'id': '492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'stock_right_usage',
-            'balance_change': -3000.0,
+            'balance_change': -3000,
             'datetime': '2023-01-08T14:00:00Z',
             'description': 'Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)',
             'details': {
@@ -618,7 +618,7 @@ snapshots[
                 'used_volume': 3,
             },
             'id': '292dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'stock_right_dismissal',
@@ -637,7 +637,7 @@ snapshots[
                 'total_receivable_amount': 200,
             },
             'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'security_deposit',
@@ -657,7 +657,7 @@ snapshots[
                 'total_paid_amount': 5000,
             },
             'id': '892dccda-18a5-4e8e-8416-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'security_withdrawal',
@@ -676,11 +676,11 @@ snapshots[
                 'withdrawal_volume': 50,
             },
             'id': '892dccda-18d5-4e8e-8616-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'investment_yield',
-            'balance_change': 10000.0,
+            'balance_change': 10000,
             'datetime': '2023-10-04T12:00:00Z',
             'description': 'Earned 10,000 Rials as yield of fund_sec (fund1) security .',
             'details': {
@@ -693,11 +693,11 @@ snapshots[
                 'total_value': 10000,
             },
             'id': '1f23ccde-489f-4f6c-be9d-471dd42862c5',
-            'remaining_balance': 14800.0,
+            'remaining_balance': 14800,
         },
         {
             'action_type': 'option_settlement',
-            'balance_change': -200000000.0,
+            'balance_change': -200000000,
             'datetime': '2023-10-10T13:00:00Z',
             'description': 'Balance change of  -200,000,000 Rials, -330 change in number of putin-stock (طunluck) option contracts and 200,000 change in number of foo (bar)',
             'details': {
@@ -723,11 +723,11 @@ snapshots[
                 'underlying_asset_price': 700,
             },
             'id': '5b2ce62c-8431-4f28-be44-a8174fbf2d18',
-            'remaining_balance': -199985200.0,
+            'remaining_balance': -199985200,
         },
         {
             'action_type': 'underwrite',
-            'balance_change': -1000.0,
+            'balance_change': -1000,
             'datetime': '2023-10-11T12:35:00Z',
             'description': 'Earned 10 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar) for a price of 100 Rials per share for a total of 1,000 Rials.',
             'details': {
@@ -748,16 +748,16 @@ snapshots[
                 'volume': 10,
             },
             'id': '073ee46a-0a40-4183-aaee-1527afa2dfc5',
-            'remaining_balance': -199986200.0,
+            'remaining_balance': -199986200,
         },
         {
             'action_type': 'income',
-            'balance_change': 1000.0,
+            'balance_change': 1000,
             'datetime': '2023-10-11T12:40:00Z',
             'description': 'Earned 1,000 Rials as income.',
             'details': {'amount': 1000, 'portfolio_manager_description': None},
             'id': '3dd14c27-0cc8-4f91-9505-55f0c88c92cb',
-            'remaining_balance': -199985200.0,
+            'remaining_balance': -199985200,
         },
     ],
     'total_pages': 1,
@@ -772,25 +772,25 @@ snapshots[
     'results': [
         {
             'action_type': 'deposit',
-            'balance_change': 10000.0,
+            'balance_change': 10000,
             'datetime': '2023-01-01T12:00:00Z',
             'description': 'Deposited 10,000 Rials.',
             'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 10000.0,
+            'remaining_balance': 10000,
         },
         {
             'action_type': 'withdrawal',
-            'balance_change': -1100.0,
+            'balance_change': -1100,
             'datetime': '2023-01-02T12:00:00Z',
             'description': 'Withdraw 1,100 Rials.',
             'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
             'id': '892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
-            'remaining_balance': 8900.0,
+            'remaining_balance': 8900,
         },
         {
             'action_type': 'buy',
-            'balance_change': -2000.0,
+            'balance_change': -2000,
             'datetime': '2023-01-03T12:00:00Z',
             'description': 'Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.',
             'details': {
@@ -805,11 +805,11 @@ snapshots[
                 'volume': 20,
             },
             'id': '892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
-            'remaining_balance': 6900.0,
+            'remaining_balance': 6900,
         },
         {
             'action_type': 'sale',
-            'balance_change': 900.0,
+            'balance_change': 900,
             'datetime': '2023-01-04T12:00:00Z',
             'description': 'Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.',
             'details': {
@@ -824,7 +824,7 @@ snapshots[
                 'volume': 10,
             },
             'id': '892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'capital_raise',
@@ -855,25 +855,25 @@ snapshots[
                 },
             },
             'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'pm_commission',
-            'balance_change': -150.0,
+            'balance_change': -150,
             'datetime': '2023-01-05T12:00:00Z',
             'description': 'Withdraw 150 Rials from portfolio as portfolio manager commission.',
             'details': {'amount': 150.0, 'portfolio_manager_description': None},
             'id': '852dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7650.0,
+            'remaining_balance': 7650,
         },
         {
             'action_type': 'financial_cost',
-            'balance_change': -50.0,
+            'balance_change': -50,
             'datetime': '2023-01-05T13:00:00Z',
             'description': 'Withdraw 50 Rials from portfolio as financial cost.',
             'details': {'amount': 50.0},
             'id': '892dccda-12a5-4e8e-8b76-a3d64a9bf3db',
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'capital_raise_registration',
@@ -891,7 +891,7 @@ snapshots[
                 },
             },
             'id': '812dccda-12a5-4e8e-8b16-a3d64a9bf2db',
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'dps',
@@ -911,11 +911,11 @@ snapshots[
                 'share_count': 15,
             },
             'id': '892dccda-12a5-4e8e-8b16-a7d64a9bf3db',
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'checkout_and_deposit',
-            'balance_change': 200.0,
+            'balance_change': 200,
             'datetime': '2023-01-07T13:00:00Z',
             'description': 'Add 200 Rials to balance for receiving the receivable of foo (bar) security',
             'details': {
@@ -929,7 +929,7 @@ snapshots[
                 },
             },
             'id': '4e1cea33-975a-4335-a1f4-8e50711d4269',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'checkout_and_withdrawal',
@@ -948,11 +948,11 @@ snapshots[
                 },
             },
             'id': '492dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'stock_right_usage',
-            'balance_change': -3000.0,
+            'balance_change': -3000,
             'datetime': '2023-01-08T14:00:00Z',
             'description': 'Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)',
             'details': {
@@ -972,7 +972,7 @@ snapshots[
                 'used_volume': 3,
             },
             'id': '292dccda-12a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'stock_right_dismissal',
@@ -991,7 +991,7 @@ snapshots[
                 'total_receivable_amount': 200,
             },
             'id': '892dccda-18a5-4e8e-8b16-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'security_deposit',
@@ -1011,7 +1011,7 @@ snapshots[
                 'total_paid_amount': 5000,
             },
             'id': '892dccda-18a5-4e8e-8416-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'security_withdrawal',
@@ -1030,11 +1030,11 @@ snapshots[
                 'withdrawal_volume': 50,
             },
             'id': '892dccda-18d5-4e8e-8616-a3d64a9bf3db',
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'investment_yield',
-            'balance_change': 10000.0,
+            'balance_change': 10000,
             'datetime': '2023-10-04T12:00:00Z',
             'description': 'Earned 10,000 Rials as yield of fund_sec (fund1) security .',
             'details': {
@@ -1047,11 +1047,11 @@ snapshots[
                 'total_value': 10000,
             },
             'id': '1f23ccde-489f-4f6c-be9d-471dd42862c5',
-            'remaining_balance': 14800.0,
+            'remaining_balance': 14800,
         },
         {
             'action_type': 'option_settlement',
-            'balance_change': -200000000.0,
+            'balance_change': -200000000,
             'datetime': '2023-10-10T13:00:00Z',
             'description': 'Balance change of  -200,000,000 Rials, -330 change in number of putin-stock (طunluck) option contracts and 200,000 change in number of foo (bar)',
             'details': {
@@ -1077,11 +1077,11 @@ snapshots[
                 'underlying_asset_price': 700,
             },
             'id': '5b2ce62c-8431-4f28-be44-a8174fbf2d18',
-            'remaining_balance': -199985200.0,
+            'remaining_balance': -199985200,
         },
         {
             'action_type': 'underwrite',
-            'balance_change': -1000.0,
+            'balance_change': -1000,
             'datetime': '2023-10-11T12:35:00Z',
             'description': 'Earned 10 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar) for a price of 100 Rials per share for a total of 1,000 Rials.',
             'details': {
@@ -1102,16 +1102,16 @@ snapshots[
                 'volume': 10,
             },
             'id': '073ee46a-0a40-4183-aaee-1527afa2dfc5',
-            'remaining_balance': -199986200.0,
+            'remaining_balance': -199986200,
         },
         {
             'action_type': 'income',
-            'balance_change': 1000.0,
+            'balance_change': 1000,
             'datetime': '2023-10-11T12:40:00Z',
             'description': 'Earned 1,000 Rials as income.',
             'details': {'amount': 1000, 'portfolio_manager_description': None},
             'id': '3dd14c27-0cc8-4f91-9505-55f0c88c92cb',
-            'remaining_balance': -199985200.0,
+            'remaining_balance': -199985200,
         },
     ],
     'total_pages': 1,
@@ -1119,7 +1119,7 @@ snapshots[
 
 snapshots[
     'TestAllActionsAPI.test_portfolioWithAllActionsExists_listAPIWithMultipleFilterCalled_allActionsAreFilteredCorrectly 2'
-] = b'{"count":2,"next":null,"previous":null,"results":[{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"inoperative_price":100,"total_value":2000,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.","balance_change":-2000.0,"remaining_balance":6900.0},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"share_count":15,"action_type":"dps","dividend_per_share":20.0,"payday":null},"description":"Earned 300 Rials from dividend profit of foo (bar) security for holding 15 of shares for a profit of 20 Rials per share.","balance_change":0,"remaining_balance":7600.0}],"total_pages":1}'
+] = b'{"count":2,"next":null,"previous":null,"results":[{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"inoperative_price":100,"total_value":2000,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.","balance_change":-2000,"remaining_balance":6900},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"share_count":15,"action_type":"dps","dividend_per_share":20.0,"payday":null},"description":"Earned 300 Rials from dividend profit of foo (bar) security for holding 15 of shares for a profit of 20 Rials per share.","balance_change":0,"remaining_balance":7600}],"total_pages":1}'
 
 snapshots[
     'TestAllActionsAPI.test_someTradeExists_tryToAggregateThem_allAggregatedTradesReturnedCorrectly 1'
@@ -1130,8 +1130,8 @@ snapshots[
     'results': [
         {
             'action_type': 'buy',
-            'balance_change': 0,
-            'datetime': '2024-01-10T12:00:00Z',
+            'balance_change': -30000,
+            'datetime': '2025-01-10T12:00:00Z',
             'description': 'Buy 300 number of security No.0 (sec-0) security for a price of 100 Rials per share for a total of 30,000 Rials.',
             'details': {
                 'inoperative_price': 100,
@@ -1144,12 +1144,12 @@ snapshots[
                 'total_value': 30000,
                 'volume': 300,
             },
-            'remaining_balance': -30000.0,
+            'remaining_balance': -30000,
         },
         {
             'action_type': 'buy',
-            'balance_change': 0,
-            'datetime': '2024-01-11T12:00:00Z',
+            'balance_change': -65000,
+            'datetime': '2025-01-11T12:00:00Z',
             'description': 'Buy 650 number of security No.1 (sec-1) security for a price of 100 Rials per share for a total of 65,000 Rials.',
             'details': {
                 'inoperative_price': 100,
@@ -1162,12 +1162,12 @@ snapshots[
                 'total_value': 65000,
                 'volume': 650,
             },
-            'remaining_balance': -95000.0,
+            'remaining_balance': -95000,
         },
         {
             'action_type': 'sale',
-            'balance_change': 0,
-            'datetime': '2024-01-12T12:00:00Z',
+            'balance_change': 50000,
+            'datetime': '2025-01-12T12:00:00Z',
             'description': 'Sold 500 number of security No.1 (sec-1) security for a price of 100 Rials per share for a total of 50,000 Rials.',
             'details': {
                 'inoperative_price': 100,
@@ -1180,7 +1180,7 @@ snapshots[
                 'total_value': 50000,
                 'volume': 500,
             },
-            'remaining_balance': -45000.0,
+            'remaining_balance': -45000,
         },
     ],
     'total_pages': 1,
@@ -1195,23 +1195,23 @@ snapshots[
     'results': [
         {
             'action_type': 'deposit',
-            'balance_change': 10000.0,
+            'balance_change': 10000,
             'datetime': '2023-01-01T12:00:00Z',
             'description': 'Deposited 10,000 Rials.',
             'details': {'issuance_nav_per_unit': 100.0, 'issued_units': 100.0},
-            'remaining_balance': 10000.0,
+            'remaining_balance': 10000,
         },
         {
             'action_type': 'withdrawal',
-            'balance_change': -1100.0,
+            'balance_change': -1100,
             'datetime': '2023-01-02T12:00:00Z',
             'description': 'Withdraw 1,100 Rials.',
             'details': {'redeemed_units': 10.0, 'redemption_nav_per_unit': 110.0},
-            'remaining_balance': 8900.0,
+            'remaining_balance': 8900,
         },
         {
             'action_type': 'buy',
-            'balance_change': 0,
+            'balance_change': -2000,
             'datetime': '2023-01-03T12:00:00Z',
             'description': 'Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.',
             'details': {
@@ -1225,11 +1225,11 @@ snapshots[
                 'total_value': 2000,
                 'volume': 20,
             },
-            'remaining_balance': 6900.0,
+            'remaining_balance': 6900,
         },
         {
             'action_type': 'sale',
-            'balance_change': 0,
+            'balance_change': 900,
             'datetime': '2023-01-04T12:00:00Z',
             'description': 'Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.',
             'details': {
@@ -1243,7 +1243,7 @@ snapshots[
                 'total_value': 900,
                 'volume': 10,
             },
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'capital_raise',
@@ -1273,23 +1273,23 @@ snapshots[
                     'symbol': 'das',
                 },
             },
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'pm_commission',
-            'balance_change': -150.0,
+            'balance_change': -150,
             'datetime': '2023-01-05T12:00:00Z',
             'description': 'Withdraw 150 Rials from portfolio as portfolio manager commission.',
             'details': {'amount': 150.0, 'portfolio_manager_description': None},
-            'remaining_balance': 7650.0,
+            'remaining_balance': 7650,
         },
         {
             'action_type': 'financial_cost',
-            'balance_change': -50.0,
+            'balance_change': -50,
             'datetime': '2023-01-05T13:00:00Z',
             'description': 'Withdraw 50 Rials from portfolio as financial cost.',
             'details': {'amount': 50.0},
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'capital_raise_registration',
@@ -1306,7 +1306,7 @@ snapshots[
                     'symbol': 'bar',
                 },
             },
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'dps',
@@ -1325,11 +1325,11 @@ snapshots[
                 },
                 'share_count': 15,
             },
-            'remaining_balance': 7600.0,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'checkout_and_deposit',
-            'balance_change': 200.0,
+            'balance_change': 200,
             'datetime': '2023-01-07T13:00:00Z',
             'description': 'Add 200 Rials to balance for receiving the receivable of foo (bar) security',
             'details': {
@@ -1342,7 +1342,7 @@ snapshots[
                     'symbol': 'bar',
                 },
             },
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'checkout_and_withdrawal',
@@ -1360,11 +1360,11 @@ snapshots[
                     'symbol': 'das',
                 },
             },
-            'remaining_balance': 7800.0,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'stock_right_usage',
-            'balance_change': -3000.0,
+            'balance_change': -3000,
             'datetime': '2023-01-08T14:00:00Z',
             'description': 'Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)',
             'details': {
@@ -1383,7 +1383,7 @@ snapshots[
                 },
                 'used_volume': 3,
             },
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'stock_right_dismissal',
@@ -1401,7 +1401,7 @@ snapshots[
                 },
                 'total_receivable_amount': 200,
             },
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'security_deposit',
@@ -1420,7 +1420,7 @@ snapshots[
                 },
                 'total_paid_amount': 5000,
             },
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'security_withdrawal',
@@ -1438,11 +1438,11 @@ snapshots[
                 'withdrawal_price': 100,
                 'withdrawal_volume': 50,
             },
-            'remaining_balance': 4800.0,
+            'remaining_balance': 4800,
         },
         {
             'action_type': 'investment_yield',
-            'balance_change': 10000.0,
+            'balance_change': 10000,
             'datetime': '2023-10-04T12:00:00Z',
             'description': 'Earned 10,000 Rials as yield of fund_sec (fund1) security .',
             'details': {
@@ -1454,11 +1454,11 @@ snapshots[
                 },
                 'total_value': 10000,
             },
-            'remaining_balance': 14800.0,
+            'remaining_balance': 14800,
         },
         {
             'action_type': 'option_settlement',
-            'balance_change': -200000000.0,
+            'balance_change': -200000000,
             'datetime': '2023-10-10T13:00:00Z',
             'description': 'Balance change of  -200,000,000 Rials, -330 change in number of putin-stock (طunluck) option contracts and 200,000 change in number of foo (bar)',
             'details': {
@@ -1483,11 +1483,11 @@ snapshots[
                 },
                 'underlying_asset_price': 700,
             },
-            'remaining_balance': -199985200.0,
+            'remaining_balance': -199985200,
         },
         {
             'action_type': 'underwrite',
-            'balance_change': -1000.0,
+            'balance_change': -1000,
             'datetime': '2023-10-11T12:35:00Z',
             'description': 'Earned 10 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar) for a price of 100 Rials per share for a total of 1,000 Rials.',
             'details': {
@@ -1507,19 +1507,19 @@ snapshots[
                 },
                 'volume': 10,
             },
-            'remaining_balance': -199986200.0,
+            'remaining_balance': -199986200,
         },
         {
             'action_type': 'income',
-            'balance_change': 1000.0,
+            'balance_change': 1000,
             'datetime': '2023-10-11T12:40:00Z',
             'description': 'Earned 1,000 Rials as income.',
             'details': {'amount': 1000, 'portfolio_manager_description': None},
-            'remaining_balance': -199985200.0,
+            'remaining_balance': -199985200,
         },
         {
             'action_type': 'buy',
-            'balance_change': 0,
+            'balance_change': -30000,
             'datetime': '2025-01-10T12:00:00Z',
             'description': 'Buy 300 number of security No.0 (sec-0) security for a price of 100 Rials per share for a total of 30,000 Rials.',
             'details': {
@@ -1533,7 +1533,7 @@ snapshots[
                 'total_value': 30000,
                 'volume': 300,
             },
-            'remaining_balance': -200015200.0,
+            'remaining_balance': -200015200,
         },
     ],
     'total_pages': 2,

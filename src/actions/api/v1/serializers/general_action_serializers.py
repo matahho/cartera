@@ -63,8 +63,8 @@ class GeneralPortfolioActionSerializer(serializers.ModelSerializer):
     id = serializers.CharField(read_only=True, source='uuid')
     details = serializers.SerializerMethodField()
     description = serializers.SerializerMethodField()
-    balance_change = serializers.SerializerMethodField()
     remaining_balance = serializers.SerializerMethodField()
+    balance_change = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = BaseAction
@@ -90,16 +90,8 @@ class GeneralPortfolioActionSerializer(serializers.ModelSerializer):
         visitor = DescriptionActionVisitor()
         return obj.accept(visitor)
 
-    def get_balance_change(self, obj) -> float:
-        return (
-            BalanceChange.objects.filter(action=obj).aggregate(Sum('change_amount'))[
-                'change_amount__sum'
-            ]
-            or 0
-        )
-
-    def get_remaining_balance(self, obj) -> float:
-        return (
+    def get_remaining_balance(self, obj) -> int:
+        return int(
             BalanceChange.objects.filter(
                 Q(datetime__date__lt=obj.datetime.date())
                 | Q(
