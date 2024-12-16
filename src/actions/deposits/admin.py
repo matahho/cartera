@@ -12,7 +12,7 @@ from import_export.forms import ImportForm
 from django import forms
 
 
-class DepoistImportForm(ImportForm):
+class DepositImportForm(ImportForm):
     portfolio = forms.ModelChoiceField(queryset=Portfolio.objects.all(), required=True)
 
 
@@ -67,7 +67,7 @@ class DepositAdmin(ImportMixin, ModelAdmin):
     ordering = ('-datetime',)
     search_fields = ('portfolio',)
 
-    import_form_class = DepoistImportForm
+    import_form_class = DepositImportForm
     skip_import_confirm = True
 
     def get_import_data_kwargs(self, request, *args, **kwargs):
