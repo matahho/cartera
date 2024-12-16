@@ -1,17 +1,19 @@
+from django.contrib import admin
+from django.contrib.admin import register
 from django.db import transaction
 
 from actions.models import ActorChoice
 from core.admin import market_admin_site
-from securities.models import Security, SecurityChange
-from django.contrib import admin
+from securities.models import Security
 from securities.models.underwrite_details import UnderwriteDetails
 
 
-admin.site.register(Security)
+@register(Security, site=admin.site)
+class SecurityAdmin(admin.ModelAdmin):
+    search_fields = ['symbol', 'name']
 
-admin.site.register(SecurityChange)
 
-
+@register(Security, site=market_admin_site)
 class SecurityMarketAdmin(admin.ModelAdmin):
     search_fields = ['symbol', 'name']
 
@@ -25,13 +27,11 @@ class SecurityMarketAdmin(admin.ModelAdmin):
         return False
 
 
-market_admin_site.register(Security, SecurityMarketAdmin)
-
-
 @admin.register(UnderwriteDetails)
 class UnderwriteDetailsAdmin(admin.ModelAdmin):
     list_display = ('security', 'underlying_asset', 'conversion_date', 'modified')
     fields = ('security', 'underlying_asset', 'conversion_date')
+    autocomplete_fields = ('security', 'underlying_asset')
 
     def save_model(self, request, obj, form, change):
         from actions.underwrites.utils import (
