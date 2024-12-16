@@ -1,0 +1,2 @@
+class UnderwriteConversionAlreadyExistsError(Exception):
+    pass

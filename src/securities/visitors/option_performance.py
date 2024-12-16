@@ -1,5 +1,5 @@
 from actions.option_settlements.models import OptionSettlement
-from actions.underwrites.models import Underwrite
+from actions.underwrites.models import UnderwriteConversion
 from actions.visitors.base_visitor import BaseVisitor
 
 
@@ -100,7 +100,7 @@ class OptionPerformanceActionVisitor(BaseVisitor):
         )
         self.volume += option_settlement.get_option_volume_change()
 
-    def visit_underwrite(self, underwrite: Underwrite):
+    def visit_underwrite_conversion(self, underwrite: UnderwriteConversion):
         pass
 
     def visit_income(self, income):

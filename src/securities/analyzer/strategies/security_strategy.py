@@ -3,6 +3,7 @@ from operator import attrgetter
 from actions.capital_raise.models import CapitalRaise
 from actions.option_settlements.models import OptionSettlement
 from actions.stock_right_usages.models import StockRightUsage
+from actions.underwrites.models import UnderwriteConversion
 from securities.analyzer.strategies.base import BaseSecurityPerformanceStrategy
 from securities.visitors import SecurityPerformanceActionVisitor
 
@@ -30,6 +31,12 @@ class SecurityStrategy(BaseSecurityPerformanceStrategy):
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
+        underwrite_queryset = UnderwriteConversion.objects.filter(
+            datetime__gte=start_datetime,
+            underlying_asset=self.security,
+            datetime__lte=self.target_datetime,
+            **self.filter_kwargs
+        )
 
         actions = sorted(
             chain(
@@ -37,6 +44,7 @@ class SecurityStrategy(BaseSecurityPerformanceStrategy):
                 capital_raise_queryset,
                 stock_right_usage_queryset,
                 option_settlement_queryset,
+                underwrite_queryset,
             ),
             key=attrgetter('datetime'),
         )

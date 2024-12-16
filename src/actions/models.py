@@ -60,7 +60,7 @@ class ActionTypeChoice(models.TextChoices):
     )
     INVESTMENT_YIELD = 'investment_yield', _('Investment Yield')
     OPTION_SETTLEMENT = 'option_settlement', _('Option Settlement')
-    UNDERWRITE = 'underwrite', _('Underwrite')
+    UNDERWRITE_CONVERSION = 'underwrite_conversion', _('Underwrite Conversion')
     INCOME = 'income', _('Income')
 
 
@@ -87,7 +87,7 @@ ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: 'capital_raise.CapitalRaiseRegistration',
     ActionTypeChoice.INVESTMENT_YIELD: 'investment_yields.InvestmentYield',
     ActionTypeChoice.OPTION_SETTLEMENT: 'option_settlements.OptionSettlement',
-    ActionTypeChoice.UNDERWRITE: 'underwrites.Underwrite',
+    ActionTypeChoice.UNDERWRITE_CONVERSION: 'underwrites.UnderwriteConversion',
     ActionTypeChoice.INCOME: 'income.Income',
 }
 
@@ -98,6 +98,7 @@ class ActorChoice(models.TextChoices):
     DDN_IMPORTER = 'ddn_importer'
     ANOTHER_ACTION_SIDE_EFFECT = 'action_side_effect'
     ADMIN_IMPORTER = 'admin_importer'
+    ADMIN_ACTIVITY = 'admin_activity'
 
 
 class BaseAction(TimeStampedModel):

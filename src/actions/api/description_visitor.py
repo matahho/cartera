@@ -15,7 +15,7 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
-from actions.underwrites.models import Underwrite
+from actions.underwrites.models import UnderwriteConversion
 from actions.visitors.base_visitor import BaseVisitor
 from actions.withdrawals.models import Withdrawal
 
@@ -220,16 +220,13 @@ class DescriptionActionVisitor(BaseVisitor):
             underlying_asset_security_name=str(option_settlement.underlying_asset),
         )
 
-    def visit_underwrite(self, underwrite: Underwrite):
+    def visit_underwrite_conversion(self, underwrite_conversion: UnderwriteConversion):
         return _(
-            'Earned {volume} number of {underlying_asset_name} security for underwrite of {security_name}'
-            ' for a price of {price} Rials per share for a total of {total_value} Rials.'
+            'Earned {volume} number of {underlying_asset_name} security for underwrite of {underwrite_security_name}.'
         ).format(
-            volume='{:,}'.format(int(underwrite.volume)),
-            security_name=str(underwrite.security),
-            underlying_asset_name=str(underwrite.underlying_asset),
-            price='{:,}'.format(int(underwrite.inoperative_price)),
-            total_value='{:,}'.format(int(underwrite.total_value)),
+            volume='{:,}'.format(underwrite_conversion.volume),
+            underwrite_security_name=str(underwrite_conversion.underwrite_security),
+            underlying_asset_name=str(underwrite_conversion.underlying_asset),
         )
 
     def visit_income(self, income: Income):

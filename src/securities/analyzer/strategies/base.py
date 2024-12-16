@@ -4,7 +4,6 @@ from actions.buys.models import Buy
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
-from actions.underwrites.models import Underwrite
 
 
 class BaseSecurityPerformanceStrategy:
@@ -53,19 +52,12 @@ class BaseSecurityPerformanceStrategy:
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
-        underwrite_queryset = Underwrite.objects.filter(
-            datetime__gte=start_datetime,
-            underlying_asset=self.security,
-            datetime__lte=self.target_datetime,
-            **self.filter_kwargs
-        )
         actions = sorted(
             chain(
                 buy_queryset,
                 sale_queryset,
                 security_deposit_queryset,
                 security_withdrawal_queryset,
-                underwrite_queryset,
             ),
             key=attrgetter('datetime'),
         )
