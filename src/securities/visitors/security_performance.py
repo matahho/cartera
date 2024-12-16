@@ -2,6 +2,7 @@ import datetime
 
 from actions.capital_raise.models import CapitalRaise
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
+from actions.underwrites.models import UnderwriteConversion
 from actions.visitors.base_visitor import BaseVisitor
 
 
@@ -125,8 +126,8 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
             )
         self.volume += underlying_asset_volume_change
 
-    def visit_underwrite(self, underwrite):
-        self.cost += underwrite.total_value
+    def visit_underwrite_conversion(self, underwrite: UnderwriteConversion):
+        self.cost += underwrite.get_converted_value()
         self.volume += underwrite.volume
 
     def visit_income(self, income):

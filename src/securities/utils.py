@@ -8,6 +8,7 @@ from securities.exceptions import (
 )
 from securities.models import Security
 from securities.models.security import SecurityTypeChoices
+from securities.models.underwrite_details import UnderwriteDetails
 
 STOCK_RIGHT_SYMBOL_LAST_CHAR = 'ح'
 
@@ -64,3 +65,7 @@ def get_all_price_history_a_security_from_core(security):
 
     response.raise_for_status()
     return response.json()['data']
+
+
+def is_underwrite_security(security) -> bool:
+    return UnderwriteDetails.objects.filter(security=security).exists()

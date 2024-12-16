@@ -1,1 +1,1 @@
-from .underwrite import UnderwriteSerializer, UnderwriteUpdateSerializer  # NoQa
+from .underwrite import UnderwriteConversionSerializer  # NoQa

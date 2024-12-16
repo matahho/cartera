@@ -83,7 +83,7 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
     def visit_option_settlement(self, option_settlement):
         pass
 
-    def visit_underwrite(self, underwrite):
+    def visit_underwrite_conversion(self, underwrite):
         pass
 
     def visit_income(self, income):

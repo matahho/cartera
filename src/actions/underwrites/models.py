@@ -1,14 +1,14 @@
 from django.db import models
 from actions.models import BaseAction, ActionTypeChoice
-from balance.models import BalanceChange
+from actions.underwrites.exception import UnderwriteConversionAlreadyExistsError
 from securities.models import Security, SecurityChange
 from django.utils.translation import gettext_lazy as _
 
 
-class Underwrite(BaseAction):
-    security = models.ForeignKey(
+class UnderwriteConversion(BaseAction):
+    underwrite_security = models.ForeignKey(
         Security,
-        verbose_name='Underwrite Security',
+        verbose_name=_('Underwrite Security'),
         on_delete=models.PROTECT,
         related_name='+',
     )
@@ -19,28 +19,32 @@ class Underwrite(BaseAction):
         on_delete=models.PROTECT,
         related_name='+',
     )
-    volume = models.PositiveBigIntegerField(verbose_name=_('Volume'))
-    total_value = models.PositiveBigIntegerField(verbose_name=_('Total Value'))
-    inoperative_price = models.PositiveBigIntegerField(
-        verbose_name=_('Inoperative Price Per Share')
-    )
+    volume = models.PositiveBigIntegerField(_('Volume'))
 
     def _apply_changes(self):
-        BalanceChange.objects.create(
-            portfolio=self.portfolio,
-            change_amount=-self.total_value,
-            datetime=self.datetime,
-            action=self,
-        )
-
         SecurityChange.objects.create(
+            security=self.underwrite_security,
+            volume_change=self.volume * -1,
             portfolio=self.portfolio,
+            action=self,
+            datetime=self.datetime,
+        )
+        SecurityChange.objects.create(
             security=self.underlying_asset,
             volume_change=self.volume,
-            is_tradable=True,
-            datetime=self.datetime,
+            portfolio=self.portfolio,
             action=self,
+            datetime=self.datetime,
         )
 
     def _set_type(self):
-        self.action_type = ActionTypeChoice.UNDERWRITE
+        self.action_type = ActionTypeChoice.UNDERWRITE_CONVERSION
+
+    def get_converted_value(self):
+        return self.volume * Security.SECURITY_NOMINAL_PRICE
+
+    def clean(self):
+        if UnderwriteConversion.objects.filter(
+            portfolio=self.portfolio, underwrite_security=self.underwrite_security
+        ).exists():
+            raise UnderwriteConversionAlreadyExistsError
