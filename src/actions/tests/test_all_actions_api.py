@@ -255,87 +255,6 @@ class TestAllActionsAPI:
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
-    def test_someTradeExists_tryToAggregateThem_allAggregatedTradesReturnedCorrectly(
-        self,
-        snapshot,
-        single_portfolio,
-        api_client_with_auth_header,
-        securities,
-    ):
-        # Section 1
-        Buy.objects.create_manual(
-            portfolio=single_portfolio,
-            security=securities[0],
-            inoperative_price=100,
-            volume=200,
-            total_value=100 * 200,
-            datetime=datetime.datetime(2024, 1, 10, 12, 0, 0),
-        )
-        Buy.objects.create_manual(
-            portfolio=single_portfolio,
-            security=securities[0],
-            inoperative_price=100,
-            volume=100,
-            total_value=100 * 100,
-            datetime=datetime.datetime(2024, 1, 10, 12, 0, 0),
-        )
-        # Section 2
-        Buy.objects.create_manual(
-            portfolio=single_portfolio,
-            security=securities[1],
-            inoperative_price=100,
-            volume=400,
-            total_value=100 * 400,
-            datetime=datetime.datetime(2024, 1, 11, 12, 0, 0),
-        )
-        Buy.objects.create_manual(
-            portfolio=single_portfolio,
-            security=securities[1],
-            inoperative_price=100,
-            volume=200,
-            total_value=100 * 200,
-            datetime=datetime.datetime(2024, 1, 11, 12, 0, 0),
-        )
-        Buy.objects.create_manual(
-            portfolio=single_portfolio,
-            security=securities[1],
-            inoperative_price=100,
-            volume=50,
-            total_value=100 * 50,
-            datetime=datetime.datetime(2024, 1, 11, 12, 0, 0),
-        )
-        # Section 3
-        Sale.objects.create_manual(
-            portfolio=single_portfolio,
-            security=securities[1],
-            inoperative_price=100,
-            volume=400,
-            total_value=100 * 400,
-            datetime=datetime.datetime(2024, 1, 12, 12, 0, 0),
-        )
-        Sale.objects.create_manual(
-            portfolio=single_portfolio,
-            security=securities[1],
-            inoperative_price=100,
-            volume=100,
-            total_value=100 * 100,
-            datetime=datetime.datetime(2024, 1, 12, 12, 0, 0),
-        )
-
-        response = api_client_with_auth_header.get(
-            reverse(
-                'portfolios:actions:actions-list',
-                kwargs={'portfolio_uuid': single_portfolio.uuid},
-            ),
-            data={'aggregate_trades': 1},
-        )
-        assert response.data['count'] == 3
-        response_json = response.json()
-        for item in response_json['results']:
-            item.pop('id')
-        snapshot.assert_match(response_json)
-
-    @pytest.mark.django_db()
     def test_someTradesExistsWithAllOtherActions_tryToAggregateThem_allAggregatedTradesReturnedCorrectly(
         self,
         snapshot,
@@ -412,6 +331,109 @@ class TestAllActionsAPI:
             data={'aggregate_trades': 'true'},
         )
         assert response.data['count'] == 22
+        response_json = response.json()
+        for item in response_json['results']:
+            item.pop('id')
+        snapshot.assert_match(response_json)
+
+    @pytest.mark.django_db()
+    def test_someTradeExists_tryToAggregateThem_allAggregatedTradesReturnedCorrectly(
+        self,
+        snapshot,
+        single_portfolio,
+        api_client_with_auth_header,
+        securities,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[0],
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[0],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={'aggregate_trades': 'true'},
+        )
+        assert response.json()['results'][0].get('balance_change') == -30_000
+        assert response.json()['results'][0].get('remaining_balance') == -30_000
+
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=400,
+            total_value=100 * 400,
+            datetime=datetime.datetime(2025, 1, 11, 12, 0, 0),
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 11, 12, 0, 0),
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=50,
+            total_value=100 * 50,
+            datetime=datetime.datetime(2025, 1, 11, 12, 0, 0),
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={'aggregate_trades': 'true'},
+        )
+
+        assert response.json()['results'][1].get('balance_change') == -65_000
+        assert response.json()['results'][1].get('remaining_balance') == -95_000
+
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=400,
+            total_value=100 * 400,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={'aggregate_trades': 'true'},
+        )
+
+        assert response.json()['results'][2].get('balance_change') == 50_000
+        assert response.json()['results'][2].get('remaining_balance') == -45_000
+
+        assert response.data['count'] == 3
         response_json = response.json()
         for item in response_json['results']:
             item.pop('id')

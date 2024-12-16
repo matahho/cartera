@@ -1,5 +1,14 @@
-from django.db.models import F, Sum, Avg, Value, CharField, IntegerField, Max
-from django.db.models.functions import Cast
+from django.db.models import (
+    F,
+    Sum,
+    Avg,
+    Value,
+    CharField,
+    IntegerField,
+    Max,
+    FloatField,
+)
+from django.db.models.functions import Cast, Coalesce
 from django.forms import NullBooleanField
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, OpenApiParameter
@@ -37,8 +46,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
         ]
     )
     def get(self, request, *args, **kwargs):
-        aggregate_trades = self._is_aggregated_trades()
-        if aggregate_trades:
+        if self._is_aggregated_trades():
             queryset = self.filter_queryset(self.get_queryset())
             aggregated_queryset = self._get_aggregated_queryset(queryset)
             return self.all_portfolio_actions_with_aggregated_trades(
@@ -46,6 +54,19 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
             )
 
         return super().list(request, *args, **kwargs)
+
+    def get_queryset(self):
+        return (
+            super()
+            .get_queryset()
+            .prefetch_related('balance_changes')
+            .annotate(
+                balance_change=Coalesce(
+                    Sum('balance_changes__change_amount'),
+                    Value(0, output_field=FloatField()),
+                )
+            )
+        )
 
     def all_portfolio_actions_with_aggregated_trades(self, queryset):
         page = self.paginate_queryset(queryset)
@@ -65,6 +86,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
             queryset.exclude(
                 action_type__in=[TradeTypeChoices.BUY, TradeTypeChoices.SALE]
             )
+            .prefetch_related('balance_changes__change_amount')
             .annotate(
                 security=Value('0', output_field=CharField()),
                 annotated_datetime=F('datetime'),
@@ -74,6 +96,10 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
                 annotated_action_type=F('action_type'),
                 annotated_uuid=Cast(F('uuid'), output_field=CharField()),
                 annotated_created=F('created'),
+                balance_change=Coalesce(
+                    Sum('balance_changes__change_amount'),
+                    Value(0, output_field=FloatField()),
+                ),
             )
             .values(
                 'security',
@@ -84,6 +110,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
                 'annotated_action_type',
                 'annotated_uuid',
                 'annotated_created',
+                'balance_change',
             )
         )
         return (
@@ -100,6 +127,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
                 annotated_datetime=F('datetime'),
             )
             .values('security', 'annotated_datetime')
+            .prefetch_related('balance_changes__change_amount')
             .annotate(
                 volume=Sum('buy__volume'),
                 total_value=Sum('buy__total_value'),
@@ -109,6 +137,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
                 ),
                 annotated_uuid=Cast(Value('0'), output_field=CharField()),
                 annotated_created=Max('created'),
+                balance_change=Sum('balance_changes__change_amount'),
             )
             .order_by()
         )
@@ -122,6 +151,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
                 annotated_datetime=F('datetime'),
             )
             .values('security', 'annotated_datetime')
+            .prefetch_related('balance_changes__change_amount')
             .annotate(
                 volume=Sum('sale__volume'),
                 total_value=Sum('sale__total_value'),
@@ -131,6 +161,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
                 ),
                 annotated_uuid=Cast(Value('0'), output_field=CharField()),
                 annotated_created=Max('created'),
+                balance_change=Sum('balance_changes__change_amount'),
             )
             .order_by()
         )
@@ -151,7 +182,9 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
                 TradeTypeChoices.BUY,
                 TradeTypeChoices.SALE,
             ]:
-                actions.append(BaseAction.objects.get(uuid=item['annotated_uuid']))
+                action = BaseAction.objects.get(uuid=item['annotated_uuid'])
+                action.balance_change = item['balance_change']
+                actions.append(action)
                 continue
 
             base_action = BaseAction(
@@ -181,6 +214,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
                     created=item['annotated_created'],
                     portfolio=self.request.portfolio,
                 )
+            base_action.balance_change = item['balance_change']
             actions.append(base_action)
 
         return actions
