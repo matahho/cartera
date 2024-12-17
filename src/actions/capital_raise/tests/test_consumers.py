@@ -546,7 +546,7 @@ class TestCapitalRaiseConsumers:
 
         assert capital_raise.security == determined_security
         assert capital_raise.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
-        assert capital_raise.get_dynamic_owned_shares_count_before_raise() == 1250
+        assert capital_raise.owned_shares_count_before_raise == 1250
 
     @pytest.mark.django_db()
     def test_portfoliosOwningTheSecurityExists_capitalRaiseEventPublished_capitalRaisesCreatedWithCorrectDecisionDate(
@@ -626,6 +626,7 @@ class TestCapitalRaiseRegistrationConsumer:
                 outsiders_equity_amount=50_000,
                 retained_earnings_amount=50_000,
                 datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+                owned_shares_count_before_raise=10,
             )
         capital_raise_registration_data = (
             self.get_mocked_capital_raise_registration_data(determined_security)
@@ -740,7 +741,7 @@ class TestCapitalRaiseRegistrationConsumer:
 
         assert CapitalRaiseRegistration.objects.count() == 1
         assert (
-            CapitalRaiseRegistration.objects.first().get_registered_bonus_shares_count()
+            CapitalRaiseRegistration.objects.first().registered_bonus_shares_count
             == 1000
         )
 
@@ -786,9 +787,7 @@ class TestCapitalRaiseRegistrationConsumer:
         )
         assert CapitalRaiseRegistration.objects.count() == 1
         assert (
-            CapitalRaiseRegistration.objects.all()[
-                0
-            ].get_registered_bonus_shares_count()
+            CapitalRaiseRegistration.objects.all()[0].registered_bonus_shares_count
             == 1000
         )
         assert CapitalRaiseRegistration.objects.all()[0].portfolio == portfolios[0]

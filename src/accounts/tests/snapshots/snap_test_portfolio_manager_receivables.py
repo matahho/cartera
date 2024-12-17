@@ -368,7 +368,7 @@ snapshots[
     'previous': None,
     'results': [
         {
-            'amount': -10000,
+            'amount': 1000,
             'amount_per_share': 100.0,
             'checkout_datetime': None,
             'datetime': '2020-01-01T02:00:00Z',
@@ -383,7 +383,7 @@ snapshots[
                 'security_type': 'stock',
                 'symbol': 'bar',
             },
-            'share_count': -100,
+            'share_count': 10,
             'type': '',
         }
     ],

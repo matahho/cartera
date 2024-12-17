@@ -25,6 +25,9 @@ class CapitalRaise(BaseAction):
     market_cap_before_raise = models.FloatField(
         _('Market Cap Before Raise'),
     )
+    owned_shares_count_before_raise = models.IntegerField(
+        _('Owned shares count before raise')
+    )
     outsiders_equity_amount = models.FloatField(_('Outsider\'s Equity'), default=0)
     share_premium_amount = models.FloatField(_('Share Premium'), default=0)
     accumulated_profit_amount = models.FloatField(_('Accumulated Profit'), default=0)
@@ -106,13 +109,13 @@ class CapitalRaise(BaseAction):
 
     def get_dynamic_issued_stocks_right_volume(self):
         return math.floor(
-            self.get_dynamic_owned_shares_count_before_raise()
+            self.owned_shares_count_before_raise
             * self.get_external_capital_raise_rate()
         )
 
     def get_dynamic_issued_bonus_share_volume(self):
         return math.floor(
-            self.get_dynamic_owned_shares_count_before_raise()
+            self.owned_shares_count_before_raise
             * self.get_internal_capital_raise_rate()
         )
 
@@ -179,6 +182,7 @@ class CapitalRaiseRegistration(BaseAction):
         verbose_name=_('Security'),
         related_name='capital_raise_registrations',
     )
+    registered_bonus_shares_count = models.IntegerField(_('Registered Shares Count'))
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.CAPITAL_RAISE_REGISTRATION
@@ -200,7 +204,7 @@ class CapitalRaiseRegistration(BaseAction):
             security=self.security,
             datetime=self.datetime,
             action=self,
-            volume_change=self.get_registered_bonus_shares_count(),
+            volume_change=self.registered_bonus_shares_count,
             is_tradable=True,
             portfolio=self.portfolio,
         )
@@ -208,7 +212,7 @@ class CapitalRaiseRegistration(BaseAction):
             security=self.security,
             datetime=self.datetime,
             action=self,
-            volume_change=self.get_registered_bonus_shares_count() * -1,
+            volume_change=self.registered_bonus_shares_count * -1,
             is_tradable=False,
             portfolio=self.portfolio,
         )

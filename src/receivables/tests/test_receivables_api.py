@@ -149,6 +149,7 @@ class TestReceivableAPI:
             portfolio=single_portfolio,
             dividend_per_share=100,
             security=determined_security,
+            share_count=100,
         )
         url = (
             reverse(
@@ -202,6 +203,7 @@ class TestReceivableAPI:
                 portfolio=single_portfolio,
                 dividend_per_share=100,
                 security=determined_security,
+                share_count=100,
             )
         response = api_client_with_auth_header.get(
             reverse(
@@ -244,6 +246,7 @@ class TestReceivableAPI:
             portfolio=single_portfolio,
             dividend_per_share=100,
             security=commodity_security,
+            share_count=100,
         )
         SecurityChange.objects.create(
             datetime=target_time - datetime.timedelta(hours=1),
@@ -257,6 +260,7 @@ class TestReceivableAPI:
             portfolio=single_portfolio,
             dividend_per_share=100,
             security=determined_security,
+            share_count=100,
         )
         url = (
             reverse(
@@ -296,6 +300,7 @@ class TestReceivableAPI:
             portfolio=single_portfolio,
             dividend_per_share=100,
             security=commodity_security,
+            share_count=100,
         )
         SecurityChange.objects.create(
             datetime=target_time - datetime.timedelta(hours=1),
@@ -309,6 +314,7 @@ class TestReceivableAPI:
             portfolio=single_portfolio,
             dividend_per_share=100,
             security=determined_security,
+            share_count=100,
         )
         url = (
             reverse(
