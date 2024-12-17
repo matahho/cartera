@@ -74,24 +74,11 @@ def create_capital_raise_for_respective_portfolios(
         .values('portfolio_id')
         .order_by('portfolio_id')
         .annotate(total=Sum('volume_change'))
+        .filter(total__gt=0)
         .values('portfolio_id', 'total')
     )
     portfolios_owning_the_security = {
         item['portfolio_id']: item['total'] for item in portfolios_owning_the_security
-    }
-    capital_raises = CapitalRaise.objects.filter(
-        datetime__lte=end_datetime, security=security, portfolio__in=portfolio_qs
-    )
-    for item in capital_raises:
-        portfolios_owning_the_security[item.portfolio.id] = (
-            portfolios_owning_the_security.get(item.portfolio.id, 0)
-            + item.get_dynamic_issued_bonus_share_volume()
-        )
-
-    portfolios_owning_the_security = {
-        portfolio_id: volume
-        for portfolio_id, volume in portfolios_owning_the_security.items()
-        if volume > 0
     }
 
     outsider_amount = float(
@@ -104,7 +91,7 @@ def create_capital_raise_for_respective_portfolios(
             symbol=security.symbol + security_util.STOCK_RIGHT_SYMBOL_LAST_CHAR
         ).first()
     with transaction.atomic():
-        for portfolio_id in portfolios_owning_the_security:
+        for portfolio_id, volume in portfolios_owning_the_security.items():
             CapitalRaise.objects.create_with_explicit_actor(
                 actor=actor,
                 capital_before_raise=capital_raise_data['capital_before_raise'],
@@ -121,6 +108,7 @@ def create_capital_raise_for_respective_portfolios(
                 share_premium_amount=capital_raise_data['share_premium_amount'],
                 market_cap_before_raise=capital_raise_data['market_cap_before_raise'],
                 stock_right_security=stock_right_security,
+                owned_shares_count_before_raise=volume,
             )
     logger.info(
         f"Created capital raise with tracing number of {capital_raise_data['tracing_number']} to "
@@ -158,13 +146,14 @@ def create_capital_raise_registration_for_respective_portfolios(
         if volume > 0
     }
     with transaction.atomic():
-        for portfolio in portfolios_owning_non_tradable_security:
+        for portfolio, volume in portfolios_owning_non_tradable_security.items():
             CapitalRaiseRegistration.objects.create_with_explicit_actor(
                 actor=actor,
                 tracing_number=tracing_number,
                 security=security,
                 portfolio=portfolio,
                 datetime=registration_datetime,
+                registered_bonus_shares_count=volume,
             )
     logger.info(
         f'Registered {len(portfolios_owning_non_tradable_security)} capital raises with tracing number of '

@@ -86,6 +86,7 @@ class TestSecurityPerformanceTask:
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
             datetime=timezone.now() - timezone.timedelta(days=2),
+            owned_shares_count_before_raise=2000,
         )
         SecurityWithdrawal.objects.create_manual(
             portfolio=single_portfolio,
@@ -135,6 +136,7 @@ class TestSecurityPerformanceTask:
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=5_000_000_000,
             datetime=timezone.now() - timezone.timedelta(days=2),
+            owned_shares_count_before_raise=2000,
         )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,

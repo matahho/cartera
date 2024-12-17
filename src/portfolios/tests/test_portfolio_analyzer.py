@@ -314,6 +314,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
             payday=datetime.date(2024, 1, 2),
             security=securities[0],
+            share_count=1,
         )
 
         DPS.objects.create_manual(
@@ -322,6 +323,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
             payday=datetime.date(2024, 1, 2),
             security=securities[1],
+            share_count=1,
         )
 
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
@@ -1471,12 +1473,14 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
             security=determined_security,
             dividend_per_share=11,
+            share_count=0,
         )
         DPS.objects.create_manual(
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
             security=determined_security,
             dividend_per_share=11,
+            share_count=0,
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)

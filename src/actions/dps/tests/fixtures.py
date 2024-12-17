@@ -21,6 +21,7 @@ def dps(single_portfolio, determined_security, dummy_action):
         dividend_per_share=2000,
         security=determined_security,
         uuid='ef93070f-b1dc-4f57-9671-e415d7b1c9e2',
+        share_count=100,
     )
 
 
@@ -40,4 +41,5 @@ def dps_with_payday(single_portfolio, determined_security, dummy_action):
         dividend_per_share=2000,
         security=determined_security,
         uuid='ef93070f-b1dc-4f57-9671-e415d7b1d9e2',
+        share_count=100,
     )

@@ -15,6 +15,7 @@ def dummy_dps_action(single_portfolio, determined_security):
         security=determined_security,
         dividend_per_share=100,
         datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
+        share_count=10,
     )
     Receivable.objects.filter(causal_action=dps).delete()
     return dps

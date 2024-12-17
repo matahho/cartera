@@ -40,7 +40,7 @@ class TestDPSAPI:
         assert DPS.objects.count() == 1
         dps = DPS.objects.first()
         assert dps.dividend_per_share == 4_000
-        assert dps.get_dynamic_share_count() == 100
+        assert dps.share_count == 100
         assert dps.payday == datetime.date(2023, 9, 9)
 
     @pytest.mark.django_db()
@@ -67,4 +67,4 @@ class TestDPSAPI:
         assert DPS.objects.count() == 1
         dps = DPS.objects.first()
         assert dps.dividend_per_share == 2_000
-        assert dps.get_dynamic_share_count() == 100
+        assert dps.share_count == 100

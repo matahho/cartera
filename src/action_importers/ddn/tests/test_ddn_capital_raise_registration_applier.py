@@ -42,6 +42,7 @@ class TestDDNCapitalRaiseRegistrationHandler:
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
             datetime=datetime.datetime(2023, 1, 1),
+            owned_shares_count_before_raise=2000,
         )
 
         CapitalRaiseRegistrationApplier(
@@ -133,6 +134,7 @@ class TestDDNCapitalRaiseRegistrationHandler:
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=10_000_000_000,
             datetime=datetime.datetime(2023, 1, 1),
+            owned_shares_count_before_raise=2000,
         )
 
         CapitalRaiseRegistrationApplier(

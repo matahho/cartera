@@ -20,6 +20,7 @@ def capital_raise(
         retained_earnings_amount=50_000,
         datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         uuid='bd4d6db5-c7e6-469d-a033-578d4445c2fb',
+        owned_shares_count_before_raise=2000,
     )
 
 
@@ -35,4 +36,5 @@ def capital_raise_registration(
         security=determined_security,
         datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         uuid='bd4d6db5-c7e6-469d-a033-578d4445c2ab',
+        registered_bonus_shares_count=100,
     )

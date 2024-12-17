@@ -31,9 +31,7 @@ class CapitalRaiseSerializer(ManualActionModelSerializer):
 class CapitalRaiseRegistrationSerializer(ManualActionModelSerializer):
     security_id = serializers.CharField(source='security.enigma_id', write_only=True)
     security = SecurityMinimalSerializer(read_only=True)
-    registered_bonus_shares_count = serializers.IntegerField(
-        read_only=True, source='get_registered_bonus_shares_count'
-    )
+    registered_bonus_shares_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = CapitalRaiseRegistration

@@ -42,6 +42,7 @@ class TestActionGeneralScenarios:
                 portfolio=single_portfolio,
                 dividend_per_share=100,
                 security=determined_security,
+                share_count=10,
             )
         with pytest.raises(IntegrityError):
             Buy.objects.create_with_explicit_actor(
@@ -66,6 +67,7 @@ class TestActionGeneralScenarios:
                 portfolio=single_portfolio,
                 dividend_per_share=100,
                 security=determined_security,
+                share_count=10,
             )
 
     @pytest.mark.django_db()

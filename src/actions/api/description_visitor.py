@@ -119,7 +119,7 @@ class DescriptionActionVisitor(BaseVisitor):
         ).format(
             total='{:,}'.format(int(dps.get_total_amount())),
             name=str(dps.security),
-            share_count='{:,}'.format(dps.get_dynamic_share_count()),
+            share_count='{:,}'.format(dps.share_count),
             dividend='{:,}'.format(int(dps.dividend_per_share)),
         )
 
@@ -192,7 +192,7 @@ class DescriptionActionVisitor(BaseVisitor):
         return _(
             'Total volume of {share_count} made tradable by registration of capital raise of security {security}'
         ).format(
-            share_count=capital_raise_registration.get_registered_bonus_shares_count(),
+            share_count=capital_raise_registration.registered_bonus_shares_count,
             security=str(capital_raise_registration.security),
         )
 

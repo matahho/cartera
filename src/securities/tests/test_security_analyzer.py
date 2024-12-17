@@ -104,6 +104,7 @@ def stock_right_performance_actions(
         outsiders_equity_amount=50_000,
         share_premium_amount=50_000,
         stock_right_security=stock_right_security_with_original_security,
+        owned_shares_count_before_raise=100,
     )
     StockRightUsage.objects.create_manual(
         portfolio=single_portfolio,

@@ -48,6 +48,7 @@ class TestCapitalRaiseModel:
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             share_premium_amount=5_000_000_000,
+            owned_shares_count_before_raise=500,
         )
         security_aggregation = SecurityAggregation.objects.get(
             portfolio=portfolio_with_security, security=determined_security
@@ -68,6 +69,7 @@ class TestCapitalRaiseModel:
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             accumulated_profit_amount=5_000_000_000,
+            owned_shares_count_before_raise=500,
         )
         security_aggregation = SecurityAggregation.objects.get(
             portfolio=portfolio_with_security, security=determined_security
@@ -88,6 +90,7 @@ class TestCapitalRaiseModel:
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             retained_earnings_amount=5_000_000_000,
+            owned_shares_count_before_raise=500,
         )
         security_aggregation = SecurityAggregation.objects.get(
             portfolio=portfolio_with_security, security=determined_security
@@ -108,6 +111,7 @@ class TestCapitalRaiseModel:
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             revaluation_amount=5_000_000_000,
+            owned_shares_count_before_raise=500,
         )
         security_aggregation = SecurityAggregation.objects.get(
             portfolio=portfolio_with_security, security=determined_security
@@ -130,6 +134,7 @@ class TestCapitalRaiseModel:
             market_cap_before_raise=10_000_000_000,
             outsiders_equity_amount=5_000_000_000,
             stock_right_security=stock_right_security_with_original_security,
+            owned_shares_count_before_raise=500,
         )
         security_aggregation = SecurityAggregation.objects.get(
             portfolio=portfolio_with_security, security=determined_security
@@ -161,6 +166,7 @@ class TestCapitalRaiseModel:
             retained_earnings_amount=1_000_000_000,
             share_premium_amount=1_000_000_000,
             stock_right_security=stock_right_security_with_original_security,
+            owned_shares_count_before_raise=500,
         )
         security_aggregation = SecurityAggregation.objects.get(
             portfolio=portfolio_with_security, security=determined_security
@@ -185,6 +191,7 @@ class TestCapitalRaiseModel:
             capital_before_raise=10_000_000_000,
             market_cap_before_raise=10_000_000_000,
             share_premium_amount=5_000_000_000,
+            owned_shares_count_before_raise=0,
         )
         assert not SecurityAggregation.objects.filter(
             portfolio=single_portfolio, security=determined_security
@@ -202,6 +209,7 @@ class TestCapitalRaiseModel:
                 capital_before_raise=0,
                 market_cap_before_raise=120,
                 share_premium_amount=5_000_000_000,
+                owned_shares_count_before_raise=500,
             )
         except IntegrityError as e:
             assert 'capital_before_raise_not_zero_constraint' in str(e)
@@ -221,6 +229,7 @@ class TestCapitalRaiseModel:
                 capital_before_raise=120,
                 market_cap_before_raise=0,
                 share_premium_amount=5_000_000_000,
+                owned_shares_count_before_raise=500,
             )
         except IntegrityError as e:
             assert 'market_cap_before_raise_not_zero_constraint' in str(e)
@@ -237,6 +246,7 @@ class TestCapitalRaiseModel:
                 capital_before_raise=10_000_000_000,
                 market_cap_before_raise=10_000_000_000,
                 share_premium_amount=-10,
+                owned_shares_count_before_raise=100,
             )
         except IntegrityError as e:
             assert 'positive_capital_raise_constraint' in str(e)
@@ -256,6 +266,7 @@ class TestCapitalRaiseModel:
                 capital_before_raise=10_000_000_000,
                 market_cap_before_raise=10_000_000_000,
                 retained_earnings_amount=-10,
+                owned_shares_count_before_raise=100,
             )
         except IntegrityError as e:
             assert 'positive_capital_raise_constraint' in str(e)
@@ -275,6 +286,7 @@ class TestCapitalRaiseModel:
                 capital_before_raise=10_000_000_000,
                 market_cap_before_raise=10_000_000_000,
                 accumulated_profit_amount=-10,
+                owned_shares_count_before_raise=100,
             )
         except IntegrityError as e:
             assert 'positive_capital_raise_constraint' in str(e)
@@ -296,6 +308,7 @@ class TestCapitalRaiseModel:
                 market_cap_before_raise=10_000_000_000,
                 outsiders_equity_amount=-10,
                 stock_right_security=stock_right_security_with_original_security,
+                owned_shares_count_before_raise=100,
             )
         except IntegrityError as e:
             assert 'positive_capital_raise_constraint' in str(e)
@@ -315,6 +328,7 @@ class TestCapitalRaiseModel:
                 capital_before_raise=10_000_000_000,
                 market_cap_before_raise=10_000_000_000,
                 outsiders_equity_amount=100,
+                owned_shares_count_before_raise=100,
             )
         except IntegrityError as e:
             assert 'stock_right_not_none_constraint' in str(e)
@@ -339,6 +353,7 @@ class TestCapitalRaiseModel:
             retained_earnings_amount=1_000_000_000,
             share_premium_amount=1_000_000_000,
             stock_right_security=stock_right_security_with_original_security,
+            owned_shares_count_before_raise=500,
         )
         security_aggregation = SecurityAggregation.objects.get(
             portfolio=portfolio_with_security, security=determined_security
@@ -388,6 +403,7 @@ class TestCapitalRaiseModel:
             retained_earnings_amount=3_000_000_000,
             share_premium_amount=3_000_000_000,
             stock_right_security=stock_right_security_with_original_security,
+            owned_shares_count_before_raise=1,
         )
         security_aggregation = SecurityAggregation.objects.get(
             portfolio=single_portfolio, security=determined_security
@@ -418,6 +434,7 @@ class TestCapitalRaiseModel:
                 outsiders_equity_amount=50_000,
                 retained_earnings_amount=50_000,
                 datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+                owned_shares_count_before_raise=500,
             )
         assert CapitalRaise.objects.count() == 1
 
@@ -442,6 +459,7 @@ class TestCapitalRaiseRegistrationModel:
             portfolio=portfolio_with_security,
             security=determined_security,
             datetime=datetime.datetime(2023, 1, 3, 13, 00, 00),
+            registered_bonus_shares_count=500,
         )
         agg = SecurityAggregation.objects.first()
         assert agg.total_tradable_volume == 1000
@@ -462,5 +480,6 @@ class TestCapitalRaiseRegistrationModel:
                 portfolio=single_portfolio,
                 security=determined_security,
                 datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+                registered_bonus_shares_count=100,
             )
         assert CapitalRaiseRegistration.objects.count() == 1
