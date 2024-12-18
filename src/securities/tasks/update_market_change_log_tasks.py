@@ -82,4 +82,4 @@ def _map_market_id_to_market_choice(market_enigma_id):
         27: MarketChoice.ENERGY,
         24: MarketChoice.COMMODITY,
     }
-    return market_enigma_id_map[market_enigma_id]
+    return market_enigma_id_map[int(market_enigma_id)]
