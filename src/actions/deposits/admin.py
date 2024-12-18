@@ -1,19 +1,9 @@
-import random
-import string
-from django.contrib.admin import ModelAdmin
 from django.contrib.admin.decorators import register
+from actions.admin import AdminImportMixin
 from actions.deposits.models import Deposit
-from import_export.admin import ImportMixin
 from import_export import resources
 from actions.models import ActorChoice
 from jdatetime import datetime as jdatetime
-from portfolios.models import Portfolio
-from import_export.forms import ImportForm
-from django import forms
-
-
-class DepositImportForm(ImportForm):
-    portfolio = forms.ModelChoiceField(queryset=Portfolio.objects.all(), required=True)
 
 
 class DepositResource(resources.ModelResource):
@@ -61,22 +51,8 @@ class DepositResource(resources.ModelResource):
 
 
 @register(Deposit)
-class DepositAdmin(ImportMixin, ModelAdmin):
+class DepositAdmin(AdminImportMixin):
     resource_class = DepositResource
     list_display = ('datetime', 'portfolio', 'issued_units', 'issuance_nav_per_unit')
     ordering = ('-datetime',)
     search_fields = ('portfolio',)
-
-    import_form_class = DepositImportForm
-    skip_import_confirm = True
-
-    def get_import_data_kwargs(self, request, *args, **kwargs):
-        form = kwargs.pop('form', None)
-        if form and hasattr(form, 'cleaned_data'):
-            portfolio = form.cleaned_data['portfolio']
-            kwargs.update({'portfolio': portfolio})
-
-        random_string = ''.join(random.choices(string.ascii_letters, k=12))
-        kwargs.update({'tracing_number': 'admin_importer-' + random_string})
-
-        return kwargs
