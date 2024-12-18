@@ -33,11 +33,13 @@ def update_market_change_log_task():
         [item['security_enigma_id'] for item in market_change_logs_data]
     )
     securities = Security.objects.filter(enigma_id__in=security_enigma_ids)
-    security_map = {security.enigma_id: security for security in securities}
+    securities_in_cartera = {security.enigma_id: security for security in securities}
     market_change_log_objs = []
     for item in market_change_logs_data:
-        item['security_id'] = security_map[item.pop('security_enigma_id')].id
-        market_change_log_objs.append(SecurityMarketChangeLog(**item))
+        security_enigma_id = item.pop('security_enigma_id')
+        if security_enigma_id in securities_in_cartera:
+            item['security_id'] = securities_in_cartera[security_enigma_id].id
+            market_change_log_objs.append(SecurityMarketChangeLog(**item))
     SecurityMarketChangeLog.objects.bulk_create(
         market_change_log_objs,
         update_conflicts=True,
