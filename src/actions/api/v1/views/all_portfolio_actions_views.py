@@ -190,6 +190,7 @@ class AllPortfolioActionsListAPIView(BasePortfolioViewMixin, ListAPIView):
             base_action = BaseAction(
                 action_type=item['annotated_action_type'],
                 datetime=item['annotated_datetime'],
+                created=item['annotated_created'],
                 portfolio=self.request.portfolio,
             )
             if item['annotated_action_type'] == TradeTypeChoices.BUY:
