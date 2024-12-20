@@ -147,8 +147,8 @@ class CommissionCalculatorWithCache:
             if security.security_type in [*OPTION_TYPES, SecurityTypeChoices.FUTURE]:
                 # for now bourse and fara bourse has same exact commission for options and futures, this should change
                 # later if there is a difference between two
-                return market.BOURSE
+                return MarketChoice.BOURSE
             if security.security_type == SecurityTypeChoices.BOND:
                 # For some reason every security with this condition is from Bourse market
                 return MarketChoice.BOURSE
-        return MarketChoice.BOURSE
+        return market
