@@ -80,10 +80,10 @@ class TestDDNExcelImporter:
 
         assert Buy.objects.filter(security=ddn_securities[0]).aggregate(
             total=Sum('total_value')
-        )['total'] == int(20 * 50 * 100 * 1_000 * (1 + 0.00103))
+        )['total'] == int(20 * 50 * 100 * 2_000 * (1 + 0.00103))
         assert Sale.objects.filter(security=ddn_securities[0]).aggregate(
             total=Sum('total_value')
-        )['total'] == int(20 * 100 * 40 * 1_000 * (1 - 0.00103))
+        )['total'] == int(20 * 100 * 40 * 2_000 * (1 - 0.00103))
 
     @pytest.mark.django_db()
     def test_ddnRequestExists_ddnExecutedCorrectly_successNotificationCreated(
