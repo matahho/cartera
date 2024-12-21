@@ -8,6 +8,7 @@ from action_importers.ddn.models import (
     DDNImportRequest,
     SecuritySymbolAlias,
 )
+from securities.models.option_details import OptionTypeChoices
 from securities.models.security import SecurityTypeChoices
 
 
@@ -69,9 +70,18 @@ def ddn_json_records(ddn_securities):
 
 
 @pytest.fixture
-def ddn_json_records_with_option(ddn_securities):
+def ddn_json_records_with_option(ddn_securities, determined_security):
     ddn_securities[0].security_type = SecurityTypeChoices.OPTION
     ddn_securities[0].save(update_fields=['security_type'])
+    baker.make(
+        'securities.OptionDetail',
+        security=ddn_securities[0],
+        underlying_asset=determined_security,
+        contract_size=2000,
+        expiration_date=datetime.date(2024, 1, 1),
+        strike_price=1100,
+        option_type=OptionTypeChoices.CALL,
+    )
     return [
         {
             'security_symbol': ddn_securities[0].symbol,

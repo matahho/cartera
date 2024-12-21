@@ -156,7 +156,6 @@ class _SecurityCache:
 class _TradeRow:
     DDN_DATE_STR_FORMAT = '%Y/%m/%d'
     Action_type_mapping = {Buy: ActionTypeChoice.BUY, Sale: ActionTypeChoice.SALE}
-    DEFAULT_OPTION_CONTRACT_SIZE = 1_000
 
     def __init__(
         self,
@@ -191,7 +190,7 @@ class _TradeRow:
         )
         if self.security.security_type in OPTION_TYPES:
             self.gross_value = (
-                self.price * self.volume * self.DEFAULT_OPTION_CONTRACT_SIZE
+                self.price * self.volume * self.security.option_detail.contract_size
             )
         else:
             self.gross_value = self.price * self.volume
