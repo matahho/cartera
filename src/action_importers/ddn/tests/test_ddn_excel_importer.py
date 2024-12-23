@@ -8,7 +8,10 @@ from django.db.models import Sum
 from model_bakery import baker
 
 from action_importers.ddn.ddn_handler import DDNHandler
-from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
+from action_importers.ddn.exceptions import (
+    DuplicateImportRequestError,
+    DDNUnknownError,
+)
 from action_importers.ddn.models import DDNImportStatusChoices
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
@@ -621,10 +624,9 @@ class TestDDNExcelImporter:
         ddn_import_request.apply_capital_raise = True
         ddn_import_request.save()
         mocked_records.return_value = ddn_json_records
-        with pytest.raises(Exception):
+        with pytest.raises(DDNUnknownError):
             with mock.patch(
-                'action_importers.ddn.appliers.capital_raise_handler.'
-                'CapitalRaiseHandler._get_all_corresponding_data_from_core',
+                'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
                 side_effect=Exception,
             ):  # NOQA
                 assert BaseAction.objects.count() == 0
@@ -666,3 +668,26 @@ class TestDDNExcelImporter:
         DDNHandler(ddn_import_request).execute()
         ddn_import_request.refresh_from_db()
         snapshot.assert_match(ddn_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_ddnRequestIsProcessing_failedDueToApplyDPS_noActionCreatedByDDNRequest(
+        self,
+        mocked_records,
+        ddn_securities,
+        ddn_import_request,
+        dps_data_from_core,
+        ddn_json_records,
+    ):
+        mocked_records.return_value = ddn_json_records
+        ddn_import_request.apply_dps = True
+        ddn_import_request.save()
+
+        with pytest.raises(DDNUnknownError):
+            with mock.patch(
+                'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
+                side_effect=Exception,
+            ):
+                assert BaseAction.objects.count() == 0
+                DDNHandler(ddn_import_request).execute()
+
+        assert BaseAction.objects.count() == 0

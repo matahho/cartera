@@ -1,13 +1,10 @@
 import datetime
 from unittest import mock
-
 import pytest
-
 from action_importers.ddn.appliers.dps_applier import DPSApplier
-from action_importers.ddn.ddn_handler import DDNHandler
 from actions.buys.models import Buy
 from actions.dps.models import DPS
-from actions.models import ActorChoice, BaseAction
+from actions.models import ActorChoice
 
 
 @mock.patch(
@@ -40,26 +37,6 @@ class TestDPSHandler:
         dps_ = DPS.objects.first()
         assert dps_.actor == ActorChoice.ANOTHER_ACTION_SIDE_EFFECT
         assert dps_.tracing_number == str(buy_action.uuid)
-
-    @pytest.mark.django_db()
-    def test_ddnRequestIsProcessing_failedDueToApplyDPS_noActionCreatedByDDNRequest(
-        self, mocked_dps_data, ddn_securities, ddn_import_request, dps_data_from_core
-    ):
-        ddn_import_request.apply_dps = True
-        ddn_import_request.apply_capital_raise = True
-        ddn_import_request.save()
-
-        mocked_dps_data.return_value = dps_data_from_core
-        with pytest.raises(Exception):
-            with mock.patch(
-                'action_importers.ddn.appliers.dps_handler.'
-                'DPSHandler._get_all_corresponding_data_from_core',
-                side_effect=Exception,
-            ):  # NOQA
-                assert BaseAction.objects.count() == 0
-                DDNHandler(ddn_import_request).execute()
-
-        assert BaseAction.objects.count() == 0
 
     @pytest.mark.django_db()
     def test_actionWithMeetingSideEffectExists_coreReturnDPSWithDateLessThanStartDate_noDPSCreated(
