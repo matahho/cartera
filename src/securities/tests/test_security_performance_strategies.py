@@ -1,7 +1,8 @@
-from django.utils import timezone
 import pytest
+from django.utils import timezone
 
 from actions.buys.models import Buy
+from actions.capital_raise.models import CapitalRaise
 from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
 from actions.stock_right_usages.models import StockRightUsage
@@ -171,6 +172,25 @@ class TestStockRightStrategy:
         single_portfolio,
         stock_right_security_with_original_security,
     ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=stock_right_security_with_original_security,
+            datetime=timezone.now() - timezone.timedelta(days=7),
+        )
+        CapitalRaise.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            stock_right_security=stock_right_security_with_original_security,
+            market_cap_before_raise=300_000,
+            capital_before_raise=100_000,
+            outsiders_equity_amount=50_000,
+            retained_earnings_amount=50_000,
+            datetime=timezone.now() - timezone.timedelta(days=5),
+            owned_shares_count_before_raise=2000,
+        )
         Sale.objects.create_manual(
             portfolio=single_portfolio,
             volume=2000,
@@ -204,10 +224,12 @@ class TestStockRightStrategy:
         actions = stock_right_strategy.get_queryset(
             start_datetime=timezone.now() - timezone.timedelta(days=100)
         )
-        assert len(actions) == 3
-        assert isinstance(actions[0], Sale)
-        assert isinstance(actions[1], Buy)
-        assert isinstance(actions[2], StockRightUsage)
+        assert len(actions) == 5
+        assert isinstance(actions[0], Buy)
+        assert isinstance(actions[1], CapitalRaise)
+        assert isinstance(actions[2], Sale)
+        assert isinstance(actions[3], Buy)
+        assert isinstance(actions[4], StockRightUsage)
 
     @pytest.mark.django_db()
     def test_noActionExist_getQuerysetFromSecurityStrategyCalled_noActionGotReturned(

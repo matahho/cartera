@@ -1,9 +1,13 @@
+import datetime
+
+from actions.capital_raise.models import CapitalRaise
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.visitors.base_visitor import BaseVisitor
 
 
 class StockRightPerformanceActionVisitor(BaseVisitor):
-    def __init__(self):
+    def __init__(self, filter_kwargs):
+        self.filter_kwargs = filter_kwargs
         self.cost = 0
         self.volume = 0
         self.sold_volume = 0
@@ -25,9 +29,37 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
     def visit_withdrawal(self, withdrawal):
         pass
 
-    def visit_capital_raise(self, capital_raise):
-        self.volume *= 1 + capital_raise.get_external_capital_raise_rate()
+    def visit_capital_raise(self, capital_raise: CapitalRaise):
+        self.volume += capital_raise.get_dynamic_issued_stocks_right_volume()
         self.volume = int(self.volume)
+
+        from securities.analyzer.concrete_analyzers import (
+            PortfolioSecurityAnalyzer,
+            PortfolioManagerSecurityAnalyzer,
+        )
+
+        if 'portfolio' in self.filter_kwargs:
+            analyzer = PortfolioSecurityAnalyzer(
+                security=capital_raise.security,
+                portfolio=self.filter_kwargs['portfolio'],
+                # We want to analyze the security and find it's cost right before applying this action
+                target_datetime=capital_raise.datetime
+                - datetime.timedelta(microseconds=1),
+            )
+        else:
+            analyzer = PortfolioManagerSecurityAnalyzer(
+                security=capital_raise.security,
+                portfolio_manager=self.filter_kwargs['portfolio__portfolio_manager'],
+                # We want to analyze the security and find it's cost right before applying this action
+                target_datetime=capital_raise.datetime
+                - datetime.timedelta(microseconds=1),
+            )
+
+        analyzer.calculate_all()
+        if analyzer.cost:
+            outsider_rate = capital_raise.get_external_capital_raise_rate()
+            self.cost += int(int(analyzer.cost) * (outsider_rate / (1 + outsider_rate)))
+            self.cost = int(self.cost)
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission

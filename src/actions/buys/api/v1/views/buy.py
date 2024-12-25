@@ -4,7 +4,9 @@ from rest_framework.viewsets import GenericViewSet
 from actions.buys.api.v1.serializers import BuyCreateSerializer
 from actions.buys.api.v1.serializers.buy import BuyUpdateSerializer
 from actions.buys.models import Buy
-from actions.mixins import DestroyActionWithMeetingSideEffectModelMixin
+from actions.mixins import (
+    DestroyActionWithMeetingSideEffectModelMixin,
+)
 from portfolios.view_mixins import BasePortfolioViewMixin
 
 

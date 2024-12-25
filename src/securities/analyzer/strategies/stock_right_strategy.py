@@ -45,4 +45,4 @@ class StockRightStrategy(BaseSecurityPerformanceStrategy):
         return actions
 
     def _initialize_performance_visitor(self):
-        return StockRightPerformanceActionVisitor()
+        return StockRightPerformanceActionVisitor(self.filter_kwargs)
