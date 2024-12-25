@@ -84,6 +84,14 @@ def stock_right_performance_actions(
         inoperative_price=100,
         volume=200,
         total_value=100 * 200,
+        security=determined_security,
+        portfolio=single_portfolio,
+    )
+    Buy.objects.create_manual(
+        datetime=timezone.now(),
+        inoperative_price=100,
+        volume=200,
+        total_value=100 * 200,
         security=stock_right_security_with_original_security,
         portfolio=single_portfolio,
     )
@@ -222,7 +230,9 @@ class TestSecurityAnalyzer:
         )
 
         analyzer.calculate_all()
-        assert int(analyzer.cost) == int((20000 - 10000) * (13 / 15) * (10 / 13))
+        assert int(analyzer.cost) == pytest.approx(
+            int(((20000 / 2) + (100 * 200 * 1 / 3)) * (13 / 15) * (10 / 13)), abs=1
+        )
         assert analyzer.volume == 200 - 100 + 50 - 20 - 30
         assert analyzer.sold_value == 10_000
         assert analyzer.sold_volume == 100
