@@ -12,9 +12,11 @@ from actions.capital_raise.exceptions import (
 )
 from actions.capital_raise.models import CapitalRaise
 from actions.capital_raise.models import CapitalRaiseRegistration
+from actions.models import ActionTypeChoice
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities import utils as security_util
 from securities.models import Security, SecurityChange, SecurityAggregation
+from actions.utils import get_default_time_of_action_type
 
 logger = logging.getLogger('django')
 
@@ -60,7 +62,7 @@ def create_capital_raise_for_respective_portfolios(
         capital_raise_data['decision_date'], settings.DATE_STR_FORMAT
     )
     decision_datetime = datetime.datetime.combine(
-        decision_date, datetime.time(12, 0, 0), datetime.timezone.utc
+        decision_date, get_default_time_of_action_type(ActionTypeChoice.CAPITAL_RAISE)
     )
     end_datetime = get_timezone_adjusted_max_datetime_of_a_date(
         decision_date.strftime(settings.DATE_STR_FORMAT)
@@ -126,7 +128,8 @@ def create_capital_raise_registration_for_respective_portfolios(
         capital_raise_registration_data['registration_date'], settings.DATE_STR_FORMAT
     )
     registration_datetime = datetime.datetime.combine(
-        registration_date, datetime.time(12, 0, 0), datetime.timezone.utc
+        registration_date,
+        get_default_time_of_action_type(ActionTypeChoice.CAPITAL_RAISE_REGISTRATION),
     )
 
     portfolios_owning_non_tradable_security = {

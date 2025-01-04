@@ -1,6 +1,5 @@
 import datetime
 import logging
-import zoneinfo
 from functools import cache
 from typing import Type, Dict, List
 
@@ -21,8 +20,9 @@ from action_importers.ddn.exceptions import (
 )
 from action_importers.ddn.models import SecuritySymbolAlias
 from actions.buys.models import Buy
-from actions.models import ActorChoice, ActionTypeChoice
+from actions.models import ActorChoice
 from actions.sales.models import Sale
+from actions.utils import get_default_time_of_action_type
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
     DEFAULT_COMMISSIONS,
@@ -32,6 +32,8 @@ from securities.exceptions import CommissionDoesNotExists
 from securities.models import SecurityWithTradeMarket
 from securities.models.security import OPTION_TYPES
 from securities.tasks.security_aggregation_tasks import update_security_aggregation_task
+
+from actions.models import ActionTypeChoice
 
 logger = logging.getLogger('django')
 
@@ -229,6 +231,9 @@ class _TradeRow:
             trade_value=self.gross_value,
             today_trade_value_before_this_trade=self.today_trade_value_before_this_trade,
         )
+        action_type = (
+            ActionTypeChoice.BUY if self.action_class == Buy else ActionTypeChoice.SALE
+        )
         trade = self.action_class(
             volume=self.volume,
             inoperative_price=self.price,
@@ -236,13 +241,7 @@ class _TradeRow:
             security=self.security,
             datetime=datetime.datetime.combine(
                 date=self.date,
-                time=(
-                    datetime.time(8, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran'))
-                    if self.action_class == Buy
-                    else datetime.time(
-                        12, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
-                    )
-                ),
+                time=(get_default_time_of_action_type(action_type)),
             ),
             portfolio=self.ddn_import_request.portfolio,
             tracing_number=self.ddn_import_request.uuid,

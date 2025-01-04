@@ -1,4 +1,5 @@
 import datetime
+import zoneinfo
 from unittest import mock
 
 import pytest
@@ -581,7 +582,7 @@ class TestCapitalRaiseConsumers:
                 settings.DATE_STR_FORMAT,
             ),
             datetime.time(12, 0, 0),
-            datetime.timezone.utc,
+            zoneinfo.ZoneInfo('Asia/Tehran'),
         )
         for item in portfolios:
             capital_raise = CapitalRaise.objects.get(portfolio=item)

@@ -6,8 +6,10 @@ from django.db import transaction
 from django.db.models import Sum
 
 from actions.dps.models import DPS
+from actions.utils import get_default_time_of_action_type
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.models import SecurityChange, Security
+from actions.models import ActionTypeChoice
 
 logger = logging.getLogger('django')
 
@@ -29,7 +31,8 @@ def create_dps_for_respective_portfolios(
     )
 
     decision_datetime = datetime.datetime.combine(
-        decision_date, datetime.time(12, 0, 0), datetime.timezone.utc
+        decision_date,
+        get_default_time_of_action_type(ActionTypeChoice.DPS),
     )
     end_datetime = get_timezone_adjusted_max_datetime_of_a_date(
         decision_date.strftime(settings.DATE_STR_FORMAT)
