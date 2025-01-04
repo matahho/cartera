@@ -1,4 +1,5 @@
 import datetime
+import zoneinfo
 from unittest import mock
 
 import pytest
@@ -264,7 +265,7 @@ class TestDividendConsumers:
                 settings.DATE_STR_FORMAT,
             ),
             datetime.time(12, 0, 0),
-            datetime.timezone.utc,
+            zoneinfo.ZoneInfo('Asia/Tehran'),
         )
         for item in portfolios:
             dps = DPS.objects.get(portfolio=item)

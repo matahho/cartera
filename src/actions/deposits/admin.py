@@ -5,6 +5,9 @@ from import_export import resources
 from actions.models import ActorChoice
 from jdatetime import datetime as jdatetime
 
+from actions.models import ActionTypeChoice
+from actions.utils import get_default_time_of_action_type
+
 
 class DepositResource(resources.ModelResource):
     class Meta:
@@ -35,7 +38,12 @@ class DepositResource(resources.ModelResource):
             jalali_datetime, '%Y/%m/%d'
         ).togregorian()
 
-        new_datetime = gregorian_datetime.replace(hour=7, minute=0, second=0)
+        default_time = get_default_time_of_action_type(ActionTypeChoice.DEPOSIT)
+        new_datetime = gregorian_datetime.replace(
+            hour=default_time.hour,
+            minute=default_time.minute,
+            second=default_time.second,
+        )
 
         row['datetime'] = new_datetime
 
