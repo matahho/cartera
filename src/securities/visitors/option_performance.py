@@ -57,6 +57,9 @@ class OptionPerformanceActionVisitor(BaseVisitor):
     def visit_stock_right_usage(self, usage):
         pass
 
+    def visit_denied_stock_right_usage(self, denied):
+        pass
+
     def visit_stock_right_dismissal(self, dismissal):
         pass
 

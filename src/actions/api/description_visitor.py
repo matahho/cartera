@@ -150,6 +150,15 @@ class DescriptionActionVisitor(BaseVisitor):
             amount='{:,}'.format(int(abs(usage.get_balance_change_amount()))),
         )
 
+    def visit_denied_stock_right_usage(self, denied: StockRightUsage):
+        return _(
+            'Change {volume} number of stock right of {original_name} to'
+            ' {original_name}'
+        ).format(
+            volume='{:,}'.format(int(denied.used_volume)),
+            original_name=str(denied.original_security),
+        )
+
     def visit_stock_right_dismissal(self, dismissal: StockRightDismissal):
         return _(
             'Earned {amount} Rials as receivables and '

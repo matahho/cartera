@@ -27,6 +27,9 @@ from actions.security_deposits.api.v1.serializers import SecurityDepositCreateSe
 from actions.security_withdrawals.api.v1.serializers import (
     SecurityWithdrawalCreateSerializer,
 )
+from actions.denied_stock_right_usages.api.v1.serializers import (
+    DeniedStockRightUsageSerializer,
+)
 from actions.stock_right_dismissals.api.v1.serializers import (
     StockRightDismissalSerializer,
 )
@@ -56,6 +59,7 @@ ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.OPTION_SETTLEMENT: OptionSettlementRetrieveSerializer,
     ActionTypeChoice.UNDERWRITE_CONVERSION: UnderwriteConversionSerializer,
     ActionTypeChoice.INCOME: IncomeSerializer,
+    ActionTypeChoice.DENIED_STOCK_RIGHT_USAGE: DeniedStockRightUsageSerializer,
 }
 
 

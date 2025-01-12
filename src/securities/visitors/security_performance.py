@@ -85,6 +85,9 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
 
         self.volume += stock_right_usage.used_volume
 
+    def visit_denied_stock_right_usage(self, denied_stock_right_usage):
+        self.volume += denied_stock_right_usage.used_volume
+
     def visit_stock_right_dismissal(self, dismissal):
         pass
 

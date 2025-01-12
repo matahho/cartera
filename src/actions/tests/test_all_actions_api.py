@@ -75,7 +75,7 @@ class TestAllActionsAPI:
             + f'?security_id={determined_security.enigma_id}',
         )
 
-        assert len(response.json()['results']) == 11
+        assert len(response.json()['results']) == 12
         snapshot.assert_match(response.content)
 
         response_for_fund = api_client_with_auth_header.get(
@@ -114,7 +114,7 @@ class TestAllActionsAPI:
             )
             + f'?security_id={industry_one_security.enigma_id}',
         )
-        assert len(response.json()['results']) == 4
+        assert len(response.json()['results']) == 5
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
@@ -330,7 +330,7 @@ class TestAllActionsAPI:
             ),
             data={'aggregate_trades': 'true'},
         )
-        assert response.data['count'] == 22
+        assert response.data['count'] == 23
         response_json = response.json()
         for item in response_json['results']:
             item.pop('id')

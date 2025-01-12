@@ -92,6 +92,13 @@ urlpatterns = [
         ),
     ),
     path(
+        '<uuid:portfolio_uuid>/denied-stock-right-usages/',
+        include(
+            'actions.denied_stock_right_usages.api.v1.urls',
+            namespace='denied-stock-right-usages',
+        ),
+    ),
+    path(
         '<uuid:portfolio_uuid>/stock-right-dismissals/',
         include(
             'actions.stock_right_dismissals.api.v1.urls',

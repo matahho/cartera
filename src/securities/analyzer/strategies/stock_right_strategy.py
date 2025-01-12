@@ -1,6 +1,7 @@
 from itertools import chain
 from operator import attrgetter
 from actions.capital_raise.models import CapitalRaise
+from actions.denied_stock_right_usages.models import DeniedStockRightUsage
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from securities.analyzer.strategies.base import BaseSecurityPerformanceStrategy
@@ -32,6 +33,12 @@ class StockRightStrategy(BaseSecurityPerformanceStrategy):
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
+        denied_stock_right_usages_queryset = DeniedStockRightUsage.objects.filter(
+            datetime__gte=start_datetime,
+            stock_right_security=self.security,
+            datetime__lte=self.target_datetime,
+            **self.filter_kwargs
+        )
 
         actions = sorted(
             chain(
@@ -39,6 +46,7 @@ class StockRightStrategy(BaseSecurityPerformanceStrategy):
                 capital_raise_queryset,
                 stock_right_usage_queryset,
                 stock_right_dismissals_queryset,
+                denied_stock_right_usages_queryset,
             ),
             key=attrgetter('datetime'),
         )
