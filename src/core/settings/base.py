@@ -79,6 +79,7 @@ APPS = [
     'actions.checkouts',
     'actions.stock_right_usages',
     'actions.stock_right_dismissals',
+    'actions.denied_stock_right_usages',
     'actions.security_deposits',
     'actions.security_withdrawals',
     'actions.investment_yields',

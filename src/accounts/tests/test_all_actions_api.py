@@ -72,7 +72,7 @@ class TestAllPortfolioManagerActionsAPI:
             + f'?security_id={determined_security.enigma_id}',
         )
 
-        assert len(response.json()['results']) == 11
+        assert len(response.json()['results']) == 12
 
         snapshot.assert_match(response.content)
 
@@ -108,7 +108,7 @@ class TestAllPortfolioManagerActionsAPI:
             )
             + f'?security_id={industry_one_security.enigma_id}',
         )
-        assert len(response.json()['results']) == 4
+        assert len(response.json()['results']) == 5
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()

@@ -84,6 +84,14 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
         )
         self.volume -= stock_right_usage.used_volume
 
+    def visit_denied_stock_right_usage(self, denied_stock_right_usage):
+        self.cost *= (
+            1 - (denied_stock_right_usage.used_volume / self.volume)
+            if self.volume
+            else 1
+        )
+        self.volume -= denied_stock_right_usage.used_volume
+
     def visit_stock_right_dismissal(self, dismissal):
         self.cost *= (
             1 - (dismissal.dismissed_volume / self.volume) if self.volume else 1

@@ -18,6 +18,7 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
+from actions.denied_stock_right_usages.models import DeniedStockRightUsage
 from actions.underwrites.models import UnderwriteConversion
 from actions.withdrawals.models import Withdrawal
 from actions.investment_yields.models import InvestmentYield
@@ -142,6 +143,14 @@ def all_actions(
             used_volume=3,
             datetime=make_aware(datetime.datetime(2023, 1, 8, 14, 0, 0)),
             uuid='292dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+        ),
+        DeniedStockRightUsage.objects.create_manual(
+            portfolio=single_portfolio,
+            stock_right_security=industry_one_security,
+            original_security=determined_security,
+            used_volume=3,
+            datetime=make_aware(datetime.datetime(2023, 1, 8, 14, 0, 0)),
+            uuid='bbab364a-cec1-48b3-93bb-af7fc276a9f1',
         ),
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,

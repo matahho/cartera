@@ -9,6 +9,7 @@ from actions.portfolio_manager_commissions.models import PortfolioManagerCommiss
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
+from actions.denied_stock_right_usages.models import DeniedStockRightUsage
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.visitors.base_visitor import BaseVisitor
@@ -58,6 +59,9 @@ class ReceivableActionVisitor(BaseVisitor):
         pass
 
     def visit_stock_right_usage(self, usage: StockRightUsage):
+        pass
+
+    def visit_denied_stock_right_usage(self, denied: DeniedStockRightUsage):
         pass
 
     def visit_stock_right_dismissal(self, stock_right_dismissal: StockRightDismissal):

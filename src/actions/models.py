@@ -51,6 +51,7 @@ class ActionTypeChoice(models.TextChoices):
     DPS = 'dps', _('Dividend Per Share')
     CHECKOUT_AND_DEPOSIT = 'checkout_and_deposit', _('Checkout and Deposit')
     CHECKOUT_AND_WITHDRAWAL = 'checkout_and_withdrawal', _('Checkout and Withdrawal')
+    DENIED_STOCK_RIGHT_USAGE = 'denied_stock_right_usage', _('Denied Stock Right Usage')
     STOCK_RIGHT_USAGE = 'stock_right_usage', _('Stock Right Usage')
     STOCK_RIGHT_DISMISSAL = 'stock_right_dismissal', _('Stock Right Dismissal')
     SECURITY_DEPOSIT = 'security_deposit', _('Security Deposit')
@@ -80,6 +81,7 @@ ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.DPS: 'dps.DPS',
     ActionTypeChoice.CHECKOUT_AND_DEPOSIT: 'checkouts.CheckoutAndDeposit',
     ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL: 'checkouts.CheckoutAndWithdrawal',
+    ActionTypeChoice.DENIED_STOCK_RIGHT_USAGE: 'denied_stock_right_usages.DeniedStockRightUsage',
     ActionTypeChoice.STOCK_RIGHT_USAGE: 'stock_right_usages.StockRightUsage',
     ActionTypeChoice.STOCK_RIGHT_DISMISSAL: 'stock_right_dismissals.StockRightDismissal',
     ActionTypeChoice.SECURITY_DEPOSIT: 'security_deposits.SecurityDeposit',

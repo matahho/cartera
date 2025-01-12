@@ -15,6 +15,7 @@ pytest_plugins = [
     'actions.investment_yields.tests.fixtures',
     'actions.capital_raise.tests.fixtures',
     'actions.option_settlements.tests.fixtures',
+    'actions.denied_stock_right_usages.tests.fixtures',
     'actions.stock_right_usages.tests.fixtures',
     'actions.financial_costs.tests.fixtures',
     'actions.security_withdrawals.tests.fixtures',

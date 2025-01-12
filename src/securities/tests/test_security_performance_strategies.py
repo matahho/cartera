@@ -6,6 +6,8 @@ from actions.capital_raise.models import CapitalRaise
 from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
 from actions.stock_right_usages.models import StockRightUsage
+from actions.denied_stock_right_usages.models import DeniedStockRightUsage
+
 from securities.analyzer.strategies.option_strategy import OptionStrategy
 from securities.analyzer.strategies.security_strategy import SecurityStrategy
 from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
@@ -197,7 +199,7 @@ class TestStockRightStrategy:
             inoperative_price=900,
             total_value=2000 * 900,
             security=stock_right_security_with_original_security,
-            datetime=timezone.now() - timezone.timedelta(days=3),
+            datetime=timezone.now() - timezone.timedelta(days=4),
         )
         Buy.objects.create_manual(
             portfolio=single_portfolio,
@@ -205,15 +207,23 @@ class TestStockRightStrategy:
             inoperative_price=2000,
             total_value=2000 * 2000,
             security=stock_right_security_with_original_security,
-            datetime=timezone.now() - timezone.timedelta(days=2),
+            datetime=timezone.now() - timezone.timedelta(days=3),
         )
         StockRightUsage.objects.create_manual(
             portfolio=single_portfolio,
             stock_right_security=stock_right_security_with_original_security,
             original_security=determined_security,
             used_volume=3,
-            datetime=timezone.now() - timezone.timedelta(days=1),
+            datetime=timezone.now() - timezone.timedelta(days=2),
             uuid='292dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+        )
+        DeniedStockRightUsage.objects.create_manual(
+            portfolio=single_portfolio,
+            stock_right_security=stock_right_security_with_original_security,
+            original_security=determined_security,
+            used_volume=3,
+            datetime=timezone.now() - timezone.timedelta(days=1),
+            uuid='bbab364a-cec1-48b3-93bb-af7fc276a9f1',
         ),
 
         stock_right_strategy = StockRightStrategy(
@@ -224,12 +234,13 @@ class TestStockRightStrategy:
         actions = stock_right_strategy.get_queryset(
             start_datetime=timezone.now() - timezone.timedelta(days=100)
         )
-        assert len(actions) == 5
+        assert len(actions) == 6
         assert isinstance(actions[0], Buy)
         assert isinstance(actions[1], CapitalRaise)
         assert isinstance(actions[2], Sale)
         assert isinstance(actions[3], Buy)
         assert isinstance(actions[4], StockRightUsage)
+        assert isinstance(actions[5], DeniedStockRightUsage)
 
     @pytest.mark.django_db()
     def test_noActionExist_getQuerysetFromSecurityStrategyCalled_noActionGotReturned(
