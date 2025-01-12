@@ -1,13 +1,12 @@
 import logging
-
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
-
 from action_importers.ddn.appliers.capital_raise_applier import CapitalRaiseApplier
 from action_importers.ddn.appliers.capital_raise_registration_applier import (
     CapitalRaiseRegistrationApplier,
 )
 from action_importers.ddn.appliers.dps_applier import DPSApplier
+from action_importers.ddn.appliers.underwrite_applier import UnderwriteConversionApplier
 from action_importers.ddn.ddn_excel_importer import DDNExcelImporter
 from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
 from action_importers.ddn.models import DDNImportRequest, DDNImportStatusChoices
@@ -75,6 +74,12 @@ class DDNHandler:
                 return
             start_date = min(created_trades, key=lambda x: x.datetime).datetime.date()
             securities = list(set([trade.security for trade in created_trades]))
+            UnderwriteConversionApplier(
+                portfolio=self.ddn_import_request.portfolio,
+                securities=securities,
+                tracing_number=self.ddn_import_request.uuid,
+                actor=ActorChoice.DDN_IMPORTER,
+            ).apply()
             if self.ddn_import_request.apply_capital_raise:
                 CapitalRaiseApplier(
                     portfolio=self.ddn_import_request.portfolio,
