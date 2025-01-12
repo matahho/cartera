@@ -38,3 +38,7 @@ class OriginalSecurityDoesNotExistsError(Exception):
 
 class NotTradeError(Exception):
     pass
+
+
+class MissingYesterdayPriceError(Exception):
+    pass

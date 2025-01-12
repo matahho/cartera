@@ -5,11 +5,11 @@ import pytz
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.reverse import reverse
-
 from actions.buys.models import Buy
 from actions.deposits.models import Deposit
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
+from securities.price_v2 import Price
 
 
 @pytest.fixture(autouse=True)
@@ -20,10 +20,11 @@ def mocked_security_change_on_commit():
         yield _fixture
 
 
-@mock.patch(
-    'securities.price_v2.Price.get_price_of_security_for_a_date', lambda self, x, y: 100
-)
 class TestPortfolioStatisticsAPI:
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 250,
+    )
     @pytest.mark.django_db()
     def test_portfolioWithSomeStatisticRecords_listAPICalled_listOfStatisticsReturned(
         self,
@@ -40,6 +41,10 @@ class TestPortfolioStatisticsAPI:
         assert response.status_code == status.HTTP_200_OK
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     @mock.patch('django.utils.timezone.now')
     def test_portfolioHasASecurityWithNullIndustry_getStatisticsCalled_noErrorReturned(
         self,
@@ -69,6 +74,10 @@ class TestPortfolioStatisticsAPI:
         assert response.status_code == status.HTTP_200_OK
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     def test_userIsNotManagerOfPortfolio_listAPICalled_permissionErrorReturned(
         self, snapshot, portfolio_with_security_change_data, random_ass_api_client
     ):
@@ -81,6 +90,10 @@ class TestPortfolioStatisticsAPI:
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     def test_portfolioWithZeroShareCountOfASecurityExists_statisticsAPICalled_securityWithoutRemainderIsNotIncluded(
         self,
         snapshot,
@@ -112,6 +125,10 @@ class TestPortfolioStatisticsAPI:
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     def test_securityHasNoPrice_statisticsAPICalled_nominalPriceUsedForCalculations(
         self,
         determined_security,
@@ -140,6 +157,10 @@ class TestPortfolioStatisticsAPI:
             snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     def test_securityDepositExists_statisticsAPICalled_correctDataReturned(
         self,
         determined_security,
@@ -171,6 +192,18 @@ class TestPortfolioStatisticsAPI:
         snapshot,
         api_client_with_auth_header,
     ):
+        target_date = datetime.date(2022, 12, 10)
+        Price().set_cache_close_price_of_a_security_for_a_date(
+            target_date, determined_security.enigma_id, 400
+        )
+
+        assert (
+            Price().get_price_of_security_for_a_date(
+                determined_security.enigma_id, target_date
+            )
+            == 400
+        )
+
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1000,
@@ -191,7 +224,17 @@ class TestPortfolioStatisticsAPI:
                 'portfolios:statistics',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
-            + f'?target_date={datetime.date(2022, 12, 9)}'
+            + f'?target_date={target_date}'
+        )
+        response = api_client_with_auth_header.get(statistics_url)
+        snapshot.assert_match(response.content)
+
+        statistics_url = (
+            reverse(
+                'portfolios:statistics',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+            + f'?target_date={datetime.date(1990, 12, 10)}'
         )
         response = api_client_with_auth_header.get(statistics_url)
         snapshot.assert_match(response.content)
@@ -288,6 +331,10 @@ class TestPortfolioStatisticsAPI:
         )
         snapshot.assert_match(response.content)
 
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     @pytest.mark.django_db()
     def test_portfolioWithActionsExits_statisticsAPICalledWithZeroUnits_InitialNAVMinusCommissionPerUnitReturned(
         self,
@@ -323,6 +370,10 @@ class TestPortfolioStatisticsAPI:
         assert response.json()['nav_minus_commission_per_unit'] == 10000
         snapshot.assert_match(response.content)
 
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     @pytest.mark.django_db()
     def test_portfolioWitExits_statisticsAPICalled_NAVMinusCommissionPerUnitReturnedCorrectly(
         self,
@@ -348,3 +399,22 @@ class TestPortfolioStatisticsAPI:
         )
         assert response.json()['nav_minus_commission_per_unit'] == (10000 - 88) / 100
         snapshot.assert_match(response.content)
+
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: None,
+    )
+    @pytest.mark.django_db()
+    def test_portfolioWithSomeStatistics_listAPICalledButNoPriceExistsInRedis_distributionCalculatedBasedOnNominalPrice(
+        self,
+        snapshot,
+        portfolio_with_security_change_data,
+        api_client_with_auth_header,
+    ):
+        statistics_url = reverse(
+            'portfolios:statistics',
+            kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
+        )
+        response = api_client_with_auth_header.get(statistics_url)
+        snapshot.assert_match(response.content)
+        assert response.status_code == status.HTTP_200_OK

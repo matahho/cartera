@@ -1,7 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
-
 from securities.models.industry_choices import INDUSTRY_CHOICE
 
 
@@ -37,12 +36,6 @@ class Security(TimeStampedModel):
         choices=INDUSTRY_CHOICE, max_length=100, null=True, blank=True, default=None
     )
     enigma_id = models.CharField(max_length=256)
-    live_last_price = models.FloatField(
-        _('Live Last Trade Price'), null=True, blank=True, default=None
-    )
-    live_close_price = models.FloatField(
-        _('Live Close Price'), null=True, blank=True, default=None
-    )
     symbol_12chars = models.CharField(
         _('ISIN Sherkat'), max_length=12, null=True, blank=True, default=None
     )
@@ -65,6 +58,3 @@ class Security(TimeStampedModel):
     def save(self, *args, **kwargs):
         self.full_clean()
         return super().save(*args, **kwargs)
-
-    def get_live_price(self):
-        return self.live_close_price or self.SECURITY_NOMINAL_PRICE

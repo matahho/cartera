@@ -21,11 +21,7 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
     target_date_kwarg = 'target_date'
 
     def get_object(self):
-        date = self.request.GET.get(self.target_date_kwarg, None)
-        if date is None:
-            date = timezone.now().date()
-        else:
-            date = datetime.datetime.strptime(date, settings.DATE_STR_FORMAT).date()
+        date = self._extract_target_date_from_kwargs()
         analyzer = PortfolioManagerPerformanceAnalyzer(
             self.request.user, target_date=date
         )
@@ -51,6 +47,18 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
         )
 
         return obj
+
+    def get_serializer(self, *args, **kwargs):
+        target_date = self._extract_target_date_from_kwargs()
+        return super().get_serializer(target_date, *args, **kwargs)
+
+    def _extract_target_date_from_kwargs(self):
+        date = self.request.GET.get(self.target_date_kwarg, None)
+        if date is None:
+            date = timezone.now().date()
+        else:
+            date = datetime.datetime.strptime(date, settings.DATE_STR_FORMAT).date()
+        return date
 
 
 class PortfolioManagerPerformanceChartListAPIView(

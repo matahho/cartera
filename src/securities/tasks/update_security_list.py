@@ -5,7 +5,11 @@ from django.conf import settings
 from django.utils import timezone
 
 from core.celery_config import app
-from securities.exceptions import InvalidIndustryException, InvalidSecurityTypeError
+from securities.exceptions import (
+    InvalidIndustryException,
+    InvalidSecurityTypeError,
+    MissingYesterdayPriceError,
+)
 from securities.models import Security
 from securities.models.industry_choices import INDUSTRY_CHOICE
 from securities.models.security import SecurityTypeChoices
@@ -32,6 +36,11 @@ def update_security_list_task():
         else:
             industry_code = None
 
+        if 'yesterday_price' not in security_from_response:
+            raise MissingYesterdayPriceError(
+                f"'yesterday_price' key is missing for security {security_from_response.get('id')}"
+            )
+
         return {
             'enigma_id': security_from_response.get('id'),
             'name': security_from_response.get('name'),
@@ -53,9 +62,10 @@ def update_security_list_task():
     ]
     security_objects = []
     for item in securities_data:
+        unwanted_keys = ['live_last_price', 'live_close_price', 'yesterday_price']
         security_objects.append(
             Security(
-                **{key: item[key] for key in item.keys() if key != 'yesterday_price'}
+                **{key: item[key] for key in item.keys() if key not in unwanted_keys}
             )
         )
     Security.objects.bulk_create(
@@ -68,8 +78,6 @@ def update_security_list_task():
             'name',
             'symbol',
             'industry_code',
-            'live_last_price',
-            'live_close_price',
             'security_type',
             'symbol_12chars',
         ],
