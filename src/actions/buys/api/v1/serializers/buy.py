@@ -1,8 +1,10 @@
+from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from actions.buys.models import Buy
+from actions.underwrites.utils import reapply_underwrites_side_effect
 from actions.serializers import (
     ManualActionWithMeetingSideEffectModelSerializer,
 )
@@ -38,6 +40,12 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
 
         return security.id
 
+    def create(self, validated_data):
+        with transaction.atomic():
+            instance = super().create(validated_data)
+            reapply_underwrites_side_effect(instance)
+            return instance
+
 
 class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     security = SecurityMinimalSerializer(read_only=True)
@@ -53,3 +61,9 @@ class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             'security',
         ]
         read_only_fields = ['uuid']
+
+    def update(self, instance: Buy, validated_data):
+        with transaction.atomic():
+            instance = super().update(instance, validated_data)
+            reapply_underwrites_side_effect(instance)
+            return instance

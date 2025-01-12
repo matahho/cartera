@@ -24,6 +24,7 @@ from core.admin import market_admin_site
 api_v1_urlpatterns = [
     path('portfolios/', include('portfolios.api.v1.urls', namespace='portfolios')),
     path('accounts/', include('accounts.api.v1.urls', namespace='accounts')),
+    path('commissions/', include('commissions.api.v1.urls', namespace='commissions')),
 ]
 
 urlpatterns = [

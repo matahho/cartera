@@ -1,5 +1,4 @@
 from django.urls import path
-
 from core.routers import NoPutRouter
 from securities.api.v1.views.options import PortfolioOptionsListAPIView
 from securities.api.v1.views.security_performance import SecurityViewSet
@@ -15,5 +14,5 @@ urlpatterns = [
         'options/',
         PortfolioOptionsListAPIView.as_view(),
         name='options',
-    ),
+    )
 ] + router.urls

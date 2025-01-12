@@ -49,8 +49,4 @@ urlpatterns = [
         include('notifications.api.v1.urls', 'notifications'),
         name='notifications',
     ),
-    path(
-        'self/commissions/',
-        include('commissions.api.v1.urls', namespace='commissions'),
-    ),
 ]
