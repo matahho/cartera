@@ -18,11 +18,12 @@ def mocked_security_change_on_commit():
         yield _fixture
 
 
-@mock.patch(
-    'securities.price_v2.Price.get_price_of_security_for_a_date', lambda self, x, y: 100
-)
 class TestPortfolioManagerStatisticsAPI:
     @pytest.mark.django_db()
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     def test_portfolioManagerWithMultiplePortfolioExists_portfolioManagerStatisticsAPICalled_correctResponseReturned(
         self,
         industry_one_security,
@@ -94,6 +95,10 @@ class TestPortfolioManagerStatisticsAPI:
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     def test_portfolioManagerWithZeroShareCountOfASecurityExists_statisticsAPICalled_listOfStatisticsReturned(
         self, snapshot, portfolios, api_client_with_auth_header, determined_security
     ):
@@ -139,6 +144,10 @@ class TestPortfolioManagerStatisticsAPI:
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     def test_portfolioManagerExists_portfolioManagerStatisticsAPICalledWithTargetDate_correctResponseReturned(
         self,
         industry_one_security,
@@ -211,6 +220,10 @@ class TestPortfolioManagerStatisticsAPI:
         snapshot.assert_match(response.json())
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     def test_portfolioManagerWithOptionAndStockExists_statisticsAPICalled_commissionAppliedOnlyOnStocksNotDerivatives(
         self,
         portfolios,
@@ -263,6 +276,10 @@ class TestPortfolioManagerStatisticsAPI:
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        lambda self, x, y: 100,
+    )
     def test_portfolioManagerWithPrefrenseces_statisticsAPICalled_commissionAppliedOnlyOnStocksNotDerivatives(
         self,
         portfolios_with_preferences,

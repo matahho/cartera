@@ -1,9 +1,9 @@
 from typing import List, TypedDict
-
 from rest_framework import serializers
 from rest_framework.serializers import SerializerMetaclass
-
+from securities.models import Security
 from securities.models.industry_choices import get_industry_name
+from securities.price_v2 import Price
 
 
 class IndustryDistribution(TypedDict):
@@ -51,7 +51,13 @@ class DistributionMixin(metaclass=SerializerMetaclass):
         industry_distribution = {}
         for item in aggregations:
             industry_code = item.security.industry_code
-            security_value = item.security.get_live_price() * item.total_volume
+            security_price = (
+                Price().get_price_of_security_for_a_date(
+                    item.security.enigma_id, self.target_date
+                )
+                or Security.SECURITY_NOMINAL_PRICE
+            )
+            security_value = security_price * item.total_volume
             if industry_code in industry_distribution:
                 industry_distribution[industry_code] += security_value
             else:
@@ -63,7 +69,13 @@ class DistributionMixin(metaclass=SerializerMetaclass):
         security_distribution = {}
         for item in aggregations:
             security = item.security
-            security_value = security.get_live_price() * item.total_volume
+            security_price = (
+                Price().get_price_of_security_for_a_date(
+                    security.enigma_id, self.target_date
+                )
+                or Security.SECURITY_NOMINAL_PRICE
+            )
+            security_value = security_price * item.total_volume
             if security in security_distribution:
                 security_distribution[security] += security_value
             else:
@@ -105,7 +117,13 @@ class DistributionMixin(metaclass=SerializerMetaclass):
         security_type_distribution = {}
         for item in aggregations:
             security_type = item.security.security_type
-            security_value = item.security.get_live_price() * item.total_volume
+            security_price = (
+                Price().get_price_of_security_for_a_date(
+                    item.security.enigma_id, self.target_date
+                )
+                or Security.SECURITY_NOMINAL_PRICE
+            )
+            security_value = security_price * item.total_volume
             if security_type in security_type_distribution:
                 security_type_distribution[security_type] += security_value
             else:

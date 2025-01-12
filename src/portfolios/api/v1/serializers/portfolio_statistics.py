@@ -1,7 +1,6 @@
 from django.conf import settings
 from django.db.models import Sum
 from rest_framework import serializers
-
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.serializers.mixins import DistributionMixin
 from portfolios.models import PortfolioStatistics
@@ -45,6 +44,10 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             'value_of_receivables',
         )
         model = PortfolioStatistics
+
+    def __init__(self, target_date, *args, **kwargs):
+        self.target_date = target_date
+        super().__init__(*args, **kwargs)
 
     def _get_aggregation_queryset(self):
         max_datetime = get_timezone_adjusted_max_datetime_of_a_date(

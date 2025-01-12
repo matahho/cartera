@@ -1,16 +1,19 @@
 import random
 import string
-from unittest import mock
-
 import pytest
+from unittest import mock
 from django.conf import settings
 from django.utils import timezone
 from model_bakery import baker
-
 from core.redis import price_redis_db
-from securities.exceptions import InvalidIndustryException, InvalidSecurityTypeError
+from securities.exceptions import (
+    InvalidIndustryException,
+    InvalidSecurityTypeError,
+    MissingYesterdayPriceError,
+)
 from securities.models import Security
 from securities.models.industry_choices import INDUSTRY_CHOICE
+from securities.price_v2 import Price
 from securities.tasks.update_security_list import update_security_list_task
 
 core_security_data = []
@@ -38,6 +41,7 @@ def mocked_fetch_security_from_core():
             ),
             'latest_last_price': 200,
             'latest_close_price': 201,
+            'yesterday_price': 190,
         }
         for security in securities
     ]
@@ -63,6 +67,7 @@ def mocked_fetch_security_from_core_with_invalid_close_price():
             'symbol_12chars': 'null',
             'latest_last_price': 200,
             'latest_close_price': None,
+            'yesterday_price': 190,
         }
         for security in securities
     ]
@@ -88,6 +93,7 @@ def mocked_fetch_security_from_core_with_invalid_industry_code():
             'symbol_12chars': 'null',
             'latest_last_price': 202,
             'latest_close_price': 203,
+            'yesterday_price': 190,
         }
         for security in securities
     ]
@@ -124,6 +130,7 @@ class TestUpdateSecurityListTask:
                 'symbol_12chars': 'null',
                 'latest_last_price': 202,
                 'latest_close_price': 203,
+                'yesterday_price': 190,
             }
         ]
         with pytest.raises(InvalidSecurityTypeError):
@@ -155,20 +162,6 @@ class TestUpdateSecurityListTask:
         mocked_fetch_security_from_core,
     )
     @pytest.mark.django_db()
-    def test_coreReturnSecuritiesWithPrices_taskRun_securityListUpdatedWithCorrectPrices(
-        self,
-    ):
-        update_security_list_task()
-        assert (
-            Security.objects.filter(live_last_price=200, live_close_price=201).count()
-            == 100
-        )
-
-    @mock.patch(
-        'securities.tasks.update_security_list.fetch_security_list_from_core',
-        mocked_fetch_security_from_core,
-    )
-    @pytest.mark.django_db()
     def test_coreReturnSecuritiesWithPrices_taskRun_cacheUpdatedSuccessfully(
         self,
     ):
@@ -188,3 +181,61 @@ class TestUpdateSecurityListTask:
         self,
     ):
         update_security_list_task()
+
+    @mock.patch('securities.tasks.update_security_list.fetch_security_list_from_core')
+    @pytest.mark.django_db()
+    def test_coreReturnSecuritiesButYesterdayPriceIsNone_taskRun_noneSavedAsYesterdayPrice(
+        self, mocked_fetch, determined_security
+    ):
+        mocked_fetch.return_value = [
+            {
+                'id': determined_security.enigma_id,
+                'name': determined_security.name,
+                'symbol': determined_security.symbol,
+                'security_type': 1,
+                'industry': {
+                    'id': 12,
+                    'name': 'does not matter',
+                    'industry_code': INDUSTRY_CHOICE[0][0],
+                },
+                'symbol_12chars': 'null',
+                'latest_last_price': 202,
+                'latest_close_price': 203,
+                'yesterday_price': None,
+            }
+        ]
+        update_security_list_task()
+
+        security = Security.objects.get(enigma_id=determined_security.enigma_id)
+        assert security.name == determined_security.name
+        assert security.symbol == determined_security.symbol
+        assert (
+            Price().get_yesterday_price_of_security_for_a_date(
+                determined_security.enigma_id, timezone.now().date()
+            )
+            is None
+        )
+
+    @mock.patch('securities.tasks.update_security_list.fetch_security_list_from_core')
+    @pytest.mark.django_db()
+    def test_coreReturnSecuritiesWithoutAnyYesterdayPrice_taskRun_properErrorRaised(
+        self, mocked_fetch, determined_security
+    ):
+        mocked_fetch.return_value = [
+            {
+                'id': determined_security.enigma_id,
+                'name': determined_security.name,
+                'symbol': determined_security.symbol,
+                'security_type': 1,
+                'industry': {
+                    'id': 12,
+                    'name': 'does not matter',
+                    'industry_code': INDUSTRY_CHOICE[0][0],
+                },
+                'symbol_12chars': 'null',
+                'latest_last_price': 202,
+                'latest_close_price': 203,
+            }
+        ]
+        with pytest.raises(MissingYesterdayPriceError):
+            update_security_list_task()

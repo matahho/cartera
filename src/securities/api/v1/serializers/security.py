@@ -1,5 +1,4 @@
 from rest_framework import serializers
-
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.models import SecurityAggregation, Security
@@ -38,7 +37,6 @@ class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
 
 class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
     id = serializers.SerializerMethodField()
-    close_price = serializers.IntegerField(source='security.live_close_price')
     performance = SecurityPerformanceSerializer(source='aggregated_performance')
     children = SecurityPerformanceWithPortfolioSerializer(
         many=True, source='performances', read_only=True

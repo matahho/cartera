@@ -29,11 +29,7 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
     def get_object(self):
         # Perform the lookup filtering.
         lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
-        date = self.request.GET.get(self.target_date_kwarg, None)
-        if date is None:
-            date = timezone.now().date()
-        else:
-            date = datetime.datetime.strptime(date, settings.DATE_STR_FORMAT).date()
+        date = self._extract_target_date_from_kwargs()
 
         assert lookup_url_kwarg in self.kwargs, (
             'Expected view %s to be called with a URL keyword argument '
@@ -86,6 +82,18 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
     )
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
+
+    def get_serializer(self, *args, **kwargs):
+        target_date = self._extract_target_date_from_kwargs()
+        return super().get_serializer(target_date, *args, **kwargs)
+
+    def _extract_target_date_from_kwargs(self):
+        date = self.request.GET.get(self.target_date_kwarg, None)
+        if date is None:
+            date = timezone.now().date()
+        else:
+            date = datetime.datetime.strptime(date, settings.DATE_STR_FORMAT).date()
+        return date
 
 
 class PerformanceChartListAPIView(
