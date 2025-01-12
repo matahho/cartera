@@ -1,3 +1,4 @@
+import datetime
 from typing import List, TypedDict
 from rest_framework import serializers
 from rest_framework.serializers import SerializerMetaclass
@@ -53,7 +54,7 @@ class DistributionMixin(metaclass=SerializerMetaclass):
             industry_code = item.security.industry_code
             security_price = (
                 Price().get_price_of_security_for_a_date(
-                    item.security.enigma_id, self.target_date
+                    item.security.enigma_id, self._get_distribution_target_date()
                 )
                 or Security.SECURITY_NOMINAL_PRICE
             )
@@ -65,13 +66,13 @@ class DistributionMixin(metaclass=SerializerMetaclass):
 
         return industry_distribution
 
-    def _get_security_distibution_raw_data(self, aggregations):
+    def _get_security_distribution_raw_data(self, aggregations):
         security_distribution = {}
         for item in aggregations:
             security = item.security
             security_price = (
                 Price().get_price_of_security_for_a_date(
-                    security.enigma_id, self.target_date
+                    security.enigma_id, self._get_distribution_target_date()
                 )
                 or Security.SECURITY_NOMINAL_PRICE
             )
@@ -85,7 +86,7 @@ class DistributionMixin(metaclass=SerializerMetaclass):
 
     def get_security_distribution(self, obj) -> List[SecurityDistribution]:
         aggregations = self._get_aggregation_queryset()
-        security_distribution = self._get_security_distibution_raw_data(aggregations)
+        security_distribution = self._get_security_distribution_raw_data(aggregations)
         industry_distribution_repr = []
         for security, total_value in security_distribution.items():
             if total_value > 0:
@@ -119,7 +120,7 @@ class DistributionMixin(metaclass=SerializerMetaclass):
             security_type = item.security.security_type
             security_price = (
                 Price().get_price_of_security_for_a_date(
-                    item.security.enigma_id, self.target_date
+                    item.security.enigma_id, self._get_distribution_target_date()
                 )
                 or Security.SECURITY_NOMINAL_PRICE
             )
@@ -130,3 +131,6 @@ class DistributionMixin(metaclass=SerializerMetaclass):
                 security_type_distribution[security_type] = security_value
 
         return security_type_distribution
+
+    def _get_distribution_target_date(self) -> datetime.date:
+        raise NotImplementedError

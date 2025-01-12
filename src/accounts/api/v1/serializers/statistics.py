@@ -1,3 +1,4 @@
+import datetime
 from typing import Union
 from django.conf import settings
 from rest_framework import serializers
@@ -43,6 +44,9 @@ class PortfolioManagerStatisticsSerializer(
     def __init__(self, target_date, *args, **kwargs):
         self.target_date = target_date
         super().__init__(*args, **kwargs)
+
+    def _get_distribution_target_date(self) -> datetime.date:
+        return self.target_date
 
     def _get_aggregation_queryset(self, **queryset_kwargs):
         max_datetime = get_timezone_adjusted_max_datetime_of_a_date(
