@@ -19,28 +19,27 @@ class MarketIndexChartAPIMixin:
             return self.get_paginated_response(serializer.data)
 
         self.qs_list = list(queryset)
-        if not self.qs_list:
-            return Response({})
         serializer = self.get_serializer(self.qs_list, many=True)
         data = serializer.data
-        start_date = self.qs_list[0].date
-        end_date = self.qs_list[-1].date
-        md_return_of_period = get_sliced_market_index_return_of_a_period(
-            start_date, start_date, end_date
-        )
-        for i in range(len(md_return_of_period)):
-            try:
-                data[i]['market_index_return_of_period'] = md_return_of_period[i][
-                    'return'
-                ]
-            except IndexError:
-                break
-        md_return_sliced = get_sliced_market_index_return_of_a_period(
-            first_performance.date, start_date, end_date
-        )
-        for i in range(len(md_return_sliced)):
-            try:
-                data[i]['market_index_return'] = md_return_sliced[i]['return']
-            except IndexError:
-                break
+        if data:
+            start_date = self.qs_list[0].date
+            end_date = self.qs_list[-1].date
+            md_return_of_period = get_sliced_market_index_return_of_a_period(
+                start_date, start_date, end_date
+            )
+            for i in range(len(md_return_of_period)):
+                try:
+                    data[i]['market_index_return_of_period'] = md_return_of_period[i][
+                        'return'
+                    ]
+                except IndexError:
+                    break
+            md_return_sliced = get_sliced_market_index_return_of_a_period(
+                first_performance.date, start_date, end_date
+            )
+            for i in range(len(md_return_sliced)):
+                try:
+                    data[i]['market_index_return'] = md_return_sliced[i]['return']
+                except IndexError:
+                    break
         return Response(data)

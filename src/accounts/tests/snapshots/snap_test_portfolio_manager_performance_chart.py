@@ -676,6 +676,10 @@ snapshots[
 ]
 
 snapshots[
+    'TestPortfolioManagerPerformanceChart.test_portfolioManagerWithNoStatisticsData_callPortfolioManagerPerformanceChartAPI_emptyResponseReturned 1'
+] = []
+
+snapshots[
     'TestPortfolioManagerPerformanceChart.test_portfolioManagerWithStatisticsData_callPortfolioManagerPerformanceChartAPI_correctDataReturned 1'
 ] = [
     {

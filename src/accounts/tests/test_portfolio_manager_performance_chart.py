@@ -23,6 +23,20 @@ class TestPortfolioManagerPerformanceChart:
         snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
+    def test_portfolioManagerWithNoStatisticsData_callPortfolioManagerPerformanceChartAPI_emptyResponseReturned(
+        self,
+        snapshot,
+        user,
+        api_client_with_auth_header,
+    ):
+        performance_chart_url = reverse(
+            'accounts:performance-chart',
+        )
+        response = api_client_with_auth_header.get(performance_chart_url)
+        response_json = response.json()
+        snapshot.assert_match(response_json)
+
+    @pytest.mark.django_db()
     def test_portfolioManagerWithData_callPortfolioManagerPerformanceChartAPIWithDateFilter_correctDataReturned(
         self,
         snapshot,

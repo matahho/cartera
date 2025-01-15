@@ -72,7 +72,7 @@ class PortfolioManagerPerformanceChartListAPIView(
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
-        if hasattr(self, 'qs_list'):
+        if hasattr(self, 'qs_list') and self.qs_list:
             start_date_performance = self.qs_list[0]
         else:
             start_date_performance = self.filter_queryset(self.get_queryset()).first()

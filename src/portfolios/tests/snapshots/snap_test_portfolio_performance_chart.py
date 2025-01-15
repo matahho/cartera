@@ -8,6 +8,10 @@ from snapshottest import Snapshot
 snapshots = Snapshot()
 
 snapshots[
+    'TestPortfolioPerformanceChart.test_portfolioHasNoStatisticsData_chartAPICalled_emptyResponseReturned 1'
+] = []
+
+snapshots[
     'TestPortfolioPerformanceChart.test_portfolioWithStatisticsData_callPortfolioPerformanceChartAPIWithDateFilter_correctDataReturned 1'
 ] = [
     {
