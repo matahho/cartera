@@ -7,7 +7,6 @@ from securities.models.security import SecurityTypeChoices
 from securities.models.security_performance_with_datetime import (
     SecurityPerformanceWithDateTime,
 )
-from securities.utils import is_stock_right_security
 
 
 class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
@@ -86,7 +85,7 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
         )
 
     def get_is_stock_right(self, obj) -> bool:
-        return is_stock_right_security(obj.security)
+        return obj.security.security_type == SecurityTypeChoices.STOCK_RIGHT
 
     def get_industry_name(self, obj) -> str:
         return get_industry_name(obj.security.industry_code)
@@ -132,7 +131,7 @@ class SecuritySerializer(serializers.ModelSerializer):
         return get_industry_name(obj.security.industry_code)
 
     def get_is_stock_right(self, obj) -> bool:
-        return is_stock_right_security(obj.security)
+        return obj.security.security_type == SecurityTypeChoices.STOCK_RIGHT
 
     def get_performance(self, obj) -> SecurityPerformanceSerializer:
         performance = obj.security_performance
