@@ -237,7 +237,7 @@ class TestDividendConsumers:
         assert dps.share_count == buy.volume
 
     @pytest.mark.django_db()
-    def test_portfoliosOwningTheSecurityExists_dividendEventPublished_DPSesCreatedWithCorrectDesionDate(
+    def test_portfoliosOwningTheSecurityExists_dividendEventPublished_DPSesCreatedWithCorrectDesionDateAndPayday(
         self, portfolios, determined_security
     ):
         assert not DPS.objects.exists()

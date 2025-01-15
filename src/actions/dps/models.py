@@ -12,7 +12,7 @@ from securities.models import SecurityAggregation
 
 
 class DPS(BaseAction, ReceivableCausalActionMixin):
-    DPS_DEFAULT_PAYDAY_IN_DAYS = 8 * 30
+    DPS_DEFAULT_PAYDAY_IN_DAYS = 4 * 30
     dividend_per_share = models.FloatField(_('Dividend Per Share'))
     security = models.ForeignKey('securities.Security', on_delete=models.PROTECT)
     payday = models.DateField(
