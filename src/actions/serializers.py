@@ -1,3 +1,4 @@
+import copy
 import traceback
 
 from django.db import transaction
@@ -71,6 +72,16 @@ class ManualActionWithMeetingSideEffectModelSerializer(ManualActionModelSerializ
 
     def update(self, instance: BaseAction, validated_data):
         with transaction.atomic():
+            old_instance = copy.deepcopy(instance)
             instance = super().update(instance, validated_data)
-            reapply_meetings_side_effect(instance)
+            reapply_meetings_side_effect(
+                self._get_reapply_action_instance(instance, old_instance)
+            )
             return instance
+
+    def _get_reapply_action_instance(
+        self, instance: BaseAction, old_instance: BaseAction
+    ):
+        if instance.datetime.date() > old_instance.datetime.date():
+            return old_instance
+        return instance
