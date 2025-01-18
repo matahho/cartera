@@ -1,4 +1,4 @@
-from datetime import datetime
+import datetime
 from unittest import mock
 
 import pytest
@@ -7,6 +7,9 @@ from rest_framework import status
 from rest_framework.reverse import reverse
 
 from actions.buys.models import Buy
+from actions.models import ActorChoice, BaseAction
+from actions.reapply_meetings import reapply_meetings_side_effect
+from actions.underwrites.models import UnderwriteConversion
 
 
 @mock.patch(
@@ -31,7 +34,7 @@ class TestBuyActionAPI:
                 },
             ),
             data=dict(
-                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                datetime=str(datetime.datetime(2023, 1, 5, 12, 0, 0)),
                 inoperative_price=100,
                 total_value=200 * 100,
                 volume=200,
@@ -64,7 +67,7 @@ class TestBuyActionAPI:
                 },
             ),
             data=dict(
-                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                datetime=str(datetime.datetime(2023, 1, 5, 12, 0, 0)),
                 inoperative_price=100,
                 total_value=100 * 200,
                 volume=200,
@@ -114,7 +117,7 @@ class TestBuyActionAPI:
         response = random_ass_api_client.post(
             statistics_url,
             data=dict(
-                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                datetime=str(datetime.datetime(2023, 1, 5, 12, 0, 0)),
                 inoperative_price=100,
                 total_value=200 * 100,
                 volume=200,
@@ -140,7 +143,7 @@ class TestBuyActionAPI:
                 },
             ),
             data=dict(
-                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                datetime=str(datetime.datetime(2023, 1, 5, 12, 0, 0)),
                 inoperative_price=100,
                 total_value=200 * 100,
                 volume=200,
@@ -172,7 +175,7 @@ class TestBuyActionAPI:
                 },
             ),
             data=dict(
-                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                datetime=str(datetime.datetime(2023, 1, 5, 12, 0, 0)),
                 inoperative_price=100,
                 total_value=100 * 200,
                 volume=200,
@@ -199,7 +202,7 @@ class TestBuyActionAPI:
                 },
             ),
             data=dict(
-                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                datetime=str(datetime.datetime(2023, 1, 5, 12, 0, 0)),
                 inoperative_price=100,
                 total_value=100 * 200,
                 volume=200,
@@ -226,7 +229,7 @@ class TestBuyActionAPI:
                 },
             ),
             data=dict(
-                datetime=str(datetime(2023, 1, 5, 12, 0, 0)),
+                datetime=str(datetime.datetime(2023, 1, 5, 12, 0, 0)),
                 inoperative_price=100,
                 total_value=100 * 200,
                 volume=200,
@@ -236,3 +239,115 @@ class TestBuyActionAPI:
 
         assert response.status_code == status.HTTP_405_METHOD_NOT_ALLOWED
         snapshot.assert_match(response.content)
+
+    @mock.patch(
+        'action_importers.ddn.appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
+    )
+    @mock.patch(
+        'action_importers.ddn.appliers.capital_raise_registration_applier.CapitalRaiseRegistrationApplier.'
+        '_get_meetings_from_core_api'
+    )
+    @mock.patch(
+        'action_importers.ddn.appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
+    )
+    @pytest.mark.django_db()
+    def test_portfolioWithMeetingsExists_editDatatimeOfAction_reapplyMeeingsCalledSinceCorrectDate(
+        self,
+        mocked_dps_data,
+        mocked_capital_raise_registrations_data,
+        mocked_capital_raises_data,
+        capital_raise_data_from_core,
+        dps_data_from_core,
+        capital_raise_registration_data_from_core,
+        ddn_securities,
+        single_portfolio,
+        api_client_with_auth_header,
+    ):
+        mocked_capital_raises_data.return_value = [
+            {
+                'security_id': ddn_securities[0].enigma_id,
+                'decision_date': str(datetime.date(2023, 2, 1)),
+                'tracing_number': '71827398127398',
+                'license_id': '71827398127398',
+                'capital_before_raise': '300_000',
+                'outsiders_equity_amount': '0',
+                'outsiders_equity_with_stock_right_denial_amount': '0',
+                'accumulated_profit_amount': '50_000',
+                'retained_earnings_amount': '50_000',
+                'revaluation_amount': '50_000',
+                'share_premium_amount': '50_000',
+                'market_cap_before_raise': '600_000',
+            },
+            {
+                'security_id': ddn_securities[0].enigma_id,
+                'decision_date': str(datetime.date(2023, 2, 10)),
+                'tracing_number': '71827398127398',
+                'license_id': '71827398127398',
+                'capital_before_raise': '300_000',
+                'outsiders_equity_amount': '0',
+                'outsiders_equity_with_stock_right_denial_amount': '0',
+                'accumulated_profit_amount': '50_000',
+                'retained_earnings_amount': '50_000',
+                'revaluation_amount': '50_000',
+                'share_premium_amount': '50_000',
+                'market_cap_before_raise': '600_000',
+            },
+        ]
+        mocked_dps_data.return_value = []
+        mocked_capital_raise_registrations_data.return_value = []
+        buy_action = Buy.objects.create_with_explicit_actor(
+            actor=ActorChoice.MANUAL,
+            datetime=datetime.date(2023, 1, 1),
+            total_value=100 * 200,
+            volume=200,
+            inoperative_price=100,
+            security=ddn_securities[0],
+            portfolio=single_portfolio,
+        )
+
+        reapply_meetings_side_effect(buy_action)
+        assert BaseAction.objects.all().count() == 3
+
+        api_client_with_auth_header.patch(
+            reverse(
+                'portfolios:buy:buy-detail',
+                kwargs={
+                    'uuid': buy_action.uuid,
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            data=dict(
+                datetime=str(datetime.datetime(2023, 2, 5, 12, 0, 0)),
+            ),
+        )
+        # Meeting reapply method has been called in ManualActionWithMeetingSideEffectModelSerializer
+        assert BaseAction.objects.all().count() == 2
+
+    @pytest.mark.django_db()
+    def test_buyActionExists_updateBuyActionToNewerDatetime_underwriteReappliedSinceMinimunDatetime(
+        self, api_client_with_auth_header, single_portfolio, underwrite_security
+    ):
+        buy_action = Buy.objects.create_with_explicit_actor(
+            actor=ActorChoice.MANUAL,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            total_value=100 * 200,
+            volume=200,
+            inoperative_price=100,
+            security=underwrite_security,
+            portfolio=single_portfolio,
+        )
+        # Underwrite reapply method has been called in Buy Create & Update serializers
+
+        api_client_with_auth_header.patch(
+            reverse(
+                'portfolios:buy:buy-detail',
+                kwargs={
+                    'uuid': buy_action.uuid,
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            data=dict(
+                datetime=str(datetime.datetime(2023, 2, 5, 12, 0, 0)),
+            ),
+        )
+        assert UnderwriteConversion.objects.all().count() == 1
