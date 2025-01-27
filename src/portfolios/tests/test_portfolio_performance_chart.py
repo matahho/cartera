@@ -31,6 +31,21 @@ class TestPortfolioPerformanceChart:
         snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
+    def test_portfolioHasNoStatisticsData_chartAPICalled_emptyResponseReturned(
+        self,
+        snapshot,
+        single_portfolio,
+        api_client_with_auth_header,
+    ):
+        performance_chart_url = reverse(
+            'portfolios:performance',
+            kwargs={'portfolio_uuid': single_portfolio.uuid},
+        )
+        response = api_client_with_auth_header.get(performance_chart_url)
+        response_json = response.json()
+        snapshot.assert_match(response_json)
+
+    @pytest.mark.django_db()
     def test_userIsNotManagerOfPortfolio_callPortfolioPerformanceChartAPI_errorReturned(
         self, snapshot, portfolio_with_a_lot_of_statistics_data, random_ass_api_client
     ):
