@@ -3,10 +3,10 @@ from unittest import mock
 
 import pytest
 import pytz
+
 from actions.buys.models import Buy
 from actions.deposits.models import Deposit
 from actions.withdrawals.models import Withdrawal
-from portfolios.models.preferences import PortfolioPreferencesLog
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 
 price_map_scenario_1 = {3: 1_062_484, 6: 992_328}
@@ -16,6 +16,10 @@ price_map_scenario_2 = {
 }
 
 
+@mock.patch(
+    'commissions.commission_calculator.CommissionCalculatorWithCache.get_commission_absolute_rate',
+    new=lambda *args, **kwargs: 0,
+)
 class TestTWRR:
     @mock.patch(
         'securities.price_v2.Price.get_price_of_security_for_a_date',
@@ -29,11 +33,6 @@ class TestTWRR:
         """
         mocked_timezone.return_value = datetime.datetime(
             2024, 1, 6, 10, 10, 10, tzinfo=pytz.utc
-        )
-        PortfolioPreferencesLog.objects.create(
-            created=mocked_timezone(),
-            stock_sale_commission_rate=0,
-            portfolio=single_portfolio,
         )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -73,11 +72,6 @@ class TestTWRR:
         """
         mocked_timezone.return_value = datetime.datetime(
             2024, 1, 6, 10, 10, 10, tzinfo=pytz.utc
-        )
-        PortfolioPreferencesLog.objects.create(
-            created=mocked_timezone(),
-            stock_sale_commission_rate=0,
-            portfolio=single_portfolio,
         )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,

@@ -8,7 +8,7 @@ from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def commissions():
     return [
         TradeCommission.objects.create(
@@ -78,5 +78,96 @@ def commissions():
             bourse_supervision_rate='0.00024',
             bourse_supervision_cap=100_000_000,
             tax_rate='0.005',
+        ),
+        TradeCommission.objects.create(
+            trade_type=TradeTypeChoices.SALE,
+            trade_market=MarketChoice.BOURSE,
+            start_date=datetime.date(2019, 1, 1),
+            asset_type=SecurityTypeChoices.OUT_OF_EXCHANGE_FUND,
+            brokers_rate='0.00304',
+            brokers_cap=300_000_000,
+            bourse_retail_trades_rate='0.000256',
+            bourse_retail_trades_cap=300_000_000,
+            central_depository_rate='0.000144',
+            central_depository_cap=240_000_000,
+            IT_management_rate='0.00012',
+            IT_management_cap=120_000_000,
+            bourse_supervision_rate='0.00024',
+            bourse_supervision_cap=100_000_000,
+            tax_rate='0.005',
+        ),
+    ]
+
+
+@pytest.fixture
+def tweaked_fara_bourse_sales_rate_commissions():
+    return [
+        TradeCommission.objects.create(
+            trade_type=TradeTypeChoices.SALE,
+            trade_market=MarketChoice.BOURSE,
+            start_date=datetime.date(2019, 1, 1),
+            asset_type=SecurityTypeChoices.STOCK,
+            brokers_rate='0.00304',
+            brokers_cap=300_000_000,
+            bourse_retail_trades_rate='0.000256',
+            bourse_retail_trades_cap=300_000_000,
+            central_depository_rate='0.000144',
+            central_depository_cap=240_000_000,
+            IT_management_rate='0.00012',
+            IT_management_cap=120_000_000,
+            bourse_supervision_rate='0.00024',
+            bourse_supervision_cap=100_000_000,
+            tax_rate='0.005',
+        ),
+        TradeCommission.objects.create(
+            trade_type=TradeTypeChoices.SALE,
+            trade_market=MarketChoice.BOURSE,
+            start_date=datetime.date(2019, 1, 1),
+            asset_type=SecurityTypeChoices.STOCK_RIGHT,
+            brokers_rate='0.00304',
+            brokers_cap=300_000_000,
+            bourse_retail_trades_rate='0.000256',
+            bourse_retail_trades_cap=300_000_000,
+            central_depository_rate='0.000144',
+            central_depository_cap=240_000_000,
+            IT_management_rate='0.00012',
+            IT_management_cap=120_000_000,
+            bourse_supervision_rate='0.00024',
+            bourse_supervision_cap=100_000_000,
+            tax_rate='0.005',
+        ),
+        TradeCommission.objects.create(
+            trade_type=TradeTypeChoices.SALE,
+            trade_market=MarketChoice.FARA_BOURSE,
+            start_date=datetime.date(2019, 1, 1),
+            asset_type=SecurityTypeChoices.STOCK,
+            brokers_rate='0.00304',
+            brokers_cap=300_000_000,
+            bourse_retail_trades_rate='0.000256',
+            bourse_retail_trades_cap=300_000_000,
+            central_depository_rate='0.000144',
+            central_depository_cap=240_000_000,
+            IT_management_rate='0.00012',
+            IT_management_cap=120_000_000,
+            bourse_supervision_rate='0.00024',
+            bourse_supervision_cap=100_000_000,
+            tax_rate='0.5',  # Tweaked here
+        ),
+        TradeCommission.objects.create(
+            trade_type=TradeTypeChoices.SALE,
+            trade_market=MarketChoice.FARA_BOURSE,
+            start_date=datetime.date(2019, 1, 1),
+            asset_type=SecurityTypeChoices.STOCK_RIGHT,
+            brokers_rate='0.00304',
+            brokers_cap=300_000_000,
+            bourse_retail_trades_rate='0.000256',
+            bourse_retail_trades_cap=300_000_000,
+            central_depository_rate='0.000144',
+            central_depository_cap=240_000_000,
+            IT_management_rate='0.00012',
+            IT_management_cap=120_000_000,
+            bourse_supervision_rate='0.00024',
+            bourse_supervision_cap=100_000_000,
+            tax_rate='0.5',  # Tweaked here
         ),
     ]

@@ -9,6 +9,7 @@ from actions.buys.models import Buy
 from actions.deposits.models import Deposit
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
+from securities.models import Security
 from securities.price_v2 import Price
 
 
@@ -327,7 +328,7 @@ class TestPortfolioStatisticsAPI:
 
         assert (
             response.json()['value_of_securities_minus_commission']
-            == 300_000 - 100_000 * 0.01
+            == 300_000 - 100_000 * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
         )
         snapshot.assert_match(response.content)
 

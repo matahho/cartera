@@ -44,6 +44,7 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
             value_of_stocks=analyzer.nav_calculator.value_of_stocks,
             value_of_derivatives=analyzer.nav_calculator.value_of_derivatives,
             value_of_receivables=analyzer.nav_calculator.value_of_receivables,
+            value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
         )
 
         return obj

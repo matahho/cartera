@@ -14,6 +14,7 @@ from xtra.market_data import (
 )
 
 
+@pytest.mark.django_db()
 class TestMarketData:
     def test_unsortedMarketIndicesArrive_marketDataHaveBeenPushedToRedis_itsSortedBasedOnDate(
         self,

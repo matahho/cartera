@@ -10,7 +10,7 @@ snapshots = Snapshot()
 snapshots[
     'TestTradeCommissionsAPI.test_listOfTradeCommissionsExists_listAPICalled_correctResponseReturned 1'
 ] = {
-    'count': 4,
+    'count': 5,
     'next': None,
     'previous': None,
     'results': [
@@ -37,6 +37,13 @@ snapshots[
         },
         {
             'asset_type': 'stock_right',
+            'start_date': '2019-01-01',
+            'total_rate': '0.0088000000',
+            'trade_market': 'bourse',
+            'trade_type': 'sale',
+        },
+        {
+            'asset_type': 'out_of_exchange_fund',
             'start_date': '2019-01-01',
             'total_rate': '0.0088000000',
             'trade_market': 'bourse',

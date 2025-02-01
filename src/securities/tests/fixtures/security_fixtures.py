@@ -4,7 +4,8 @@ import pytest
 from model_bakery import baker
 
 from securities import utils as security_utils
-from securities.models import SecurityWithTradeMarket
+from securities.models import SecurityWithTradeMarket, SecurityMarketChangeLog
+from securities.models.market_change_log import MarketChoice
 from securities.models.option_details import OptionTypeChoices
 from securities.models.security import SecurityTypeChoices
 
@@ -34,6 +35,24 @@ def determined_security():
         industry_code=1,
         security_type=SecurityTypeChoices.STOCK,
     )
+
+
+@pytest.fixture
+def fara_bourse_security():
+    sec = baker.make(
+        'securities.Security',
+        name='fara sec',
+        symbol='faraSec',
+        enigma_id='fara_sec_id',
+        industry_code=1,
+        security_type=SecurityTypeChoices.STOCK,
+    )
+    SecurityMarketChangeLog.objects.create(
+        security=sec,
+        date=datetime.date(1900, 1, 1),
+        active_market=MarketChoice.FARA_BOURSE,
+    )
+    return sec
 
 
 @pytest.fixture

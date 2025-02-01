@@ -4,8 +4,8 @@ from django.utils.translation import gettext_lazy as _
 
 from actions.mixins import BaseCashFlowAction, ActionModelWithMeetingSideEffectMixin
 from actions.models import BaseAction, ActionTypeChoice
-from portfolios.preferences_utils import get_portfolio_preferences
-from securities.models import SecurityChange
+from commissions.commission_calculator import CommissionCalculatorWithCache
+from securities.models import SecurityChange, SecurityWithTradeMarket
 from securities.price_v2 import Price
 from units.models import UnitsChange
 
@@ -48,20 +48,24 @@ class SecurityDeposit(
         return self.deposit_volume * self.deposit_price
 
     def get_net_cash_flow(self):
-        commission_rate = get_portfolio_preferences(
-            self.portfolio, self.datetime.date()
-        ).stock_sale_commission_rate
         price = Price()
-        return (
-            self.deposit_volume
-            * (
-                price.get_price_of_security_for_a_date(
-                    self.security.enigma_id, self.datetime.date()
-                )
-                or self.deposit_price
+        gross_value = self.deposit_volume * (
+            price.get_price_of_security_for_a_date(
+                self.security.enigma_id, self.datetime.date()
             )
-            * (1 - commission_rate)
+            or self.deposit_price
         )
+        commission_amount_with_sign = (
+            CommissionCalculatorWithCache().get_commission_amount_with_sign(
+                SecurityWithTradeMarket.objects.get(id=self.security.id),
+                action_type=ActionTypeChoice.SALE,
+                date=self.datetime.date(),
+                trade_value=gross_value,
+                today_trade_value_before_this_trade=0,
+            )
+        )
+
+        return gross_value + commission_amount_with_sign
 
     def get_affected_security(self):
         return self.security

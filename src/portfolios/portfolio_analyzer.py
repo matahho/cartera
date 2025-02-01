@@ -22,7 +22,6 @@ from portfolios.cash_flow_interval import (
     DateAccurateCashFlowInterval,
 )
 from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
-from portfolios.preferences_utils import get_portfolio_preferences
 from receivables.models import Receivable
 from securities.models import SecurityChange
 from securities.models.security import OPTION_TYPES
@@ -37,9 +36,6 @@ class PortfolioPerformanceAnalyzer:
         self.target_datetime = (
             target_date and get_timezone_adjusted_max_datetime_of_a_date(target_date)
         ) or timezone.now()
-        self.stock_sale_commission_rate = get_portfolio_preferences(
-            portfolio=self.portfolio, date=self.target_datetime
-        ).stock_sale_commission_rate
         self._cash_flows = list(
             BaseAction.objects.filter(
                 portfolio=self.portfolio,
@@ -86,7 +82,6 @@ class PortfolioPerformanceAnalyzer:
             unit_change_qs=unit_changes,
             balance_change_qs=balance_changes,
             target_datetime=self.target_datetime,
-            stock_sale_commission_rate=self.stock_sale_commission_rate,
             cash_flow_qs=self._cash_flows,
             derivatives_actions=derivative_actions,
         )
