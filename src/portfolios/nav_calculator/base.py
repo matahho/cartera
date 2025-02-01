@@ -105,9 +105,12 @@ class BaseNAVCalculator:
         owned_stocks_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
             datetime=datetime, filter_kwargs=self.filter_of_changes, include_sold=False
         )
-        security_with_trade_market_map = SecurityWithTradeMarket.objects.filter(
+        security_with_trade = SecurityWithTradeMarket.objects.filter(
             enigma_id__in=list(owned_stocks_dict.keys())
-        ).in_bulk(list(owned_stocks_dict.keys()), field_name='enigma_id')
+        )
+        security_with_trade_market_map = {}
+        for security in security_with_trade:
+            security_with_trade_market_map[security.enigma_id] = security
         price = Price()
         total = 0
         for enigma_id, volume in owned_stocks_dict.items():
