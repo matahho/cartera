@@ -71,6 +71,32 @@ class CommissionCalculatorWithCache:
         trade_value,
         today_trade_value_before_this_trade,
     ):
+        trade_commission = self._get_trade_commission_object(
+            security_with_trade_market, action_type, date
+        )
+
+        return trade_commission.get_total_commission_amount(
+            trade_value, today_trade_value_before_this_trade
+        ) * (-1 if action_type == ActionTypeChoice.SALE else 1)
+
+    def get_commission_absolute_rate(
+        self,
+        security_with_trade_market: SecurityWithTradeMarket,
+        action_type: ActionTypeChoice | TradeTypeChoices,
+        date,
+    ):
+        trade_commission = self._get_trade_commission_object(
+            security_with_trade_market, action_type, date
+        )
+
+        return trade_commission.get_total_rate()
+
+    def _get_trade_commission_object(
+        self,
+        security_with_trade_market: SecurityWithTradeMarket,
+        action_type: ActionTypeChoice | TradeTypeChoices,
+        date,
+    ):
         if action_type not in [ActionTypeChoice.BUY, ActionTypeChoice.SALE]:
             raise NotTradeError
         market = self._validate_market(
@@ -97,10 +123,7 @@ class CommissionCalculatorWithCache:
                 f'commission for this combination does not exits, '
                 f'security: {security_with_trade_market} -- trade type: {action_type} -- date: {date}'
             )
-
-        return commission.get_total_commission_amount(
-            trade_value, today_trade_value_before_this_trade
-        ) * (-1 if action_type == ActionTypeChoice.SALE else 1)
+        return commission
 
     def get_commission_asset_type_of_a_security(
         self, security: SecurityWithTradeMarket, market

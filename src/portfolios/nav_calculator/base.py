@@ -7,10 +7,12 @@ from django.utils import timezone
 
 from actions.checkouts.models import CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
+from actions.models import ActionTypeChoice
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
-from securities.models import Security, SecurityAggregation
+from commissions.commission_calculator import CommissionCalculatorWithCache
+from securities.models import Security, SecurityAggregation, SecurityWithTradeMarket
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
 
@@ -32,7 +34,6 @@ class BaseNAVCalculator:
         balance_change_qs,
         derivatives_actions,
         target_datetime=timezone.now(),
-        stock_sale_commission_rate=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
         cash_flow_qs=None,
     ):
         self.filter_of_changes = self._create_filter_of_changes()
@@ -42,11 +43,12 @@ class BaseNAVCalculator:
         self.value_of_receivables = None
         self.value_of_stocks = None
         self.value_of_derivatives = None
+        self.value_of_stocks_minus_commission = None
         self.total_nav = None
         self.total_nav_minus_commission = None
         self.aum = None
         self.aum_minus_commission = None
-        self.stock_sale_commission_rate = stock_sale_commission_rate
+        self.commission_calculator = CommissionCalculatorWithCache()
 
         self._cash_flow_actions = cash_flow_qs and list(cash_flow_qs)
         self._receivables = list(receivable_qs)
@@ -99,6 +101,34 @@ class BaseNAVCalculator:
         )
 
     @cache
+    def _get_value_of_stocks_minus_commission_for_a_datetime(self, datetime):
+        owned_stocks_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
+            datetime=datetime, filter_kwargs=self.filter_of_changes, include_sold=False
+        )
+        security_with_trade_market_map = SecurityWithTradeMarket.objects.filter(
+            enigma_id__in=list(owned_stocks_dict.keys())
+        ).in_bulk(list(owned_stocks_dict.keys()), field_name='enigma_id')
+        price = Price()
+        total = 0
+        for enigma_id, volume in owned_stocks_dict.items():
+            value = (
+                price.get_price_of_security_for_a_date(enigma_id, datetime.date())
+                or Security.SECURITY_NOMINAL_PRICE
+            ) * volume
+
+            total += value * (
+                1
+                - self.commission_calculator.get_commission_absolute_rate(
+                    security_with_trade_market=security_with_trade_market_map[
+                        enigma_id
+                    ],
+                    action_type=ActionTypeChoice.SALE,
+                    date=datetime.date(),
+                )
+            )
+        return total
+
+    @cache
     def _get_value_of_derivatives_for_a_datetime(self, datetime):
         raise NotImplementedError
 
@@ -123,9 +153,9 @@ class BaseNAVCalculator:
         receivables_total_value = self._get_receivables_total_value_for_a_datetime(
             datetime
         )
-        value_of_stocks_minus_commission = self._get_value_of_stocks_for_a_datetime(
-            datetime
-        ) * (1 - self.stock_sale_commission_rate)
+        value_of_stocks_minus_commission = (
+            self._get_value_of_stocks_minus_commission_for_a_datetime(datetime)
+        )
         value_of_derivatives = self._get_value_of_derivatives_for_a_datetime(datetime)
         return (
             value_of_stocks_minus_commission
@@ -223,6 +253,12 @@ class BaseNAVCalculator:
         )
         self.value_of_stocks = (
             self._get_value_of_stocks_for_a_datetime(self.target_datetime) or 0
+        )
+        self.value_of_stocks_minus_commission = (
+            self._get_value_of_stocks_minus_commission_for_a_datetime(
+                self.target_datetime
+            )
+            or 0
         )
         self.value_of_derivatives = (
             self._get_value_of_derivatives_for_a_datetime(self.target_datetime) or 0

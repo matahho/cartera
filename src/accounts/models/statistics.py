@@ -1,8 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from securities.models import Security
-
 
 class PortfolioManagerStatistics(models.Model):
     portfolio_manager = models.ForeignKey(
@@ -18,6 +16,9 @@ class PortfolioManagerStatistics(models.Model):
     balance = models.BigIntegerField(_('Balance'))
     value_of_stocks = models.BigIntegerField(
         verbose_name=_('Value of Stocks'), null=True
+    )
+    value_of_stocks_minus_commission = models.BigIntegerField(
+        verbose_name=_('Value of Stocks Minus Commission'), null=True
     )
     value_of_derivatives = models.BigIntegerField(
         verbose_name=_('Value of Derivatives'), null=True
@@ -44,11 +45,12 @@ class PortfolioManagerStatistics(models.Model):
         )
 
     @property
-    def stocks_sale_commission(self) -> int:
-        return int(
-            (self.value_of_stocks or 0) * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
-        )
+    def value_of_securities(self) -> int:
+        return int((self.value_of_derivatives or 0) + (self.value_of_stocks or 0))
 
     @property
-    def value_of_securities(self) -> int:
-        return (self.value_of_derivatives or 0) + (self.value_of_stocks or 0)
+    def value_of_securities_minus_commission(self) -> int:
+        return int(
+            (self.value_of_derivatives or 0)
+            + (self.value_of_stocks_minus_commission or 0)
+        )

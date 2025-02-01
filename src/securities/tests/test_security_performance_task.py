@@ -11,7 +11,6 @@ from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_usages.models import StockRightUsage
-from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import SecurityPerformance, SecurityAggregation, Security
 from securities.models.security_performance_with_datetime import (
     SecurityPerformanceWithDateTime,
@@ -247,12 +246,5 @@ class TestSecurityPerformanceTask:
         )
         performance.set_datetime(timezone.now())
         assert performance.break_even_price == 5_000_000 / (
-            3000
-            * (
-                1
-                - get_portfolio_preferences(
-                    portfolio=single_portfolio_with_preferences,
-                    date=timezone.now().date(),
-                ).stock_sale_commission_rate
-            )
+            3000 * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
         )

@@ -1,9 +1,10 @@
 from django.db.models import Sum
 
 from actions.buys.models import Buy
+from actions.models import ActionTypeChoice
 from actions.security_deposits.models import SecurityDeposit
-from portfolios.preferences_utils import get_portfolio_preferences
-from securities.models import Security
+from commissions.commission_calculator import CommissionCalculatorWithCache
+from securities.models import Security, SecurityWithTradeMarket
 from securities.models import SecurityPerformance
 from securities.price_v2 import Price
 
@@ -15,17 +16,24 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
     def set_total_spent(self, total_spent):
         self.total_spent = total_spent
 
-    def _get_commission_rate(self):
+    def _get_sale_commission_rate(self):
         if hasattr(self, '_cached_commission_rate') and self._cached_commission_rate:
             return self._cached_commission_rate
-        self._cached_commission_rate = get_portfolio_preferences(
-            portfolio=self.security_aggregation.portfolio, date=self.datetime.date()
-        ).stock_sale_commission_rate
+        commission_calculator = CommissionCalculatorWithCache()
+        self._cached_commission_rate = (
+            commission_calculator.get_commission_absolute_rate(
+                security_with_trade_market=SecurityWithTradeMarket.objects.get(
+                    id=self.security_aggregation.security.id
+                ),
+                action_type=ActionTypeChoice.SALE,
+                date=self.datetime.date(),
+            )
+        )
         return self._cached_commission_rate
 
     @property
     def value_minus_commission(self):
-        return self.value * (1 - self._get_commission_rate())
+        return self.value * (1 - self._get_sale_commission_rate())
 
     @property
     def value(self):
@@ -39,7 +47,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @property
     def break_even_price(self):
-        return self.cost_per_share / (1 - self._get_commission_rate())
+        return self.cost_per_share / (1 - self._get_sale_commission_rate())
 
     @property
     def held_security_profit(self):
@@ -51,7 +59,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @property
     def sold_value_minus_commission(self):
-        return self.sold_value * (1 - self._get_commission_rate())
+        return self.sold_value * (1 - self._get_sale_commission_rate())
 
     @property
     def profit_from_sold_securities(self):
@@ -65,7 +73,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @property
     def sold_value_minus_commission_since_start(self) -> int:
-        return self.sold_value_since_start * (1 - self._get_commission_rate())
+        return self.sold_value_since_start * (1 - self._get_sale_commission_rate())
 
     @property
     def profit_from_sold_securities_minus_commission_since_start(self) -> int:
@@ -116,7 +124,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
         return (
             self.value - (self.security_aggregation.total_volume * yesterday_price)
-        ) * (1 - self._get_commission_rate())
+        ) * (1 - self._get_sale_commission_rate())
 
     class Meta:
         proxy = True

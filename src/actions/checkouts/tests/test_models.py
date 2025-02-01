@@ -9,7 +9,6 @@ from actions.models import ActorChoice, BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
-from portfolios.preferences_utils import get_portfolio_preferences
 from receivables.api.exceptions import AlreadyCheckedOutError
 from receivables.models import Receivable
 from securities.models import SecurityChange
@@ -94,9 +93,6 @@ class TestCheckoutAndDepositModel:
         )
         calculator = PortfolioNAVCalculator(
             portfolio=single_portfolio,
-            stock_sale_commission_rate=get_portfolio_preferences(
-                portfolio=single_portfolio, date=timezone.now().date()
-            ).stock_sale_commission_rate,
             derivative_change_qs=_derivatives_security_changes,
             unit_change_qs=_unit_changes,
             balance_change_qs=_balance_changes,
@@ -169,9 +165,6 @@ class TestCheckoutAndWithdrawalModel:
         )
         calculator = PortfolioNAVCalculator(
             portfolio=single_portfolio,
-            stock_sale_commission_rate=get_portfolio_preferences(
-                portfolio=single_portfolio, date=timezone.now().date()
-            ).stock_sale_commission_rate,
             derivative_change_qs=_derivatives_security_changes,
             unit_change_qs=_unit_changes,
             balance_change_qs=_balance_changes,

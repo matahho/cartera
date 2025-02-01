@@ -20,13 +20,13 @@ class TestPortfolioPreferencesAPI:
         assert PortfolioPreferencesLog.objects.count() == 0
         response = api_client_with_auth_header.post(
             self.get_preferences_url(single_portfolio),
-            data={'stock_sale_commission_rate': 0.69},
+            data={'interest_rate': 0.69},
         )
         assert PortfolioPreferencesLog.objects.count() == 1
         preferences = get_portfolio_preferences(
             portfolio=single_portfolio, date=timezone.now().date()
         )
-        assert preferences.stock_sale_commission_rate == 0.69
+        assert preferences.interest_rate == 0.69
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
@@ -36,16 +36,16 @@ class TestPortfolioPreferencesAPI:
         assert PortfolioPreferencesLog.objects.count() == 0
         api_client_with_auth_header.post(
             self.get_preferences_url(single_portfolio),
-            data={'stock_sale_commission_rate': 0.69},
+            data={'interest_rate': 0.69},
         )
         response = api_client_with_auth_header.post(
             self.get_preferences_url(single_portfolio),
-            data={'stock_sale_commission_rate': 0.70},
+            data={'interest_rate': 0.70},
         )
         preferences = get_portfolio_preferences(
             portfolio=single_portfolio, date=timezone.now().date()
         )
-        assert preferences.stock_sale_commission_rate == 0.70
+        assert preferences.interest_rate == 0.70
         assert PortfolioPreferencesLog.objects.count() == 2
         snapshot.assert_match(response.content)
 
@@ -54,7 +54,7 @@ class TestPortfolioPreferencesAPI:
         self, single_portfolio, api_client_with_auth_header, snapshot
     ):
         PortfolioPreferencesLog.objects.create(
-            portfolio=single_portfolio, stock_sale_commission_rate=0.12
+            portfolio=single_portfolio, interest_rate=0.12
         )
         response = api_client_with_auth_header.get(
             self.get_preferences_url(single_portfolio),

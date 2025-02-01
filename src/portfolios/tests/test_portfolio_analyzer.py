@@ -133,38 +133,6 @@ class TestPortfolioAnalyzer:
         )
 
     @pytest.mark.django_db()
-    def test_portfolioWithPrefOwningOptionAndSecurityExists_portfolioAnalyzed_NavMinusCommissionCalculatedCorrectly(
-        self, call_security_1100, determined_security, single_portfolio_with_preferences
-    ):
-        Deposit.objects.create_manual(
-            issuance_nav_per_unit=10_000,
-            issued_units=10_000,
-            portfolio=single_portfolio_with_preferences,
-            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
-        )
-        Buy.objects.create_manual(
-            security=determined_security,
-            portfolio=single_portfolio_with_preferences,
-            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
-            inoperative_price=100,
-            volume=1_000,
-            total_value=100_000,
-        )
-        Sale.objects.create_manual(
-            security=call_security_1100,
-            volume=200,
-            inoperative_price=1000,
-            total_value=200 * 1000,
-            portfolio=single_portfolio_with_preferences,
-            datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
-        )
-        p = PortfolioPerformanceAnalyzer(single_portfolio_with_preferences)
-
-        assert p.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
-            timezone.now()
-        ) == 10_000 * 10_000 - (1_000 * 100 * 0.01)
-
-    @pytest.mark.django_db()
     def test_portfolioWithBalanceChanges_checkIfBalanceIsCalculatedCorrectly_allOK(
         self, single_portfolio, dummy_action
     ):
@@ -1486,3 +1454,43 @@ class TestPortfolioAnalyzer:
         p = PortfolioPerformanceAnalyzer(single_portfolio)
         assert p.twrr is None
         assert p.annual_twrr is None
+
+    @pytest.mark.django_db()
+    def test_portfolioOwnsMultipleKindOfSecurities_portfolioAnazlyzed_saleCommissionOfEachKindCalculatedCorrectly(
+        self,
+        single_portfolio,
+        determined_security,
+        tweaked_fara_bourse_sales_rate_commissions,
+        fara_bourse_security,
+    ):
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            issued_units=2000,
+            issuance_nav_per_unit=1,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            volume=10,
+            total_value=1000,
+            inoperative_price=100,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            security=determined_security,
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            volume=10,
+            total_value=1000,
+            inoperative_price=100,
+            datetime=datetime.datetime(2023, 1, 1, 13, 0, 0),
+            security=fara_bourse_security,
+        )
+
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert p.nav_calculator.value_of_stocks == 2_000
+        assert p.nav_calculator.value_of_stocks_minus_commission == 1000 * (
+            1 - 0.5038
+        ) + 1000 * (1 - 0.0088)
+        assert p.nav_calculator.total_nav_minus_commission == 1000 * (
+            1 - 0.5038
+        ) + 1000 * (1 - 0.0088)

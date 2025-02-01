@@ -122,7 +122,7 @@ class TradeCommission(TimeStampedModel):
         return int(total_commission)
 
     def get_total_rate(self):
-        return sum(rate for rate, _ in self._get_rate_and_caps()) + self.tax_rate
+        return float(sum(rate for rate, _ in self._get_rate_and_caps()) + self.tax_rate)
 
     def _get_rate_and_caps(self):
         return [

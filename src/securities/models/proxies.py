@@ -34,3 +34,12 @@ class SecurityWithTradeMarket(Security):
 
     class Meta:
         proxy = True
+        verbose_name = 'security with trade market'
+        verbose_name_plural = 'securities with trade market'
+        ordering = ['id']
+        constraints = (
+            models.UniqueConstraint(
+                fields=['enigma_id'],
+                name='security_with_trade_market_enigma_id_unique_constraint',
+            ),
+        )

@@ -3,16 +3,18 @@ import datetime
 from django.conf import settings
 from django.db.models import Sum
 from rest_framework import serializers
+
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.serializers.mixins import DistributionMixin
 from portfolios.models import PortfolioStatistics
-from portfolios.preferences_utils import get_portfolio_preferences
-from securities.models import SecurityAggregation, SecurityChange, Security
+from securities.models import (
+    SecurityAggregation,
+    SecurityChange,
+    Security,
+)
 
 
 class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMixin):
-    value_of_securities_minus_commission = serializers.SerializerMethodField()
-    value_of_securities = serializers.SerializerMethodField()
     nav_per_unit = serializers.SerializerMethodField()
     nav_minus_commission_per_unit = serializers.SerializerMethodField()
 
@@ -84,20 +86,6 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             )
             for security in securities
         ]
-
-    def get_value_of_securities_minus_commission(self, obj) -> int:
-        return int(
-            (
-                obj.value_of_securities
-                - obj.value_of_stocks
-                * get_portfolio_preferences(
-                    portfolio=self.instance.portfolio, date=self.instance.date
-                ).stock_sale_commission_rate
-            )
-        )
-
-    def get_value_of_securities(self, obj: PortfolioStatistics) -> int:
-        return obj.value_of_securities
 
     def get_nav_per_unit(self, obj: PortfolioStatistics) -> float:
         return obj.total_nav / obj.units if obj.units else obj.INITIAL_NAV_PER_UNIT

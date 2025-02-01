@@ -3,7 +3,6 @@ from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
 from portfolios.exceptions import ModelNotEditableError
-from securities.models import Security
 
 
 class ReturnRateFormulaChoices(models.TextChoices):
@@ -15,10 +14,6 @@ class PortfolioPreferencesLog(TimeStampedModel):
     DEFAULT_ANNUAL_INTEREST_RATE = 0.25
     portfolio = models.ForeignKey(
         'portfolios.Portfolio', on_delete=models.CASCADE, verbose_name=_('Portfolio')
-    )
-    stock_sale_commission_rate = models.FloatField(
-        _('Stock Sale Commission Rate'),
-        default=Security.STOCK_SALE_DEFAULT_COMMISSION_RATE,
     )
     interest_rate = models.FloatField(
         _('Interest Rate'), default=DEFAULT_ANNUAL_INTEREST_RATE

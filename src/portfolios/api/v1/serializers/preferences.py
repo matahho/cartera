@@ -10,7 +10,6 @@ class PortfolioPreferencesSerializer(serializers.ModelSerializer):
     class Meta:
         model = PortfolioPreferencesLog
         fields = [
-            'stock_sale_commission_rate',
             'interest_rate',
             'return_rate_formula',
             'portfolio',

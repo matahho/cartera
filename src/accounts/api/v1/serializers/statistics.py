@@ -13,8 +13,6 @@ class PortfolioManagerStatisticsSerializer(
     serializers.ModelSerializer, DistributionMixin
 ):
     portfolio_manager = serializers.HiddenField(default=CurrentUserDefault())
-    value_of_securities_minus_commission = serializers.SerializerMethodField()
-    value_of_securities = serializers.SerializerMethodField()
 
     class Meta:
         model = PortfolioManagerStatistics
@@ -77,12 +75,6 @@ class PortfolioManagerStatisticsSerializer(
             )
             for change in changes
         ]
-
-    def get_value_of_securities_minus_commission(self, obj) -> int:
-        return obj.value_of_securities - obj.stocks_sale_commission
-
-    def get_value_of_securities(self, obj) -> int:
-        return obj.value_of_securities
 
 
 class PortfolioManagerPerformanceSerializer(serializers.ModelSerializer):

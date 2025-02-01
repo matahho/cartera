@@ -118,7 +118,7 @@ def portfolios_with_preferences(portfolios):
     for portfolio in portfolios:
         PortfolioPreferencesLog.objects.create(
             portfolio=portfolio,
-            stock_sale_commission_rate=0.01,
+            interest_rate=0.8,
         )
     return portfolios
 
@@ -127,6 +127,6 @@ def portfolios_with_preferences(portfolios):
 def single_portfolio_with_preferences(single_portfolio):
     PortfolioPreferencesLog.objects.create(
         portfolio=single_portfolio,
-        stock_sale_commission_rate=0.01,
+        interest_rate=0.8,
     )
     return single_portfolio

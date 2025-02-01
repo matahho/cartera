@@ -8,6 +8,7 @@ EXCLUDE_DIRS = ['migrations', 'venv', '__pycache__']
 EXCLUDE_FILES = ['test_prevent_print.py']
 
 
+@pytest.mark.django_db()
 class TestAvoidPrint:
     def _find_print_statements_in_file(self, file_path):
         with open(file_path, 'r', encoding='utf-8') as file:

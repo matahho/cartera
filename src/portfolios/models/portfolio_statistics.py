@@ -1,6 +1,5 @@
 from django.db import models
 from django.db.models import Sum
-from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
@@ -36,6 +35,9 @@ class PortfolioStatistics(TimeStampedModel):
     value_of_stocks = models.BigIntegerField(
         verbose_name=_('Value of Stocks'), null=True
     )
+    value_of_stocks_minus_commission = models.BigIntegerField(
+        _('Value of Stocks Minus Commission'), null=True
+    )
     value_of_derivatives = models.BigIntegerField(
         verbose_name=_('Value of Derivatives'), null=True
     )
@@ -63,20 +65,15 @@ class PortfolioStatistics(TimeStampedModel):
         )
 
     @property
-    def stocks_sale_commission(self) -> int:
-        from portfolios.preferences_utils import get_portfolio_preferences
-
-        return int(
-            (self.value_of_stocks or 0)
-            * get_portfolio_preferences(
-                portfolio=self.portfolio,
-                date=timezone.now().date(),
-            ).stock_sale_commission_rate
-        )
+    def value_of_securities(self) -> int:
+        return int((self.value_of_derivatives or 0) + (self.value_of_stocks or 0))
 
     @property
-    def value_of_securities(self) -> int:
-        return (self.value_of_derivatives or 0) + (self.value_of_stocks or 0)
+    def value_of_securities_minus_commission(self):
+        return int(
+            (self.value_of_derivatives or 0)
+            + (self.value_of_stocks_minus_commission or 0)
+        )
 
     class Meta:
         verbose_name_plural = 'Portfolio Statistics'
