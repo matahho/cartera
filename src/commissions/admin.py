@@ -1,4 +1,5 @@
 import decimal
+from decimal import Decimal
 
 from django import forms
 from django.contrib import admin
@@ -70,7 +71,7 @@ class TradeCommissionAdmin(admin.ModelAdmin):
     form = CommissionAdminForm
 
     def total_rate(self, obj):
-        return obj.get_total_rate().normalize()
+        return Decimal(obj.get_total_rate()).normalize()
 
     def start_exercise_date(self, obj):
         return to_jalali(obj.start_date)
