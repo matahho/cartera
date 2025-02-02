@@ -20,6 +20,7 @@ from action_importers.ddn.exceptions import (
 )
 from action_importers.ddn.models import SecuritySymbolAlias
 from actions.buys.models import Buy
+from actions.models import ActionTypeChoice
 from actions.models import ActorChoice
 from actions.sales.models import Sale
 from actions.utils import get_default_time_of_action_type
@@ -32,8 +33,6 @@ from securities.exceptions import CommissionDoesNotExists
 from securities.models import SecurityWithTradeMarket
 from securities.models.security import OPTION_TYPES
 from securities.tasks.security_aggregation_tasks import update_security_aggregation_task
-
-from actions.models import ActionTypeChoice
 
 logger = logging.getLogger('django')
 
@@ -92,7 +91,8 @@ class _SecurityCache:
                 trade_value=trade_value,
                 today_trade_value_before_this_trade=today_trade_value_before_this_trade,
             )
-        except CommissionDoesNotExists:
+        except CommissionDoesNotExists as e:
+            logger.error(e)
             commission_rate = DEFAULT_COMMISSIONS.get(
                 security_with_market.security_type, DEFAULT_COMMISSIONS['default']
             )

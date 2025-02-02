@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from functools import cache
+import logging
 
 from django.db.models import F, BigIntegerField, Sum, Q
 from django.db.models.functions import Cast
@@ -11,10 +12,16 @@ from actions.models import ActionTypeChoice
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
-from commissions.commission_calculator import CommissionCalculatorWithCache
+from commissions.commission_calculator import (
+    CommissionCalculatorWithCache,
+    DEFAULT_COMMISSIONS,
+)
+from securities.exceptions import CommissionDoesNotExists
 from securities.models import Security, SecurityAggregation, SecurityWithTradeMarket
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
+
+logger = logging.getLogger('django')
 
 
 @dataclass
@@ -118,17 +125,22 @@ class BaseNAVCalculator:
                 price.get_price_of_security_for_a_date(enigma_id, datetime.date())
                 or Security.SECURITY_NOMINAL_PRICE
             ) * volume
-
-            total += value * (
-                1
-                - self.commission_calculator.get_commission_absolute_rate(
-                    security_with_trade_market=security_with_trade_market_map[
-                        enigma_id
-                    ],
-                    action_type=ActionTypeChoice.SALE,
-                    date=datetime.date(),
+            try:
+                commission_rate = (
+                    self.commission_calculator.get_commission_absolute_rate(
+                        security_with_trade_market=security_with_trade_market_map[
+                            enigma_id
+                        ],
+                        action_type=ActionTypeChoice.SALE,
+                        date=datetime.date(),
+                    )
                 )
-            )
+            except CommissionDoesNotExists as e:
+                logger.error(e)
+                commission_rate = DEFAULT_COMMISSIONS[
+                    security_with_trade_market_map[enigma_id].security_type
+                ][ActionTypeChoice.SALE]
+            total += value * (1 - commission_rate)
         return total
 
     @cache
