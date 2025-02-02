@@ -3,10 +3,17 @@ from django.db.models import Sum
 from actions.buys.models import Buy
 from actions.models import ActionTypeChoice
 from actions.security_deposits.models import SecurityDeposit
-from commissions.commission_calculator import CommissionCalculatorWithCache
+from commissions.commission_calculator import (
+    CommissionCalculatorWithCache,
+    DEFAULT_COMMISSIONS,
+)
+from securities.exceptions import CommissionDoesNotExists
 from securities.models import Security, SecurityWithTradeMarket
 from securities.models import SecurityPerformance
 from securities.price_v2 import Price
+import logging
+
+logger = logging.getLogger('django')
 
 
 class SecurityPerformanceWithDateTime(SecurityPerformance):
@@ -20,15 +27,21 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
         if hasattr(self, '_cached_commission_rate') and self._cached_commission_rate:
             return self._cached_commission_rate
         commission_calculator = CommissionCalculatorWithCache()
-        self._cached_commission_rate = (
-            commission_calculator.get_commission_absolute_rate(
-                security_with_trade_market=SecurityWithTradeMarket.objects.get(
-                    id=self.security_aggregation.security.id
-                ),
-                action_type=ActionTypeChoice.SALE,
-                date=self.datetime.date(),
+        try:
+            self._cached_commission_rate = (
+                commission_calculator.get_commission_absolute_rate(
+                    security_with_trade_market=SecurityWithTradeMarket.objects.get(
+                        id=self.security_aggregation.security.id
+                    ),
+                    action_type=ActionTypeChoice.SALE,
+                    date=self.datetime.date(),
+                )
             )
-        )
+        except CommissionDoesNotExists as e:
+            logger.error(e)
+            return DEFAULT_COMMISSIONS[
+                self.security_aggregation.security.security_type
+            ][ActionTypeChoice.SALE]
         return self._cached_commission_rate
 
     @property

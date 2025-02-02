@@ -1,13 +1,21 @@
+import logging
+
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from actions.mixins import BaseCashFlowAction, ActionModelWithMeetingSideEffectMixin
 from actions.models import BaseAction, ActionTypeChoice
-from commissions.commission_calculator import CommissionCalculatorWithCache
+from commissions.commission_calculator import (
+    CommissionCalculatorWithCache,
+    DEFAULT_COMMISSIONS,
+)
+from securities.exceptions import CommissionDoesNotExists
 from securities.models import SecurityChange, SecurityWithTradeMarket
 from securities.price_v2 import Price
 from units.models import UnitsChange
+
+logger = logging.getLogger('django')
 
 
 class SecurityDeposit(
@@ -55,15 +63,25 @@ class SecurityDeposit(
             )
             or self.deposit_price
         )
-        commission_amount_with_sign = (
-            CommissionCalculatorWithCache().get_commission_amount_with_sign(
-                SecurityWithTradeMarket.objects.get(id=self.security.id),
-                action_type=ActionTypeChoice.SALE,
-                date=self.datetime.date(),
-                trade_value=gross_value,
-                today_trade_value_before_this_trade=0,
-            )
+        security_with_trade_market = SecurityWithTradeMarket.objects.get(
+            id=self.security.id
         )
+        try:
+            commission_amount_with_sign = (
+                CommissionCalculatorWithCache().get_commission_amount_with_sign(
+                    security_with_trade_market,
+                    action_type=ActionTypeChoice.SALE,
+                    date=self.datetime.date(),
+                    trade_value=gross_value,
+                    today_trade_value_before_this_trade=0,
+                )
+            )
+        except CommissionDoesNotExists as e:
+            logger.error(e)
+            commission_rate = DEFAULT_COMMISSIONS.get(
+                security_with_trade_market.security_type, DEFAULT_COMMISSIONS['default']
+            )
+            return gross_value * (1 - commission_rate.get(ActionTypeChoice.SALE, 0))
 
         return gross_value + commission_amount_with_sign
 
