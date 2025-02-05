@@ -1,10 +1,8 @@
 import datetime
 import logging
-
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Sum
-
 from actions.dps.models import DPS
 from actions.utils import get_default_time_of_action_type
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
@@ -55,6 +53,13 @@ def create_dps_for_respective_portfolios(
     }
     counter = 0
     with transaction.atomic():
+        if bool(dividend_data['is_revised']):
+            DPS.objects.filter(
+                datetime__date=decision_date,
+                security=security,
+                portfolio_id__in=portfolios_owning_the_security.keys(),
+            ).delete()
+
         for portfolio_id, volume in portfolios_owning_the_security.items():
             DPS.objects.create_with_explicit_actor(
                 dividend_per_share=dividend_data['dps'],

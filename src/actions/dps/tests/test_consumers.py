@@ -7,6 +7,7 @@ from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
 
 from actions.buys.models import Buy
+from actions.dps.exceptions import DPSAlreadyExistsError
 from actions.dps.utils import create_dps_for_respective_portfolios
 from actions.dps.models import DPS
 from actions.models import ActorChoice
@@ -29,6 +30,7 @@ class TestDividendConsumers:
             'decision_date': '2023-12-02',
             'tracing_number': '71827398127398',
             'dps': '1000',
+            'is_revised': False,
         }
 
     @pytest.mark.django_db()
@@ -279,3 +281,59 @@ class TestDividendConsumers:
                 ).date()
             )
             assert dps.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
+
+    @pytest.mark.django_db()
+    def test_dpsAlreadyExists_RevisedDPSOnSameDateCame_dpsUpdatedCorrectly(
+        self,
+        dps,
+        determined_security,
+        single_portfolio,
+    ):
+        assert DPS.objects.count() == 1
+        assert DPS.objects.first().dividend_per_share == 2000
+        dividend_data = {
+            'security_id': determined_security.enigma_id,
+            'decision_date': '2023-01-01',
+            'tracing_number': '12312312312312',
+            'dps': '1000',
+            'is_revised': '1',
+        }
+        create_dps_for_respective_portfolios(
+            dividend_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=dividend_data['tracing_number'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        )
+
+        assert DPS.objects.count() == 1
+        the_dps = DPS.objects.first()
+        assert the_dps.dividend_per_share == 1000
+        assert the_dps.datetime.date() == datetime.date(2023, 1, 1)
+        assert the_dps.tracing_number == dividend_data['tracing_number']
+        assert the_dps.security == determined_security
+
+    @pytest.mark.django_db()
+    def test_dpsAlreadyExists_DPSOnSameDateCameWithFalseRevisedFlag_dpsAlreadyExistsErrorRaised(
+        self,
+        dps,
+        determined_security,
+        single_portfolio,
+    ):
+        assert DPS.objects.count() == 1
+        assert DPS.objects.first().dividend_per_share == 2000
+        dividend_data = {
+            'security_id': determined_security.enigma_id,
+            'decision_date': '2023-01-01',
+            'tracing_number': '12312312312312',
+            'dps': '1000',
+            'is_revised': False,
+        }
+        with pytest.raises(DPSAlreadyExistsError):
+            create_dps_for_respective_portfolios(
+                dividend_data,
+                portfolio_qs=Portfolio.objects.all(),
+                tracing_number=dividend_data['tracing_number'],
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+            )
+
+        assert DPS.objects.count() == 1
