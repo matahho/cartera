@@ -19,11 +19,14 @@ class EnergyMarketCommodityChoices(models.TextChoices):
     CAPACITY_ENERGY_COMMODITY = ('capacity_energy', _('Capacity Energy Commodity'))
 
 
+underwrite_asset_type = ('underwrite', _('Underwrite'))
+
 CommissionChoices = [
     *SecurityTypeChoices.choices,
     *FundTypeChoices.choices,
     *CommodityMarketCommodityChoices.choices,
     *EnergyMarketCommodityChoices.choices,
+    underwrite_asset_type,
 ]
 
 

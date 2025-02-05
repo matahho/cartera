@@ -5,12 +5,14 @@ from commissions.models import (
     TradeCommission,
     EnergyMarketCommodityChoices,
     CommodityMarketCommodityChoices,
+    underwrite_asset_type,
 )
 from securities.exceptions import NotTradeError, CommissionDoesNotExists
 from securities.models import SecurityWithTradeMarket
 from securities.models.fund_details import FundTypeChoices, FundDetail
 from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices, OPTION_TYPES
+from securities.models.underwrite_details import UnderwriteDetails
 
 logger = logging.getLogger('django')
 DEFAULT_COMMISSIONS = {
@@ -104,7 +106,7 @@ class CommissionCalculatorWithCache:
             security_with_trade_market.get_trade_market(date),
         )
         asset_type = self.get_commission_asset_type_of_a_security(
-            security_with_trade_market, market
+            security_with_trade_market, market, date
         )
         commission_match_conditions = [
             lambda x: x.trade_type == action_type,
@@ -126,12 +128,18 @@ class CommissionCalculatorWithCache:
         return commission
 
     def get_commission_asset_type_of_a_security(
-        self, security: SecurityWithTradeMarket, market
+        self, security: SecurityWithTradeMarket, market, date
     ):
         if security.security_type == SecurityTypeChoices.FUND:
             return self._get_fund_asset_type(security)
         if security.security_type == SecurityTypeChoices.COMMODITY:
             return self._get_commodity_asset_type(security, market)
+        underwrite_detail = UnderwriteDetails.objects.filter(security=security).first()
+        not_converted_yet = (
+            underwrite_detail and underwrite_detail.conversion_date > date
+        )
+        if not_converted_yet:
+            return underwrite_asset_type[0]
         return security.security_type
 
     def _get_fund_asset_type(self, security):
