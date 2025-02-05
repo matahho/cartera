@@ -47,6 +47,7 @@ class AllActionsFilter(filters.FilterSet):
     security_type = filters.MultipleChoiceFilter(
         method='filter_by_security_type', choices=SecurityTypeChoices.choices
     )
+    descending = filters.BooleanFilter(method='descending_order')
 
     class Meta:
         model = BaseAction
@@ -113,3 +114,8 @@ class AllActionsFilter(filters.FilterSet):
             )
 
         return qs.filter(id__in=action_ids)
+
+    def descending_order(self, qs, field_name, descending):
+        if not descending:
+            return qs.order_by('datetime', 'created')
+        return qs.order_by('-datetime', '-created')
