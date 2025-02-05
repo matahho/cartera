@@ -7,6 +7,7 @@ from django.conf import settings
 from django.db import IntegrityError
 
 from actions.buys.models import Buy
+from actions.capital_raise.exceptions import CapitalRaiseAlreadyExistsError
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.capital_raise.utils import (
     create_capital_raise_for_respective_portfolios,
@@ -28,10 +29,10 @@ def mocked_security_change_on_commit():
 
 
 class TestCapitalRaiseConsumers:
-    def get_mocked_capital_raise_data(self, security):
+    def get_mocked_capital_raise_data(self, security, decision_date):
         return {
             'security_id': security.enigma_id,
-            'decision_date': str(datetime.date(2023, 12, 2)),
+            'decision_date': str(decision_date),
             'tracing_number': '71827398127398',
             'license_id': '71827398127398',
             'capital_before_raise': '300_000',
@@ -42,6 +43,7 @@ class TestCapitalRaiseConsumers:
             'revaluation_amount': '50_000',
             'share_premium_amount': '50_000',
             'market_cap_before_raise': '600_000',
+            'is_revised': False,
         }
 
     @pytest.mark.django_db()
@@ -62,7 +64,9 @@ class TestCapitalRaiseConsumers:
                 datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             )
 
-        capital_raise_data = self.get_mocked_capital_raise_data(determined_security)
+        capital_raise_data = self.get_mocked_capital_raise_data(
+            determined_security, datetime.date(2023, 12, 2)
+        )
         create_capital_raise_for_respective_portfolios(
             capital_raise_data=capital_raise_data,
             portfolio_qs=Portfolio.objects.all(),
@@ -92,7 +96,9 @@ class TestCapitalRaiseConsumers:
                 datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
             )
 
-        capital_raise_data = self.get_mocked_capital_raise_data(determined_security)
+        capital_raise_data = self.get_mocked_capital_raise_data(
+            determined_security, datetime.date(2023, 12, 2)
+        )
         create_capital_raise_for_respective_portfolios(
             capital_raise_data=capital_raise_data,
             portfolio_qs=Portfolio.objects.all(),
@@ -109,7 +115,9 @@ class TestCapitalRaiseConsumers:
         stock_right_security_with_original_security,
     ):
         assert not CapitalRaise.objects.exists()
-        capital_raise_data = self.get_mocked_capital_raise_data(determined_security)
+        capital_raise_data = self.get_mocked_capital_raise_data(
+            determined_security, datetime.date(2023, 12, 2)
+        )
         create_capital_raise_for_respective_portfolios(
             capital_raise_data=capital_raise_data,
             portfolio_qs=Portfolio.objects.all(),
@@ -149,6 +157,7 @@ class TestCapitalRaiseConsumers:
                     'revaluation_amount': '0',
                     'share_premium_amount': '0',
                     'market_cap_before_raise': '300_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -169,6 +178,7 @@ class TestCapitalRaiseConsumers:
                     'revaluation_amount': '0',
                     'share_premium_amount': '0',
                     'market_cap_before_raise': '300_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -195,7 +205,9 @@ class TestCapitalRaiseConsumers:
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
 
-        capital_raise_data = self.get_mocked_capital_raise_data(determined_security)
+        capital_raise_data = self.get_mocked_capital_raise_data(
+            determined_security, datetime.date(2023, 12, 2)
+        )
         create_capital_raise_for_respective_portfolios(
             capital_raise_data=capital_raise_data,
             portfolio_qs=Portfolio.objects.all(),
@@ -234,6 +246,7 @@ class TestCapitalRaiseConsumers:
                 'revaluation_amount': '0',
                 'share_premium_amount': '0',
                 'market_cap_before_raise': '300_000',
+                'is_revised': False,
             },
             portfolio_qs=Portfolio.objects.all(),
             tracing_number='71827398127398',
@@ -276,6 +289,7 @@ class TestCapitalRaiseConsumers:
                     'revaluation_amount': '50_000',
                     'share_premium_amount': '50_000',
                     'market_cap_before_raise': '600_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -295,6 +309,7 @@ class TestCapitalRaiseConsumers:
                     'revaluation_amount': '50_000',
                     'share_premium_amount': '50_000',
                     'market_cap_before_raise': '600_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -313,6 +328,7 @@ class TestCapitalRaiseConsumers:
                     'revaluation_amount': '50_000',
                     'share_premium_amount': '50_000',
                     'market_cap_before_raise': '600_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 actor=ActorChoice.DDN_IMPORTER,
@@ -331,6 +347,7 @@ class TestCapitalRaiseConsumers:
                     'revaluation_amount': '50_000',
                     'share_premium_amount': '50_000',
                     'market_cap_before_raise': '600_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -350,6 +367,7 @@ class TestCapitalRaiseConsumers:
                     'revaluation_amount': '50_000',
                     'share_premium_amount': '50_000',
                     'market_cap_before_raise': '600_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -369,25 +387,7 @@ class TestCapitalRaiseConsumers:
                     'revaluation_amount': '50_000',
                     'share_premium_amount': '50_000',
                     'market_cap_before_raise': '600_000',
-                },
-                portfolio_qs=Portfolio.objects.all(),
-                tracing_number='71827398127398',
-                actor=ActorChoice.DDN_IMPORTER,
-            )
-        with pytest.raises(KeyError):
-            create_capital_raise_for_respective_portfolios(
-                {
-                    'security_id': determined_security.enigma_id,
-                    'decision_date': str(datetime.date(2023, 1, 2)),
-                    'tracing_number': '71827398127398',
-                    'license_id': '71827398127398',
-                    'capital_before_raise': '300_000',
-                    'outsiders_equity_amount': '50_000',
-                    'outsiders_equity_with_stock_right_denial_amount': '50_000',
-                    'retained_earnings_amount': '50_000',
-                    'revaluation_amount': '50_000',
-                    'share_premium_amount': '50_000',
-                    'market_cap_before_raise': '600_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -407,6 +407,27 @@ class TestCapitalRaiseConsumers:
                     'revaluation_amount': '50_000',
                     'share_premium_amount': '50_000',
                     'market_cap_before_raise': '600_000',
+                    'is_revised': False,
+                },
+                portfolio_qs=Portfolio.objects.all(),
+                tracing_number='71827398127398',
+                actor=ActorChoice.DDN_IMPORTER,
+            )
+        with pytest.raises(KeyError):
+            create_capital_raise_for_respective_portfolios(
+                {
+                    'security_id': determined_security.enigma_id,
+                    'decision_date': str(datetime.date(2023, 1, 2)),
+                    'tracing_number': '71827398127398',
+                    'license_id': '71827398127398',
+                    'capital_before_raise': '300_000',
+                    'outsiders_equity_amount': '50_000',
+                    'outsiders_equity_with_stock_right_denial_amount': '50_000',
+                    'retained_earnings_amount': '50_000',
+                    'revaluation_amount': '50_000',
+                    'share_premium_amount': '50_000',
+                    'market_cap_before_raise': '600_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -426,6 +447,7 @@ class TestCapitalRaiseConsumers:
                     'revaluation_amount': '50_000',
                     'share_premium_amount': '50_000',
                     'market_cap_before_raise': '600_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -445,6 +467,7 @@ class TestCapitalRaiseConsumers:
                     'retained_earnings_amount': '50_000',
                     'share_premium_amount': '50_000',
                     'market_cap_before_raise': '600_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -464,6 +487,7 @@ class TestCapitalRaiseConsumers:
                     'retained_earnings_amount': '50_000',
                     'revaluation_amount': '50_000',
                     'market_cap_before_raise': '600_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -483,6 +507,7 @@ class TestCapitalRaiseConsumers:
                     'retained_earnings_amount': '50_000',
                     'revaluation_amount': '50_000',
                     'share_premium_amount': '50_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -501,6 +526,7 @@ class TestCapitalRaiseConsumers:
                     'retained_earnings_amount': '50_000',
                     'revaluation_amount': '50_000',
                     'share_premium_amount': '50_000',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -535,7 +561,9 @@ class TestCapitalRaiseConsumers:
             datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
         )
 
-        capital_raise_data = self.get_mocked_capital_raise_data(determined_security)
+        capital_raise_data = self.get_mocked_capital_raise_data(
+            determined_security, datetime.date(2023, 12, 2)
+        )
         create_capital_raise_for_respective_portfolios(
             capital_raise_data=capital_raise_data,
             portfolio_qs=Portfolio.objects.all(),
@@ -567,7 +595,9 @@ class TestCapitalRaiseConsumers:
                 datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
             )
 
-        capital_raise_data = self.get_mocked_capital_raise_data(determined_security)
+        capital_raise_data = self.get_mocked_capital_raise_data(
+            determined_security, datetime.date(2023, 12, 2)
+        )
         create_capital_raise_for_respective_portfolios(
             capital_raise_data=capital_raise_data,
             portfolio_qs=Portfolio.objects.all(),
@@ -576,9 +606,9 @@ class TestCapitalRaiseConsumers:
         )
         expected_decision_datetime = datetime.datetime.combine(
             datetime.datetime.strptime(
-                self.get_mocked_capital_raise_data(determined_security)[
-                    'decision_date'
-                ],
+                self.get_mocked_capital_raise_data(
+                    determined_security, datetime.date(2023, 12, 2)
+                )['decision_date'],
                 settings.DATE_STR_FORMAT,
             ),
             datetime.time(12, 0, 0),
@@ -590,6 +620,161 @@ class TestCapitalRaiseConsumers:
             assert capital_raise.security == determined_security
             assert capital_raise.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
 
+    @pytest.mark.django_db()
+    def test_capitalRaiseAlreadyExists_addRevisedCapitalRaiseOnSameDay_theCaptilRaiseUpdatedCorrectlyBasedOnNewData(
+        self,
+        capital_raise,
+        determined_security,
+        single_portfolio,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+
+        assert CapitalRaise.objects.count() == 1
+        assert CapitalRaise.objects.first().market_cap_before_raise == 300_000
+        assert CapitalRaise.objects.first().capital_before_raise == 100_000
+
+        capital_raise_data = {
+            'security_id': determined_security.enigma_id,
+            'decision_date': '2023-01-01',
+            'tracing_number': '71827398127398',
+            'license_id': '71827398127398',
+            'capital_before_raise': '300_000',
+            'outsiders_equity_amount': '50_000',
+            'outsiders_equity_with_stock_right_denial_amount': '50_000',
+            'accumulated_profit_amount': '50_000',
+            'retained_earnings_amount': '50_000',
+            'revaluation_amount': '50_000',
+            'share_premium_amount': '50_000',
+            'market_cap_before_raise': '600_000',
+            'is_revised': '1',
+        }
+
+        create_capital_raise_for_respective_portfolios(
+            capital_raise_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number='23123123123123',
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        )
+
+        assert CapitalRaise.objects.count() == 1
+        assert CapitalRaise.objects.first().market_cap_before_raise == 600_000
+        assert CapitalRaise.objects.first().capital_before_raise == 300_000
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningTheSecurityExists_capitalRaiseWithInvalidDataPublished_noCapitalRaisesCreated(
+        self,
+        portfolios,
+        determined_security,
+        stock_right_security_with_original_security,
+    ):
+        assert not CapitalRaise.objects.exists()
+        for item in portfolios:
+            Buy.objects.create_manual(
+                portfolio=item,
+                security=determined_security,
+                inoperative_price=100,
+                volume=100,
+                total_value=100 * 100,
+                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            )
+
+        capital_raise_data = {
+            'security_id': determined_security.enigma_id,
+            'decision_date': str(datetime.date(2023, 12, 2)),
+            'tracing_number': '71827398127398',
+            'license_id': '71827398127398',
+            'capital_before_raise': '300_000',
+            'outsiders_equity_amount': '0',
+            'outsiders_equity_with_stock_right_denial_amount': '0',
+            'accumulated_profit_amount': '0',
+            'retained_earnings_amount': '0',
+            'revaluation_amount': '0',
+            'share_premium_amount': '0',
+            'market_cap_before_raise': '0',
+            'is_revised': False,
+        }
+        create_capital_raise_for_respective_portfolios(
+            capital_raise_data=capital_raise_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=capital_raise_data['license_id'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        )
+        assert not CapitalRaise.objects.exists()
+
+        capital_raise_data = {
+            'security_id': determined_security.enigma_id,
+            'decision_date': str(datetime.date(2023, 12, 2)),
+            'tracing_number': '71827398127398',
+            'license_id': '71827398127398',
+            'capital_before_raise': '0',
+            'outsiders_equity_amount': '300_000_000',
+            'outsiders_equity_with_stock_right_denial_amount': '0',
+            'accumulated_profit_amount': '0',
+            'retained_earnings_amount': '0',
+            'revaluation_amount': '0',
+            'share_premium_amount': '0',
+            'market_cap_before_raise': '0',
+            'is_revised': False,
+        }
+        create_capital_raise_for_respective_portfolios(
+            capital_raise_data=capital_raise_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=capital_raise_data['license_id'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        )
+
+    @pytest.mark.django_db()
+    def test_capitalRaiseAlreadyExists_CapitalRaiseOnSameDayWithFalseRevisedFlag_capitalRaiseAlreadyExistsErrorRaised(
+        self,
+        capital_raise,
+        determined_security,
+        single_portfolio,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+
+        assert CapitalRaise.objects.count() == 1
+        assert CapitalRaise.objects.first().market_cap_before_raise == 300_000
+        assert CapitalRaise.objects.first().capital_before_raise == 100_000
+
+        capital_raise_data = {
+            'security_id': determined_security.enigma_id,
+            'decision_date': '2023-01-01',
+            'tracing_number': '71827398127398',
+            'license_id': '71827398127398',
+            'capital_before_raise': '300_000',
+            'outsiders_equity_amount': '50_000',
+            'outsiders_equity_with_stock_right_denial_amount': '50_000',
+            'accumulated_profit_amount': '50_000',
+            'retained_earnings_amount': '50_000',
+            'revaluation_amount': '50_000',
+            'share_premium_amount': '50_000',
+            'market_cap_before_raise': '600_000',
+            'is_revised': False,
+        }
+        with pytest.raises(CapitalRaiseAlreadyExistsError):
+            create_capital_raise_for_respective_portfolios(
+                capital_raise_data,
+                portfolio_qs=Portfolio.objects.all(),
+                tracing_number='23123123123123',
+                actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+            )
+
+        assert CapitalRaise.objects.count() == 1
+
 
 class TestCapitalRaiseRegistrationConsumer:
     def get_mocked_capital_raise_registration_data(self, security):
@@ -597,6 +782,7 @@ class TestCapitalRaiseRegistrationConsumer:
             'security_id': security.enigma_id,
             'registration_date': str(datetime.date(2023, 1, 2)),
             'license_id': 'a-trace-num',
+            'is_revised': False,
         }
 
     @pytest.mark.django_db()
@@ -669,6 +855,7 @@ class TestCapitalRaiseRegistrationConsumer:
                 {
                     'registration_date': str(datetime.date(2023, 1, 2)),
                     'license_id': '71827398127398',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -679,6 +866,7 @@ class TestCapitalRaiseRegistrationConsumer:
                 {
                     'security_id': determined_security.enigma_id,
                     'license_id': '71827398127398',
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -689,6 +877,7 @@ class TestCapitalRaiseRegistrationConsumer:
                 {
                     'security_id': determined_security.enigma_id,
                     'registration_date': str(datetime.date(2023, 1, 2)),
+                    'is_revised': False,
                 },
                 portfolio_qs=Portfolio.objects.all(),
                 tracing_number='71827398127398',
@@ -832,64 +1021,3 @@ class TestCapitalRaiseRegistrationConsumer:
             actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
         )
         assert not CapitalRaiseRegistration.objects.exists()
-
-    @pytest.mark.django_db()
-    def test_portfoliosOwningTheSecurityExists_capitalRaiseWithInvalidDataPublished_noCapitalRaisesCreated(
-        self,
-        portfolios,
-        determined_security,
-        stock_right_security_with_original_security,
-    ):
-        assert not CapitalRaise.objects.exists()
-        for item in portfolios:
-            Buy.objects.create_manual(
-                portfolio=item,
-                security=determined_security,
-                inoperative_price=100,
-                volume=100,
-                total_value=100 * 100,
-                datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
-            )
-
-        capital_raise_data = {
-            'security_id': determined_security.enigma_id,
-            'decision_date': str(datetime.date(2023, 12, 2)),
-            'tracing_number': '71827398127398',
-            'license_id': '71827398127398',
-            'capital_before_raise': '300_000',
-            'outsiders_equity_amount': '0',
-            'outsiders_equity_with_stock_right_denial_amount': '0',
-            'accumulated_profit_amount': '0',
-            'retained_earnings_amount': '0',
-            'revaluation_amount': '0',
-            'share_premium_amount': '0',
-            'market_cap_before_raise': '0',
-        }
-        create_capital_raise_for_respective_portfolios(
-            capital_raise_data=capital_raise_data,
-            portfolio_qs=Portfolio.objects.all(),
-            tracing_number=capital_raise_data['license_id'],
-            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
-        )
-        assert not CapitalRaise.objects.exists()
-
-        capital_raise_data = {
-            'security_id': determined_security.enigma_id,
-            'decision_date': str(datetime.date(2023, 12, 2)),
-            'tracing_number': '71827398127398',
-            'license_id': '71827398127398',
-            'capital_before_raise': '0',
-            'outsiders_equity_amount': '300_000_000',
-            'outsiders_equity_with_stock_right_denial_amount': '0',
-            'accumulated_profit_amount': '0',
-            'retained_earnings_amount': '0',
-            'revaluation_amount': '0',
-            'share_premium_amount': '0',
-            'market_cap_before_raise': '0',
-        }
-        create_capital_raise_for_respective_portfolios(
-            capital_raise_data=capital_raise_data,
-            portfolio_qs=Portfolio.objects.all(),
-            tracing_number=capital_raise_data['license_id'],
-            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
-        )

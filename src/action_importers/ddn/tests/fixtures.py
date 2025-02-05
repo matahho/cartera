@@ -123,6 +123,7 @@ def capital_raise_data_from_core(ddn_securities):
             'revaluation_amount': '50_000',
             'share_premium_amount': '50_000',
             'market_cap_before_raise': '600_000',
+            'is_revised': False,
         },
         {
             'security_id': ddn_securities[1].enigma_id,
@@ -137,6 +138,7 @@ def capital_raise_data_from_core(ddn_securities):
             'revaluation_amount': '30_000',
             'share_premium_amount': '10_000',
             'market_cap_before_raise': '400_000',
+            'is_revised': False,
         },
     ]
 
@@ -149,6 +151,7 @@ def dps_data_from_core(ddn_securities):
             'decision_date': '2023-12-02',
             'tracing_number': '71827398127398',
             'dps': '1000',
+            'is_revised': False,
         }
     ]
 
@@ -160,6 +163,7 @@ def capital_raise_registration_data_from_core(ddn_securities):
             'security_id': ddn_securities[0].enigma_id,
             'registration_date': str(datetime.date(2023, 10, 2)),
             'license_id': 'a-trace-num',
+            'is_revised': False,
         }
     ]
 

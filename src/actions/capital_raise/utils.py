@@ -93,6 +93,13 @@ def create_capital_raise_for_respective_portfolios(
             symbol=security.symbol + security_util.STOCK_RIGHT_SYMBOL_LAST_CHAR
         ).first()
     with transaction.atomic():
+        if bool(capital_raise_data['is_revised']):
+            CapitalRaise.objects.filter(
+                portfolio_id__in=portfolios_owning_the_security.keys(),
+                datetime__date=decision_datetime.date(),
+                security=security,
+            ).delete()
+
         for portfolio_id, volume in portfolios_owning_the_security.items():
             CapitalRaise.objects.create_with_explicit_actor(
                 actor=actor,
@@ -149,6 +156,12 @@ def create_capital_raise_registration_for_respective_portfolios(
         if volume > 0
     }
     with transaction.atomic():
+        if bool(capital_raise_registration_data['is_revised']):
+            CapitalRaiseRegistration.objects.filter(
+                datetime__date=registration_date,
+                security=security,
+                portfolio__in=portfolios_owning_non_tradable_security.keys(),
+            ).delete()
         for portfolio, volume in portfolios_owning_non_tradable_security.items():
             CapitalRaiseRegistration.objects.create_with_explicit_actor(
                 actor=actor,

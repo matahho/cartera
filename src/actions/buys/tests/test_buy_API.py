@@ -277,6 +277,7 @@ class TestBuyActionAPI:
                 'revaluation_amount': '50_000',
                 'share_premium_amount': '50_000',
                 'market_cap_before_raise': '600_000',
+                'is_revised': False,
             },
             {
                 'security_id': ddn_securities[0].enigma_id,
@@ -291,6 +292,7 @@ class TestBuyActionAPI:
                 'revaluation_amount': '50_000',
                 'share_premium_amount': '50_000',
                 'market_cap_before_raise': '600_000',
+                'is_revised': False,
             },
         ]
         mocked_dps_data.return_value = []
