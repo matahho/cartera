@@ -2,6 +2,7 @@ import logging
 
 import requests
 from django.conf import settings
+from requests import HTTPError
 
 from core.celery_config import app
 from securities.models import Security
@@ -56,7 +57,10 @@ def _get_single_page_of_market_change_logs(page_num):
     response = requests.get(
         url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}
     )
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except HTTPError as e:
+        raise HTTPError(str(e) + ' - ' + e.response.text, response=response)
     return response.json()
 
 

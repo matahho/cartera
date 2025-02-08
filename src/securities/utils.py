@@ -1,5 +1,6 @@
 import requests
 from django.conf import settings
+from requests import HTTPError
 
 from securities.exceptions import (
     NotStockRightSecurityError,
@@ -49,7 +50,10 @@ def get_market_data_of_securities_for_a_date_from_core(security_list, date):
         data={'security_ids': [sec.enigma_id for sec in security_list], 'date': date},
     )
 
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except HTTPError as e:
+        raise HTTPError(str(e) + ' - ' + e.response.text, response=response)
     return {item['security_id']: item for item in response.json()['data']}
 
 
@@ -59,7 +63,10 @@ def get_all_price_history_a_security_from_core(security):
         headers={'authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'},
     )
 
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except HTTPError as e:
+        raise HTTPError(str(e) + ' - ' + e.response.text, response=response)
     return response.json()['data']
 
 
