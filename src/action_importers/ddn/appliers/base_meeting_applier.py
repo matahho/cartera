@@ -4,6 +4,7 @@ from typing import List
 import requests
 from django.conf import settings
 from django.db import transaction
+from requests import HTTPError
 
 from action_importers.ddn.exceptions import DDNCoreAPIError
 from securities.models import Security
@@ -34,7 +35,10 @@ class BaseMeetingApplier:
                 'start_date': start_date,
             },
         )
-        response.raise_for_status()
+        try:
+            response.raise_for_status()
+        except HTTPError as e:
+            raise HTTPError(str(e) + ' - ' + e.response.text, response=response)
         return response.json().get('data')
 
     def _get_meetings_data(self):

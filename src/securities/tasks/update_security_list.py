@@ -3,6 +3,7 @@ import logging
 import requests
 from django.conf import settings
 from django.utils import timezone
+from requests import HTTPError
 
 from core.celery_config import app
 from securities.exceptions import (
@@ -103,7 +104,10 @@ def fetch_security_list_from_core():
     response = requests.get(
         url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}
     )
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except HTTPError as e:
+        raise HTTPError(str(e) + ' - ' + e.response.text, response=response)
     all_securities = response.json().get('data')
 
     return all_securities
