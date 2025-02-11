@@ -21,6 +21,17 @@ class FundTypeChoices(models.TextChoices):
     PRIVATE_EQUITY_FUND = ('private_equity_fund', _('Private equity fund'))
     FUND_OF_FUND = ('fund_of_fund', _('Fund of fund'))
     REAL_ESTATE_FUND = ('real_estate_fund', _('Real estate fund'))
+    SECTORAL_EQUITY_FUND = ('sectoral_equity_fund', _('Sectoral equity fund'))
+    LEVERAGED_EQUITY_FUND = ('leveraged_equity_fund', _('Leveraged equity fund'))
+    INDEX_EQUITY_FUND = ('index_equity_fund', _('Index equity fund'))
+    PRINCIPAL_GUARANTEED_FUND = (
+        'principal_guaranteed_fund',
+        _('Principal guaranteed fund'),
+    )
+    SUPPLEMENTARY_RETIREMENT_FUND = (
+        'supplementary_retirement_fund',
+        _('Supplementary retirement fund'),
+    )
 
 
 class FundDetail(TimeStampedModel):

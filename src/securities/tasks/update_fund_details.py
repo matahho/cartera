@@ -77,6 +77,11 @@ def _map_fund_type_to_cartera(enigma_fund_type):
             'private_equity_fund': FundTypeChoices.PRIVATE_EQUITY_FUND,
             'fund_of_fund': FundTypeChoices.FUND_OF_FUND,
             'real_estate_fund': FundTypeChoices.REAL_ESTATE_FUND,
+            'sectoral_equity_fund': FundTypeChoices.SECTORAL_EQUITY_FUND,
+            'leveraged_equity_fund': FundTypeChoices.LEVERAGED_EQUITY_FUND,
+            'index_equity_fund': FundTypeChoices.INDEX_EQUITY_FUND,
+            'principal_guaranteed_fund': FundTypeChoices.PRINCIPAL_GUARANTEED_FUND,
+            'supplementary_retirement_fund': FundTypeChoices.SUPPLEMENTARY_RETIREMENT_FUND,
         }
         return fund_type_map[enigma_fund_type]
     except KeyError as e:
