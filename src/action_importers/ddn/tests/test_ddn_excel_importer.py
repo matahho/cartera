@@ -14,15 +14,17 @@ from action_importers.ddn.exceptions import (
 )
 from action_importers.ddn.models import DDNImportStatusChoices
 from actions.buys.models import Buy
-from actions.capital_raise.models import CapitalRaise
+from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
+from actions.dps.models import DPS
 from actions.models import BaseAction, ActionTypeChoice
 from actions.sales.models import Sale
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
 from notifications.models import PortfolioNotification
-from securities.models import Security
+from securities.models import Security, SecurityAggregation
 from securities.models.security import SecurityTypeChoices
+from securities.models.underwrite_details import UnderwriteDetails
 
 
 @mock.patch(
@@ -691,3 +693,83 @@ class TestDDNExcelImporter:
                 DDNHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 0
+
+    @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.ddn.appliers.capital_raise_registration_applier'
+        '.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'
+    )
+    @mock.patch(
+        'action_importers.ddn.appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
+    )
+    @mock.patch(
+        'action_importers.ddn.appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
+    )
+    def test_importWithDDN_underwriteAndCRAndDPSExistsInImport_navComponentsCreatedCorrectly(
+        self,
+        mocked_dps_data,
+        mocked_capital_raises_data,
+        mocked_capital_raise_registration_data,
+        mocked_records,
+        ddn_securities,
+        ddn_import_request,
+        dps_data_from_core,
+        capital_raise_data_from_core,
+        capital_raise_registration_data_from_core,
+        determined_security,
+    ):
+        ddn_import_request.apply_dps = True
+        ddn_import_request.apply_capital_raise = True
+
+        mocked_dps_data.return_value = dps_data_from_core
+        mocked_capital_raises_data.return_value = capital_raise_data_from_core
+        mocked_capital_raise_registration_data.return_value = (
+            capital_raise_registration_data_from_core
+        )
+
+        UnderwriteDetails.objects.create(
+            security=determined_security,
+            underlying_asset=ddn_securities[0],
+            conversion_date=datetime(2022, 6, 1, 12, 0),
+        )
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': determined_security.symbol,
+                'security_symbol_12chars': '',
+                'date_str': '1398/05/26',
+                'buy_volume': 1000,
+                'sale_volume': 0,
+                'buy_average_price': 50,
+                'sale_average_price': 0,
+            },
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).execute()
+        assert BaseAction.objects.count() == 5
+
+        assert Buy.objects.count() == 1
+        assert UnderwriteDetails.objects.count() == 1
+
+        assert CapitalRaise.objects.count() == 1
+        assert CapitalRaise.objects.first().owned_shares_count_before_raise == 1000
+
+        assert CapitalRaiseRegistration.objects.count() == 1
+        assert (
+            CapitalRaiseRegistration.objects.first().registered_bonus_shares_count
+            == 666
+        )
+
+        assert DPS.objects.count() == 1
+        assert DPS.objects.first().share_count == 1666
+
+        assert (
+            SecurityAggregation.get_total_shares_count_of_a_security(
+                security=ddn_securities[0],
+                filter_kwargs={
+                    'portfolio': ddn_import_request.portfolio,
+                },
+            )
+            == 1666
+        )
