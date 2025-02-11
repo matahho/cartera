@@ -11,6 +11,7 @@ from action_importers.ddn.ddn_excel_importer import DDNExcelImporter
 from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
 from action_importers.ddn.models import DDNImportRequest, DDNImportStatusChoices
 from actions.models import BaseAction, ActorChoice
+from actions.underwrites.models import UnderwriteConversion
 from notifications.models import PortfolioNotification
 
 logger = logging.getLogger('django')
@@ -67,6 +68,15 @@ class DDNHandler:
             content=_('DDN Excel File Processed successfully'),
         )
 
+    def _get_securities_affected_by_meetings(self, created_trades):
+        securities_list = list(set([trade.security for trade in created_trades]))
+        desired_underwrite_conversions = UnderwriteConversion.objects.filter(
+            tracing_number=self.ddn_import_request.uuid
+        ).select_related('underlying_asset')
+        for desired_underwrite_conversion in desired_underwrite_conversions:
+            securities_list.append(desired_underwrite_conversion.underlying_asset)
+        return securities_list
+
     def _create_actions(self):
         with transaction.atomic():
             created_trades = self.importer.create_all_trades()
@@ -80,17 +90,22 @@ class DDNHandler:
                 tracing_number=self.ddn_import_request.uuid,
                 actor=ActorChoice.DDN_IMPORTER,
             ).apply()
+
+            securities_affected_by_meetings = self._get_securities_affected_by_meetings(
+                created_trades
+            )
+
             if self.ddn_import_request.apply_capital_raise:
                 CapitalRaiseApplier(
                     portfolio=self.ddn_import_request.portfolio,
-                    securities=securities,
+                    securities=securities_affected_by_meetings,
                     start_date=start_date,
                     tracing_number=self.ddn_import_request.uuid,
                     actor=ActorChoice.DDN_IMPORTER,
                 ).apply()
                 CapitalRaiseRegistrationApplier(
                     portfolio=self.ddn_import_request.portfolio,
-                    securities=securities,
+                    securities=securities_affected_by_meetings,
                     start_date=start_date,
                     tracing_number=self.ddn_import_request.uuid,
                     actor=ActorChoice.DDN_IMPORTER,
@@ -98,7 +113,7 @@ class DDNHandler:
             if self.ddn_import_request.apply_dps:
                 DPSApplier(
                     portfolio=self.ddn_import_request.portfolio,
-                    securities=securities,
+                    securities=securities_affected_by_meetings,
                     start_date=start_date,
                     tracing_number=self.ddn_import_request.uuid,
                     actor=ActorChoice.DDN_IMPORTER,
