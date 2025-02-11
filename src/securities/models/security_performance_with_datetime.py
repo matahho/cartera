@@ -38,7 +38,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
                 )
             )
         except CommissionDoesNotExists as e:
-            logger.error(e)
+            logger.error(e, exc_info=True, extra={'combination': e.combination})
             return DEFAULT_COMMISSIONS[
                 self.security_aggregation.security.security_type
             ][ActionTypeChoice.SALE]

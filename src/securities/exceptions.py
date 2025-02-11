@@ -15,7 +15,9 @@ class InvalidFundTypeError(Exception):
 
 
 class CommissionDoesNotExists(Exception):
-    pass
+    def __init__(self, commission_combination):
+        super().__init__()
+        self.combination = commission_combination
 
 
 class NegativeTradeValue(Exception):

@@ -136,7 +136,7 @@ class BaseNAVCalculator:
                     )
                 )
             except CommissionDoesNotExists as e:
-                logger.error(e)
+                logger.error(e, exc_info=True, extra={'combination': e.combination})
                 commission_rate = DEFAULT_COMMISSIONS[
                     security_with_trade_market_map[enigma_id].security_type
                 ][ActionTypeChoice.SALE]
