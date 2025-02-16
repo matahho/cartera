@@ -20,7 +20,7 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
         total_value = 0
         owned_derivatives = self._get_owned_securities_for_a_datetime(
             datetime, self._derivatives_security_changes
-        )
+        ).values()
         for owned_derivative in owned_derivatives:
             analyzer = PortfolioSecurityAnalyzer(
                 security=owned_derivative.security,
@@ -47,7 +47,7 @@ class PortfolioManagerNAVCalculator(BaseNAVCalculator):
         total_value = 0
         owned_derivatives = self._get_owned_securities_for_a_datetime(
             datetime, self._derivatives_security_changes
-        )
+        ).values()
         for owned_derivative in owned_derivatives:
             analyzer = PortfolioManagerSecurityAnalyzer(
                 security=owned_derivative.security,

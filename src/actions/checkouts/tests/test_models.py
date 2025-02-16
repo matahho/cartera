@@ -85,6 +85,15 @@ class TestCheckoutAndDepositModel:
             PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
             portfolio=single_portfolio,
         ).select_related('security')
+        _stock_security_changes = (
+            SecurityChange.objects.exclude(
+                PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER
+            )
+            .filter(
+                portfolio=single_portfolio,
+            )
+            .select_related('security')
+        )
         _balance_changes = BalanceChange.objects.filter(
             portfolio=single_portfolio,
         )
@@ -93,11 +102,12 @@ class TestCheckoutAndDepositModel:
         )
         calculator = PortfolioNAVCalculator(
             portfolio=single_portfolio,
-            derivative_change_qs=_derivatives_security_changes,
-            unit_change_qs=_unit_changes,
-            balance_change_qs=_balance_changes,
-            receivable_qs=_receivables,
-            cash_flow_qs=_cash_flows,
+            derivative_changes=_derivatives_security_changes,
+            stock_security_changes=_stock_security_changes,
+            unit_changes=_unit_changes,
+            balance_changes=_balance_changes,
+            receivables=_receivables,
+            cash_flow_actions=_cash_flows,
             derivatives_actions=derivative_actions,
         )
         calculator.calculate_all()
@@ -157,6 +167,15 @@ class TestCheckoutAndWithdrawalModel:
             PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
             portfolio=single_portfolio,
         ).select_related('security')
+        _stock_security_changes = (
+            SecurityChange.objects.exclude(
+                PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER
+            )
+            .filter(
+                portfolio=single_portfolio,
+            )
+            .select_related('security')
+        )
         _balance_changes = BalanceChange.objects.filter(
             portfolio=single_portfolio,
         )
@@ -165,11 +184,12 @@ class TestCheckoutAndWithdrawalModel:
         )
         calculator = PortfolioNAVCalculator(
             portfolio=single_portfolio,
-            derivative_change_qs=_derivatives_security_changes,
-            unit_change_qs=_unit_changes,
-            balance_change_qs=_balance_changes,
-            receivable_qs=_receivables,
-            cash_flow_qs=_cash_flows,
+            derivative_changes=_derivatives_security_changes,
+            stock_security_changes=_stock_security_changes,
+            unit_changes=_unit_changes,
+            balance_changes=_balance_changes,
+            receivables=_receivables,
+            cash_flow_actions=_cash_flows,
             derivatives_actions=derivative_actions,
         )
         calculator.calculate_all()
