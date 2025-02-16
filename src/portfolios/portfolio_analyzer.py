@@ -41,12 +41,13 @@ class PortfolioPerformanceAnalyzer:
         stock_security_changes=None,
         balance_changes=None,
         unit_changes=None,
+        cash_flow_actions=None,
     ):
         self.portfolio = portfolio
         self.target_datetime = (
             target_date and get_timezone_adjusted_max_datetime_of_a_date(target_date)
         ) or timezone.now()
-        self._cash_flows = list(
+        self._cash_flows = cash_flow_actions or list(
             BaseAction.objects.filter(
                 portfolio=self.portfolio,
                 datetime__lte=self.target_datetime,

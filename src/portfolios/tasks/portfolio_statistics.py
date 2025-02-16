@@ -1,9 +1,10 @@
 import datetime
+import logging
 
 from django.conf import settings
 from django.utils import timezone
 
-from actions.models import BaseAction
+from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from core.celery_config import app
 from core.redis import redis_db
@@ -14,6 +15,8 @@ from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from receivables.models import Receivable
 from securities.models import SecurityChange
 from units.models import UnitsChange
+
+logger = logging.getLogger('django')
 
 
 @app.task(
@@ -113,9 +116,31 @@ def recalculate_portfolio_statistics(portfolio_id):
         .select_related('security')
         .order_by('datetime')
     )
+    cash_flow_actions = list(
+        BaseAction.objects.filter(
+            portfolio=portfolio,
+            action_type__in=[
+                ActionTypeChoice.WITHDRAWAL,
+                ActionTypeChoice.DEPOSIT,
+                ActionTypeChoice.SECURITY_WITHDRAWAL,
+                ActionTypeChoice.SECURITY_DEPOSIT,
+                ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
+            ],
+        ).select_related(
+            'withdrawal',
+            'deposit',
+            'securitywithdrawal',
+            'securitywithdrawal__security',
+            'securitydeposit',
+            'securitydeposit__security',
+            'checkoutandwithdrawal',
+            'checkoutandwithdrawal__receivable',
+        )
+    )
     balance_changes = BalanceChange.objects.filter(portfolio=portfolio).order_by()
     unit_changes = UnitsChange.objects.filter(portfolio=portfolio)
     while day <= today:
+        logger.info((today - day).days)
         analyzer = PortfolioPerformanceAnalyzer(
             portfolio,
             day,
@@ -125,6 +150,7 @@ def recalculate_portfolio_statistics(portfolio_id):
             stock_security_changes=stock_security_changes,
             balance_changes=balance_changes,
             unit_changes=unit_changes,
+            cash_flow_actions=cash_flow_actions,
         )
 
         PortfolioStatistics.objects.update_or_create(
