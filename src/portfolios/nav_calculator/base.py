@@ -1,8 +1,8 @@
+import logging
 from dataclasses import dataclass
 from functools import cache
-import logging
 
-from django.db.models import F, BigIntegerField, Sum, Q
+from django.db.models import F, BigIntegerField, Q
 from django.db.models.functions import Cast
 from django.utils import timezone
 
@@ -17,7 +17,7 @@ from commissions.commission_calculator import (
     DEFAULT_COMMISSIONS,
 )
 from securities.exceptions import CommissionDoesNotExists
-from securities.models import Security, SecurityAggregation, SecurityWithTradeMarket
+from securities.models import Security, SecurityWithTradeMarket
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
 
@@ -35,13 +35,14 @@ class BaseNAVCalculator:
 
     def __init__(
         self,
-        receivable_qs,
-        derivative_change_qs,
-        unit_change_qs,
-        balance_change_qs,
+        receivables,
+        derivative_changes,
+        unit_changes,
+        balance_changes,
+        stock_security_changes,
         derivatives_actions,
+        cash_flow_actions,
         target_datetime=timezone.now(),
-        cash_flow_qs=None,
     ):
         self.filter_of_changes = self._create_filter_of_changes()
         self.target_datetime = target_datetime
@@ -57,29 +58,30 @@ class BaseNAVCalculator:
         self.aum_minus_commission = None
         self.commission_calculator = CommissionCalculatorWithCache()
 
-        self._cash_flow_actions = cash_flow_qs and list(cash_flow_qs)
-        self._receivables = list(receivable_qs)
-        self._balance_change_qs = balance_change_qs
-        self._unit_changes = list(unit_change_qs)
-        self._derivatives_security_changes = list(derivative_change_qs)
+        self._cash_flow_actions = cash_flow_actions and list(cash_flow_actions)
+        self._receivables = list(receivables)
+        self._balance_changes = balance_changes
+        self._unit_changes = list(unit_changes)
+        self._stock_security_changes = stock_security_changes
+        self._derivatives_security_changes = list(derivative_changes)
         self._derivative_actions = derivatives_actions
 
     def _get_units_for_a_datetime(self, datetime):
-        total = 0
-        for item in self._unit_changes:
-            if item.datetime > datetime:
-                continue
-            else:
-                total += item.volume_change
-        return total
+        return sum(
+            u_change.volume_change
+            for u_change in filter(
+                lambda unit_change: unit_change.datetime <= datetime, self._unit_changes
+            )
+        )
 
     @cache
     def _get_balance_for_a_datetime(self, datetime):
-        return (
-            self._balance_change_qs.filter(datetime__lte=datetime)
-            .aggregate(total=Sum('change_amount'))
-            .get('total')
-            or 0
+        return sum(
+            b_change.change_amount
+            for b_change in filter(
+                lambda balance_change: balance_change.datetime <= datetime,
+                self._balance_changes,
+            )
         )
 
     @cache
@@ -94,8 +96,8 @@ class BaseNAVCalculator:
 
     @cache
     def _get_value_of_stocks_for_a_datetime(self, datetime):
-        owned_stocks_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
-            datetime=datetime, filter_kwargs=self.filter_of_changes, include_sold=False
+        owned_stocks_dict = self._get_owned_securities_for_a_datetime(
+            datetime, self._stock_security_changes
         )
         price = Price()
         return sum(
@@ -103,14 +105,14 @@ class BaseNAVCalculator:
                 price.get_price_of_security_for_a_date(enigma_id, datetime.date())
                 or Security.SECURITY_NOMINAL_PRICE
             )
-            * volume
-            for enigma_id, volume in owned_stocks_dict.items()
+            * owned_security.volume
+            for enigma_id, owned_security in owned_stocks_dict.items()
         )
 
     @cache
     def _get_value_of_stocks_minus_commission_for_a_datetime(self, datetime):
-        owned_stocks_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
-            datetime=datetime, filter_kwargs=self.filter_of_changes, include_sold=False
+        owned_stocks_dict = self._get_owned_securities_for_a_datetime(
+            datetime, self._stock_security_changes
         )
         security_with_trade = SecurityWithTradeMarket.objects.filter(
             enigma_id__in=list(owned_stocks_dict.keys())
@@ -120,11 +122,11 @@ class BaseNAVCalculator:
             security_with_trade_market_map[security.enigma_id] = security
         price = Price()
         total = 0
-        for enigma_id, volume in owned_stocks_dict.items():
+        for enigma_id, owned_security in owned_stocks_dict.items():
             value = (
                 price.get_price_of_security_for_a_date(enigma_id, datetime.date())
                 or Security.SECURITY_NOMINAL_PRICE
-            ) * volume
+            ) * owned_security.volume
             try:
                 commission_rate = (
                     self.commission_calculator.get_commission_absolute_rate(
@@ -292,13 +294,15 @@ class BaseNAVCalculator:
         for item in security_change_qs:
             if item.datetime > datetime:
                 continue
-            if item.security.id in owned_securities_dict:
-                owned_securities_dict[item.security.id].volume += item.volume_change
+            if item.security.enigma_id in owned_securities_dict:
+                owned_securities_dict[
+                    item.security.enigma_id
+                ].volume += item.volume_change
             else:
-                owned_securities_dict[item.security.id] = _OwnedSecurity(
+                owned_securities_dict[item.security.enigma_id] = _OwnedSecurity(
                     security=item.security, volume=item.volume_change
                 )
-        return list(owned_securities_dict.values())
+        return owned_securities_dict
 
     def _create_filter_of_changes(self):
         raise NotImplementedError

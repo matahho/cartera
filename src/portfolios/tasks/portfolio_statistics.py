@@ -4,11 +4,16 @@ from django.conf import settings
 from django.utils import timezone
 
 from actions.models import BaseAction
+from balance.models import BalanceChange
 from core.celery_config import app
 from core.redis import redis_db
 from portfolios import statistics_management
+from portfolios.functions import get_portfolio_derivative_actions
 from portfolios.models import PortfolioStatistics, Portfolio
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
+from receivables.models import Receivable
+from securities.models import SecurityChange
+from units.models import UnitsChange
 
 
 @app.task(
@@ -88,9 +93,65 @@ def recalculate_portfolio_statistics(portfolio_id):
     start_date = min(dates)
     day = start_date
     today = timezone.now().date()
+    derivative_actions = get_portfolio_derivative_actions(portfolio)
+    receivables = Receivable.objects.filter(portfolio=portfolio).select_related(
+        'checkout_and_deposit', 'checkout_and_withdrawal'
+    )
+    derivatives_security_changes = (
+        SecurityChange.objects.filter(
+            PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
+            portfolio=portfolio,
+        )
+        .select_related('security')
+        .order_by('datetime')
+    )
+    stock_security_changes = (
+        SecurityChange.objects.exclude(PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER)
+        .filter(
+            portfolio=portfolio,
+        )
+        .select_related('security')
+        .order_by('datetime')
+    )
+    balance_changes = BalanceChange.objects.filter(portfolio=portfolio).order_by()
+    unit_changes = UnitsChange.objects.filter(portfolio=portfolio)
     while day <= today:
-        calculate_portfolio_statistics_task_for_a_date.delay(
-            portfolio.id, day.strftime(settings.DATE_STR_FORMAT)
+        analyzer = PortfolioPerformanceAnalyzer(
+            portfolio,
+            day,
+            derivative_actions=derivative_actions,
+            receivables=receivables,
+            derivatives_security_changes=derivatives_security_changes,
+            stock_security_changes=stock_security_changes,
+            balance_changes=balance_changes,
+            unit_changes=unit_changes,
+        )
+
+        PortfolioStatistics.objects.update_or_create(
+            portfolio=analyzer.portfolio,
+            date=day,
+            defaults={
+                'units': analyzer.nav_calculator.units,
+                'total_nav': analyzer.nav_calculator.total_nav,
+                'total_nav_minus_commission': analyzer.nav_calculator.total_nav,
+                'aum': analyzer.nav_calculator.aum,
+                'aum_minus_commission': analyzer.nav_calculator.aum_minus_commission,
+                'value_of_stocks': analyzer.nav_calculator.value_of_stocks,
+                'value_of_derivatives': analyzer.nav_calculator.value_of_derivatives,
+                'value_of_receivables': analyzer.nav_calculator.value_of_receivables,
+                'twrr': analyzer.twrr,
+                'mwrr': analyzer.mwrr,
+                'monthly_mwrr': analyzer.monthly_mwrr,
+                'monthly_twrr': analyzer.monthly_twrr,
+                'annual_mwrr': analyzer.annual_mwrr,
+                'annual_twrr': analyzer.annual_twrr,
+                'daily_twrr': analyzer.daily_twrr,
+                'daily_mwrr': analyzer.daily_mwrr,
+                'gain': analyzer.gain,
+                'daily_gain': analyzer.daily_gain,
+                'monthly_gain': analyzer.monthly_gain,
+                'annual_gain': analyzer.annual_gain,
+            },
         )
         day += datetime.timedelta(days=1)
 

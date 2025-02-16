@@ -71,6 +71,15 @@ class PortfolioManagerPerformanceAnalyzer:
             .select_related('security')
             .order_by('datetime')
         )
+        stock_security_changes = (
+            SecurityChange.objects.exclude(self.OPTION_QUERY_FILTER)
+            .filter(
+                portfolio__portfolio_manager=self.portfolio_manager,
+                datetime__date__lte=self.target_datetime,
+            )
+            .select_related('security')
+            .order_by('datetime')
+        )
         balance_changes = BalanceChange.objects.filter(
             portfolio__portfolio_manager=self.portfolio_manager,
             datetime__date__lte=self.target_datetime,
@@ -82,12 +91,13 @@ class PortfolioManagerPerformanceAnalyzer:
         derivatives_actions = self._get_derivative_actions()
         self.nav_calculator = PortfolioManagerNAVCalculator(
             portfolio_manager=self.portfolio_manager,
-            receivable_qs=receivables,
-            derivative_change_qs=derivatives_security_changes,
-            unit_change_qs=unit_changes,
-            balance_change_qs=balance_changes,
+            receivables=receivables,
+            stock_security_changes=stock_security_changes,
+            derivative_changes=derivatives_security_changes,
+            unit_changes=unit_changes,
+            balance_changes=balance_changes,
             target_datetime=self.target_datetime,
-            cash_flow_qs=self._cash_flows,
+            cash_flow_actions=self._cash_flows,
             derivatives_actions=derivatives_actions,
         )
         self.gain = None
