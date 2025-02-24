@@ -84,7 +84,7 @@ def update_all_portfolio_statistics():
 @app.task(
     name='recalculate_portfolio_statistics_task',
     routing_key=settings.PORTFOLIO_ROUTING_KEY,
-    soft_time_limit=5 * 60,
+    soft_time_limit=30 * 60,
 )
 def recalculate_portfolio_statistics(portfolio_id):
     portfolio = Portfolio.objects.get(id=portfolio_id)
