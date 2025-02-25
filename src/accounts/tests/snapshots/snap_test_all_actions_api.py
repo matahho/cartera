@@ -1304,3 +1304,419 @@ snapshots[
     ],
     'total_pages': 1,
 }
+
+snapshots[
+    'TestAllPortfolioManagerActionsAPI.test_someTradeExistsWithOtherActions_tryToAggregateThemForPortfolioManager_allReturnedCorrectly 1'
+] = {
+    'count': 22,
+    'next': 'http://testserver/api/v1/accounts/self/actions/?aggregate_trades=true&page=2',
+    'previous': None,
+    'results': [
+        {
+            'action_type': 'buy',
+            'datetime': '2025-01-10T12:00:00Z',
+            'description': 'Buy 300 number of security No.0 (sec-0) security for a price of 100 Rials per share for a total of 30,000 Rials.',
+            'details': {
+                'inoperative_price': 100,
+                'security': {
+                    'id': 'I_have_0_dogs',
+                    'name': 'security No.0',
+                    'security_type': 'stock',
+                    'symbol': 'sec-0',
+                },
+                'total_value': 30000,
+                'volume': 300,
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'buy',
+            'datetime': '2025-01-10T12:00:00Z',
+            'description': 'Buy 300 number of security No.0 (sec-0) security for a price of 100 Rials per share for a total of 30,000 Rials.',
+            'details': {
+                'inoperative_price': 100,
+                'security': {
+                    'id': 'I_have_0_dogs',
+                    'name': 'security No.0',
+                    'security_type': 'stock',
+                    'symbol': 'sec-0',
+                },
+                'total_value': 30000,
+                'volume': 300,
+            },
+            'portfolio': {
+                'name': 'porfto0',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
+            },
+        },
+        {
+            'action_type': 'underwrite_conversion',
+            'datetime': '2023-11-10T12:35:00Z',
+            'description': 'Earned 100 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar).',
+            'details': {
+                'underlying_asset': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+                'underwrite_security': {
+                    'id': 'underwrite_enigma_id',
+                    'name': 'underwrites-foo',
+                    'security_type': 'stock',
+                    'symbol': 'underwrites-bar',
+                },
+                'volume': 100,
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'income',
+            'datetime': '2023-10-11T12:40:00Z',
+            'description': 'Earned 1,000 Rials as income.',
+            'details': {'amount': 1000, 'portfolio_manager_description': None},
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'option_settlement',
+            'datetime': '2023-10-10T13:00:00Z',
+            'description': 'Balance change of  -200,000,000 Rials, -330 change in number of pullout-stock (ضunluck) option contracts and 200,000 change in number of foo (bar)',
+            'details': {
+                'cash_settlement_volume': 100,
+                'contract_size': 1000,
+                'dismissed_volume': 30,
+                'option_type': 'call',
+                'physical_settlement_volume': 200,
+                'position': 'long',
+                'security': {
+                    'id': '9029',
+                    'name': 'pullout-stock',
+                    'security_type': 'option',
+                    'symbol': 'ضunluck',
+                },
+                'strike_price': 1100,
+                'underlying_asset': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+                'underlying_asset_price': 1300,
+            },
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'investment_yield',
+            'datetime': '2023-01-19T12:00:00Z',
+            'description': 'Earned 81,000,000 Rials as yield of fund_sec (fund1) security .',
+            'details': {
+                'security': {
+                    'id': '394',
+                    'name': 'fund_sec',
+                    'security_type': 'fund',
+                    'symbol': 'fund1',
+                },
+                'total_value': 81000000,
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'security_withdrawal',
+            'datetime': '2023-01-11T14:00:00Z',
+            'description': 'Transferred 50 numbers of foo (bar) for a total value of 5,000 out of portfolio',
+            'details': {
+                'redemption_nav_per_unit': 100.0,
+                'security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+                'withdrawal_price': 100,
+                'withdrawal_volume': 50,
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'security_deposit',
+            'datetime': '2023-01-10T14:00:00Z',
+            'description': 'Transferred 100 numbers of foo (bar) for a total value of 10,000 into portfolio',
+            'details': {
+                'deposit_price': 100,
+                'deposit_volume': 100,
+                'issuance_nav_per_unit': 100,
+                'security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+                'total_paid_amount': 5000,
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'stock_right_dismissal',
+            'datetime': '2023-01-09T14:00:00Z',
+            'description': 'Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities',
+            'details': {
+                'action_type': 'stock_right_dismissal',
+                'dismissed_volume': 2,
+                'stock_right_security': {
+                    'id': '6985',
+                    'name': 'sec1',
+                    'security_type': 'stock',
+                    'symbol': 'das',
+                },
+                'total_receivable_amount': 200,
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'denied_stock_right_usage',
+            'datetime': '2023-01-08T14:00:00Z',
+            'description': 'Change 3 number of stock right of foo (bar) to foo (bar)',
+            'details': {
+                'action_type': 'denied_stock_right_usage',
+                'original_security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+                'stock_right_security': {
+                    'id': '6985',
+                    'name': 'sec1',
+                    'security_type': 'stock',
+                    'symbol': 'das',
+                },
+                'used_volume': 3,
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'stock_right_usage',
+            'datetime': '2023-01-08T14:00:00Z',
+            'description': 'Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)',
+            'details': {
+                'action_type': 'stock_right_usage',
+                'original_security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+                'stock_right_security': {
+                    'id': '6985',
+                    'name': 'sec1',
+                    'security_type': 'stock',
+                    'symbol': 'das',
+                },
+                'used_volume': 3,
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'checkout_and_withdrawal',
+            'datetime': '2023-01-07T14:00:00Z',
+            'description': 'Withdraw 200 Rials for withdrawal of receivables of sec1 (das) security',
+            'details': {
+                'action_type': 'checkout_and_withdrawal',
+                'amount': 200,
+                'redemption_nav_per_unit': 100.0,
+                'security': {
+                    'id': '6985',
+                    'name': 'sec1',
+                    'security_type': 'stock',
+                    'symbol': 'das',
+                },
+            },
+            'portfolio': {
+                'name': 'porfto4',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd404',
+            },
+        },
+        {
+            'action_type': 'checkout_and_deposit',
+            'datetime': '2023-01-07T13:00:00Z',
+            'description': 'Add 600 Rials to balance for receiving the receivable of foo (bar) security',
+            'details': {
+                'action_type': 'checkout_and_deposit',
+                'amount': 600,
+                'security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+            },
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'dps',
+            'datetime': '2023-01-06T13:00:00Z',
+            'description': 'Earned 600 Rials from dividend profit of foo (bar) security for holding 30 of shares for a profit of 20 Rials per share.',
+            'details': {
+                'action_type': 'dps',
+                'dividend_per_share': 20.0,
+                'payday': None,
+                'security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+                'share_count': 30,
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'capital_raise_registration',
+            'datetime': '2023-01-06T12:00:00Z',
+            'description': 'Total volume of 5 made tradable by registration of capital raise of security foo (bar)',
+            'details': {
+                'action_type': 'capital_raise_registration',
+                'registered_bonus_shares_count': 5,
+                'security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'financial_cost',
+            'datetime': '2023-01-05T13:00:00Z',
+            'description': 'Withdraw 50 Rials from portfolio as financial cost.',
+            'details': {'amount': 50.0},
+            'portfolio': {
+                'name': 'porfto3',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
+            },
+        },
+        {
+            'action_type': 'pm_commission',
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Withdraw 150 Rials from portfolio as portfolio manager commission.',
+            'details': {'amount': 150.0, 'portfolio_manager_description': None},
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'capital_raise',
+            'datetime': '2023-01-05T12:00:00Z',
+            'description': 'Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares',
+            'details': {
+                'accumulated_profit_amount': 0.0,
+                'action_type': 'capital_raise',
+                'capital_before_raise': 100000.0,
+                'market_cap_before_raise': 100000.0,
+                'outsiders_equity_amount': 50000.0,
+                'owned_shares_count_before_raise': 20,
+                'retained_earnings_amount': 0.0,
+                'revaluation_amount': 0.0,
+                'security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+                'share_premium_amount': 50000.0,
+                'stock_right_security': {
+                    'id': '6985',
+                    'name': 'sec1',
+                    'security_type': 'stock',
+                    'symbol': 'das',
+                },
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+        {
+            'action_type': 'sale',
+            'datetime': '2023-01-04T12:00:00Z',
+            'description': 'Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.',
+            'details': {
+                'inoperative_price': 90,
+                'security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+                'total_value': 900,
+                'volume': 10,
+            },
+            'portfolio': {
+                'name': 'porfto2',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
+            },
+        },
+        {
+            'action_type': 'buy',
+            'datetime': '2023-01-03T12:00:00Z',
+            'description': 'Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.',
+            'details': {
+                'inoperative_price': 100,
+                'security': {
+                    'id': 'an_id_is_here',
+                    'name': 'foo',
+                    'security_type': 'stock',
+                    'symbol': 'bar',
+                },
+                'total_value': 2000,
+                'volume': 20,
+            },
+            'portfolio': {
+                'name': 'porfto1',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
+            },
+        },
+    ],
+    'total_pages': 2,
+}
