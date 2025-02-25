@@ -1,6 +1,10 @@
+import datetime
+
 import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
+
+from actions.buys.models import Buy
 from actions.models import BaseAction, ActionTypeChoice
 from securities.models.security import SecurityTypeChoices
 
@@ -20,7 +24,7 @@ class TestAllPortfolioManagerActionsAPI:
             + '?descending=false'
         )
         expected_number_of_actions = len(BaseAction.__subclasses__())
-        assert len(response.json()['results']) == expected_number_of_actions
+        assert response.json()['count'] == expected_number_of_actions
         snapshot.assert_match(response.json())
 
     @pytest.mark.django_db()
@@ -191,3 +195,57 @@ class TestAllPortfolioManagerActionsAPI:
             + '?descending=true'
         )
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_someTradeExistsWithOtherActions_tryToAggregateThemForPortfolioManager_allReturnedCorrectly(
+        self,
+        snapshot,
+        portfolios,
+        api_client_with_auth_header,
+        securities,
+        all_portfolio_manager_actions,
+    ):
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            security=securities[0],
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            security=securities[0],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            security=securities[0],
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            security=securities[0],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:actions-list',
+            ),
+            data={'aggregate_trades': 'true'},
+        )
+        response_json = response.json()
+        for item in response_json['results']:
+            item.pop('id')
+        assert response.json()['count'] == 2 + len(all_portfolio_manager_actions)
+        snapshot.assert_match(response_json)
