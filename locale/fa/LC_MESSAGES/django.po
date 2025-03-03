@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-12-28 14:34+0000\n"
+"POT-Creation-Date: 2025-03-02 13:36+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,62 +18,67 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: accounts/models/statistics.py:12
-#: portfolios/models/portfolio_statistics.py:25
+#: accounts/models/statistics.py:10
+#: portfolios/models/portfolio_statistics.py:24
 msgid "Total NAV"
 msgstr ""
 
-#: accounts/models/statistics.py:13
-#: portfolios/models/portfolio_statistics.py:28
+#: accounts/models/statistics.py:11
+#: portfolios/models/portfolio_statistics.py:27
 msgid "Total NAV minus commission"
 msgstr ""
 
-#: accounts/models/statistics.py:14
-#: portfolios/models/portfolio_statistics.py:31
+#: accounts/models/statistics.py:12
+#: portfolios/models/portfolio_statistics.py:30
 msgid "Asset Under Management"
 msgstr ""
 
-#: accounts/models/statistics.py:16
-#: portfolios/models/portfolio_statistics.py:34
+#: accounts/models/statistics.py:14
+#: portfolios/models/portfolio_statistics.py:33
 msgid "Asset Under Management minus commission"
 msgstr ""
 
-#: accounts/models/statistics.py:18
+#: accounts/models/statistics.py:16
 msgid "Balance"
 msgstr ""
 
-#: accounts/models/statistics.py:20
-#: portfolios/models/portfolio_statistics.py:37
+#: accounts/models/statistics.py:18
+#: portfolios/models/portfolio_statistics.py:36
 msgid "Value of Stocks"
 msgstr ""
 
-#: accounts/models/statistics.py:23
-#: portfolios/models/portfolio_statistics.py:40
+#: accounts/models/statistics.py:21
+#: portfolios/models/portfolio_statistics.py:39
+msgid "Value of Stocks Minus Commission"
+msgstr ""
+
+#: accounts/models/statistics.py:24
+#: portfolios/models/portfolio_statistics.py:42
 msgid "Value of Derivatives"
 msgstr ""
 
-#: accounts/models/statistics.py:30
-#: portfolios/models/portfolio_statistics.py:50
+#: accounts/models/statistics.py:31
+#: portfolios/models/portfolio_statistics.py:52
 msgid "Gain"
 msgstr ""
 
-#: accounts/models/statistics.py:31
-#: portfolios/models/portfolio_statistics.py:51
+#: accounts/models/statistics.py:32
+#: portfolios/models/portfolio_statistics.py:53
 msgid "Daily Gain"
 msgstr ""
 
-#: accounts/models/statistics.py:32
-#: portfolios/models/portfolio_statistics.py:52
+#: accounts/models/statistics.py:33
+#: portfolios/models/portfolio_statistics.py:54
 msgid "Monthly Gain"
 msgstr ""
 
-#: accounts/models/statistics.py:33
-#: portfolios/models/portfolio_statistics.py:53
+#: accounts/models/statistics.py:34
+#: portfolios/models/portfolio_statistics.py:55
 msgid "Annual Gain"
 msgstr ""
 
-#: accounts/models/statistics.py:34
-#: portfolios/models/portfolio_statistics.py:54
+#: accounts/models/statistics.py:35
+#: portfolios/models/portfolio_statistics.py:56
 msgid "Value of Receivables"
 msgstr ""
 
@@ -85,7 +90,7 @@ msgstr "خطای ناشناخته. با پشتیبانی تماس بگیرید."
 msgid "DDN Excel File Processed successfully"
 msgstr "پردازش فایل سامانه ذینفعان با موفقیت انجام شد."
 
-#: action_importers/ddn/ddn_handler.py:106
+#: action_importers/ddn/ddn_handler.py:126
 msgid "An Error Occurred While Processing DDN Excel File"
 msgstr "پردازش فایل سامانه ذینفعان با خطا مواجه شد."
 
@@ -239,10 +244,10 @@ msgstr ""
 "استفاده از حق تقدم"
 
 #: actions/api/description_visitor.py:155
+#, python-brace-format
 msgid ""
 "Change {volume} number of stock right of {original_name} to {original_name}"
-msgstr ""
-"تبدیل {volume} عدد حق تقدم سهم {original_name} به سهم {original_name}"
+msgstr "تبدیل {volume} عدد حق تقدم سهم {original_name} به سهم {original_name}"
 
 #: actions/api/description_visitor.py:164
 #, python-brace-format
@@ -323,7 +328,7 @@ msgstr "NAV واریز نمی‌تواند صفر باشد."
 msgid "At least one of the cash deposit or security deposits must be filled."
 msgstr "حداقل باید یک آورده دارایی یا آورده نقدی وارد شود."
 
-#: actions/buys/api/v1/serializers/buy.py:37
+#: actions/buys/api/v1/serializers/buy.py:39
 #: actions/investment_yields/api/v1/serializers/investment_yield.py:31
 #: actions/option_settlements/api/v1/serializers/create_serializers.py:53
 #: actions/sales/api/v1/serializers/sale.py:35
@@ -334,17 +339,17 @@ msgstr "حداقل باید یک آورده دارایی یا آورده نقد�
 msgid "Security does not exist"
 msgstr "سهمی با این مشخصات پیدا نشد."
 
-#: actions/buys/models.py:18 actions/sales/models.py:11
+#: actions/buys/models.py:10 actions/sales/models.py:11
 #: actions/underwrites/models.py:22
 msgid "Volume"
 msgstr ""
 
-#: actions/buys/models.py:19 actions/investment_yields/models.py:11
+#: actions/buys/models.py:11 actions/investment_yields/models.py:11
 #: actions/sales/models.py:12
 msgid "Total Value"
 msgstr ""
 
-#: actions/buys/models.py:21 actions/sales/models.py:14
+#: actions/buys/models.py:13 actions/sales/models.py:14
 msgid "Inoperative Price Per Share"
 msgstr ""
 
@@ -382,8 +387,8 @@ msgstr ""
 
 #: actions/capital_raise/models.py:39 actions/capital_raise/models.py:182
 #: actions/option_settlements/models.py:35
-#: actions/security_deposits/models.py:17
-#: actions/security_withdrawals/models.py:17
+#: actions/security_deposits/models.py:25
+#: actions/security_withdrawals/models.py:25
 #: actions/stock_right_dismissals/models.py:14 receivables/models.py:34
 #: securities/models/market_change_log.py:18
 #: securities/models/security_aggregation.py:19
@@ -419,7 +424,7 @@ msgstr ""
 msgid "Used Volume"
 msgstr ""
 
-#: actions/deposits/models.py:11 actions/security_deposits/models.py:23
+#: actions/deposits/models.py:11 actions/security_deposits/models.py:31
 msgid "Issuance NAV per unit"
 msgstr ""
 
@@ -454,11 +459,11 @@ msgstr ""
 
 #: actions/models.py:46
 msgid "Buy"
-msgstr ""
+msgstr "خرید"
 
 #: actions/models.py:47
 msgid "Sale"
-msgstr ""
+msgstr "فروش"
 
 #: actions/models.py:48
 msgid "Capital Raise"
@@ -481,7 +486,7 @@ msgid "Checkout and Withdrawal"
 msgstr ""
 
 #: actions/models.py:54
-msgid "Denied Stock Right Usages"
+msgid "Denied Stock Right Usage"
 msgstr "استفاده از حق تقدم سلب شده"
 
 #: actions/models.py:55
@@ -514,15 +519,15 @@ msgstr ""
 
 #: actions/models.py:64
 msgid "Underwrite Conversion"
-msgstr "پذیره نویسی"
+msgstr "تبدیل پذیره نویسی"
 
 #: actions/models.py:65
 msgid "Income"
 msgstr ""
 
 #: actions/models.py:117 balance/models.py:12
-#: portfolios/models/portfolio_statistics.py:14
-#: portfolios/models/preferences.py:17 receivables/models.py:28
+#: portfolios/models/portfolio_statistics.py:13
+#: portfolios/models/preferences.py:16 receivables/models.py:28
 #: securities/models/security_aggregation.py:13
 #: securities/models/security_change.py:15 units/models.py:12
 msgid "Portfolio"
@@ -577,27 +582,27 @@ msgstr "توضیحات مدیر سبد"
 msgid "Portfolio Manager Description about other costs"
 msgstr ""
 
-#: actions/security_deposits/models.py:19
+#: actions/security_deposits/models.py:27
 msgid "Total Paid Amount"
 msgstr ""
 
-#: actions/security_deposits/models.py:20
+#: actions/security_deposits/models.py:28
 msgid "Deposit Volume"
 msgstr ""
 
-#: actions/security_deposits/models.py:21
+#: actions/security_deposits/models.py:29
 msgid "Deposit Price"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:19
+#: actions/security_withdrawals/models.py:27
 msgid "Withdrawal Volume"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:20
+#: actions/security_withdrawals/models.py:28
 msgid "Withdrawal Price"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:22 actions/withdrawals/models.py:12
+#: actions/security_withdrawals/models.py:30 actions/withdrawals/models.py:12
 msgid "Redemption NAV per unit"
 msgstr ""
 
@@ -620,74 +625,78 @@ msgstr ""
 
 #: commissions/models.py:13
 msgid "None Gold Coin Commodity"
-msgstr ""
+msgstr "گواهی سپرده کالایی"
 
 #: commissions/models.py:14
 msgid "Gold Coin Commodity"
-msgstr ""
+msgstr "گواهی سپرده کالایی سکه طلا"
 
 #: commissions/models.py:18
 msgid "Normal Energy Commodity"
-msgstr ""
+msgstr "اوراق گواهی انرژی سلف"
 
 #: commissions/models.py:19
 msgid "Capacity Energy Commodity"
-msgstr ""
+msgstr "اوراق گواهی انرژی ظرفیت"
 
-#: commissions/models.py:39
+#: commissions/models.py:22
+msgid "Underwrite"
+msgstr "پذیره نویسی"
+
+#: commissions/models.py:42
 msgid "Trade Type"
 msgstr ""
 
-#: commissions/models.py:43
+#: commissions/models.py:46
 msgid "Trade Market"
 msgstr ""
 
-#: commissions/models.py:44
+#: commissions/models.py:47
 msgid "Start Exercise Date"
 msgstr ""
 
-#: commissions/models.py:46
+#: commissions/models.py:49
 msgid "Asset Type"
 msgstr ""
 
-#: commissions/models.py:52
+#: commissions/models.py:55
 msgid "Brokers Rate"
 msgstr ""
 
-#: commissions/models.py:55
+#: commissions/models.py:58
 msgid "Brokers Commission Cap"
 msgstr ""
 
-#: commissions/models.py:57 commissions/models.py:67 commissions/models.py:77
-#: commissions/models.py:87 commissions/models.py:97
+#: commissions/models.py:60 commissions/models.py:70 commissions/models.py:80
+#: commissions/models.py:90 commissions/models.py:100
 msgid "You can use comma for ease of use, commas are ignored while saving"
 msgstr ""
 
-#: commissions/models.py:72
+#: commissions/models.py:75
 msgid "Central Depository Rate"
 msgstr ""
 
-#: commissions/models.py:75
+#: commissions/models.py:78
 msgid "Central Depository Commission Cap"
 msgstr ""
 
-#: commissions/models.py:82
+#: commissions/models.py:85
 msgid "IT Management Rate"
 msgstr ""
 
-#: commissions/models.py:85
+#: commissions/models.py:88
 msgid "IT Management Commission Cap"
 msgstr ""
 
-#: commissions/models.py:92
+#: commissions/models.py:95
 msgid "Bourse Supervision Rate"
 msgstr ""
 
-#: commissions/models.py:95
+#: commissions/models.py:98
 msgid "Bourse Supervision Commission Cap"
 msgstr ""
 
-#: commissions/models.py:101
+#: commissions/models.py:104
 msgid "Tax Rate"
 msgstr ""
 
@@ -716,56 +725,52 @@ msgstr "کاربر"
 msgid "Last Action Deletion datetime"
 msgstr ""
 
-#: portfolios/models/portfolio_statistics.py:19
+#: portfolios/models/portfolio_statistics.py:18
 #: securities/models/market_change_log.py:22
 msgid "Date"
 msgstr ""
 
-#: portfolios/models/portfolio_statistics.py:22
+#: portfolios/models/portfolio_statistics.py:21
 msgid "Units"
 msgstr ""
 
-#: portfolios/models/portfolio_statistics.py:42
+#: portfolios/models/portfolio_statistics.py:44
 msgid "Money Weighted Return Rate"
 msgstr ""
 
-#: portfolios/models/portfolio_statistics.py:43
+#: portfolios/models/portfolio_statistics.py:45
 msgid "Time Weighted Return Rate"
 msgstr ""
 
-#: portfolios/models/portfolio_statistics.py:44
+#: portfolios/models/portfolio_statistics.py:46
 msgid "Daily TWRR"
 msgstr ""
 
-#: portfolios/models/portfolio_statistics.py:45
+#: portfolios/models/portfolio_statistics.py:47
 msgid "Daily MWRR"
 msgstr ""
 
-#: portfolios/models/portfolio_statistics.py:46
+#: portfolios/models/portfolio_statistics.py:48
 msgid "Monthly MWRR"
 msgstr ""
 
-#: portfolios/models/portfolio_statistics.py:47
+#: portfolios/models/portfolio_statistics.py:49
 msgid "Monthly TWRR"
 msgstr ""
 
-#: portfolios/models/portfolio_statistics.py:48
+#: portfolios/models/portfolio_statistics.py:50
 msgid "Annual MWRR"
 msgstr ""
 
-#: portfolios/models/portfolio_statistics.py:49
+#: portfolios/models/portfolio_statistics.py:51
 msgid "Annual TWRR"
 msgstr ""
 
-#: portfolios/models/preferences.py:20
-msgid "Stock Sale Commission Rate"
-msgstr ""
-
-#: portfolios/models/preferences.py:24
+#: portfolios/models/preferences.py:19
 msgid "Interest Rate"
 msgstr ""
 
-#: portfolios/models/preferences.py:27
+#: portfolios/models/preferences.py:22
 msgid "Return Rate Formula"
 msgstr ""
 
@@ -789,139 +794,151 @@ msgstr ""
 msgid "Causal Action"
 msgstr ""
 
-#: securities/exceptions.py:26
+#: securities/exceptions.py:28
 msgid "Provided security is not type of a stock right security"
 msgstr ""
 
-#: securities/exceptions.py:31
+#: securities/exceptions.py:33
 msgid "Security with given ID does not exists"
 msgstr ""
 
 #: securities/models/fund_details.py:7
 msgid "Fixed income fund"
-msgstr ""
+msgstr "صندوق در اوراق بهادار با درآمد ثابت"
 
 #: securities/models/fund_details.py:10
 msgid "Commodity fund"
-msgstr ""
+msgstr "صندوق در اوراق بهادار مبتنی بر سپرده کالایی"
 
 #: securities/models/fund_details.py:12
 msgid "Mutual fund"
-msgstr ""
+msgstr "صندوق در سهام"
 
 #: securities/models/fund_details.py:13
 msgid "Mixed fund"
-msgstr ""
+msgstr "صندوق مختلط"
 
 #: securities/models/fund_details.py:14
 msgid "Market making fund"
-msgstr ""
+msgstr "صندوق اختصاصی بازارگردانی"
 
 #: securities/models/fund_details.py:15
 msgid "Venture capital fund"
-msgstr ""
+msgstr "صندوق جسورانه"
 
 #: securities/models/fund_details.py:16
 msgid "Project finance fund"
-msgstr ""
+msgstr "صندوق پروژه‌ای"
 
 #: securities/models/fund_details.py:19
 msgid "Land and construction fund"
-msgstr ""
+msgstr "صندوق زمین و ساختمان"
 
 #: securities/models/fund_details.py:21
 msgid "Private equity fund"
-msgstr ""
+msgstr "صندوق خصوصی"
 
 #: securities/models/fund_details.py:22
 msgid "Fund of fund"
-msgstr ""
+msgstr "صندوق در صندوق"
 
 #: securities/models/fund_details.py:23
 msgid "Real estate fund"
-msgstr ""
+msgstr "صندوق املاک و مستغلات"
+
+#: securities/models/fund_details.py:24
+msgid "Sectoral equity fund"
+msgstr "صندوق در سهام-بخشی"
+
+#: securities/models/fund_details.py:25
+msgid "Leveraged equity fund"
+msgstr "صندوق در سهام-سهامی اهرمی"
+
+#: securities/models/fund_details.py:26
+msgid "Index equity fund"
+msgstr "صندوق در سهام-شاخصی"
+
+#: securities/models/fund_details.py:29
+msgid "Principal guaranteed fund"
+msgstr "صندوق با تضمین اصل مبلغ سرمایه‌گذاری"
+
+#: securities/models/fund_details.py:33
+msgid "Supplementary retirement fund"
+msgstr "صندوق بازنشستگی تکمیلی"
 
 #: securities/models/market_change_log.py:7
 msgid "Bourse"
-msgstr ""
+msgstr "بورس"
 
 #: securities/models/market_change_log.py:8
 msgid "Fara Bourse"
-msgstr ""
+msgstr "فرابورس"
 
-#: securities/models/market_change_log.py:9 securities/models/security.py:15
+#: securities/models/market_change_log.py:9 securities/models/security.py:14
 msgid "Commodity"
 msgstr "کالا"
 
 #: securities/models/market_change_log.py:10
 msgid "Energy"
-msgstr ""
+msgstr "انرژی"
 
 #: securities/models/market_change_log.py:11
 msgid "Derivative"
-msgstr ""
+msgstr "مشتقه"
 
 #: securities/models/market_change_log.py:24
 msgid "Active Market"
 msgstr ""
 
-#: securities/models/security.py:9
+#: securities/models/security.py:8
 msgid "Stock"
 msgstr "سهام بورسی"
 
-#: securities/models/security.py:10
+#: securities/models/security.py:9
 msgid "Out of exchange stock"
 msgstr "سهام غیربورسی"
 
-#: securities/models/security.py:11
+#: securities/models/security.py:10
 msgid "Bond"
 msgstr "اوراق قرضه"
 
-#: securities/models/security.py:12
+#: securities/models/security.py:11
 msgid "Option"
 msgstr "اختیار معامله"
 
-#: securities/models/security.py:13
+#: securities/models/security.py:12
 msgid "Fund"
 msgstr "صندوق بورسی"
 
-#: securities/models/security.py:14
+#: securities/models/security.py:13
 msgid "Future"
 msgstr "آتی"
 
-#: securities/models/security.py:16
+#: securities/models/security.py:15
 msgid "Loan"
 msgstr "تسهیلات"
 
-#: securities/models/security.py:17
+#: securities/models/security.py:16
 msgid "Intangible"
 msgstr "دارایی غیرملموس"
 
-#: securities/models/security.py:18
+#: securities/models/security.py:17
 msgid "Stock right"
 msgstr "حق تقدم"
 
-#: securities/models/security.py:19
+#: securities/models/security.py:18
 msgid "Out of exchange fund"
 msgstr "صندوق غیربورسی"
 
-#: securities/models/security.py:20
+#: securities/models/security.py:19
 msgid "Insurer option"
 msgstr "اختیار تبعی"
 
-#: securities/models/security.py:32
+#: securities/models/security.py:31
 msgid "Security Type"
 msgstr ""
 
-#: securities/models/security.py:41
-msgid "Live Last Trade Price"
-msgstr ""
-
-#: securities/models/security.py:44
-msgid "Live Close Price"
-msgstr ""
-
-#: securities/models/security.py:47
+#: securities/models/security.py:40
 msgid "ISIN Sherkat"
 msgstr ""
 
