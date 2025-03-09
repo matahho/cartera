@@ -1,11 +1,12 @@
+from django.db import models
 from django.db.models import (
     F,
     Sum,
-    Avg,
     Value,
     CharField,
     Max,
     IntegerField,
+    ExpressionWrapper,
 )
 from django.db.models.functions import Cast
 from drf_spectacular.utils import extend_schema, OpenApiParameter
@@ -32,7 +33,11 @@ class AggregatedTradeViewMixin:
             .annotate(
                 volume=Sum('sale__volume'),
                 total_value=Sum('sale__total_value'),
-                inoperative_price=Avg('sale__inoperative_price'),
+                inoperative_price=ExpressionWrapper(
+                    Sum(F('sale__inoperative_price') * F('sale__volume'))
+                    / Sum('sale__volume'),
+                    output_field=models.PositiveBigIntegerField(),
+                ),
                 annotated_action_type=Value(
                     TradeTypeChoices.SALE, output_field=CharField()
                 ),
@@ -55,7 +60,11 @@ class AggregatedTradeViewMixin:
             .annotate(
                 volume=Sum('buy__volume'),
                 total_value=Sum('buy__total_value'),
-                inoperative_price=Avg('buy__inoperative_price'),
+                inoperative_price=ExpressionWrapper(
+                    Sum(F('buy__inoperative_price') * F('buy__volume'))
+                    / Sum('buy__volume'),
+                    output_field=models.PositiveBigIntegerField(),
+                ),
                 annotated_action_type=Value(
                     TradeTypeChoices.BUY, output_field=CharField()
                 ),

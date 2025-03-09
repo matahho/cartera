@@ -445,6 +445,81 @@ class TestAllActionsAPI:
         snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
+    def test_someTradeWithDifferenInoperativePricetExists_tryToAggregateThem_weightedAveragePriceCalculateCorrectly(
+        self,
+        snapshot,
+        single_portfolio,
+        api_client_with_auth_header,
+        securities,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[0],
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[0],
+            inoperative_price=400,
+            volume=100,
+            total_value=400 * 100,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={'aggregate_trades': 'true', 'descending': 'false'},
+        )
+        assert response.json()['results'][0].get('balance_change') == -60_000
+        assert response.json()['results'][0].get('remaining_balance') == -60_000
+
+        assert (
+            response.json()['results'][0].get('details').get('inoperative_price') == 200
+        )
+
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=200,
+            volume=400,
+            total_value=200 * 400,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={'aggregate_trades': 'true', 'descending': 'false'},
+        )
+
+        assert response.json()['results'][0].get('balance_change') == 90_000
+        assert response.json()['results'][0].get('remaining_balance') == 30_000
+        assert (
+            response.json()['results'][0].get('details').get('inoperative_price') == 180
+        )
+
+        assert response.data['count'] == 2
+        response_json = response.json()
+        for item in response_json['results']:
+            item.pop('id')
+        snapshot.assert_match(response_json)
+
+    @pytest.mark.django_db()
     def test_someActionsExists_tryToListThemAllAndAlsoDescendingOrdering_allOrderedBasedOnDatetimeAndCreatedDatetime(
         self, single_portfolio, snapshot, api_client_with_auth_header, all_actions
     ):
