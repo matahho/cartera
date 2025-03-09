@@ -6,7 +6,7 @@ from rest_framework.reverse import reverse
 
 from action_importers.ddn.appliers.underwrite_applier import UnderwriteConversionApplier
 from action_importers.ddn.ddn_handler import DDNHandler
-from action_importers.ddn.exceptions import DDNUnknownError
+from action_importers.exceptions import ImporterUnknownError
 from actions.buys.models import Buy
 from actions.models import ActorChoice, BaseAction
 from actions.underwrites.models import UnderwriteConversion
@@ -104,7 +104,7 @@ class TestUnderwriteHandler:
         ddn_json_records,
     ):
         mocked_records.return_value = ddn_json_records
-        with pytest.raises(DDNUnknownError):
+        with pytest.raises(ImporterUnknownError):
             with mock.patch(
                 'action_importers.ddn.appliers.underwrite_applier.UnderwriteConversionApplier.apply',
                 side_effect=Exception,

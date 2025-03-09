@@ -1,27 +1,29 @@
-from action_importers.ddn.models import DDNImportRequest
-
 from django.utils.translation import gettext_lazy as _
 
 
-class DDNRowError(Exception):
+class ImporterRowError(Exception):
     def __init__(self, *args, **kwargs):
         super().__init__(*args)
 
 
-class DDNRowErrorWrapper(Exception):
+class ImporterRowErrorWrapper(Exception):
     MESSAGE_PREFIX = _('Error in row')
 
-    def __init__(self, ddn_exception, row_number):
-        self.message = self.MESSAGE_PREFIX + ' {row_number}: {ddn_exception}'.format(
-            row_number=row_number, ddn_exception=str(ddn_exception)
+    def __init__(self, importer_exception, row_number):
+        self.message = (
+            self.MESSAGE_PREFIX
+            + ' {row_number}: {importer_exception}'.format(
+                row_number=row_number, importer_exception=str(importer_exception)
+            )
         )
         super().__init__(self.message)
 
 
-class DDNRowSecurityError(DDNRowError):
-    def __init__(self, symbol, symbol_12chars):
+class ImporterRowSecurityError(ImporterRowError):
+    def __init__(self, symbol, symbol_12chars=None):
         self.symbol = symbol
         self.symbol_12chars = symbol_12chars
+
         if self.symbol_12chars:
             self.message = _(
                 'Invalid security symbol {symbol} or {symbol_12chars}.'
@@ -34,19 +36,31 @@ class DDNRowSecurityError(DDNRowError):
         super().__init__(self.message)
 
 
-class DDNRowTradeTypeError(DDNRowError):
+class DDNRowTradeTypeError(ImporterRowError):
     def __init__(self):
         self.message = _('Invalid action type.')
         super().__init__(self.message)
 
 
-class DDNRowDateStrError(DDNRowError):
+class DaraInvalidTotalPaidError(ImporterRowError):
+    def __init__(self):
+        self.message = _('Invalid total paid.')
+        super().__init__(self.message)
+
+
+class DaraInvalidSecurityDepositVolumeError(ImporterRowError):
+    def __init__(self):
+        self.message = _('Invalid security deposit volume.')
+        super().__init__(self.message)
+
+
+class ImporterRowDateStrError(ImporterRowError):
     def __init__(self):
         self.message = _('Invalid date string.')
         super().__init__(self.message)
 
 
-class DDNRowCellTypeError(DDNRowError):
+class ImporterRowCellTypeError(ImporterRowError):
     def __init__(self, expected_type, actual_type, column_title):
         self.expected = expected_type
         self.actual_type = actual_type
@@ -61,7 +75,7 @@ class DDNRowCellTypeError(DDNRowError):
         super().__init__(self.message)
 
 
-class DDNTemplateError(Exception):
+class ImporterTemplateError(Exception):
     def __init__(self, expected, actual):
         self.actual = actual
         self.expected = expected
@@ -72,19 +86,19 @@ class DDNTemplateError(Exception):
 
 
 class DuplicateImportRequestError(Exception):
-    def __init__(self, ddn_import_request: DDNImportRequest):
-        self.ddn_import_request = ddn_import_request
-        self.message = _(
-            'Duplicate import request for {ddn_import_request_id} '
-        ).format(ddn_import_request_id=self.ddn_import_request.id)
+    def __init__(self, import_request):
+        self.import_request = import_request
+        self.message = _('Duplicate import request for {import_request_id}').format(
+            import_request_id=self.import_request.id
+        )
         super().__init__(self.message)
 
 
-class DDNUnknownError(Exception):
+class ImporterUnknownError(Exception):
     pass
 
 
-class DDNCoreAPIError(Exception):
+class ImporterCoreAPIError(Exception):
     def __init__(self):
         self.message = _('Enigma-Core API Error.')
         super().__init__(self.message)

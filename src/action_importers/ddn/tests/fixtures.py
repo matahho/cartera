@@ -4,7 +4,7 @@ import pytest
 from model_bakery import baker
 
 from action_importers.ddn.models import (
-    DDNImportStatusChoices,
+    ImportStatusChoices,
     DDNImportRequest,
     SecuritySymbolAlias,
 )
@@ -20,7 +20,7 @@ def ddn_import_request(single_portfolio) -> DDNImportRequest:
         apply_capital_raise=False,
         apply_dps=False,
         uuid='c502ded7-7b1f-4e12-8350-542f022ce118',
-        status=DDNImportStatusChoices.PENDING,
+        status=ImportStatusChoices.PENDING,
         created=datetime.datetime(2024, 1, 1, 12, 12, 12),
         import_file='http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_MKC438I.xlsx',
     )

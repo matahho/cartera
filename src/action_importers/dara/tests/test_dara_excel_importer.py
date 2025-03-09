@@ -1,0 +1,262 @@
+from django.utils import timezone
+from unittest import mock
+import pytest
+
+from action_importers.dara.dara_handler import DaraHandler
+from action_importers.exceptions import (
+    DuplicateImportRequestError,
+    ImporterUnknownError,
+)
+from action_importers.dara.models import ImportStatusChoices
+from actions.security_deposits.models import SecurityDeposit
+from units.models import UnitsChange
+from actions.models import BaseAction
+from notifications.models import PortfolioNotification
+from securities.models import Security
+
+
+@mock.patch(
+    'action_importers.dara.dara_excel_importer.DaraExcelImporter._convert_file_to_json'
+)
+class TestDaraExcelImporter:
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionUsingDaraimporter_allCreatedCorrectly(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+    ):
+        mocked_records.return_value = dara_json_records
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 20
+        assert SecurityDeposit.objects.count() == 20
+
+    @pytest.mark.django_db()
+    def test_daraRequestExists_daraExecutedCorrectly_successNotificationCreated(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        snapshot,
+        commissions,
+    ):
+        mocked_records.return_value = dara_json_records
+
+        DaraHandler(dara_import_request).execute()
+        assert PortfolioNotification.objects.count() == 1
+        notif = PortfolioNotification.objects.filter(
+            portfolio=dara_import_request.portfolio
+        ).first()
+        snapshot.assert_match(notif.content)
+
+    @pytest.mark.django_db()
+    def test_daraRequestExists_daraExecutionFails_failNotificationCreated(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        snapshot,
+        commissions,
+    ):
+        mocked_records.return_value = dara_json_records
+        mocked_records.return_value[5]['security_symbol'] = 'Random'
+
+        DaraHandler(dara_import_request).execute()
+
+        assert PortfolioNotification.objects.count() == 1
+        notif = PortfolioNotification.objects.filter(
+            portfolio=dara_import_request.portfolio
+        ).first()
+        assert SecurityDeposit.objects.count() == 0
+        snapshot.assert_match(notif.content)
+
+    @pytest.mark.django_db()
+    def test_someActionsCreatedUsingDaraImporter_tryToDeleteAllInABlink_deletedCorrectlyUsingTracingNumber(
+        self,
+        mocked_records,
+        single_portfolio,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        commissions,
+    ):
+        mocked_records.return_value = dara_json_records
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 20
+        assert SecurityDeposit.objects.count() == 20
+
+        SecurityDeposit.objects.create_manual(
+            portfolio=single_portfolio,
+            deposit_volume=2000,
+            deposit_price=2000,
+            total_paid_amount=2000 * 2000,
+            issuance_nav_per_unit=100,
+            security=Security.objects.first(),
+            datetime=timezone.now() - timezone.timedelta(days=3),
+        )
+
+        BaseAction.objects.filter(tracing_number=dara_import_request.uuid).delete()
+        assert BaseAction.objects.count() == 1
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDaraimporterWithNoSecuritySymbol_noActionCreated(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        snapshot,
+        commissions,
+    ):
+        mocked_records.return_value = dara_json_records
+        mocked_records.return_value[5]['security_symbol'] = ''
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 0
+        snapshot.assert_match(dara_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDaraimporterWithWrongVolume_noActionCreated(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        snapshot,
+        commissions,
+    ):
+        mocked_records.return_value = dara_json_records
+        mocked_records.return_value[5]['security_deposit_volume'] = 0
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 0
+        snapshot.assert_match(dara_import_request.error_message)
+
+        mocked_records.return_value[5]['security_deposit_volume'] = -1000
+        DaraHandler(dara_import_request).execute()
+        assert BaseAction.objects.count() == 0
+        snapshot.assert_match(dara_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDaraimporterWithWrongPrice_noActionCreated(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        snapshot,
+        commissions,
+    ):
+        mocked_records.return_value = dara_json_records
+        mocked_records.return_value[5]['total_paid'] = -1000
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 0
+        snapshot.assert_match(dara_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_DaraRequestImportedBefore_tryToCreateItAgain_failed(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        commissions,
+        snapshot,
+    ):
+        mocked_records.return_value = dara_json_records
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 20
+        assert SecurityDeposit.objects.count() == 20
+
+        with pytest.raises(DuplicateImportRequestError) as e:
+            DaraHandler(dara_import_request).execute()
+
+        snapshot.assert_match(str(e.value))
+        assert BaseAction.objects.count() == 20
+
+    @pytest.mark.django_db()
+    def test_noActionExists_tryToImportDaraExcelWithMultipleErrors_allExceptionsReturned(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        snapshot,
+        commissions,
+    ):
+        mocked_records.return_value = dara_json_records
+
+        mocked_records.return_value[5]['security_deposit_volume'] = 0
+        mocked_records.return_value[5]['total_paid'] = -1000
+
+        mocked_records.return_value[10]['security_deposit_volume'] = 0
+        mocked_records.return_value[10]['total_paid'] = -1
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        snapshot.assert_match(dara_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_daraImporterFaceWithUnexpectedExceptionInBaseActionSaveMethod_handlerMarkRequestAsFailed(
+        self,
+        mocked_records,
+        single_portfolio,
+        ddn_securities,
+        dara_json_records,
+        dara_import_request,
+        snapshot,
+        commissions,
+    ):
+        mocked_records.return_value = dara_json_records
+
+        with mock.patch('actions.models.BaseAction.save', side_effect=ValueError):
+            with pytest.raises(ImporterUnknownError):
+                assert BaseAction.objects.count() == 0
+                DaraHandler(dara_import_request).execute()
+                assert BaseAction.objects.count() == 0
+
+        assert dara_import_request.status == ImportStatusChoices.FAIL
+        snapshot.assert_match(dara_import_request.error_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionUsingDaraimporter_unitsCalculateCorrectly(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+    ):
+        dara_import_request.issuance_nav_per_unit = 5
+        dara_json_record = [dara_json_records[0]]
+        mocked_records.return_value = dara_json_record
+
+        DaraHandler(dara_import_request).execute()
+
+        assert SecurityDeposit.objects.count() == 1
+        assert UnitsChange.objects.count() == 1
+        assert (
+            UnitsChange.objects.get(
+                portfolio=dara_import_request.portfolio
+            ).volume_change
+            == 1000 / 5
+        )

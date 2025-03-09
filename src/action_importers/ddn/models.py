@@ -1,24 +1,10 @@
 import uuid
 
-from django.conf import settings
-from django.core.files.storage import InMemoryStorage
 from django.core.validators import FileExtensionValidator
 from django.db import models, transaction
 from model_utils.models import TimeStampedModel
-
-
-class DDNImportStatusChoices(models.TextChoices):
-    PENDING = ('pending', 'Pending')
-    PROCESSING = ('processing', 'Processing')
-    SUCCESS = ('success', 'Success')
-    FAIL = ('fail', 'Fail')
-
-
-def get_storage():
-    from core.s3_storage import ImporterFilesStorage
-
-    storage_map = {'ImporterFilesStorage': ImporterFilesStorage}
-    return storage_map.get(settings.IMPORTER_STORAGE, InMemoryStorage)()
+from action_importers.utils import ImportStatusChoices
+from action_importers.utils import get_storage
 
 
 class DDNImportRequest(TimeStampedModel):
@@ -33,8 +19,8 @@ class DDNImportRequest(TimeStampedModel):
     )
     status = models.CharField(
         max_length=20,
-        choices=DDNImportStatusChoices.choices,
-        default=DDNImportStatusChoices.PENDING,
+        choices=ImportStatusChoices.choices,
+        default=ImportStatusChoices.PENDING,
     )
     error_message = models.TextField(null=True, blank=True)
     uuid = models.UUIDField(
