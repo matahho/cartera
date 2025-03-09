@@ -8,8 +8,11 @@ from action_importers.ddn.appliers.capital_raise_registration_applier import (
 from action_importers.ddn.appliers.dps_applier import DPSApplier
 from action_importers.ddn.appliers.underwrite_applier import UnderwriteConversionApplier
 from action_importers.ddn.ddn_excel_importer import DDNExcelImporter
-from action_importers.ddn.exceptions import DuplicateImportRequestError, DDNUnknownError
-from action_importers.ddn.models import DDNImportRequest, DDNImportStatusChoices
+from action_importers.exceptions import (
+    DuplicateImportRequestError,
+    ImporterUnknownError,
+)
+from action_importers.ddn.models import DDNImportRequest, ImportStatusChoices
 from actions.models import BaseAction, ActorChoice
 from actions.underwrites.models import UnderwriteConversion
 from notifications.models import PortfolioNotification
@@ -33,33 +36,31 @@ class DDNHandler:
     def execute(self):
         if self._is_imported_before():
             self._notify_user_of_error()
-            raise DuplicateImportRequestError(
-                ddn_import_request=self.ddn_import_request
-            )
+            raise DuplicateImportRequestError(import_request=self.ddn_import_request)
 
         self._mark_request_as_processing()
         try:
             is_created = self._create_actions()
 
         except Exception as e:
-            ddn_error = DDNUnknownError(_('Unknown error.'))
-            self.ddn_import_request.status = DDNImportStatusChoices.FAIL
+            ddn_error = ImporterUnknownError(_('Unknown error.'))
+            self.ddn_import_request.status = ImportStatusChoices.FAIL
             self.ddn_import_request.error_message = str(ddn_error)
             self.ddn_import_request.save(update_fields=['status', 'error_message'])
             self._notify_user_of_error()
             raise ddn_error from e
 
         if is_created:
-            self.ddn_import_request.status = DDNImportStatusChoices.SUCCESS
+            self.ddn_import_request.status = ImportStatusChoices.SUCCESS
             self._notify_user_of_success()
         else:
-            self.ddn_import_request.status = DDNImportStatusChoices.FAIL
+            self.ddn_import_request.status = ImportStatusChoices.FAIL
             self.ddn_import_request.error_message = self._export_exceptions()
             self._notify_user_of_error()
         self.ddn_import_request.save(update_fields=['status', 'error_message'])
 
     def _mark_request_as_processing(self):
-        self.ddn_import_request.status = DDNImportStatusChoices.PROCESSING
+        self.ddn_import_request.status = ImportStatusChoices.PROCESSING
         self.ddn_import_request.save(update_fields=['status'])
 
     def _notify_user_of_success(self):
@@ -79,7 +80,7 @@ class DDNHandler:
 
     def _create_actions(self):
         with transaction.atomic():
-            created_trades = self.importer.create_all_trades()
+            created_trades = self.importer.create_all_actions()
             if not created_trades:
                 return
             start_date = min(created_trades, key=lambda x: x.datetime).datetime.date()

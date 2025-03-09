@@ -101,6 +101,7 @@ class ActorChoice(models.TextChoices):
     ANOTHER_ACTION_SIDE_EFFECT = 'action_side_effect'
     ADMIN_IMPORTER = 'admin_importer'
     ADMIN_ACTIVITY = 'admin_activity'
+    DARA_IMPORTER = 'dara_importer'
 
 
 class BaseAction(TimeStampedModel):

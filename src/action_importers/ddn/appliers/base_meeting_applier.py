@@ -6,7 +6,7 @@ from django.conf import settings
 from django.db import transaction
 from requests import HTTPError
 
-from action_importers.ddn.exceptions import DDNCoreAPIError
+from action_importers.exceptions import ImporterCoreAPIError
 from securities.models import Security
 
 
@@ -47,7 +47,7 @@ class BaseMeetingApplier:
                 self.start_date, self.securities
             )
         except Exception as e:
-            raise DDNCoreAPIError from e
+            raise ImporterCoreAPIError from e
         response = filter(
             lambda x: datetime.strptime(
                 x[self.sort_field], settings.DATE_STR_FORMAT

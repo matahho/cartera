@@ -3,8 +3,8 @@ from typing import List, Tuple, TypedDict
 
 from rest_framework import serializers
 
-from action_importers.ddn.exceptions import DDNRowErrorWrapper
-from action_importers.ddn.models import DDNImportRequest, DDNImportStatusChoices
+from action_importers.exceptions import ImporterRowErrorWrapper
+from action_importers.ddn.models import DDNImportRequest, ImportStatusChoices
 from portfolios.serializers_utils import CurrentPortfolioDefault
 
 
@@ -16,7 +16,7 @@ class RowErrorDict(TypedDict):
 class DDNImportRequestSerializer(serializers.ModelSerializer):
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
     status = serializers.ChoiceField(
-        read_only=True, choices=DDNImportStatusChoices.choices
+        read_only=True, choices=ImportStatusChoices.choices
     )
     id = serializers.UUIDField(source='uuid', read_only=True)
     apply_dps = serializers.BooleanField(default=False)
@@ -62,7 +62,7 @@ class DDNImportRequestWithErrorsSerializer(DDNImportRequestSerializer):
         return errors
 
     def _is_row_error(self, error):
-        return error.startswith(str(DDNRowErrorWrapper.MESSAGE_PREFIX))
+        return error.startswith(str(ImporterRowErrorWrapper.MESSAGE_PREFIX))
 
     def _parse_row_error(self, row_error) -> Tuple[int | None, str]:
         try:

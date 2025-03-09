@@ -87,6 +87,7 @@ APPS = [
     'actions.underwrites',
     'actions.income',
     'action_importers.ddn',
+    'action_importers.dara',
     'notifications',
     'xtra',
 ]

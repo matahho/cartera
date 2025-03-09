@@ -1,158 +1,27 @@
 import datetime
 import logging
-from functools import cache
-from typing import Type, Dict, List
+from typing import Type, List, Set
 
 from django.db import transaction
-from django.db.models import Q
 from jdatetime import datetime as jdatetime
-from openpyxl import load_workbook
 
-from action_importers.ddn.exceptions import (
-    DDNRowErrorWrapper,
-    DDNRowError,
-    DDNRowSecurityError,
-    DDNTemplateError,
-    DDNRowCellTypeError,
-    DDNRowDateStrError,
+from action_importers.excel_importer import BaseExcelImporter, _SecurityCache
+from action_importers.exceptions import (
+    ImporterRowErrorWrapper,
+    ImporterRowError,
+    ImporterRowDateStrError,
     DDNRowTradeTypeError,
-    DDNImportRequest,
+    ImporterRowSecurityError,
 )
-from action_importers.ddn.models import SecuritySymbolAlias
+from action_importers.ddn.models import DDNImportRequest
 from actions.buys.models import Buy
 from actions.models import ActionTypeChoice
 from actions.models import ActorChoice
 from actions.sales.models import Sale
 from actions.utils import get_default_time_of_action_type
-from commissions.commission_calculator import (
-    CommissionCalculatorWithCache,
-    DEFAULT_COMMISSIONS,
-)
-from core.utils.persian import str_permutations
-from securities.exceptions import CommissionDoesNotExists
-from securities.models import SecurityWithTradeMarket
 from securities.models.security import OPTION_TYPES
-from securities.tasks.security_aggregation_tasks import update_security_aggregation_task
 
 logger = logging.getLogger('django')
-
-
-class _SecurityCache:
-    FARABOURSE_SYMBOL_FIRST_CHAR = 'ذ'
-
-    def __init__(self, symbols: set[str], symbol_12chars: set[str]):
-        self.preloaded_security_map = self._preload_relevant_securities(
-            symbols, symbol_12chars
-        )
-        self._commission_cache = CommissionCalculatorWithCache()
-
-    def _preload_relevant_securities(
-        self, symbols: set[str], symbol_12chars: set[str]
-    ) -> Dict:
-        normalized_symbols = set()
-        for symbol in symbols:
-            normalized_symbols = normalized_symbols.union(
-                self.all_possible_normalized_symbol(symbol=symbol)
-            )
-
-        symbols_or_symbol_12chars = normalized_symbols.union(symbol_12chars)
-
-        securities = SecurityWithTradeMarket.objects.filter(
-            Q(symbol_12chars__in=symbols_or_symbol_12chars)
-            | Q(symbol__in=symbols_or_symbol_12chars)
-            | Q(
-                symbol__in=[
-                    symbol.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
-                    for symbol in symbols_or_symbol_12chars
-                ]
-            )
-        )
-
-        securities_dict = {}
-        for security in securities:
-            if security.symbol_12chars:
-                securities_dict[security.symbol_12chars] = security
-            securities_dict[security.symbol] = security
-        return securities_dict
-
-    def get_commission(
-        self,
-        security_with_market,
-        action_type,
-        date,
-        trade_value,
-        today_trade_value_before_this_trade,
-    ):
-        try:
-            return self._commission_cache.get_commission_amount_with_sign(
-                security_with_market,
-                action_type,
-                date,
-                trade_value=trade_value,
-                today_trade_value_before_this_trade=today_trade_value_before_this_trade,
-            )
-        except CommissionDoesNotExists as e:
-            logger.error(e, exc_info=True, extra={'combination': e.combination})
-            commission_rate = DEFAULT_COMMISSIONS.get(
-                security_with_market.security_type, DEFAULT_COMMISSIONS['default']
-            )
-            return (
-                trade_value
-                * commission_rate.get(action_type, 0)
-                * (-1 if action_type == ActionTypeChoice.SALE else 1)
-            )
-
-    def get_security(self, symbol_or_symbol_12chars) -> SecurityWithTradeMarket | None:
-        all_possible_symbols = self.all_possible_normalized_symbol(
-            symbol=symbol_or_symbol_12chars
-        )
-
-        for possible_symbol in all_possible_symbols:
-            security = self.preloaded_security_map.get(possible_symbol)
-            if security:
-                return security
-
-            if possible_symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
-                stripped_symbol = self._remove_farabourse_symbol_first_char(
-                    possible_symbol
-                )
-                security = self.preloaded_security_map.get(stripped_symbol)
-                if security:
-                    return security
-
-        return None
-
-    def _remove_farabourse_symbol_first_char(self, symbol):
-        if symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
-            return symbol.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
-        return symbol
-
-    def _replace_half_space_with(self, target_char: str, symbol: str):
-        return symbol.replace('\u200c', target_char).replace('\u200f', target_char)
-
-    def _lookup_special_cases(self, symbol):
-        for obj in SecuritySymbolAlias.objects.all():
-            symbol = symbol.replace(obj.text_to_replace, obj.replaced_text)
-        return symbol
-
-    def all_possible_normalized_symbol(self, symbol: str) -> set[str]:
-        base_permutations = str_permutations(symbol)
-        space_permutations = {
-            self._replace_half_space_with(' ', perm) for perm in base_permutations
-        }
-        no_space_permutations = {
-            self._replace_half_space_with('', perm) for perm in base_permutations
-        }
-        all_permutations = set(base_permutations).union(
-            space_permutations, no_space_permutations
-        )
-        to_ret = set()
-        for symbol in all_permutations:
-            to_ret.add(self._lookup_special_cases(symbol))
-        return to_ret
-
-    def get_all_securities(self) -> List[SecurityWithTradeMarket]:
-        return list(self.preloaded_security_map.values())
 
 
 class _TradeRow:
@@ -180,7 +49,7 @@ class _TradeRow:
             security_symbol_12chars
         ) or self.security_cache.get_security(security_symbol)
         if not self.security:
-            raise DDNRowSecurityError(security_symbol, security_symbol_12chars)
+            raise ImporterRowSecurityError(security_symbol, security_symbol_12chars)
 
         self.date = self._parse_date(date_str=date_str)
         (
@@ -206,7 +75,7 @@ class _TradeRow:
                 .date()
             )
         except (ValueError, TypeError):
-            raise DDNRowDateStrError()
+            raise ImporterRowDateStrError()
 
     def _get_action_class_price_volume(
         self,
@@ -254,7 +123,7 @@ class _TradeRow:
         self.today_trade_value_before_this_trade = amount
 
 
-class DDNExcelImporter:
+class DDNExcelImporter(BaseExcelImporter):
     columns_info = {
         'row_number': {'title': 'ردیف', 'type': int},
         'bourse_code': {'title': 'کد بورسی', 'type': str},
@@ -270,15 +139,8 @@ class DDNExcelImporter:
         'broker_code': {'title': 'کد کارگزار ناظر', 'type': str},
     }
 
-    def __init__(self, ddn_import_request: DDNImportRequest):
-        self.exceptions = []
-        self.ddn_import_request = ddn_import_request
-        self.security_cache: _SecurityCache | None = None
-        self._prepare_security_cache()
-
-    @cache
-    def _convert_file_to_json(self):
-        necessary_titles = [
+    def _get_necessary_titles(self) -> Set[str]:
+        return {
             'security_symbol',
             'security_symbol_12chars',
             'date_str',
@@ -286,64 +148,7 @@ class DDNExcelImporter:
             'sale_volume',
             'buy_average_price',
             'sale_average_price',
-        ]
-
-        excel_file = self.ddn_import_request.import_file
-        workbook = load_workbook(excel_file)
-        sheet = workbook[workbook.sheetnames[0]]
-        data = []
-        self._validate_excel_template(sheet=sheet)
-        if self.exceptions:
-            return []
-        row_counter = 1
-        headers = list(self.columns_info.keys())
-        for row in sheet.iter_rows(min_row=2, values_only=True):
-            if self._is_row_empty(row):
-                continue
-            row_data = {}
-            for header, cell_value in zip(headers, row):
-                if header not in necessary_titles:
-                    continue
-                try:
-                    row_data[header] = self._cast_cell_value_to_expected_type(
-                        cell_value, header
-                    )
-                except DDNRowCellTypeError as e:
-                    self.exceptions.append(DDNRowErrorWrapper(e, row_counter))
-            data.append(row_data)
-            row_counter += 1
-        return data
-
-    def _cast_cell_value_to_expected_type(self, cell_value, header):
-        expected_type = self.columns_info.get(header)['type']
-        try:
-            return expected_type(cell_value) if cell_value is not None else ''
-        except (ValueError, TypeError):
-            raise DDNRowCellTypeError(expected_type, type(cell_value), header)
-
-    def _is_row_empty(self, row: tuple[str]) -> bool:
-        return all(cell is None or not cell.strip() for cell in row)
-
-    def _validate_excel_template(self, sheet):
-        expected_column_titles = list(
-            col['title'] for col in self.columns_info.values()
-        )
-
-        for col in range(1, len(expected_column_titles) + 1):
-            if sheet.cell(row=1, column=col).value != expected_column_titles[col - 1]:
-                self.exceptions.append(
-                    DDNTemplateError(
-                        expected_column_titles[col - 1],
-                        sheet.cell(row=1, column=col).value,
-                    )
-                )
-
-    def _update_securities_aggregation(self, security_cache: _SecurityCache):
-        securities = security_cache.get_all_securities()
-        for security in securities:
-            update_security_aggregation_task.delay(
-                self.ddn_import_request.portfolio.id, security.id
-            )
+        }
 
     def _prepare_security_cache(self):
         if self.security_cache:
@@ -363,7 +168,7 @@ class DDNExcelImporter:
             symbols=symbols, symbol_12chars=symbol_12chars
         )
 
-    def create_all_trades(self) -> list:
+    def create_all_actions(self) -> List[Buy | Sale]:
         json_records = self._convert_file_to_json()
         row_counter = 1
         trade_rows = []
@@ -371,7 +176,7 @@ class DDNExcelImporter:
             try:
                 trade_row = _TradeRow(
                     **row,
-                    ddn_import_request=self.ddn_import_request,
+                    ddn_import_request=self.import_request,
                     security_cache=self.security_cache,
                 )
                 trade_value_so_far = 0
@@ -384,10 +189,11 @@ class DDNExcelImporter:
                         trade_value_so_far += item.price * item.volume
                 trade_row.set_today_trade_value_before_this_trade(trade_value_so_far)
                 trade_rows.append(trade_row)
-
-            except DDNRowError as e:
+            except ImporterRowError as e:
                 self.exceptions.append(
-                    DDNRowErrorWrapper(ddn_exception=e, row_number=row_counter)
+                    ImporterRowErrorWrapper(
+                        importer_exception=e, row_number=row_counter
+                    )
                 )
             row_counter += 1
 

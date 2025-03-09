@@ -8,11 +8,11 @@ from django.db.models import Sum
 from model_bakery import baker
 
 from action_importers.ddn.ddn_handler import DDNHandler
-from action_importers.ddn.exceptions import (
+from action_importers.exceptions import (
     DuplicateImportRequestError,
-    DDNUnknownError,
+    ImporterUnknownError,
 )
-from action_importers.ddn.models import DDNImportStatusChoices
+from action_importers.ddn.models import ImportStatusChoices
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.dps.models import DPS
@@ -406,12 +406,12 @@ class TestDDNExcelImporter:
         mocked_records.return_value = ddn_json_records
 
         with mock.patch('actions.models.BaseAction.save', side_effect=ValueError):
-            with pytest.raises(DDNUnknownError):
+            with pytest.raises(ImporterUnknownError):
                 assert BaseAction.objects.count() == 0
                 DDNHandler(ddn_import_request).execute()
                 assert BaseAction.objects.count() == 0
 
-        assert ddn_import_request.status == DDNImportStatusChoices.FAIL
+        assert ddn_import_request.status == ImportStatusChoices.FAIL
         snapshot.assert_match(ddn_import_request.error_message)
 
     @pytest.mark.django_db()
@@ -626,7 +626,7 @@ class TestDDNExcelImporter:
         ddn_import_request.apply_capital_raise = True
         ddn_import_request.save()
         mocked_records.return_value = ddn_json_records
-        with pytest.raises(DDNUnknownError):
+        with pytest.raises(ImporterUnknownError):
             with mock.patch(
                 'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
                 side_effect=Exception,
@@ -684,7 +684,7 @@ class TestDDNExcelImporter:
         ddn_import_request.apply_dps = True
         ddn_import_request.save()
 
-        with pytest.raises(DDNUnknownError):
+        with pytest.raises(ImporterUnknownError):
             with mock.patch(
                 'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
                 side_effect=Exception,
