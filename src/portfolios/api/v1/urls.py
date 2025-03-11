@@ -152,5 +152,9 @@ urlpatterns = [
         '<uuid:portfolio_uuid>/ddn-imports/',
         include('action_importers.ddn.api.v1.urls', namespace='ddn-import-requests'),
     ),
+    path(
+        '<uuid:portfolio_uuid>/dara-imports/',
+        include('action_importers.dara.api.v1.urls', namespace='dara-import-requests'),
+    ),
     path('', include(router.urls)),
 ]

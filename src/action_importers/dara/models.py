@@ -30,9 +30,12 @@ class DaraImportRequest(TimeStampedModel):
     def save(self, *args, **kwargs):
         from action_importers.dara.tasks import execute_import_dara_request_task
 
+        creating = False
+        if not self.id:
+            creating = True
         self.full_clean()
         super().save(*args, **kwargs)
-        if not self.id:
+        if creating:
             transaction.on_commit(
                 lambda: execute_import_dara_request_task.delay(self.id)
             )
