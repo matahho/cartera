@@ -780,11 +780,11 @@ msgstr ""
 
 #: receivables/models.py:11
 msgid "DPS"
-msgstr ""
+msgstr "سود تقسیمی"
 
 #: receivables/models.py:12
 msgid "Dismissed Stock Right"
-msgstr ""
+msgstr "حق تقدم استفاده نشده"
 
 #: receivables/models.py:17
 msgid "Type"

@@ -56,7 +56,7 @@ def mocked_market_history_data(sec_list, date):
 class TestPortfolioCodalExportAPI:
     @pytest.mark.django_db()
     @mock.patch(
-        'portfolios.codal_exporter.PortfolioCodalExporter.get_securities_data',
+        'portfolios.codal_exporter.PortfolioCodalReportGenerator.get_securities_data',
         mocked_get_security_data,
     )
     def test_portfolioWithDataExists_exportAPICalled_correctResponseReturned(
@@ -77,7 +77,7 @@ class TestPortfolioCodalExportAPI:
 
     @pytest.mark.django_db()
     @mock.patch(
-        'portfolios.codal_exporter.PortfolioCodalExporter.get_securities_data',
+        'portfolios.codal_exporter.PortfolioCodalReportGenerator.get_securities_data',
         mocked_get_security_data,
     )
     def test_userNotOwnerOfPortfolio_exportAPICalled_errorReturned(
@@ -95,7 +95,7 @@ class TestPortfolioCodalExportAPI:
 
     @pytest.mark.django_db()
     @mock.patch(
-        'portfolios.codal_exporter.PortfolioCodalExporter.get_securities_data',
+        'portfolios.codal_exporter.PortfolioCodalReportGenerator.get_securities_data',
         mocked_get_security_data,
     )
     def test_portfolioExists_exportAPICalledWithWrongUUID_errorReturned(
@@ -116,7 +116,7 @@ class TestPortfolioCodalExportAPI:
 
     @pytest.mark.django_db()
     @mock.patch(
-        'portfolios.codal_exporter.PortfolioCodalExporter.get_securities_data',
+        'portfolios.codal_exporter.PortfolioCodalReportGenerator.get_securities_data',
         mocked_get_security_data,
     )
     def test_portfolioWithDataExists_exportAPICalledWithNoStartOrEndDate_errorReturned(
@@ -181,7 +181,7 @@ class TestPortfolioCodalExporter:
     def test_portfolioWithOwnedSecuritiesExists_codalExporterCreated_correctDataCalculated(
         self, snapshot, determined_security, single_portfolio
     ):
-        from portfolios.codal_exporter import PortfolioCodalExporter
+        from portfolios.codal_exporter import PortfolioCodalReportGenerator
 
         Buy.objects.create_manual(
             security=determined_security,
@@ -199,7 +199,7 @@ class TestPortfolioCodalExporter:
             volume=10_000,
             total_value=1500 * 10_000,
         )
-        exporter = PortfolioCodalExporter(
+        exporter = PortfolioCodalReportGenerator(
             portfolio=single_portfolio,
             start_date=datetime.date(2024, 1, 2),
             end_date=datetime.date(2024, 2, 2),
@@ -218,7 +218,7 @@ class TestPortfolioCodalExporter:
     def test_coreReturnNoneForASecurity_codalExporterCreated_correctDataCalculated(
         self, mocked_get_market_data, snapshot, determined_security, single_portfolio
     ):
-        from portfolios.codal_exporter import PortfolioCodalExporter
+        from portfolios.codal_exporter import PortfolioCodalReportGenerator
 
         mocked_get_market_data.return_value = {
             'an_id_is_here': {
@@ -246,7 +246,7 @@ class TestPortfolioCodalExporter:
             volume=10_000,
             total_value=1500 * 10_000,
         )
-        exporter = PortfolioCodalExporter(
+        exporter = PortfolioCodalReportGenerator(
             portfolio=single_portfolio,
             start_date=datetime.date(2024, 1, 2),
             end_date=datetime.date(2024, 2, 2),
@@ -262,7 +262,7 @@ class TestPortfolioCodalExporter:
         out_of_exchange_fund_security,
         single_portfolio,
     ):
-        from portfolios.codal_exporter import PortfolioCodalExporter
+        from portfolios.codal_exporter import PortfolioCodalReportGenerator
 
         Buy.objects.create_manual(
             security=determined_security,
@@ -296,7 +296,7 @@ class TestPortfolioCodalExporter:
             volume=10_000,
             total_value=1500 * 10_000,
         )
-        exporter = PortfolioCodalExporter(
+        exporter = PortfolioCodalReportGenerator(
             portfolio=single_portfolio,
             start_date=datetime.date(2024, 1, 2),
             end_date=datetime.date(2024, 2, 2),
