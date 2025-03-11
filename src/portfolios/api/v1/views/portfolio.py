@@ -12,7 +12,7 @@ from core.utils.jalali import jalali_date
 from portfolios.api.permissions import IsManagerOfThePortfolio
 from portfolios.api.v1.filters.portfolio import PortfolioFilter
 from portfolios.api.v1.serializers import PortfolioSerializer
-from portfolios.codal_exporter import PortfolioCodalExporter
+from portfolios.codal_exporter import PortfolioCodalReportGenerator
 from portfolios.models import Portfolio
 
 
@@ -66,7 +66,7 @@ class PortfolioViewSet(
             raise ValidationError(_('end_date query param is required'))
         end_date = DateField().to_python(end_date_str)
 
-        exporter = PortfolioCodalExporter(
+        exporter = PortfolioCodalReportGenerator(
             portfolio=self.get_object(), start_date=start_date, end_date=end_date
         )
         output = exporter.generate_excel()

@@ -15,7 +15,7 @@ from securities.models.security import SecurityTypeChoices
 from securities.utils import get_market_data_of_securities_for_a_date_from_core
 
 
-class PortfolioCodalExporter:
+class PortfolioCodalReportGenerator:
     security_change_queryset = SecurityChange.objects.exclude(
         security__security_type__in=[
             SecurityTypeChoices.OUT_OF_EXCHANGE_FUND,
