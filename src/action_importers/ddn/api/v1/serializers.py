@@ -1,16 +1,7 @@
-import re
-from typing import List, Tuple, TypedDict
-
 from rest_framework import serializers
-
-from action_importers.exceptions import ImporterRowErrorWrapper
 from action_importers.ddn.models import DDNImportRequest, ImportStatusChoices
 from portfolios.serializers_utils import CurrentPortfolioDefault
-
-
-class RowErrorDict(TypedDict):
-    row: int | None
-    message: str
+from action_importers.error_parsing import _get_parsed_errors, RowErrorDict
 
 
 class DDNImportRequestSerializer(serializers.ModelSerializer):
@@ -49,29 +40,5 @@ class DDNImportRequestWithErrorsSerializer(DDNImportRequestSerializer):
             'errors',
         )
 
-    def get_errors(self, obj: DDNImportRequest) -> List[RowErrorDict]:
-        error_msg = obj.error_message or ''
-        error_strs = error_msg.splitlines()
-        errors = []
-        for error in error_strs:
-            if self._is_row_error(error):
-                row, message = self._parse_row_error(error)
-                errors.append(RowErrorDict(row=row, message=message))
-            else:
-                errors.append(RowErrorDict(row=None, message=error))
-        return errors
-
-    def _is_row_error(self, error):
-        return error.startswith(str(ImporterRowErrorWrapper.MESSAGE_PREFIX))
-
-    def _parse_row_error(self, row_error) -> Tuple[int | None, str]:
-        try:
-            row_str, message = row_error.split(':')
-        except ValueError:
-            return None, row_error.strip()
-        try:
-            row = re.findall(r'\d+', row_str)[0]
-            return row, message.strip()
-
-        except IndexError:
-            return None, row_error.strip()
+    def get_errors(self, obj: DDNImportRequest) -> list[RowErrorDict]:
+        return _get_parsed_errors(obj.error_message or '')
