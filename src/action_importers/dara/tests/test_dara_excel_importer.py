@@ -1,7 +1,6 @@
 from django.utils import timezone
 from unittest import mock
 import pytest
-
 from action_importers.dara.dara_handler import DaraHandler
 from action_importers.exceptions import (
     DuplicateImportRequestError,

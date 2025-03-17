@@ -170,7 +170,7 @@ class BaseExcelImporter:
         row_counter = 1
         headers = list(self.columns_info.keys())
         for row in sheet.iter_rows(min_row=2, values_only=True):
-            if self._is_row_empty(row):
+            if self._should_skip_row(row):
                 continue
             row_data = {}
             for header, cell_value in zip(headers, row):
@@ -192,12 +192,15 @@ class BaseExcelImporter:
     def _cast_cell_value_to_expected_type(self, cell_value, header):
         expected_type = self.columns_info.get(header)['type']
         try:
+            if isinstance(cell_value, str) and expected_type == int:
+                cell_value = cell_value.replace(',', '')
             return expected_type(cell_value) if cell_value is not None else ''
         except (ValueError, TypeError):
             raise ImporterRowCellTypeError(expected_type, type(cell_value), header)
 
-    def _is_row_empty(self, row: tuple[str]) -> bool:
-        return all(cell is None or not cell.strip() for cell in row)
+    def _should_skip_row(self, row: tuple[str]) -> bool:
+        is_empty_row = all(cell is None or not cell.strip() for cell in row)
+        return is_empty_row
 
     def _validate_excel_template(self, sheet):
         expected_column_titles = list(
