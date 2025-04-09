@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-03-02 13:36+0330\n"
+"POT-Creation-Date: 2025-04-09 09:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -82,7 +82,8 @@ msgstr ""
 msgid "Value of Receivables"
 msgstr ""
 
-#: action_importers/ddn/ddn_handler.py:45
+#: action_importers/dara/dara_handler.py:41
+#: action_importers/ddn/ddn_handler.py:46
 msgid "Unknown error."
 msgstr "خطای ناشناخته. با پشتیبانی تماس بگیرید."
 
@@ -94,21 +95,21 @@ msgstr "پردازش فایل سامانه ذینفعان با موفقیت ان
 msgid "An Error Occurred While Processing DDN Excel File"
 msgstr "پردازش فایل سامانه ذینفعان با خطا مواجه شد."
 
-#: action_importers/ddn/exceptions.py:12
+#: action_importers/exceptions.py:10
 msgid "Error in row"
 msgstr "خطا در ردیف"
 
-#: action_importers/ddn/exceptions.py:27
+#: action_importers/exceptions.py:29
 #, python-brace-format
 msgid "Invalid security symbol {symbol} or {symbol_12chars}."
 msgstr "سهم با نماد {symbol} یا کد {symbol_12chars} پیدا نشد."
 
-#: action_importers/ddn/exceptions.py:30
+#: action_importers/exceptions.py:32
 #, python-brace-format
 msgid "Invalid security symbol {symbol}."
 msgstr "سهم با نام {symbol} پیدا نشد."
 
-#: action_importers/ddn/exceptions.py:39
+#: action_importers/exceptions.py:41
 msgid "Invalid action type."
 msgstr "مقادیر ستون‌های خرید و فروش نامعتبر است."
 
@@ -116,7 +117,7 @@ msgstr "مقادیر ستون‌های خرید و فروش نامعتبر اس�
 msgid "Invalid date string."
 msgstr "فرمت تاریخ اشتباه است. فرمت تاریخ باید مانند 1400-01-01 باشد."
 
-#: action_importers/ddn/exceptions.py:55
+#: action_importers/exceptions.py:69
 #, python-brace-format
 msgid ""
 "Invalid cell type. Expected {expected}, got {actual_type} in {column_title} "
@@ -125,17 +126,17 @@ msgstr ""
 "در ستون {column_title} به جای فرمت داده {expected} از فرمت {actual_type} "
 "استفاده شده است."
 
-#: action_importers/ddn/exceptions.py:69
+#: action_importers/exceptions.py:83
 #, python-brace-format
 msgid "Invalid column title {actual} ,Expected title {expected}."
 msgstr "عنوان ستون {actual} نامعتبر است. عنوان این ستون باید {expected} باشد."
 
-#: action_importers/ddn/exceptions.py:78
+#: action_importers/exceptions.py:91
 #, python-brace-format
-msgid "Duplicate import request for {ddn_import_request_id} "
+msgid "Duplicate import request for {import_request_id}"
 msgstr ""
 
-#: action_importers/ddn/exceptions.py:89
+#: action_importers/exceptions.py:103
 msgid "Enigma-Core API Error."
 msgstr ""
 
@@ -525,7 +526,7 @@ msgstr "تبدیل پذیره نویسی"
 msgid "Income"
 msgstr ""
 
-#: actions/models.py:117 balance/models.py:12
+#: actions/models.py:118 balance/models.py:12
 #: portfolios/models/portfolio_statistics.py:13
 #: portfolios/models/preferences.py:16 receivables/models.py:28
 #: securities/models/security_aggregation.py:13
@@ -533,11 +534,11 @@ msgstr ""
 msgid "Portfolio"
 msgstr ""
 
-#: actions/models.py:122
+#: actions/models.py:123
 msgid "Actor"
 msgstr ""
 
-#: actions/models.py:128
+#: actions/models.py:129
 msgid "Tracing Number"
 msgstr ""
 
@@ -713,6 +714,11 @@ msgstr ""
 msgid "end_date query param is required"
 msgstr ""
 
+#: portfolios/exporters/performance_exporter.py:34
+#, python-brace-format
+msgid "Portfolio performances export since {start_date} to {end_date}"
+msgstr "گزارش بازدهی سبد از {start_date} تا {end_date}"
+
 #: portfolios/models/portfolio.py:19
 msgid "Portfolio Name"
 msgstr "نام سبد"
@@ -793,6 +799,11 @@ msgstr ""
 #: receivables/models.py:22
 msgid "Causal Action"
 msgstr ""
+
+#: receivables/receivable_exporter.py:36
+#, python-brace-format
+msgid "Portfolio receivables export since {start_date} to {end_date}"
+msgstr "گزارش مطالبات سبد از {start_date} تا {end_date}"
 
 #: securities/exceptions.py:28
 msgid "Provided security is not type of a stock right security"

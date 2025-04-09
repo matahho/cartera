@@ -31,7 +31,7 @@ def expected_nav():
 
 
 def set_security_prices():
-    global security_prices
+    global security_prices  # NoQA
     with open(f'{os.path.dirname(__file__)}/utils/security-a-price.csv') as csv_file:
         reader = csv.DictReader(csv_file)
         data = []
@@ -132,7 +132,7 @@ def actions(single_portfolio, security_a, security_b):
 
 
 def mocked_fetch_price_of_a_security_for_a_date(self, security_enigma_id, date):
-    global security_prices
+    global security_prices  # NoQA
     if len(security_prices) == 0:
         set_security_prices()
     key = frozenset({security_enigma_id, str(date)})

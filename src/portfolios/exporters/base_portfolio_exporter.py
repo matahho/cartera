@@ -1,34 +1,39 @@
-import datetime
 import io
+from datetime import timedelta
 from string import ascii_uppercase as auc
+from django.db.models import QuerySet
+from django.utils import timezone
 from openpyxl.styles import Font
 from openpyxl.styles.alignment import Alignment
 from openpyxl.styles.fills import PatternFill
 from openpyxl.worksheet.worksheet import Worksheet
-from django.utils import timezone
 from openpyxl.workbook import Workbook
-from portfolios.models import Portfolio
 
 
 class BasePortfolioExcelExporter:
     serializer_class = None
     title = None
     headers = None
+    date_field_name = 'datetime'
 
-    def __init__(self, portfolio: Portfolio, start_date=None, end_date=None, **kwargs):
-        self.portfolio = portfolio
-        self.start_date = start_date or timezone.now().date() - datetime.timedelta(
-            days=365
+    def __init__(self, queryset: QuerySet, start_date, end_date, **kwargs):
+        today = timezone.now().date()
+        self.queryset = queryset
+        self.start_date = start_date or (
+            end_date - timedelta(days=365) if end_date else today
         )
-        self.end_date = end_date or timezone.now().date()
+        self.end_date = end_date or (
+            start_date + timedelta(days=365)
+            if start_date
+            else self.start_date + timedelta(days=365)
+        )
 
     def get_queryset(self):
-        raise NotImplementedError
+        return self.queryset
 
     def get_serializer(self, *args, **kwargs):
         assert self.serializer_class is not None
-        serializer_class = self.serializer_class
-        return serializer_class(*args, **kwargs)
+        return self.serializer_class(*args, **kwargs)
 
     def get_data(self):
         queryset = self.get_queryset()
@@ -39,6 +44,7 @@ class BasePortfolioExcelExporter:
         raise NotImplementedError
 
     def generate_excel(self):
+        offset = 2
         data = self.get_data()
 
         output = io.BytesIO()
@@ -47,16 +53,15 @@ class BasePortfolioExcelExporter:
         worksheet = workbook.active
         worksheet.sheet_view.rightToLeft = True
 
+        for _ in range(offset):
+            worksheet.append([])
+
         for row in data:
             worksheet.append(self._get_row_data_for_worksheet(row))
         self._setup_template(worksheet)
 
         workbook.save(output)
         output.seek(0)
-        file_path = '/tmp/receivables_export.xlsx'
-        with open(file_path, 'wb') as f:
-            f.write(output.getvalue())
-
         return output
 
     def get_title(self):
