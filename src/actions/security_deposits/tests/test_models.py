@@ -92,3 +92,25 @@ class TestSecurityDepositModel:
             / security_deposit.issuance_nav_per_unit
         )
         assert last_units_change.volume_change >= 0
+
+    @pytest.mark.django_db()
+    def test_noSecurityDepositExists_createNontradableSecurityDeposit_checkCreatedCorrectly(
+        self, portfolio_with_change_data, call_security_1100
+    ):
+        security_deposit = SecurityDeposit.objects.create_manual(
+            datetime=datetime.now(),
+            deposit_volume=100,
+            deposit_price=200,
+            total_paid_amount=200 * 100,
+            issuance_nav_per_unit=100,
+            is_tradable=False,
+            security=call_security_1100,
+            portfolio=portfolio_with_change_data,
+            uuid='19a81ad9-3a66-4a30-879d-d2aaa58bd8ff',
+        )
+
+        assert security_deposit.is_tradable is False
+
+        security_change = SecurityChange.objects.last()
+
+        assert security_change.is_tradable is False
