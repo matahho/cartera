@@ -3,7 +3,7 @@ from rest_framework.generics import ListAPIView
 
 from core.paginators import CarteraPageNumberPagination
 from receivables.api.v1.serializers import ReceivableSerializer
-from receivables.filters import ReceivablesFilter
+from receivables.api.v1.filters import ReceivablesFilter
 from receivables.models import Receivable
 
 

@@ -1,9 +1,7 @@
 import datetime
-
 import pytest
-
 from portfolios.exporters.performance_exporter import PerformanceExcelExporter
-from django.utils import timezone
+from portfolios.models import PortfolioStatistics
 
 
 class TestPerformanceExcelExporter:
@@ -12,7 +10,7 @@ class TestPerformanceExcelExporter:
         self, portfolio_with_a_lot_of_statistics_data, single_portfolio, snapshot
     ):
         exporter = PerformanceExcelExporter(
-            portfolio=portfolio_with_a_lot_of_statistics_data,
+            queryset=PortfolioStatistics.objects.filter(portfolio=single_portfolio),
             start_date=datetime.date(2000, 1, 1),
             end_date=datetime.date(2025, 1, 1),
         )
@@ -25,10 +23,8 @@ class TestPerformanceExcelExporter:
         single_portfolio,
     ):
         exporter = PerformanceExcelExporter(
-            portfolio=single_portfolio,
+            queryset=PortfolioStatistics.objects.filter(portfolio=single_portfolio),
+            start_date=datetime.date(2000, 1, 1),
+            end_date=datetime.date(2025, 1, 1),
         )
         assert exporter.get_data() == []
-        assert exporter.end_date == timezone.now().date()
-        assert exporter.start_date == timezone.now().date() - datetime.timedelta(
-            days=365
-        )

@@ -3,11 +3,12 @@ from portfolios.api.v1.serializers.portfolio_performance import (
     PortfolioPerformanceSerializer,
 )
 from portfolios.exporters.base_portfolio_exporter import BasePortfolioExcelExporter
-from portfolios.models import PortfolioStatistics
+from django.utils.translation import gettext_lazy as _
 
 
 class PerformanceExcelExporter(BasePortfolioExcelExporter):
     serializer_class = PortfolioPerformanceSerializer
+    date_field_name = 'date'
     headers = [
         'تاریخ',
         'دارایی تحت مدیریت',
@@ -16,13 +17,6 @@ class PerformanceExcelExporter(BasePortfolioExcelExporter):
         'بازده از ابتدا به روش MWRR',
         'بازده طی دوره به روش MWRR',
     ]
-
-    def get_queryset(self):
-        return PortfolioStatistics.objects.filter(
-            portfolio=self.portfolio,
-            date__gte=self.start_date,
-            date__lte=self.end_date,
-        )
 
     def _get_row_data_for_worksheet(self, data):
         return [
@@ -35,7 +29,11 @@ class PerformanceExcelExporter(BasePortfolioExcelExporter):
         ]
 
     def get_title(self):
-        return (
-            f'گزارش بازدهی پرتفوی {self.portfolio} از تاریخ '
-            f'{jalali_date(self.start_date)} تا {jalali_date(self.end_date)}'
+        return str(
+            _(
+                'Portfolio performances export since {start_date} to {end_date}'.format(
+                    start_date=jalali_date(self.start_date),
+                    end_date=jalali_date(self.end_date),
+                )
+            )
         )

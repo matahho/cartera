@@ -1,25 +1,20 @@
-from django.urls import path
+from django.urls import path, include
 
+from core.routers import NoPutRouter
 from receivables.api.v1.views import (
-    PortfolioReceivablesListAPIView,
-    PortfolioReceivablesRetrieveAPIView,
     PortfolioReceivablesCheckoutAndWithdrawAPIView,
     PortfolioReceivablesCheckoutAndDepositAPIView,
+    PortfolioReceivablesViewSet,
 )
 
 app_name = 'v1.receivables'
 
+router = NoPutRouter()
+router.register(r'', PortfolioReceivablesViewSet, basename='receivables')
+
+
 urlpatterns = [
-    path(
-        '',
-        PortfolioReceivablesListAPIView.as_view(),
-        name='receivables-list',
-    ),
-    path(
-        '<pk>/',
-        PortfolioReceivablesRetrieveAPIView.as_view(),
-        name='receivables-detail',
-    ),
+    path('', include(router.urls)),
     path(
         '<pk>/checkout-and-deposit/',
         PortfolioReceivablesCheckoutAndDepositAPIView.as_view(),
