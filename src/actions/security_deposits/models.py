@@ -27,6 +27,7 @@ class SecurityDeposit(
     total_paid_amount = models.PositiveBigIntegerField(_('Total Paid Amount'))
     deposit_volume = models.PositiveIntegerField(_('Deposit Volume'))
     deposit_price = models.PositiveIntegerField(_('Deposit Price'))
+    is_tradable = models.BooleanField(_('Is Tradable'), default=True)
     issuance_nav_per_unit = models.PositiveIntegerField(
         verbose_name=_('Issuance NAV per unit')
     )
@@ -38,6 +39,7 @@ class SecurityDeposit(
             datetime=self.datetime,
             action=self,
             portfolio=self.portfolio,
+            is_tradable=self.is_tradable
         )
         UnitsChange.objects.create(
             portfolio=self.portfolio,
