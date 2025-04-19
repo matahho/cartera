@@ -61,7 +61,7 @@ class _SecurityDepositRow:
             deposit_price=self.deposited_security_price,
             issuance_nav_per_unit=self.dara_import_request.issuance_nav_per_unit,
             datetime=datetime.datetime.combine(
-                date=self.dara_import_request.created.date(),
+                date=self.dara_import_request.apply_date,
                 time=(get_default_time_of_action_type(action_type)),
             ),
             portfolio=self.dara_import_request.portfolio,

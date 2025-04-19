@@ -33,6 +33,8 @@ class TestDaraExcelImporter:
 
         assert BaseAction.objects.count() == 20
         assert SecurityDeposit.objects.count() == 20
+        for security_deposit in SecurityDeposit.objects.all():
+            assert security_deposit.datetime.date() == dara_import_request.apply_date
 
     @pytest.mark.django_db()
     def test_daraRequestExists_daraExecutedCorrectly_successNotificationCreated(
