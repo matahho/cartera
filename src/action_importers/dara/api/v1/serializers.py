@@ -20,6 +20,7 @@ class DaraImportRequestSerializer(serializers.ModelSerializer):
             'import_file',
             'portfolio',
             'issuance_nav_per_unit',
+            'apply_date',
         )
         read_only_fields = (
             'created',

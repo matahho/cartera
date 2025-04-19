@@ -37,6 +37,7 @@ class TestDaraImportRequestAPI:
             created=datetime.datetime(2024, 1, 1, 12, 12, 15),
             import_file='http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file.xlsx',
             issuance_nav_per_unit=1,
+            apply_date=datetime.date(2025, 4, 16),
         )
         response = api_client_with_auth_header.get(
             reverse(
@@ -117,6 +118,7 @@ class TestDaraImportRequestAPI:
             error_message=f'{ImporterRowErrorWrapper.MESSAGE_PREFIX} 1: shit happened.'
             f'\n{ImporterRowErrorWrapper.MESSAGE_PREFIX} 2: dafuq is this?!\nStupid Non Row Error.',
             issuance_nav_per_unit=1,
+            apply_date=datetime.date(2025, 4, 16),
         )
         response = api_client_with_auth_header.get(
             reverse(
@@ -147,6 +149,7 @@ class TestDaraImportRequestAPI:
             {
                 'import_file': file,
                 'issuance_nav_per_unit': 1,
+                'apply_date': datetime.date(2024, 1, 1),
             },
             format='multipart',
         )
@@ -173,6 +176,7 @@ class TestDaraImportRequestAPI:
             {
                 'import_file': file,
                 'issuance_nav_per_unit': 1,
+                'apply_date': '2024-01-01',
             },
             format='multipart',
         )
@@ -203,6 +207,7 @@ class TestDaraImportRequestAPI:
             {
                 'import_file': file,
                 'issuance_nav_per_unit': 1,
+                'apply_date': datetime.date(2024, 1, 1),
             },
             format='multipart',
         )
@@ -238,6 +243,7 @@ class TestDaraImportRequestAPI:
             {
                 'import_file': file,
                 'issuance_nav_per_unit': 5,
+                'apply_date': datetime.date(2024, 1, 1),
             },
             format='multipart',
         )

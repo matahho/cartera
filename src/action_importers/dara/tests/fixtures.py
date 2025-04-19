@@ -19,6 +19,7 @@ def dara_import_request(single_portfolio) -> DaraImportRequest:
         import_file='http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_MKC438I.xlsx',
         error_message=None,
         issuance_nav_per_unit=1,
+        apply_date=datetime.date(2024, 1, 1),
     )
 
 

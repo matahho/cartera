@@ -26,6 +26,7 @@ class DaraImportRequest(TimeStampedModel):
         default=uuid.uuid4, editable=False, db_index=True, unique=True
     )
     issuance_nav_per_unit = models.PositiveIntegerField()
+    apply_date = models.DateField()
 
     def save(self, *args, **kwargs):
         from action_importers.dara.tasks import execute_import_dara_request_task
