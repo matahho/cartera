@@ -11,6 +11,7 @@ from actions.dps.exceptions import DPSAlreadyExistsError
 from actions.dps.utils import create_dps_for_respective_portfolios
 from actions.dps.models import DPS
 from actions.models import ActorChoice
+from notifications.models import PortfolioNotification
 from portfolios.models import Portfolio
 from securities.models import SecurityChange
 
@@ -337,3 +338,32 @@ class TestDividendConsumers:
             )
 
         assert DPS.objects.count() == 1
+
+    @pytest.mark.django_db()
+    def test_portfoliosOwningTheSecurityExists_dividendEventPublished_allPortfoliosNotificationCreated(
+        self, portfolios, determined_security, snapshot
+    ):
+        assert not DPS.objects.exists()
+        for item in portfolios:
+            Buy.objects.create_manual(
+                portfolio=item,
+                security=determined_security,
+                inoperative_price=100,
+                volume=100,
+                total_value=100 * 100,
+                datetime='2023-10-10 12:00:00',
+            )
+        dividend_data = self.get_mocked_dividend_data(determined_security)
+        create_dps_for_respective_portfolios(
+            dividend_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=dividend_data['tracing_number'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        )
+        for item in portfolios:
+            dps = DPS.objects.get(portfolio=item)
+            assert dps.security == determined_security
+            assert dps.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
+
+            notif = PortfolioNotification.objects.filter(portfolio=item).first()
+            snapshot.assert_match(notif.content)
