@@ -14,6 +14,7 @@ from actions.capital_raise.exceptions import (
     CapitalRaiseRegistrationAlreadyExistsError,
 )
 from actions.models import BaseAction, ActionTypeChoice, ActorChoice
+from notifications.models import PortfolioNotification
 from securities.models import SecurityAggregation, SecurityChange
 from securities.tasks import update_security_aggregation_task
 
@@ -128,6 +129,45 @@ class CapitalRaise(BaseAction):
             },
         )
 
+    def notify_user_of_event_publisher_created_action(self):
+        if (
+            self.get_dynamic_issued_stocks_right_volume() == 0
+            and self.get_dynamic_issued_bonus_share_volume() == 0
+        ):
+            content = _(
+                'Capital raise of security {name} but in this capital raise no bonus'
+                ' share or stock right issued due to having less than minimum threshold share count'
+            ).format(name=str(self.security))
+        stock_right_description = (
+            _('{volume} number of {name} as stock right security').format(
+                volume='{:,}'.format(
+                    int(self.get_dynamic_issued_stocks_right_volume())
+                ),
+                name=str(self.stock_right_security),
+            )
+            if self.get_dynamic_issued_stocks_right_volume() > 0
+            else ''
+        )
+        bonus_share_description = (
+            _('{volume} number of {name} as bonus shares').format(
+                volume='{:,}'.format(int(self.get_dynamic_issued_bonus_share_volume())),
+                name=str(self.security),
+            )
+            if self.get_dynamic_issued_bonus_share_volume() > 0
+            else ''
+        )
+        description = []
+        if stock_right_description:
+            description.append(stock_right_description)
+        if bonus_share_description:
+            description.append(bonus_share_description)
+        content = _('Earned ') + _(' and ').join(description)
+
+        PortfolioNotification.objects.create(
+            portfolio_id=self.portfolio.id,
+            content=content,
+        )
+
     class Meta:
         constraints = (
             models.CheckConstraint(
@@ -237,6 +277,19 @@ class CapitalRaiseRegistration(BaseAction):
             portfolio=self.portfolio, datetime__date=date, security=self.security
         ).exists():
             raise CapitalRaiseRegistrationAlreadyExistsError
+
+    def notify_user_of_event_publisher_created_action(self):
+        content = _(
+            'Total volume of {share_count} made tradable by registration of capital raise of security {security}'
+        ).format(
+            share_count=self.registered_bonus_shares_count,
+            security=str(self.security),
+        )
+
+        PortfolioNotification.objects.create(
+            portfolio_id=self.portfolio.id,
+            content=content,
+        )
 
 
 @receiver(post_delete, sender=CapitalRaise)

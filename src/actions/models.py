@@ -174,6 +174,9 @@ class BaseAction(TimeStampedModel):
             self.portfolio.uuid, self.datetime.date()
         )
 
+        if self.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER:
+            self.notify_user_of_event_publisher_created_action()
+
     def _apply_changes(self):
         raise NotImplementedError
 
@@ -209,6 +212,9 @@ class BaseAction(TimeStampedModel):
             camel_case_to_snake_case(subclass_name) if subclass_name != 'DPS' else 'dps'
         )
         return f'visit_{snake_case_name}'
+
+    def notify_user_of_event_publisher_created_action(self):
+        pass
 
     @classmethod
     def get_security_reference_lookups_on_base_action(cls):

@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from actions.dps.exceptions import DPSAlreadyExistsError
 from actions.mixins import ReceivableCausalActionMixin
 from actions.models import BaseAction, ActionTypeChoice
+from notifications.models import PortfolioNotification
 from receivables.models import Receivable, ReceivableTypeChoice
 from securities.models import SecurityAggregation
 
@@ -36,6 +37,22 @@ class DPS(BaseAction, ReceivableCausalActionMixin):
             security=self.security,
             datetime=self.datetime,
             forecasted_payday=self.payday,
+        )
+
+    def notify_user_of_event_publisher_created_action(self):
+        content = _(
+            'Earned {total} Rials from dividend profit of {name} security for holding {share_count} of shares for a '
+            'profit of {dividend} Rials per share.'
+        ).format(
+            total='{:,}'.format(int(self.get_total_amount())),
+            name=str(self.security),
+            share_count='{:,}'.format(self.share_count),
+            dividend='{:,}'.format(int(self.dividend_per_share)),
+        )
+
+        PortfolioNotification.objects.create(
+            portfolio_id=self.portfolio.id,
+            content=content,
         )
 
     class Meta:
