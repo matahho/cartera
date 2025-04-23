@@ -66,7 +66,7 @@ class TestDaraImportRequestAPI:
             import_file='http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file.xlsx',
         )
         dummy_action.tracing_number = dara.uuid
-        dummy_action.set_actor('manual')
+        dummy_action.set_actor('dara_importer')
         dummy_action.save()
 
         assert BaseAction.objects.count() == 1
@@ -78,7 +78,9 @@ class TestDaraImportRequestAPI:
                 kwargs={'portfolio_uuid': single_portfolio.uuid, 'uuid': dara.uuid},
             )
         )
+
         snapshot.assert_match(response.content)
+        assert response.status_code == 204
         assert BaseAction.objects.count() == 0
         assert DaraImportRequest.objects.count() == 0
 

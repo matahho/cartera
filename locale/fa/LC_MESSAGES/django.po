@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-04-09 09:03+0000\n"
+"POT-Creation-Date: 2025-04-23 09:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -87,13 +87,21 @@ msgstr ""
 msgid "Unknown error."
 msgstr "خطای ناشناخته. با پشتیبانی تماس بگیرید."
 
-#: action_importers/ddn/ddn_handler.py:68
-msgid "DDN Excel File Processed successfully"
-msgstr "پردازش فایل سامانه ذینفعان با موفقیت انجام شد."
+#: action_importers/dara/dara_handler.py:64
+msgid "Dara Excel File Processed successfully"
+msgstr "پردازش فایل سبد دارایی سامانه ذینفعان با موفقیت انجام شد."
 
-#: action_importers/ddn/ddn_handler.py:126
+#: action_importers/dara/dara_handler.py:77
+msgid "An Error Occurred While Processing Dara Excel File"
+msgstr "پردازش فایل سبد دارایی سامانه ذینفعان با خطا مواجه شد."
+
+#: action_importers/ddn/ddn_handler.py:69
+msgid "DDN Excel File Processed successfully"
+msgstr "پردازش فایل گردش معاملات سامانه ذینفعان با موفقیت انجام شد."
+
+#: action_importers/ddn/ddn_handler.py:127
 msgid "An Error Occurred While Processing DDN Excel File"
-msgstr "پردازش فایل سامانه ذینفعان با خطا مواجه شد."
+msgstr "پردازش فایل گردش حساب سامانه ذینفعان با خطا مواجه شد."
 
 #: action_importers/exceptions.py:10
 msgid "Error in row"
@@ -113,7 +121,15 @@ msgstr "سهم با نام {symbol} پیدا نشد."
 msgid "Invalid action type."
 msgstr "مقادیر ستون‌های خرید و فروش نامعتبر است."
 
-#: action_importers/ddn/exceptions.py:45
+#: action_importers/exceptions.py:47
+msgid "Invalid total paid."
+msgstr "مقدار ارزش ریالی نامعتبر است."
+
+#: action_importers/exceptions.py:53
+msgid "Invalid security deposit volume."
+msgstr "مقدار تعداد سهم نامعتبر است."
+
+#: action_importers/exceptions.py:59
 msgid "Invalid date string."
 msgstr "فرمت تاریخ اشتباه است. فرمت تاریخ باید مانند 1400-01-01 باشد."
 
@@ -168,7 +184,7 @@ msgstr "واریز {amount} ریال به نقد کارگزاری"
 msgid "Withdraw {amount} Rials."
 msgstr "برداشت {amount} ریال از نقد کارگزاری"
 
-#: actions/api/description_visitor.py:66
+#: actions/api/description_visitor.py:66 actions/capital_raise/models.py:138
 #, python-brace-format
 msgid ""
 "Capital raise of security {name} but in this capital raise no bonus share or "
@@ -177,21 +193,21 @@ msgstr ""
 "عدم تخصیص سهم جایزه یا حق تقدم {name} به دلیل نداشتن حداقل تعداد سهم مورد "
 "نیاز برای شرکت در افزایش سرمایه"
 
-#: actions/api/description_visitor.py:70
+#: actions/api/description_visitor.py:70 actions/capital_raise/models.py:142
 #, python-brace-format
 msgid "{volume} number of {name} as stock right security"
 msgstr "{volume} عدد حق تقدم سهم {name}"
 
-#: actions/api/description_visitor.py:80
+#: actions/api/description_visitor.py:80 actions/capital_raise/models.py:152
 #, python-brace-format
 msgid "{volume} number of {name} as bonus shares"
 msgstr "{volume} عدد سهم {name} به عنوان سهام جایزه"
 
-#: actions/api/description_visitor.py:94
+#: actions/api/description_visitor.py:94 actions/capital_raise/models.py:164
 msgid "Earned "
 msgstr "تخصیص "
 
-#: actions/api/description_visitor.py:94
+#: actions/api/description_visitor.py:94 actions/capital_raise/models.py:164
 msgid " and "
 msgstr " و "
 
@@ -210,7 +226,7 @@ msgstr "برداشت {amount} ریال به عنوان کارمزد مدیر س�
 msgid "Withdraw {amount} Rials from portfolio as financial cost."
 msgstr "برداشت {amount} ریال به عنوان هزینه‌ی مالی"
 
-#: actions/api/description_visitor.py:117
+#: actions/api/description_visitor.py:117 actions/dps/models.py:44
 #, python-brace-format
 msgid ""
 "Earned {total} Rials from dividend profit of {name} security for holding "
@@ -273,7 +289,7 @@ msgid ""
 "{total_value} out of portfolio"
 msgstr "برداشت {volume} عدد سهم {security} از سبد، به ارزش {total_value} ریال"
 
-#: actions/api/description_visitor.py:202
+#: actions/api/description_visitor.py:202 actions/capital_raise/models.py:283
 #, python-brace-format
 msgid ""
 "Total volume of {share_count} made tradable by registration of capital raise "
@@ -354,39 +370,39 @@ msgstr ""
 msgid "Inoperative Price Per Share"
 msgstr ""
 
-#: actions/capital_raise/models.py:23
+#: actions/capital_raise/models.py:24
 msgid "Capital Before Raise"
 msgstr ""
 
-#: actions/capital_raise/models.py:26
+#: actions/capital_raise/models.py:27
 msgid "Market Cap Before Raise"
 msgstr ""
 
-#: actions/capital_raise/models.py:29
+#: actions/capital_raise/models.py:30
 msgid "Owned shares count before raise"
 msgstr ""
 
-#: actions/capital_raise/models.py:31
+#: actions/capital_raise/models.py:32
 msgid "Outsider's Equity"
 msgstr ""
 
-#: actions/capital_raise/models.py:32
+#: actions/capital_raise/models.py:33
 msgid "Share Premium"
 msgstr ""
 
-#: actions/capital_raise/models.py:33
+#: actions/capital_raise/models.py:34
 msgid "Accumulated Profit"
 msgstr ""
 
-#: actions/capital_raise/models.py:34
+#: actions/capital_raise/models.py:35
 msgid "Retained Earning"
 msgstr ""
 
-#: actions/capital_raise/models.py:35
+#: actions/capital_raise/models.py:36
 msgid "Revaluation"
 msgstr ""
 
-#: actions/capital_raise/models.py:39 actions/capital_raise/models.py:182
+#: actions/capital_raise/models.py:40 actions/capital_raise/models.py:222
 #: actions/option_settlements/models.py:35
 #: actions/security_deposits/models.py:25
 #: actions/security_withdrawals/models.py:25
@@ -397,14 +413,14 @@ msgstr ""
 msgid "Security"
 msgstr ""
 
-#: actions/capital_raise/models.py:45
+#: actions/capital_raise/models.py:46
 #: actions/denied_stock_right_usages/models.py:13
 #: actions/stock_right_usages/models.py:14
 #: actions/stock_right_usages/models.py:20
 msgid "Stock Right Security"
 msgstr ""
 
-#: actions/capital_raise/models.py:185
+#: actions/capital_raise/models.py:225
 msgid "Registered Shares Count"
 msgstr ""
 
@@ -425,19 +441,19 @@ msgstr ""
 msgid "Used Volume"
 msgstr ""
 
-#: actions/deposits/models.py:11 actions/security_deposits/models.py:31
+#: actions/deposits/models.py:11 actions/security_deposits/models.py:32
 msgid "Issuance NAV per unit"
 msgstr ""
 
-#: actions/dps/models.py:16 actions/models.py:51
+#: actions/dps/models.py:17 actions/models.py:51
 msgid "Dividend Per Share"
 msgstr ""
 
-#: actions/dps/models.py:19 receivables/models.py:41
+#: actions/dps/models.py:20 receivables/models.py:41
 msgid "Payday"
 msgstr ""
 
-#: actions/dps/models.py:23
+#: actions/dps/models.py:24
 msgid "Owned Shares Count"
 msgstr ""
 
@@ -593,6 +609,11 @@ msgstr ""
 
 #: actions/security_deposits/models.py:29
 msgid "Deposit Price"
+msgstr ""
+
+#: actions/security_deposits/models.py:30
+#: securities/models/security_change.py:35
+msgid "Is Tradable"
 msgstr ""
 
 #: actions/security_withdrawals/models.py:27
@@ -963,10 +984,6 @@ msgstr ""
 
 #: securities/models/security_change.py:33 units/models.py:24
 msgid "Volume Change"
-msgstr ""
-
-#: securities/models/security_change.py:35
-msgid "Is Tradable"
 msgstr ""
 
 #: securities/models/security_change.py:37
