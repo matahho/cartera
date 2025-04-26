@@ -1,3 +1,7 @@
+from datetime import timedelta
+
+from django.utils import timezone
+
 from core.utils.jalali import jalali_date
 from django.utils.translation import gettext_lazy as _
 from portfolios.exporters.base_portfolio_exporter import BasePortfolioExcelExporter
@@ -31,11 +35,20 @@ class ReceivableExcelExporter(BasePortfolioExcelExporter):
         ]
 
     def get_title(self):
+        qs = self.get_queryset().order_by('datetime')
+        start_date = jalali_date(
+            qs.last().datetime.date() if qs.last() else timezone.now().date()
+        )
+        end_date = jalali_date(
+            qs.first().datetime.date()
+            if qs.first()
+            else timezone.now().date() - timedelta(days=365)
+        )
         return str(
             _(
-                'Portfolio receivables export since {start_date} to {end_date}'.format(
-                    start_date=jalali_date(self.start_date),
-                    end_date=jalali_date(self.end_date),
+                'Receivable-Export-from({end_date}) to({start_date})'.format(
+                    start_date=start_date,
+                    end_date=end_date,
                 )
             )
         )

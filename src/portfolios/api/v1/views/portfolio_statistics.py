@@ -4,7 +4,9 @@ from django.conf import settings
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, OpenApiParameter
-from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.generics import RetrieveAPIView
+from rest_framework.mixins import ListModelMixin
+from rest_framework.viewsets import GenericViewSet
 
 from portfolios.api.v1.filters.portfolio import PortfolioPerformanceChartFilter
 from portfolios.api.v1.serializers.portfolio_performance import (
@@ -13,10 +15,13 @@ from portfolios.api.v1.serializers.portfolio_performance import (
 from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsSerializer,
 )
+from portfolios.api.v1.views.export_mixins import PortfolioExcelExporterViewMixin
+from portfolios.exporters.performance_exporter import PerformanceExcelExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
 from xtra.view_mixins import MarketIndexChartAPIMixin
+from django.utils.translation import gettext_lazy as _
 
 
 class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
@@ -97,14 +102,20 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
         return date
 
 
-class PerformanceChartListAPIView(
-    BasePortfolioViewMixin, MarketIndexChartAPIMixin, ListAPIView
+class PerformanceChartViewSet(
+    BasePortfolioViewMixin,
+    MarketIndexChartAPIMixin,
+    PortfolioExcelExporterViewMixin,
+    GenericViewSet,
+    ListModelMixin,
 ):
     serializer_class = PortfolioPerformanceSerializer
     queryset = PortfolioStatistics.objects.all()
     start_date_kwarg = 'start_date'
     filter_backends = [DjangoFilterBackend]
     filterset_class = PortfolioPerformanceChartFilter
+    exporter = PerformanceExcelExporter
+    exported_file_name_prefix = _('Performance-Export')
 
     def get_serializer_context(self):
         context = super().get_serializer_context()

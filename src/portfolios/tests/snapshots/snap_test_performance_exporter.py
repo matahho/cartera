@@ -1411,3 +1411,11 @@ snapshots[
         'units': 100.0,
     },
 ]
+
+snapshots[
+    'TestPerformanceExcelExporterAPI.test_portfolioExists_performanceChartExportAPICalledWithWrongUUID_errorReturned 1'
+] = b'{"detail":"Not found."}'
+
+snapshots[
+    'TestPerformanceExcelExporterAPI.test_userNotOwnerOfPortfolio_performanceChartExportAPICalled_errorReturned 1'
+] = b'{"detail":"You do not have permission to perform this action."}'

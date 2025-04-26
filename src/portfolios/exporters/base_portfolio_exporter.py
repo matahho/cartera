@@ -1,8 +1,6 @@
 import io
-from datetime import timedelta
 from string import ascii_uppercase as auc
 from django.db.models import QuerySet
-from django.utils import timezone
 from openpyxl.styles import Font
 from openpyxl.styles.alignment import Alignment
 from openpyxl.styles.fills import PatternFill
@@ -14,19 +12,9 @@ class BasePortfolioExcelExporter:
     serializer_class = None
     title = None
     headers = None
-    date_field_name = 'datetime'
 
-    def __init__(self, queryset: QuerySet, start_date, end_date, **kwargs):
-        today = timezone.now().date()
+    def __init__(self, queryset: QuerySet):
         self.queryset = queryset
-        self.start_date = start_date or (
-            end_date - timedelta(days=365) if end_date else today
-        )
-        self.end_date = end_date or (
-            start_date + timedelta(days=365)
-            if start_date
-            else self.start_date + timedelta(days=365)
-        )
 
     def get_queryset(self):
         return self.queryset
