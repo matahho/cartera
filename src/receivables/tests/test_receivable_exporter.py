@@ -20,8 +20,6 @@ class TestReceivableExcelExporter:
     ):
         exporter = ReceivableExcelExporter(
             queryset=Receivable.objects.filter(portfolio=single_portfolio),
-            start_date=datetime.date(2020, 1, 1),
-            end_date=datetime.date(2025, 1, 1),
         )
         exporter.generate_excel()
 
@@ -44,8 +42,6 @@ class TestReceivableExcelExporter:
 
         exporter = ReceivableExcelExporter(
             queryset=Receivable.objects.filter(portfolio=single_portfolio),
-            start_date=datetime.date(2020, 1, 1),
-            end_date=datetime.date(2025, 1, 1),
         )
 
         assert exporter.get_data() == []
@@ -71,7 +67,7 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1369-07-18)-to(1409-09-19).xlsx"'
+            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to(1402-07-18).xlsx"'
         )
         self.assert_excel_row_number(response, 10 + 2)
 
@@ -174,7 +170,7 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1402-08-10)-to(1403-08-10).xlsx"'
+            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to(1402-07-18).xlsx"'
         )
         self.assert_excel_row_number(response, 10 + 2)
 
@@ -201,7 +197,7 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1388-10-11)-to(1389-10-11).xlsx"'
+            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to(1402-07-18).xlsx"'
         )
 
     @pytest.mark.django_db()
@@ -227,5 +223,5 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1387-10-12)-to(1388-10-11).xlsx"'
+            == 'attachment; filename="Receivable-Export-from(1401-08-10)-to(1402-08-10).xlsx"'
         )

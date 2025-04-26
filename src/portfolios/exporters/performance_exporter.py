@@ -1,3 +1,7 @@
+from datetime import timedelta
+
+from django.utils import timezone
+
 from core.utils.jalali import jalali_date
 from portfolios.api.v1.serializers.portfolio_performance import (
     PortfolioPerformanceSerializer,
@@ -29,11 +33,18 @@ class PerformanceExcelExporter(BasePortfolioExcelExporter):
         ]
 
     def get_title(self):
+        qs = self.get_queryset().order_by('date')
+        start_date = jalali_date(qs.last().date if qs.last() else timezone.now().date())
+        end_date = jalali_date(
+            qs.first().date
+            if qs.first()
+            else timezone.now().date() - timedelta(days=365)
+        )
         return str(
             _(
-                'Portfolio performances export since {start_date} to {end_date}'.format(
-                    start_date=jalali_date(self.start_date),
-                    end_date=jalali_date(self.end_date),
+                'Performance Export from({end_date}) to({start_date})'.format(
+                    start_date=start_date,
+                    end_date=end_date,
                 )
             )
         )

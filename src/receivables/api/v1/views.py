@@ -13,6 +13,7 @@ from receivables.api.v1.serializers import (
 )
 from receivables.api.v1.filters import ReceivablesFilter
 from receivables.models import Receivable
+from django.utils.translation import gettext_lazy as _
 
 
 class PortfolioReceivablesViewSet(
@@ -24,7 +25,7 @@ class PortfolioReceivablesViewSet(
     filterset_class = ReceivablesFilter
     pagination_class = CarteraPageNumberPagination
     exporter = ReceivableExcelExporter
-    exported_file_name_prefix = 'Receivable-Export'
+    exported_file_name_prefix = _('Receivable-Export')
     start_date_kwarg = 'min_date'
     end_date_kwarg = 'max_date'
 

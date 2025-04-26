@@ -20,7 +20,7 @@ class TestPortfolioPerformanceChart:
         api_client_with_auth_header,
     ):
         performance_chart_url = reverse(
-            'portfolios:performance',
+            'portfolios:performance-list',
             kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
         )
         response = api_client_with_auth_header.get(performance_chart_url)
@@ -38,7 +38,7 @@ class TestPortfolioPerformanceChart:
         api_client_with_auth_header,
     ):
         performance_chart_url = reverse(
-            'portfolios:performance',
+            'portfolios:performance-list',
             kwargs={'portfolio_uuid': single_portfolio.uuid},
         )
         response = api_client_with_auth_header.get(performance_chart_url)
@@ -50,7 +50,7 @@ class TestPortfolioPerformanceChart:
         self, snapshot, portfolio_with_a_lot_of_statistics_data, random_ass_api_client
     ):
         performance_chart_url = reverse(
-            'portfolios:performance',
+            'portfolios:performance-list',
             kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
         )
         response = random_ass_api_client.get(performance_chart_url)
@@ -66,7 +66,7 @@ class TestPortfolioPerformanceChart:
     ):
         performance_chart_url = (
             reverse(
-                'portfolios:performance',
+                'portfolios:performance-list',
                 kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
             )
             + f'?start_date={datetime.date(2022, 1, 10)}'
@@ -87,7 +87,7 @@ class TestPortfolioPerformanceChart:
     ):
         performance_chart_url = (
             reverse(
-                'portfolios:performance',
+                'portfolios:performance-list',
                 kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
             )
             + f'?start_date={datetime.date(2022, 1, 10)}&end_date={datetime.date(2022, 1, 12)}'
@@ -110,7 +110,7 @@ class TestPortfolioPerformanceChart:
         mocked_time.return_value = 1_723_378_825
         performance_chart_url = (
             reverse(
-                'portfolios:performance',
+                'portfolios:performance-list',
                 kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
             )
             + f'?start_date={datetime.date(2022, 1, 10)}&end_date={datetime.date(2022, 1, 12)}'
@@ -134,7 +134,7 @@ class TestPortfolioPerformanceChart:
 
         performance_chart_url = (
             reverse(
-                'portfolios:performance',
+                'portfolios:performance-list',
                 kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
             )
             + f'?start_date={datetime.date(2022, 1, 10)}&end_date={datetime.date(2022, 1, 12)}'

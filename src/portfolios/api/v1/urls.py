@@ -4,7 +4,7 @@ from core.routers import NoPutRouter
 from portfolios.api.v1.views import PortfolioViewSet
 from portfolios.api.v1.views.portfolio_statistics import (
     PortfolioStatisticsAPIView,
-    PerformanceChartListAPIView,
+    PerformanceChartViewSet,
 )
 from portfolios.api.v1.views.portfolio_with_statistics import (
     PortfolioWithStatisticsListAPIView,
@@ -16,6 +16,14 @@ app_name = 'v1.portfolio'
 router = NoPutRouter()
 
 router.register('', PortfolioViewSet, 'portfolio')
+
+performance_chart_router = NoPutRouter()
+
+performance_chart_router.register(
+    '',
+    PerformanceChartViewSet,
+    basename='performance',
+)
 
 urlpatterns = [
     path(
@@ -127,11 +135,6 @@ urlpatterns = [
         ),
     ),
     path(
-        '<uuid:portfolio_uuid>/performance-chart/',
-        PerformanceChartListAPIView.as_view(),
-        name='performance',
-    ),
-    path(
         '<uuid:portfolio_uuid>/preferences/',
         PortfolioPreferenceCreateRetrieveAPIView.as_view(),
         name='preferences',
@@ -157,4 +160,8 @@ urlpatterns = [
         include('action_importers.dara.api.v1.urls', namespace='dara-import-requests'),
     ),
     path('', include(router.urls)),
+    path(
+        '<uuid:portfolio_uuid>/performance-chart/',
+        include(performance_chart_router.urls),
+    ),
 ]
