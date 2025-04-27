@@ -11,13 +11,14 @@ from django.db.models import (
 from django.db.models.functions import Cast
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.response import Response
+
 from actions.buys.models import Buy
 from actions.models import TradeTypeChoices, BaseAction
 from actions.sales.models import Sale
 from django.forms import NullBooleanField
 
 
-class AggregatedTradeViewMixin:
+class AggregatedTradeListModelMixin:
     aggregate_trades_kwargs = 'aggregate_trades'
 
     def _aggregate_sales_queryset(self, actions_queryset):
@@ -191,7 +192,7 @@ class AggregatedTradeViewMixin:
             )
         ]
     )
-    def get(self, request, *args, **kwargs):
+    def list(self, request, *args, **kwargs):
         if self._is_aggregated_trades():
             queryset = self.filter_queryset(self.get_queryset())
             aggregated_queryset = self.get_aggregated_trades_queryset(queryset)
@@ -199,4 +200,10 @@ class AggregatedTradeViewMixin:
                 aggregated_queryset
             )
 
-        return self.list(request, *args, **kwargs)
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)

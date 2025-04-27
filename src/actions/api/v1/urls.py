@@ -1,21 +1,21 @@
-from django.urls import path
+from django.urls import path, include
 
 from actions.api.v1.views.bulk_deposit_views import BulkDepositCreateAPIView
 from actions.api.v1.views.all_portfolio_actions_views import (
-    AllPortfolioActionsListAPIView,
+    AllPortfolioActionsViewSet,
 )
 from actions.api.v1.views.aggregated_debtor_creditor_views import (
     AggregatedDebtorCreditorAPIView,
 )
+from core.routers import NoPutRouter
 
 app_name = 'v1.actions'
 
+router = NoPutRouter()
+
+router.register(r'', AllPortfolioActionsViewSet, basename='actions')
+
 urlpatterns = [
-    path(
-        '',
-        AllPortfolioActionsListAPIView.as_view(),
-        name='actions-list',
-    ),
     path(
         'aggregated-debtor-creditor/',
         AggregatedDebtorCreditorAPIView.as_view(),
@@ -26,4 +26,5 @@ urlpatterns = [
         BulkDepositCreateAPIView.as_view(),
         name='bulk-deposit',
     ),
+    path('', include(router.urls)),
 ]

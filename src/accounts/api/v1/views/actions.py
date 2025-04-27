@@ -6,12 +6,12 @@ from rest_framework.response import Response
 
 from accounts.api.filters import PortfolioManagerAllActionsFilter
 from accounts.api.v1.serializers.actions import GeneralPortfolioManagerActionSerializer
-from actions.api.trade_aggregator import AggregatedTradeViewMixin
+from actions.api.trade_aggregator import AggregatedTradeListModelMixin
 from actions.models import BaseAction
 from core.paginators import CarteraPageNumberPagination
 
 
-class AllPortfolioManagerActionsListAPIView(ListAPIView, AggregatedTradeViewMixin):
+class AllPortfolioManagerActionsListAPIView(ListAPIView, AggregatedTradeListModelMixin):
     queryset = BaseAction.objects.all().order_by('-datetime', '-created')
     serializer_class = GeneralPortfolioManagerActionSerializer
     pagination_class = CarteraPageNumberPagination
