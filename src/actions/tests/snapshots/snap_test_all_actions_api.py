@@ -1678,3 +1678,50 @@ snapshots[
     ],
     'total_pages': 2,
 }
+
+snapshots[
+    'TestAllActionsAPI.test_someTradesHaveZeroVolume_tryToAggregateThem_shouldHandleDivisionByZeroGracefully 1'
+] = {
+    'count': 2,
+    'next': None,
+    'previous': None,
+    'results': [
+        {
+            'action_type': 'sale',
+            'balance_change': 20000,
+            'datetime': '2025-01-12T12:00:00Z',
+            'description': 'Sold 0 number of security No.1 (sec-1) security for a price of 0 Rials per share for a total of 20,000 Rials.',
+            'details': {
+                'inoperative_price': 0,
+                'security': {
+                    'id': 'I_have_1_dogs',
+                    'name': 'security No.1',
+                    'security_type': 'stock',
+                    'symbol': 'sec-1',
+                },
+                'total_value': 20000,
+                'volume': 0,
+            },
+            'remaining_balance': -40000,
+        },
+        {
+            'action_type': 'buy',
+            'balance_change': -60000,
+            'datetime': '2025-01-10T12:00:00Z',
+            'description': 'Buy 0 number of security No.0 (sec-0) security for a price of 0 Rials per share for a total of 60,000 Rials.',
+            'details': {
+                'inoperative_price': 0,
+                'security': {
+                    'id': 'I_have_0_dogs',
+                    'name': 'security No.0',
+                    'security_type': 'stock',
+                    'symbol': 'sec-0',
+                },
+                'total_value': 60000,
+                'volume': 0,
+            },
+            'remaining_balance': -60000,
+        },
+    ],
+    'total_pages': 1,
+}

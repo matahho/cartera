@@ -8,7 +8,7 @@ from django.db.models import (
     IntegerField,
     ExpressionWrapper,
 )
-from django.db.models.functions import Cast
+from django.db.models.functions import Cast, Greatest
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.response import Response
 
@@ -36,7 +36,7 @@ class AggregatedTradeListModelMixin:
                 total_value=Sum('sale__total_value'),
                 inoperative_price=ExpressionWrapper(
                     Sum(F('sale__inoperative_price') * F('sale__volume'))
-                    / Sum('sale__volume'),
+                    / Greatest(Sum('sale__volume'), Value(1)),
                     output_field=models.PositiveBigIntegerField(),
                 ),
                 annotated_action_type=Value(
@@ -63,7 +63,7 @@ class AggregatedTradeListModelMixin:
                 total_value=Sum('buy__total_value'),
                 inoperative_price=ExpressionWrapper(
                     Sum(F('buy__inoperative_price') * F('buy__volume'))
-                    / Sum('buy__volume'),
+                    / Greatest(Sum('buy__volume'), Value(1)),
                     output_field=models.PositiveBigIntegerField(),
                 ),
                 annotated_action_type=Value(
