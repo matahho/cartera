@@ -531,3 +531,58 @@ class TestAllActionsAPI:
             data={'descending': 'true'},
         )
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_someTradesHaveZeroVolume_tryToAggregateThem_shouldHandleDivisionByZeroGracefully(
+        self,
+        snapshot,
+        single_portfolio,
+        api_client_with_auth_header,
+        securities,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[0],
+            inoperative_price=100,
+            volume=0,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[0],
+            inoperative_price=200,
+            volume=0,
+            total_value=200 * 200,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=0,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=0,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={'descending': 'false', 'aggregate_trades': 'true'},
+        )
+        response_json = response.json()
+        for item in response_json['results']:
+            item.pop('id')
+        snapshot.assert_match(response_json)
+        assert response.status_code == 200
