@@ -67,7 +67,7 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to(1402-07-18).xlsx"'
+            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to-(1402-07-18).xlsx"'
         )
         self.assert_excel_row_number(response, 10 + 2)
 
@@ -170,7 +170,7 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to(1402-07-18).xlsx"'
+            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to-(1402-07-18).xlsx"'
         )
         self.assert_excel_row_number(response, 10 + 2)
 
@@ -197,7 +197,7 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to(1402-07-18).xlsx"'
+            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to-(1402-07-18).xlsx"'
         )
 
     @pytest.mark.django_db()
@@ -223,5 +223,5 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1401-08-10)-to(1402-08-10).xlsx"'
+            == 'attachment; filename="Receivable-Export-from(1401-08-10)-to-(1402-08-10).xlsx"'
         )

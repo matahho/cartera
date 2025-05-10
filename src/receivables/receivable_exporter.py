@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import timedelta, datetime
 
 from django.utils import timezone
 
@@ -23,14 +23,17 @@ class ReceivableExcelExporter(BasePortfolioExcelExporter):
     ]
 
     def _get_row_data_for_worksheet(self, data):
+        datetime_obj = datetime.strptime(data['datetime'], '%Y-%m-%dT%H:%M:%SZ')
+        date_only = datetime_obj.date()
+
         return [
             data['security']['symbol'],
-            data['datetime'],
+            jalali_date(date_only),
             str(_(ReceivableTypeChoice(data['type']).label)),
             data['amount_per_share'],
             data['share_count'],
             data['amount'],
-            str(data['checkout_datetime']) or '-',
+            str(data['checkout_datetime'] or '-'),
             'بله' if data['is_checked_out'] else 'خیر',
         ]
 
@@ -44,11 +47,7 @@ class ReceivableExcelExporter(BasePortfolioExcelExporter):
             if qs.first()
             else timezone.now().date() - timedelta(days=365)
         )
-        return str(
-            _(
-                'Receivable-Export-from({end_date}) to({start_date})'.format(
-                    start_date=start_date,
-                    end_date=end_date,
-                )
-            )
+        return _('Receivable-Export-from({end_date})-to-({start_date})').format(
+            start_date=start_date,
+            end_date=end_date,
         )
