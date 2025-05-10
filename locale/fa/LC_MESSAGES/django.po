@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-04-23 09:12+0000\n"
+"POT-Creation-Date: 2025-05-07 15:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -447,7 +447,7 @@ msgstr ""
 
 #: actions/dps/models.py:17 actions/models.py:51
 msgid "Dividend Per Share"
-msgstr ""
+msgstr "سود تقسیمی سهام"
 
 #: actions/dps/models.py:20 receivables/models.py:41
 msgid "Payday"
@@ -468,11 +468,11 @@ msgstr ""
 
 #: actions/models.py:44
 msgid "Deposit"
-msgstr ""
+msgstr "واریز نقدی"
 
 #: actions/models.py:45
 msgid "Withdrawal"
-msgstr ""
+msgstr "برداشت نقدی"
 
 #: actions/models.py:46
 msgid "Buy"
@@ -484,23 +484,23 @@ msgstr "فروش"
 
 #: actions/models.py:48
 msgid "Capital Raise"
-msgstr ""
+msgstr "افزایش سرمایه"
 
 #: actions/models.py:49
 msgid "Portfolio Manager Commission"
-msgstr ""
+msgstr "سایر هزینه ها"
 
 #: actions/models.py:50
 msgid "Financial Cost"
-msgstr ""
+msgstr "هزینه های مالی"
 
 #: actions/models.py:52
 msgid "Checkout and Deposit"
-msgstr ""
+msgstr "وصول و واریز مطالبه"
 
 #: actions/models.py:53
 msgid "Checkout and Withdrawal"
-msgstr ""
+msgstr "وصول و برداشت مطالبه"
 
 #: actions/models.py:54
 msgid "Denied Stock Right Usage"
@@ -508,31 +508,31 @@ msgstr "استفاده از حق تقدم سلب شده"
 
 #: actions/models.py:55
 msgid "Stock Right Usage"
-msgstr ""
+msgstr "استفاده از حق تقدم"
 
 #: actions/models.py:56
 msgid "Stock Right Dismissal"
-msgstr ""
+msgstr "استفاده نکردن از حق تقدم"
 
 #: actions/models.py:57
 msgid "Security Deposit"
-msgstr ""
+msgstr "آورده دارایی"
 
 #: actions/models.py:58
 msgid "Security Withdrawal"
-msgstr ""
+msgstr "برداشت دارایی"
 
 #: actions/models.py:60
 msgid "Capital Raise Registration"
-msgstr ""
+msgstr "ثبت افزایش سرمایه"
 
 #: actions/models.py:62
 msgid "Investment Yield"
-msgstr ""
+msgstr "سود سرمایه گذاری"
 
 #: actions/models.py:63
 msgid "Option Settlement"
-msgstr ""
+msgstr "تسویه اختیار"
 
 #: actions/models.py:64
 msgid "Underwrite Conversion"
@@ -540,7 +540,7 @@ msgstr "تبدیل پذیره نویسی"
 
 #: actions/models.py:65
 msgid "Income"
-msgstr ""
+msgstr "سایر درآمدها"
 
 #: actions/models.py:118 balance/models.py:12
 #: portfolios/models/portfolio_statistics.py:13
@@ -735,9 +735,18 @@ msgstr ""
 msgid "end_date query param is required"
 msgstr ""
 
-#: portfolios/exporters/performance_exporter.py:34
+#: portfolios/api/v1/views/portfolio_statistics.py:118
+msgid "Performance-Export"
+msgstr ""
+
+#: portfolios/exporters/action_exporter.py:49
 #, python-brace-format
-msgid "Portfolio performances export since {start_date} to {end_date}"
+msgid "Portfolio-actions-export-from-({end_date})-to-({start_date})"
+msgstr "گزارش گردش حساب و رویداد های سبد از ({start_date}) تا ({end_date})"
+
+#: portfolios/exporters/performance_exporter.py:45
+#, python-brace-format
+msgid "Performance-Export-from-({end_date})-to-({start_date})"
 msgstr "گزارش بازدهی سبد از {start_date} تا {end_date}"
 
 #: portfolios/models/portfolio.py:19
@@ -805,6 +814,10 @@ msgstr ""
 msgid "Requested receivable has been checked out before"
 msgstr ""
 
+#: receivables/api/v1/views.py:28
+msgid "Receivable-Export"
+msgstr ""
+
 #: receivables/models.py:11
 msgid "DPS"
 msgstr "سود تقسیمی"
@@ -821,10 +834,10 @@ msgstr ""
 msgid "Causal Action"
 msgstr ""
 
-#: receivables/receivable_exporter.py:36
+#: receivables/receivable_exporter.py:49
 #, python-brace-format
-msgid "Portfolio receivables export since {start_date} to {end_date}"
-msgstr "گزارش مطالبات سبد از {start_date} تا {end_date}"
+msgid "Receivable-Export-from({end_date})-to-({start_date})"
+msgstr "گزارش حساب های دریافتنی از ({end_date}) تا ({start_date})"
 
 #: securities/exceptions.py:28
 msgid "Provided security is not type of a stock right security"

@@ -1,4 +1,5 @@
-from datetime import timedelta
+from datetime import timedelta, datetime
+from django.conf import settings
 
 from django.utils import timezone
 
@@ -23,13 +24,16 @@ class PerformanceExcelExporter(BasePortfolioExcelExporter):
     ]
 
     def _get_row_data_for_worksheet(self, data):
+        def as_percent(value):
+            return f'{round(float(value) * 100, 2)}%' if value is not None else '-'
+
         return [
-            data['date'],
+            jalali_date(datetime.strptime(data['date'], settings.DATE_STR_FORMAT)),
             data['aum'],
-            data['twrr'],
-            data['twrr_of_period'],
-            data['mwrr'],
-            data['mwrr_of_period'],
+            as_percent(data['twrr']),
+            as_percent(data['twrr_of_period']),
+            as_percent(data['mwrr']),
+            as_percent(data['mwrr_of_period']),
         ]
 
     def get_title(self):
@@ -40,11 +44,8 @@ class PerformanceExcelExporter(BasePortfolioExcelExporter):
             if qs.first()
             else timezone.now().date() - timedelta(days=365)
         )
-        return str(
-            _(
-                'Performance Export from({end_date}) to({start_date})'.format(
-                    start_date=start_date,
-                    end_date=end_date,
-                )
-            )
+
+        return _('Performance-Export-from-({end_date})-to-({start_date})').format(
+            start_date=start_date,
+            end_date=end_date,
         )
