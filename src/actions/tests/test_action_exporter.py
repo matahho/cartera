@@ -1,5 +1,5 @@
 from actions.models import BaseAction
-from portfolios.exporters.action_exporter import ActionExcelExporter
+from actions.action_exporter import ActionExcelExporter
 from django.db.models import Sum, FloatField
 from django.db.models.functions import Coalesce
 from django.db.models import Value

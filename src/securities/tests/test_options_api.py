@@ -102,7 +102,7 @@ class TestOptionPerformanceAPI:
     ):
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:securities:options',
+                'portfolios:securities:options-list',
                 kwargs={
                     'portfolio_uuid': single_portfolio.uuid,
                 },
@@ -126,7 +126,7 @@ class TestOptionPerformanceAPI:
     ):
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:securities:options',
+                'portfolios:securities:options-list',
                 kwargs={
                     'portfolio_uuid': single_portfolio.uuid,
                 },
@@ -164,7 +164,7 @@ class TestOptionPerformanceAPI:
         )
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:securities:options',
+                'portfolios:securities:options-list',
                 kwargs={
                     'portfolio_uuid': single_portfolio.uuid,
                 },
@@ -202,7 +202,7 @@ class TestOptionPerformanceAPI:
 
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:securities:options',
+                'portfolios:securities:options-list',
                 kwargs={
                     'portfolio_uuid': single_portfolio.uuid,
                 },
