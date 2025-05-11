@@ -4,12 +4,12 @@ from django.utils import timezone
 
 from core.utils.jalali import jalali_date
 from django.utils.translation import gettext_lazy as _
-from portfolios.exporters.base_portfolio_exporter import BasePortfolioExcelExporter
+from xtra.base_exporter import BaseExcelExporter
 from receivables.api.v1.serializers import ReceivableSerializer
 from receivables.models import ReceivableTypeChoice
 
 
-class ReceivableExcelExporter(BasePortfolioExcelExporter):
+class ReceivableExcelExporter(BaseExcelExporter):
     serializer_class = ReceivableSerializer
     headers = [
         'نماد',

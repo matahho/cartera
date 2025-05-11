@@ -8,7 +8,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 from openpyxl.workbook import Workbook
 
 
-class BasePortfolioExcelExporter:
+class BaseExcelExporter:
     serializer_class = None
     title = None
     headers = None

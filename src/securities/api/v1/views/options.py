@@ -1,22 +1,31 @@
 import datetime
-
 from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.generics import GenericAPIView
+from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
-
+from rest_framework.viewsets import GenericViewSet
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
+from portfolios.api.v1.views.export_mixins import PortfolioExcelExporterViewMixin
+from securities.option_exporter import OptionExcelExporter
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.price_v2 import Price
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
 from securities.models import SecurityChange
 from securities.models.security import SecurityTypeChoices
+from xtra.base_exporter import BaseExcelExporter
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
+from core.utils.jalali import jalali_date
 
 
-class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
+class PortfolioOptionsViewSet(
+    BasePortfolioViewMixin,
+    PortfolioExcelExporterViewMixin,
+    ListModelMixin,
+    GenericViewSet,
+):
     serializer_class = OptionAnalyzerSerializer
     option_filter = Q(
         security__security_type__in=[
@@ -25,6 +34,8 @@ class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
         ]
     )
     target_date_kwarg = 'target_date'
+    exporter = OptionExcelExporter
+    exported_file_name_prefix = 'Option-Export'
 
     @extend_schema(
         parameters=[
@@ -37,7 +48,7 @@ class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
             ),
         ],
     )
-    def get(self, request, *args, **kwargs):
+    def list(self, request, *args, **kwargs):
         queryset = self.get_queryset()
 
         serializer = self.get_serializer(queryset, many=True)
@@ -102,3 +113,20 @@ class PortfolioOptionsListAPIView(BasePortfolioViewMixin, GenericAPIView):
 
         context.update({'target_date': target_date})
         return context
+
+    def get_file_name(self) -> str:
+        return (
+            f'{self.exported_file_name_prefix}-'
+            f'to({jalali_date(self.get_target_datetime())}).xlsx'
+        )
+
+    def get_exporter(self, filtered_qs) -> BaseExcelExporter:
+        analyzer = PortfolioPerformanceAnalyzer(
+            self.request.portfolio, target_date=self.get_target_datetime()
+        )
+        return self.exporter(
+            value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
+            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
+            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
+            queryset=filtered_qs,
+        )

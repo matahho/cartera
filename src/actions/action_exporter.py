@@ -7,11 +7,11 @@ from actions.api.v1.serializers.general_action_serializers import (
 )
 from actions.models import ActionTypeChoice
 from core.utils.jalali import jalali_date, jalali_datetime
-from portfolios.exporters.base_portfolio_exporter import BasePortfolioExcelExporter
+from xtra.base_exporter import BaseExcelExporter
 from django.utils.translation import gettext_lazy as _
 
 
-class ActionExcelExporter(BasePortfolioExcelExporter):
+class ActionExcelExporter(BaseExcelExporter):
     serializer_class = GeneralPortfolioActionSerializer
     headers = [
         'نوع رویداد',

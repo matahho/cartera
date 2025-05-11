@@ -1,18 +1,20 @@
 from django.http import HttpResponse
 from rest_framework.decorators import action
 from portfolios.api.permissions import IsManagerOfThePortfolio
-from portfolios.exporters.base_portfolio_exporter import BasePortfolioExcelExporter
+from xtra.base_exporter import BaseExcelExporter
 
 
 class PortfolioExcelExporterViewMixin:
     exporter = None
     exported_file_name_prefix = None
 
-    def get_exporter(self, request) -> BasePortfolioExcelExporter:
-        assert self.exporter is not None, 'You must provide a exporter class to be used'
+    def get_exporter(self, filtered_qs) -> BaseExcelExporter:
+        if self.exporter:
+            return self.exporter(filtered_qs)
+        raise NotImplementedError
 
-        filtered_qs = self.filter_queryset(self.get_queryset())
-        return self.exporter(queryset=filtered_qs)
+    def get_file_name(self) -> str:
+        raise NotImplementedError
 
     @action(
         detail=False,
@@ -21,13 +23,13 @@ class PortfolioExcelExporterViewMixin:
         permission_classes=[IsManagerOfThePortfolio],
     )
     def excel_export(self, request, *args, **kwargs):
-        exporter = self.get_exporter(request)
+        filtered_qs = self.filter_queryset(self.get_queryset())
+        exporter = self.get_exporter(filtered_qs)
         output = exporter.generate_excel()
         response = HttpResponse(
             output.read(),
             content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         )
-
-        filename = f'{exporter.get_title().replace(" ", "-")}.xlsx'
+        filename = self.get_file_name()
         response['Content-Disposition'] = f'attachment; filename="{filename}"'
         return response

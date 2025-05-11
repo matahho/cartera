@@ -7,11 +7,11 @@ from core.utils.jalali import jalali_date
 from portfolios.api.v1.serializers.portfolio_performance import (
     PortfolioPerformanceSerializer,
 )
-from portfolios.exporters.base_portfolio_exporter import BasePortfolioExcelExporter
+from xtra.base_exporter import BaseExcelExporter
 from django.utils.translation import gettext_lazy as _
 
 
-class PerformanceExcelExporter(BasePortfolioExcelExporter):
+class PerformanceExcelExporter(BaseExcelExporter):
     serializer_class = PortfolioPerformanceSerializer
     date_field_name = 'date'
     headers = [

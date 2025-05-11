@@ -2,17 +2,20 @@ from django.db.models import Sum, Value, FloatField
 from django.db.models.functions import Coalesce
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.viewsets import GenericViewSet
-
 from actions.api.filters import AllActionsFilter
 from actions.api.trade_aggregator import AggregatedTradeListModelMixin
+from actions.models import BaseAction
+from core.settings.base import DATE_STR_FORMAT
+from core.paginators import CarteraPageNumberPagination
+from portfolios.api.v1.views.export_mixins import PortfolioExcelExporterViewMixin
+from actions.action_exporter import ActionExcelExporter
+from portfolios.view_mixins import BasePortfolioViewMixin
+from datetime import datetime
 from actions.api.v1.serializers.general_action_serializers import (
     GeneralPortfolioActionSerializer,
 )
-from actions.models import BaseAction
-from core.paginators import CarteraPageNumberPagination
-from portfolios.api.v1.views.export_mixins import PortfolioExcelExporterViewMixin
-from portfolios.exporters.action_exporter import ActionExcelExporter
-from portfolios.view_mixins import BasePortfolioViewMixin
+from core.utils.jalali import jalali_date
+from django.utils.translation import gettext_lazy as _
 
 
 class AllPortfolioActionsViewSet(
@@ -68,3 +71,20 @@ class AllPortfolioActionsViewSet(
                 Value(0, output_field=FloatField()),
             )
         )
+
+    def get_file_name(self) -> str:
+        file_name = _('Portfolio-actions-export')
+        min_date_str = self.request.query_params.get('min_date')
+        max_date_str = self.request.query_params.get('max_date')
+        if min_date_str:
+            min_date = jalali_date(
+                datetime.strptime(min_date_str, DATE_STR_FORMAT).date()
+            )
+            file_name += _('-from-{min_date}').format(min_date=min_date)
+        if max_date_str:
+            max_date = jalali_date(
+                datetime.strptime(max_date_str, DATE_STR_FORMAT).date()
+            )
+            file_name += _('-to-{max_date}').format(max_date=max_date)
+
+        return f'{file_name}.xlsx'
