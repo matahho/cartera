@@ -32,6 +32,7 @@ class TestPortfolioManagerStatisticsAPI:
         api_client_with_auth_header,
         dummy_action,
         snapshot,
+        industries,
     ):
         SecurityChange.objects.create(
             security=industry_one_security,
@@ -156,6 +157,7 @@ class TestPortfolioManagerStatisticsAPI:
         api_client_with_auth_header,
         dummy_action,
         snapshot,
+        industries,
     ):
         SecurityChange.objects.create(
             security=industry_one_security,
@@ -231,6 +233,7 @@ class TestPortfolioManagerStatisticsAPI:
         determined_security,
         api_client_with_auth_header,
         snapshot,
+        industries,
     ):
         Buy.objects.create_manual(
             security=determined_security,
@@ -287,6 +290,7 @@ class TestPortfolioManagerStatisticsAPI:
         determined_security,
         api_client_with_auth_header,
         snapshot,
+        industries,
     ):
         Buy.objects.create_manual(
             security=determined_security,

@@ -32,6 +32,7 @@ class TestPortfolioStatisticsAPI:
         snapshot,
         portfolio_with_security_change_data,
         api_client_with_auth_header,
+        industries,
     ):
         statistics_url = reverse(
             'portfolios:statistics',
@@ -54,6 +55,7 @@ class TestPortfolioStatisticsAPI:
         portfolio_with_security_change_data,
         null_industry_security,
         api_client_with_auth_header,
+        industries,
     ):
         mocked_timezone.return_value = datetime.datetime(
             2024, 1, 2, 10, 50, 0, tzinfo=pytz.utc
@@ -101,6 +103,7 @@ class TestPortfolioStatisticsAPI:
         portfolio_with_security_change_data,
         api_client_with_auth_header,
         determined_security,
+        industries,
     ):
         Buy.objects.create_manual(
             portfolio=portfolio_with_security_change_data,
@@ -136,6 +139,7 @@ class TestPortfolioStatisticsAPI:
         single_portfolio,
         snapshot,
         api_client_with_auth_header,
+        industries,
     ):
         with mock.patch(
             'securities.price_v2.Price.get_price_of_security_for_a_date',
@@ -168,6 +172,7 @@ class TestPortfolioStatisticsAPI:
         single_portfolio,
         snapshot,
         api_client_with_auth_header,
+        industries,
     ):
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -192,6 +197,7 @@ class TestPortfolioStatisticsAPI:
         single_portfolio,
         snapshot,
         api_client_with_auth_header,
+        industries,
     ):
         target_date = datetime.date(2022, 12, 10)
         Price().set_cache_close_price_of_a_security_for_a_date(
@@ -252,6 +258,7 @@ class TestPortfolioStatisticsAPI:
         determined_security,
         api_client_with_auth_header,
         snapshot,
+        industries,
     ):
         Deposit.objects.create_manual(
             issuance_nav_per_unit=10_000,
@@ -301,6 +308,7 @@ class TestPortfolioStatisticsAPI:
         determined_security,
         api_client_with_auth_header,
         snapshot,
+        industries,
     ):
         Buy.objects.create_manual(
             security=determined_security,
@@ -344,6 +352,7 @@ class TestPortfolioStatisticsAPI:
         determined_security,
         call_security_1100,
         snapshot,
+        industries,
     ):
         Buy.objects.create_manual(
             security=determined_security,
@@ -382,6 +391,7 @@ class TestPortfolioStatisticsAPI:
         single_portfolio,
         snapshot,
         api_client_with_auth_header,
+        industries,
     ):
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -411,6 +421,7 @@ class TestPortfolioStatisticsAPI:
         snapshot,
         portfolio_with_security_change_data,
         api_client_with_auth_header,
+        industries,
     ):
         statistics_url = reverse(
             'portfolios:statistics',

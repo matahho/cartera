@@ -297,6 +297,10 @@ ENIGMA_CORE_FUND_DETAILS_LIST_PATH = environ.get(
     'ENIGMA_CORE_FUND_DETAILS_LIST_PATH', 'securities/fund_details'
 )
 
+ENIGMA_CORE_INDUSTRY_LIST_PATH = environ.get(
+    'ENIGMA_CORE_INDUSTRY_LIST_PATH', 'securities/internal_industries'
+)
+
 ENIGMA_CORE_MARKET_CHANGE_LOG_PATH = environ.get(
     'ENIGMA_CORE_MARKET_CHANGE_LOG_PATH', 'securities/market_change_logs'
 )

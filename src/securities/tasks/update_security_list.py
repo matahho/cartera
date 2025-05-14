@@ -7,12 +7,10 @@ from requests import HTTPError
 
 from core.celery_config import app
 from securities.exceptions import (
-    InvalidIndustryException,
     InvalidSecurityTypeError,
     MissingYesterdayPriceError,
 )
-from securities.models import Security
-from securities.models.industry_choices import INDUSTRY_CHOICE
+
 from securities.models.security import SecurityTypeChoices
 from securities.price_v2 import Price
 
@@ -24,16 +22,12 @@ logger = logging.getLogger('django')
     routing_key=settings.SECURITIES_ROUTING_KEY,
 )
 def update_security_list_task():
+    from securities.models import Security
+
     def _extract_security_data(security_from_response):
         industry = security_from_response.get('industry')
-        industry_choices = [choice[0] for choice in INDUSTRY_CHOICE]
         if industry:
             industry_code = str(industry.get('industry_code'))
-            if industry_code not in industry_choices:
-                raise InvalidIndustryException(
-                    f'Invalid Industry choice for security: {industry_code} given for '
-                    f'security {security_from_response.get("id")}'
-                )
         else:
             industry_code = None
 
