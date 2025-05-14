@@ -1,7 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
-from securities.models.industry_choices import INDUSTRY_CHOICE
 
 
 class SecurityTypeChoices(models.TextChoices):
@@ -33,7 +32,7 @@ class Security(TimeStampedModel):
         max_length=30,
     )
     industry_code = models.CharField(
-        choices=INDUSTRY_CHOICE, max_length=100, null=True, blank=True, default=None
+        max_length=100, null=True, blank=True, default=None
     )
     enigma_id = models.CharField(max_length=256)
     symbol_12chars = models.CharField(
@@ -58,3 +57,12 @@ class Security(TimeStampedModel):
     def save(self, *args, **kwargs):
         self.full_clean()
         return super().save(*args, **kwargs)
+
+    def get_industry_name(self):
+        from securities.models.industry import Industry
+
+        try:
+            industry = Industry.objects.get(industry_code=self.industry_code)
+            return industry.name
+        except Industry.DoesNotExist:
+            return 'سایر'

@@ -36,6 +36,7 @@ class TestPortfolioManagerSecurityAPI:
         api_client_with_auth_header,
         dummy_action,
         snapshot,
+        industries,
     ):
         Buy.objects.create_manual(
             portfolio=portfolios[0],
@@ -118,6 +119,7 @@ class TestPortfolioManagerSecurityAPI:
         api_client_with_auth_header,
         dummy_action,
         snapshot,
+        industries,
     ):
         Buy.objects.create_manual(
             portfolio=portfolios[0],
@@ -296,6 +298,7 @@ class TestPortfolioManagerSecurityAPI:
         portfolios,
         api_client_with_auth_header,
         snapshot,
+        industries,
     ):
         SecurityDeposit.objects.create_manual(
             portfolio=portfolios[0],
@@ -433,6 +436,7 @@ class TestPortfolioManagerSecurityAPI:
         portfolios,
         api_client_with_auth_header,
         snapshot,
+        industries,
     ):
         SecurityDeposit.objects.create_manual(
             portfolio=portfolios[1],
@@ -607,6 +611,7 @@ class TestPortfolioManagerSecurityAPI:
         snapshot,
         portfolios,
         securities,
+        industries,
     ):
         target_datetime = datetime.datetime(2024, 1, 1, 12, 0, 0) - timezone.timedelta(
             days=5
