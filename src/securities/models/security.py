@@ -57,12 +57,3 @@ class Security(TimeStampedModel):
     def save(self, *args, **kwargs):
         self.full_clean()
         return super().save(*args, **kwargs)
-
-    def get_industry_name(self):
-        from securities.models.industry import Industry
-
-        try:
-            industry = Industry.objects.get(industry_code=self.industry_code)
-            return industry.name
-        except Industry.DoesNotExist:
-            return 'سایر'

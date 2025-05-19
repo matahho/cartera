@@ -2,7 +2,9 @@ import datetime
 from typing import List, TypedDict
 from rest_framework import serializers
 from rest_framework.serializers import SerializerMetaclass
-from securities.models import Security, Industry
+
+from securities.industry_cache import IndustryCache
+from securities.models import Security
 from securities.price_v2 import Price
 
 
@@ -36,14 +38,10 @@ class DistributionMixin(metaclass=SerializerMetaclass):
         aggregations = self._get_aggregation_queryset()
         industry_distribution = self._get_industry_distribution_raw_data(aggregations)
         industry_distribution_repr = []
+
         for industry_code, value in industry_distribution.items():
             if value > 0:
-                try:
-                    industry_name = Industry.objects.get(
-                        industry_code=industry_code
-                    ).name
-                except Industry.DoesNotExist:
-                    industry_name = 'سایر'
+                industry_name = IndustryCache().get_name(industry_code)
                 industry_distribution_repr.append(
                     IndustryDistribution(
                         industry_code=industry_code,
