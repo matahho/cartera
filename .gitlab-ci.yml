@@ -2,3 +2,4 @@ include:
   - project: 'devops/ci-templates'
     ref: main
     file: 'docker-ci.yaml'
+  - local: '.extra-gitlab-ci.yml'
