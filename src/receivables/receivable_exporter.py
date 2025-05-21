@@ -1,7 +1,6 @@
-from datetime import timedelta, datetime
-
+from datetime import timedelta
+from dateutil import parser
 from django.utils import timezone
-
 from core.utils.jalali import jalali_date
 from django.utils.translation import gettext_lazy as _
 from xtra.base_exporter import BaseExcelExporter
@@ -23,7 +22,8 @@ class ReceivableExcelExporter(BaseExcelExporter):
     ]
 
     def _get_row_data_for_worksheet(self, data):
-        datetime_obj = datetime.strptime(data['datetime'], '%Y-%m-%dT%H:%M:%SZ')
+        datetime_obj = parser.isoparse(data['datetime'])
+
         date_only = datetime_obj.date()
 
         return [

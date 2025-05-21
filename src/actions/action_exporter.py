@@ -1,7 +1,6 @@
-from datetime import timedelta, datetime
-
+from datetime import timedelta
 from django.utils import timezone
-
+from dateutil import parser
 from actions.api.v1.serializers.general_action_serializers import (
     GeneralPortfolioActionSerializer,
 )
@@ -23,7 +22,7 @@ class ActionExcelExporter(BaseExcelExporter):
     ]
 
     def _get_row_data_for_worksheet(self, data):
-        datetime_obj = datetime.strptime(data['datetime'], '%Y-%m-%dT%H:%M:%SZ')
+        datetime_obj = parser.isoparse(data['datetime'])
 
         return [
             str(ActionTypeChoice(data['action_type']).label),
