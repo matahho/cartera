@@ -7,7 +7,7 @@ from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
-from portfolios.api.v1.views.export_mixins import PortfolioExcelExporterViewMixin
+from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from securities.option_exporter import OptionExcelExporter
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.price_v2 import Price
@@ -22,7 +22,7 @@ from core.utils.jalali import jalali_date
 
 class PortfolioOptionsViewSet(
     BasePortfolioViewMixin,
-    PortfolioExcelExporterViewMixin,
+    PortfolioExporterViewMixin,
     ListModelMixin,
     GenericViewSet,
 ):
@@ -117,10 +117,10 @@ class PortfolioOptionsViewSet(
     def get_file_name(self) -> str:
         return (
             f'{self.exported_file_name_prefix}-'
-            f'to({jalali_date(self.get_target_datetime())}).xlsx'
+            f'to({jalali_date(self.get_target_datetime())})'
         )
 
-    def get_exporter(self, filtered_qs) -> BaseExcelExporter:
+    def get_excel_exporter(self, filtered_qs) -> BaseExcelExporter:
         analyzer = PortfolioPerformanceAnalyzer(
             self.request.portfolio, target_date=self.get_target_datetime()
         )

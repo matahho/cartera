@@ -10,7 +10,7 @@ from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from django.utils.translation import gettext_lazy as _
-from portfolios.api.v1.views.export_mixins import PortfolioExcelExporterViewMixin
+from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from xtra.base_exporter import BaseExcelExporter
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from actions.buys.models import Buy
@@ -36,7 +36,7 @@ from core.utils.jalali import jalali_date
 
 class SecurityViewSet(
     BasePortfolioViewMixin,
-    PortfolioExcelExporterViewMixin,
+    PortfolioExporterViewMixin,
     GenericViewSet,
     ListModelMixin,
 ):
@@ -239,7 +239,7 @@ class SecurityViewSet(
             return get_timezone_adjusted_max_datetime_of_a_date(target_date_str)
         return timezone.now()
 
-    def get_exporter(self, filtered_qs) -> BaseExcelExporter:
+    def get_excel_exporter(self, filtered_qs) -> BaseExcelExporter:
         analyzer = PortfolioPerformanceAnalyzer(
             self.request.portfolio, target_date=self.get_target_datetime()
         )
@@ -253,7 +253,7 @@ class SecurityViewSet(
 
     def get_file_name(self) -> str:
         return _(
-            '{prefix}-({target_date}).xlsx'.format(
+            '{prefix}-({target_date})'.format(
                 prefix=self.exported_file_name_prefix,
                 target_date=jalali_date(self._get_date()),
             )
