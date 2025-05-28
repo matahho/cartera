@@ -409,3 +409,7 @@ SNAPSHOTS_MONGO_PASSWORD = environ.get('SNAPSHOTS_MONGO_PASSWORD', 'cartera')
 SNAPSHOTS_MONGO_HOST = environ.get('SNAPSHOTS_MONGO_HOST', 'localhost')
 SNAPSHOTS_MONGO_PORT = environ.get('SNAPSHOTS_MONGO_PORT', '27017')
 SNAPSHOTS_MONGO_DB_NAME = environ.get('SNAPSHOTS_MONGO_DB_NAME', 'cartera')
+
+PUBLIC_BASE_URL = environ.get(
+    'PUBLIC_BASE_URL', 'https://cartera.dev.enigmainvesting.ir'
+)

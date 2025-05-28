@@ -15,7 +15,7 @@ from portfolios.api.v1.serializers.portfolio_performance import (
 from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsSerializer,
 )
-from portfolios.api.v1.views.export_mixins import PortfolioExcelExporterViewMixin
+from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from portfolios.exporters.performance_exporter import PerformanceExcelExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
@@ -106,7 +106,7 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
 class PerformanceChartViewSet(
     BasePortfolioViewMixin,
     MarketIndexChartAPIMixin,
-    PortfolioExcelExporterViewMixin,
+    PortfolioExporterViewMixin,
     GenericViewSet,
     ListModelMixin,
 ):
@@ -114,7 +114,7 @@ class PerformanceChartViewSet(
     queryset = PortfolioStatistics.objects.all()
     filter_backends = [DjangoFilterBackend]
     filterset_class = PortfolioPerformanceChartFilter
-    exporter = PerformanceExcelExporter
+    excel_exporter = PerformanceExcelExporter
     exported_file_name_prefix = _('Performance-Export')
 
     def get_serializer_context(self):
@@ -147,4 +147,4 @@ class PerformanceChartViewSet(
             )
             file_name += _('-to-{max_date}').format(max_date=max_date)
 
-        return f'{file_name}.xlsx'
+        return f'{file_name}'

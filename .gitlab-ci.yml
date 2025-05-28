@@ -1,4 +1,4 @@
-image: python:3.10.13-slim-bullseye
+image: mcr.microsoft.com/playwright/python:v1.52.0-jammy
 
 variables:
   POSTGRES_PASSWORD: hamid

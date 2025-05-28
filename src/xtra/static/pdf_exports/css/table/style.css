@@ -1,0 +1,101 @@
+@font-face {
+    font-family: iransans;
+    src: url('fonts/IRANSansWeb.ttf');
+    font-weight: normal;
+}
+
+/* Reset some default browser styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Vazirmatn', sans-serif; /* You can use Vazir or another Persian font */
+    background-color: #f9fafb;
+    padding: 10px;
+}
+
+.table-container {
+    max-width: 100%;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    background-color: #2d4bb9;
+    padding: 15px 25px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 16px;
+}
+
+.header .logo {
+    display: flex;
+    align-items: center;
+}
+
+.header .logo-box {
+    background-color: white;
+    color: #2d4bb9;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 4px;
+}
+
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.custom-table thead {
+    background-color: #F8F9FA;
+}
+
+.custom-table thead th {
+    height: 36px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #333333;
+}
+
+.custom-table tbody tr {
+    border-bottom: 1px solid #eaeaea;
+}
+
+.custom-table tbody td {
+    padding: 14px;
+    font-size: 15px;
+    color: #555555;
+}
+
+.custom-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+/* Optional: Hover effect */
+.custom-table tbody tr:hover {
+    background-color: #f5f7fa;
+    transition: background-color 0.2s;
+}
+
+.table-header {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    background-color: #E2E9F7;
+    font-size: 12px;
+    padding: 0 12px;
+    font-weight: bold;
+    border-top-right-radius: 12px;
+    border-top-left-radius: 12px;
+    margin-top: 12px;
+}

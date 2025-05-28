@@ -1,0 +1,103 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+
+        @media print {
+            @page {
+              size: A4 portrait;
+              margin: 10mm 0;
+            }
+          
+            html, body {
+              width: 210mm;
+              height: 297mm;
+              margin: 0 !important; 
+              padding: 0 !important;
+              overflow: hidden;
+              background: #fdfafa;;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+        
+            body {
+              transform: none !important;
+            }
+        
+            .container {
+              zoom: 0.7; /* careful with cross-browser support */
+              width: 100%;
+              max-height: 100%;
+              padding: 0;
+            }
+        
+            .box,
+            .important,
+            .chart-container,
+            .table-container,
+            .header {
+              box-shadow: none !important;
+              page-break-inside: avoid;
+            }
+          
+            /* Optional: shrink font sizes or padding for tight layouts */
+            body, .box-value, .box-title, th, td {
+              font-size: 11px !important;
+            }
+          
+            /* Prevent extra spacing */
+            .summary-boxes,
+            .charts-section {
+              gap: 10px !important;
+              margin: 10px 0 !important;
+            }
+          }
+          
+          .table-container {
+            padding: 0 20px !important;
+        }
+        
+        
+    </style>
+    <link rel="stylesheet" href="{{ base_url }}{% static 'pdf_exports/css/table/style.css' %}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap" rel="stylesheet">
+
+</head>
+<body>
+<div class="table-container">
+    <div class="header">
+        <div>{{ title }}</div>
+        <div class="logo">
+            <img src="{{ base_url }}{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40" >
+        </div>
+    </div>
+    <div class="table-header">{{ table_title }}</div>
+    <table class="custom-table">
+        <thead>
+        <tr>
+            {% for header in headers %}
+                <th>{{ header }}</th>
+            {% endfor %}
+        </tr>
+        </thead>
+        <tbody>
+
+            {% for row in data %}
+            <tr>
+                {% for cell in row %}
+                <td>{{ cell }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

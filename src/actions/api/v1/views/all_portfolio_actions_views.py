@@ -7,7 +7,7 @@ from actions.api.trade_aggregator import AggregatedTradeListModelMixin
 from actions.models import BaseAction
 from core.settings.base import DATE_STR_FORMAT
 from core.paginators import CarteraPageNumberPagination
-from portfolios.api.v1.views.export_mixins import PortfolioExcelExporterViewMixin
+from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from actions.action_exporter import ActionExcelExporter
 from portfolios.view_mixins import BasePortfolioViewMixin
 from datetime import datetime
@@ -20,7 +20,7 @@ from django.utils.translation import gettext_lazy as _
 
 class AllPortfolioActionsViewSet(
     BasePortfolioViewMixin,
-    PortfolioExcelExporterViewMixin,
+    PortfolioExporterViewMixin,
     AggregatedTradeListModelMixin,
     GenericViewSet,
 ):
@@ -29,7 +29,7 @@ class AllPortfolioActionsViewSet(
     pagination_class = CarteraPageNumberPagination
     filter_backends = [DjangoFilterBackend]
     filterset_class = AllActionsFilter
-    exporter = ActionExcelExporter
+    excel_exporter = ActionExcelExporter
     exported_file_name_prefix = 'Action-Export'
 
     def get_queryset(self):
@@ -87,4 +87,4 @@ class AllPortfolioActionsViewSet(
             )
             file_name += _('-to-{max_date}').format(max_date=max_date)
 
-        return f'{file_name}.xlsx'
+        return f'{file_name}'
