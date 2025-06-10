@@ -34,7 +34,7 @@ class PortfolioOptionsViewSet(
         ]
     )
     target_date_kwarg = 'target_date'
-    exporter = OptionExcelExporter
+    excel_exporter = OptionExcelExporter
     exported_file_name_prefix = 'Option-Export'
 
     @extend_schema(
@@ -124,7 +124,7 @@ class PortfolioOptionsViewSet(
         analyzer = PortfolioPerformanceAnalyzer(
             self.request.portfolio, target_date=self.get_target_datetime()
         )
-        return self.exporter(
+        return self.excel_exporter(
             value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
             aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
             total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,

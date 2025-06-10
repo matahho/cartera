@@ -45,7 +45,7 @@ class SecurityViewSet(
         'security_performance',
         'security',
     )
-    exporter = SecurityExcelExporter
+    excel_exporter = SecurityExcelExporter
     exported_file_name_prefix = _('Detailed-Security-Report')
     lookup_field = 'security__enigma_id'
     target_date_kwarg = 'target_date'
@@ -243,7 +243,7 @@ class SecurityViewSet(
         analyzer = PortfolioPerformanceAnalyzer(
             self.request.portfolio, target_date=self.get_target_datetime()
         )
-        return self.exporter(
+        return self.excel_exporter(
             queryset=filtered_qs,
             value_of_securities_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
             aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
@@ -252,9 +252,7 @@ class SecurityViewSet(
         )
 
     def get_file_name(self) -> str:
-        return _(
-            '{prefix}-({target_date})'.format(
-                prefix=self.exported_file_name_prefix,
-                target_date=jalali_date(self._get_date()),
-            )
+        return '{prefix}-({target_date})'.format(
+            prefix=self.exported_file_name_prefix,
+            target_date=jalali_date(self._get_date()),
         )
