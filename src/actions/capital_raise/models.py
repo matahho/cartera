@@ -95,7 +95,9 @@ class CapitalRaise(BaseAction):
         self.action_type = ActionTypeChoice.CAPITAL_RAISE
 
     def get_external_capital_raise_rate(self) -> Decimal:
-        return Decimal(str(self.outsiders_equity_amount / self.capital_before_raise))
+        return Decimal(str(self.outsiders_equity_amount)) / Decimal(
+            str(self.capital_before_raise)
+        )
 
     def get_internal_capital_raise_rate(self) -> Decimal:
         return Decimal(
@@ -106,9 +108,8 @@ class CapitalRaise(BaseAction):
                     + self.revaluation_amount
                     + self.share_premium_amount
                 )
-                / self.capital_before_raise
             )
-        )
+        ) / Decimal(str(self.capital_before_raise))
 
     def get_dynamic_issued_stocks_right_volume(self):
         return math.floor(
