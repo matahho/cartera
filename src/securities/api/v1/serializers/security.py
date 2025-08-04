@@ -1,8 +1,8 @@
 from rest_framework import serializers
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
+from securities.industry_cache import IndustryCache
 from securities.models import SecurityAggregation, Security
-from securities.models.industry_choices import get_industry_name
 from securities.models.security import SecurityTypeChoices
 from securities.models.security_performance_with_datetime import (
     SecurityPerformanceWithDateTime,
@@ -88,7 +88,7 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
         return obj.security.security_type == SecurityTypeChoices.STOCK_RIGHT
 
     def get_industry_name(self, obj) -> str:
-        return get_industry_name(obj.security.industry_code)
+        return IndustryCache().get_name(obj.security.industry_code)
 
 
 class SecurityMinimalSerializer(serializers.ModelSerializer):
@@ -128,7 +128,7 @@ class SecuritySerializer(serializers.ModelSerializer):
         ]
 
     def get_industry_name(self, obj) -> str:
-        return get_industry_name(obj.security.industry_code)
+        return IndustryCache().get_name(obj.security.industry_code)
 
     def get_is_stock_right(self, obj) -> bool:
         return obj.security.security_type == SecurityTypeChoices.STOCK_RIGHT

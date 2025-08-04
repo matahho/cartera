@@ -42,6 +42,7 @@ openpyxl = "==3.1.2"
 pymongo = "==4.10.1"
 django-import-export = "==4.3.3"
 flake8 = "~=7.2.0"
+playwright = "==1.52.0"
 
 [dev-packages]
 black = { extras = ["d"], version = "*" }

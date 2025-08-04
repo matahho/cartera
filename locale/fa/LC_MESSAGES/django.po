@@ -2,13 +2,12 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-#
-#, fuzzy
+
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-04-23 09:12+0000\n"
+"POT-Creation-Date: 2025-05-31 12:48+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -155,6 +154,11 @@ msgstr ""
 #: action_importers/exceptions.py:103
 msgid "Enigma-Core API Error."
 msgstr ""
+
+#: actions/action_exporter.py:47
+#, python-brace-format
+msgid "Portfolio-actions-export-from-({end_date})-to-({start_date})"
+msgstr "گزارش گردش حساب و رویداد های سبد از ({start_date}) تا ({end_date})"
 
 #: actions/api/description_visitor.py:26
 #, python-brace-format
@@ -345,6 +349,24 @@ msgstr "NAV واریز نمی‌تواند صفر باشد."
 msgid "At least one of the cash deposit or security deposits must be filled."
 msgstr "حداقل باید یک آورده دارایی یا آورده نقدی وارد شود."
 
+#: actions/api/v1/views/all_portfolio_actions_views.py:76
+msgid "Portfolio-actions-export"
+msgstr "گزارش رویداد های پورتفو"
+
+#: actions/api/v1/views/all_portfolio_actions_views.py:83
+#: portfolios/api/v1/views/portfolio_statistics.py:143
+#: receivables/api/v1/views.py:46
+#, python-brace-format
+msgid "-from-{min_date}"
+msgstr "-از-{min_date}"
+
+#: actions/api/v1/views/all_portfolio_actions_views.py:88
+#: portfolios/api/v1/views/portfolio_statistics.py:148
+#: receivables/api/v1/views.py:51
+#, python-brace-format
+msgid "-to-{max_date}"
+msgstr "-تا-{max_date}"
+
 #: actions/buys/api/v1/serializers/buy.py:39
 #: actions/investment_yields/api/v1/serializers/investment_yield.py:31
 #: actions/option_settlements/api/v1/serializers/create_serializers.py:53
@@ -447,7 +469,7 @@ msgstr ""
 
 #: actions/dps/models.py:17 actions/models.py:51
 msgid "Dividend Per Share"
-msgstr ""
+msgstr "سود تقسیمی سهام"
 
 #: actions/dps/models.py:20 receivables/models.py:41
 msgid "Payday"
@@ -468,11 +490,11 @@ msgstr ""
 
 #: actions/models.py:44
 msgid "Deposit"
-msgstr ""
+msgstr "واریز نقدی"
 
 #: actions/models.py:45
 msgid "Withdrawal"
-msgstr ""
+msgstr "برداشت نقدی"
 
 #: actions/models.py:46
 msgid "Buy"
@@ -484,23 +506,23 @@ msgstr "فروش"
 
 #: actions/models.py:48
 msgid "Capital Raise"
-msgstr ""
+msgstr "افزایش سرمایه"
 
 #: actions/models.py:49
 msgid "Portfolio Manager Commission"
-msgstr ""
+msgstr "سایر هزینه ها"
 
 #: actions/models.py:50
 msgid "Financial Cost"
-msgstr ""
+msgstr "هزینه های مالی"
 
 #: actions/models.py:52
 msgid "Checkout and Deposit"
-msgstr ""
+msgstr "وصول و واریز مطالبه"
 
 #: actions/models.py:53
 msgid "Checkout and Withdrawal"
-msgstr ""
+msgstr "وصول و برداشت مطالبه"
 
 #: actions/models.py:54
 msgid "Denied Stock Right Usage"
@@ -508,31 +530,31 @@ msgstr "استفاده از حق تقدم سلب شده"
 
 #: actions/models.py:55
 msgid "Stock Right Usage"
-msgstr ""
+msgstr "استفاده از حق تقدم"
 
 #: actions/models.py:56
 msgid "Stock Right Dismissal"
-msgstr ""
+msgstr "استفاده نکردن از حق تقدم"
 
 #: actions/models.py:57
 msgid "Security Deposit"
-msgstr ""
+msgstr "آورده دارایی"
 
 #: actions/models.py:58
 msgid "Security Withdrawal"
-msgstr ""
+msgstr "برداشت دارایی"
 
 #: actions/models.py:60
 msgid "Capital Raise Registration"
-msgstr ""
+msgstr "ثبت افزایش سرمایه"
 
 #: actions/models.py:62
 msgid "Investment Yield"
-msgstr ""
+msgstr "سود سرمایه گذاری"
 
 #: actions/models.py:63
 msgid "Option Settlement"
-msgstr ""
+msgstr "تسویه اختیار"
 
 #: actions/models.py:64
 msgid "Underwrite Conversion"
@@ -540,7 +562,7 @@ msgstr "تبدیل پذیره نویسی"
 
 #: actions/models.py:65
 msgid "Income"
-msgstr ""
+msgstr "سایر درآمدها"
 
 #: actions/models.py:118 balance/models.py:12
 #: portfolios/models/portfolio_statistics.py:13
@@ -727,6 +749,15 @@ msgstr ""
 msgid "Portfolio with this name already exists."
 msgstr "سبدی با این نام موجود است"
 
+#: portfolios/api/v1/views/full_export.py:152
+msgid "portfolio-full-export"
+msgstr ""
+
+#: portfolios/api/v1/views/full_export.py:153
+#, python-brace-format
+msgid "-at-{target_date}"
+msgstr "-در-{target_date}"
+
 #: portfolios/api/v1/views/portfolio.py:62
 msgid "start_date query param is required"
 msgstr ""
@@ -735,10 +766,40 @@ msgstr ""
 msgid "end_date query param is required"
 msgstr ""
 
-#: portfolios/exporters/performance_exporter.py:34
+#: portfolios/api/v1/views/portfolio_statistics.py:118
+#: portfolios/api/v1/views/portfolio_statistics.py:136
+msgid "Performance-Export"
+msgstr ""
+
+#: portfolios/exporters/performance_exporter.py:48
 #, python-brace-format
-msgid "Portfolio performances export since {start_date} to {end_date}"
+msgid "Performance-Export-from-({end_date})-to-({start_date})"
 msgstr "گزارش بازدهی سبد از {start_date} تا {end_date}"
+
+#: portfolios/exporters/portfolio_full_exporter.py:18
+msgid "Statistics"
+msgstr ""
+
+#: portfolios/exporters/portfolio_full_exporter.py:19
+msgid "Options"
+msgstr "اختیار معامله"
+
+#: portfolios/exporters/portfolio_full_exporter.py:20
+msgid "Performances"
+msgstr ""
+
+#: portfolios/exporters/portfolio_full_exporter.py:21
+msgid "Actions"
+msgstr "رویدادها"
+
+#: portfolios/exporters/portfolio_full_exporter.py:22
+#: receivables/receivable_pdf_exporter.py:68
+msgid "Receivables"
+msgstr ""
+
+#: portfolios/exporters/statistics_exporter.py:66
+msgid "Portfolio statistics export"
+msgstr ""
 
 #: portfolios/models/portfolio.py:19
 msgid "Portfolio Name"
@@ -805,6 +866,10 @@ msgstr ""
 msgid "Requested receivable has been checked out before"
 msgstr ""
 
+#: receivables/api/v1/views.py:36
+msgid "Receivable-Export"
+msgstr ""
+
 #: receivables/models.py:11
 msgid "DPS"
 msgstr "سود تقسیمی"
@@ -821,10 +886,46 @@ msgstr ""
 msgid "Causal Action"
 msgstr ""
 
-#: receivables/receivable_exporter.py:36
+#: receivables/receivable_exporter.py:50
 #, python-brace-format
-msgid "Portfolio receivables export since {start_date} to {end_date}"
-msgstr "گزارش مطالبات سبد از {start_date} تا {end_date}"
+msgid "Receivable-Export-from({end_date})-to-({start_date})"
+msgstr "گزارش حساب های دریافتنی از ({end_date}) تا ({start_date})"
+
+#: receivables/receivable_pdf_exporter.py:20
+msgid "symbol"
+msgstr ""
+
+#: receivables/receivable_pdf_exporter.py:21
+msgid "datetime"
+msgstr ""
+
+#: receivables/receivable_pdf_exporter.py:22
+msgid "type"
+msgstr ""
+
+#: receivables/receivable_pdf_exporter.py:23
+msgid "amount_per_share"
+msgstr ""
+
+#: receivables/receivable_pdf_exporter.py:24
+msgid "share_count"
+msgstr ""
+
+#: receivables/receivable_pdf_exporter.py:25
+msgid "amount"
+msgstr ""
+
+#: receivables/receivable_pdf_exporter.py:26
+msgid "checkout_datetime"
+msgstr ""
+
+#: receivables/receivable_pdf_exporter.py:27
+msgid "is_checked_out"
+msgstr ""
+
+#: securities/api/v1/views/security_performance.py:49
+msgid "Detailed-Security-Report"
+msgstr "گزارش ریز سهام"
 
 #: securities/exceptions.py:28
 msgid "Provided security is not type of a stock right security"
@@ -833,6 +934,11 @@ msgstr ""
 #: securities/exceptions.py:33
 msgid "Security with given ID does not exists"
 msgstr ""
+
+#: securities/exporters/security_exporter.py:125
+#, python-brace-format
+msgid "Detailed portfolio security report to {target_date}"
+msgstr "گزارش ریز پورتفو سهام تا تاریخ {target_date}"
 
 #: securities/models/fund_details.py:7
 msgid "Fixed income fund"
@@ -906,7 +1012,7 @@ msgstr "بورس"
 msgid "Fara Bourse"
 msgstr "فرابورس"
 
-#: securities/models/market_change_log.py:9 securities/models/security.py:14
+#: securities/models/market_change_log.py:9 securities/models/security.py:13
 msgid "Commodity"
 msgstr "کالا"
 
@@ -922,55 +1028,55 @@ msgstr "مشتقه"
 msgid "Active Market"
 msgstr ""
 
-#: securities/models/security.py:8
+#: securities/models/security.py:7
 msgid "Stock"
 msgstr "سهام بورسی"
 
-#: securities/models/security.py:9
+#: securities/models/security.py:8
 msgid "Out of exchange stock"
 msgstr "سهام غیربورسی"
 
-#: securities/models/security.py:10
+#: securities/models/security.py:9
 msgid "Bond"
 msgstr "اوراق قرضه"
 
-#: securities/models/security.py:11
+#: securities/models/security.py:10
 msgid "Option"
 msgstr "اختیار معامله"
 
-#: securities/models/security.py:12
+#: securities/models/security.py:11
 msgid "Fund"
 msgstr "صندوق بورسی"
 
-#: securities/models/security.py:13
+#: securities/models/security.py:12
 msgid "Future"
 msgstr "آتی"
 
-#: securities/models/security.py:15
+#: securities/models/security.py:14
 msgid "Loan"
 msgstr "تسهیلات"
 
-#: securities/models/security.py:16
+#: securities/models/security.py:15
 msgid "Intangible"
 msgstr "دارایی غیرملموس"
 
-#: securities/models/security.py:17
+#: securities/models/security.py:16
 msgid "Stock right"
 msgstr "حق تقدم"
 
-#: securities/models/security.py:18
+#: securities/models/security.py:17
 msgid "Out of exchange fund"
 msgstr "صندوق غیربورسی"
 
-#: securities/models/security.py:19
+#: securities/models/security.py:18
 msgid "Insurer option"
 msgstr "اختیار تبعی"
 
-#: securities/models/security.py:31
+#: securities/models/security.py:30
 msgid "Security Type"
 msgstr ""
 
-#: securities/models/security.py:40
+#: securities/models/security.py:39
 msgid "ISIN Sherkat"
 msgstr ""
 
@@ -993,3 +1099,8 @@ msgstr ""
 #: securities/models/security_performance.py:8
 msgid "Security aggregation"
 msgstr ""
+
+#: securities/option_exporter.py:59
+msgid "Portfolio options export"
+msgstr "گزارش ریز پرتفوی اختیار معامله"
+

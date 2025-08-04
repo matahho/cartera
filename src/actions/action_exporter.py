@@ -1,17 +1,16 @@
 from datetime import timedelta
-
 from django.utils import timezone
-
+from dateutil import parser
 from actions.api.v1.serializers.general_action_serializers import (
     GeneralPortfolioActionSerializer,
 )
 from actions.models import ActionTypeChoice
-from core.utils.jalali import jalali_date
-from portfolios.exporters.base_portfolio_exporter import BasePortfolioExcelExporter
+from core.utils.jalali import jalali_date, jalali_datetime
+from xtra.base_exporter import BaseExcelExporter
 from django.utils.translation import gettext_lazy as _
 
 
-class ActionExcelExporter(BasePortfolioExcelExporter):
+class ActionExcelExporter(BaseExcelExporter):
     serializer_class = GeneralPortfolioActionSerializer
     headers = [
         'نوع رویداد',
@@ -23,10 +22,12 @@ class ActionExcelExporter(BasePortfolioExcelExporter):
     ]
 
     def _get_row_data_for_worksheet(self, data):
+        datetime_obj = parser.isoparse(data['datetime'])
+
         return [
             str(ActionTypeChoice(data['action_type']).label),
             data['description'],
-            data['datetime'],
+            jalali_datetime(datetime_obj),
             abs(data['balance_change']) if data['balance_change'] < 0 else 0,
             data['balance_change'] if data['balance_change'] > 0 else 0,
             data['remaining_balance'],
@@ -43,11 +44,7 @@ class ActionExcelExporter(BasePortfolioExcelExporter):
             else timezone.now().date() - timedelta(days=365)
         )
 
-        return str(
-            _(
-                'Portfolio actions export from ({end_date}) to ({start_date})'.format(
-                    start_date=start_date,
-                    end_date=end_date,
-                )
-            )
+        return _('Portfolio-actions-export-from-({end_date})-to-({start_date})').format(
+            start_date=start_date,
+            end_date=end_date,
         )

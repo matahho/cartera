@@ -1,4 +1,4 @@
-image: python:3.10.13-slim-bullseye
+image: mcr.microsoft.com/playwright/python:v1.52.0-jammy
 
 variables:
   POSTGRES_PASSWORD: hamid
@@ -37,6 +37,7 @@ check-MR-not-being-behind:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
   script:
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - export STATUS=$(git rev-list --left-right --count origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME...refs/pipelines/$CI_PIPELINE_ID | cut -f1)
     - if [[ ${STATUS} != 0 ]]; then echo "Your branch is ${STATUS} commits behind, please pull develop"; exit 1; fi
 
