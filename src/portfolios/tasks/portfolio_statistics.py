@@ -82,18 +82,11 @@ def update_all_portfolio_statistics():
 
 
 @app.task(
-    name='recalculate_portfolio_statistics_task',
+    name='recalculate_portfolio_statistics_from_a_date',
     routing_key=settings.PORTFOLIO_ROUTING_KEY,
     soft_time_limit=30 * 60,
 )
-def recalculate_portfolio_statistics(portfolio_id):
-    portfolio = Portfolio.objects.get(id=portfolio_id)
-    dates = statistics_management.get_and_flush_portfolio_recalculation_dates(
-        portfolio.uuid
-    )
-    if not dates:
-        return
-    start_date = min(dates)
+def recalculate_portfolio_statistics_from_a_date(portfolio, start_date):
     day = start_date
     today = timezone.now().date()
     derivative_actions = get_portfolio_derivative_actions(portfolio)
@@ -182,16 +175,32 @@ def recalculate_portfolio_statistics(portfolio_id):
         day += datetime.timedelta(days=1)
 
     first_action = (
-        BaseAction.objects.filter(portfolio_id=portfolio_id)
+        BaseAction.objects.filter(portfolio_id=portfolio.id)
         .order_by('datetime')
         .first()
     )
     if first_action:
         PortfolioStatistics.objects.filter(
-            portfolio_id=portfolio_id, date__lt=first_action.datetime.date()
+            portfolio_id=portfolio.id, date__lt=first_action.datetime.date()
         ).delete()
     else:
-        PortfolioStatistics.objects.filter(portfolio_id=portfolio_id).delete()
+        PortfolioStatistics.objects.filter(portfolio_id=portfolio.id).delete()
+
+
+@app.task(
+    name='recalculate_portfolio_statistics_task',
+    routing_key=settings.PORTFOLIO_ROUTING_KEY,
+    soft_time_limit=30 * 60,
+)
+def recalculate_portfolio_statistics(portfolio_id):
+    portfolio = Portfolio.objects.get(id=portfolio_id)
+    dates = statistics_management.get_and_flush_portfolio_recalculation_dates(
+        portfolio.uuid
+    )
+    if not dates:
+        return
+    start_date = min(dates)
+    recalculate_portfolio_statistics_from_a_date(portfolio, start_date)
 
 
 @app.task(
