@@ -86,7 +86,11 @@ def update_all_portfolio_statistics():
     routing_key=settings.PORTFOLIO_ROUTING_KEY,
     soft_time_limit=30 * 60,
 )
-def recalculate_portfolio_statistics_from_a_date(portfolio, start_date):
+def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
+    start_date = datetime.datetime.strptime(
+        start_date_str, settings.DATE_STR_FORMAT
+    ).date()
+    portfolio = Portfolio.objects.get(id=portfolio_id)
     day = start_date
     today = timezone.now().date()
     derivative_actions = get_portfolio_derivative_actions(portfolio)
@@ -200,7 +204,9 @@ def recalculate_portfolio_statistics(portfolio_id):
     if not dates:
         return
     start_date = min(dates)
-    recalculate_portfolio_statistics_from_a_date(portfolio, start_date)
+    recalculate_portfolio_statistics_from_a_date(
+        portfolio_id, start_date.strftime(settings.DATE_STR_FORMAT)
+    )
 
 
 @app.task(
