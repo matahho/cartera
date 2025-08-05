@@ -46,14 +46,14 @@ django-tests:
   variables:
     POSTGRES_PASSWORD: cartera-pass
     POSTGRES_DB: cartera
-    POSTGRES_USER: cartera-user
-    PGPASSWORD: cartera-pgpass
+    POSTGRES_USER: hamid
+    PGPASSWORD: hamid
     DB_HOST: postgres
     PIP_CACHE_DIR: .pip
     POSTGRES_HOST_AUTH_METHOD: trust
     IMAGE_USER: boursetech
     IMAGE_REPO: cartera-core
-    MONGO_INITDB_DATABASE: cartera
+    MONGO_INITDB_DATABASE: admin
     MONGO_INITDB_ROOT_USERNAME: cartera
     MONGO_INITDB_ROOT_PASSWORD: carteratest
   services:
