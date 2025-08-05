@@ -57,9 +57,9 @@ django-tests:
     MONGO_INITDB_ROOT_USERNAME: cartera
     MONGO_INITDB_ROOT_PASSWORD: carteratest
   services:
-    - postgres:latest
-    - redis:latest
-    - mongo:latest
+    - docker.io/postgres:latest
+    - docker.io/redis:latest
+    - docker.io/mongo:latest
   before_script:
     - mkdir -p /data/db
     - apt-get update -qq && apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
