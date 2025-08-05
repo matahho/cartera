@@ -85,7 +85,7 @@ django-tests:
 build:
   stage: build
   # image: docker:stable
-  tag:
+  tags:
     - build
   only:
     refs:
