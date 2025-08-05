@@ -32,8 +32,8 @@ flake8:
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
     - touch /.python_history && \
-    - chgrp -R 0        /.python_history /var/log /var/run /var/tmp && \
-    - chmod -R g=u,a+rx /.python_history /var/log /var/run /var/tmp
+    # - chgrp -R 0        /.python_history /var/log /var/run /var/tmp && \
+    # - chmod -R g=u,a+rx /.python_history /var/log /var/run /var/tmp
     - pip install flake8
     - cd src/
   script:
