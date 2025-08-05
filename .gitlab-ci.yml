@@ -14,7 +14,7 @@ cache:
 
 check-mr-not-being-behind:
   stage: check-mr-not-being-behind
-  image: bitnami/git
+  image: docker.io/bitnami/git
   variables:
     GIT_DEPTH: 30
   rules:
