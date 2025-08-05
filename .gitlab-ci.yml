@@ -84,14 +84,16 @@ django-tests:
 
 build:
   stage: build
-  image: docker:stable
+  # image: docker:stable
+  tag:
+    - build
   only:
     refs:
       - develop
   script:
     - echo $CI_REGISTRY
-    - echo $CI_REGISTRY_USER
-    - echo $CI_REGISTRY_PASSWORD
+    # - echo $CI_REGISTRY_USER
+    # - echo $CI_REGISTRY_PASSWORD
     - export IMAGE="$CI_REGISTRY/$IMAGE_USER/$IMAGE_REPO/cartera-develop"
     - export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHA:0:8}
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password-stdin
