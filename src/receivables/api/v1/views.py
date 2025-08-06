@@ -52,11 +52,7 @@ class PortfolioReceivablesViewSet(
         return base_file_name
 
     def get_pdf_exporter(self, serialized_data):
-        min_date_str = self.request.query_params.get('min_date')
-        max_date_str = self.request.query_params.get('max_date')
-        return self.pdf_exporter(
-            serialized_data, start_date=min_date_str, end_date=max_date_str
-        )
+        return self.pdf_exporter(serialized_data)
 
 
 class PortfolioReceivablesCheckoutAndDepositAPIView(

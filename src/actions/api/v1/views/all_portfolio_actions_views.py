@@ -2,6 +2,8 @@ from django.db.models import Sum, Value, FloatField
 from django.db.models.functions import Coalesce
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.viewsets import GenericViewSet
+
+from actions.action_pdf_exporter import ActionPDFExporter
 from actions.api.filters import AllActionsFilter
 from actions.api.trade_aggregator import AggregatedTradeListModelMixin
 from actions.models import BaseAction
@@ -30,7 +32,8 @@ class AllPortfolioActionsViewSet(
     filter_backends = [DjangoFilterBackend]
     filterset_class = AllActionsFilter
     excel_exporter = ActionExcelExporter
-    exported_file_name_prefix = 'Action-Export'
+    pdf_exporter = ActionPDFExporter
+    exported_file_name_prefix = _('Portfolio-actions-export')
 
     def get_queryset(self):
         return (
@@ -72,8 +75,11 @@ class AllPortfolioActionsViewSet(
             )
         )
 
+    def get_pdf_exporter(self, serialized_data):
+        return self.pdf_exporter(serialized_data)
+
     def get_file_name(self) -> str:
-        file_name = _('Portfolio-actions-export')
+        file_name = self.exported_file_name_prefix
         min_date_str = self.request.query_params.get('min_date')
         max_date_str = self.request.query_params.get('max_date')
         if min_date_str:
