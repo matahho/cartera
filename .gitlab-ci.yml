@@ -1,5 +1,8 @@
 image: mcr.microsoft.com/playwright/python:v1.52.0-jammy
 
+variables:
+  PIP_CACHE_DIR: .pip
+
 stages:
   - check-mr-not-being-behind
   - convention-analysis
@@ -26,14 +29,10 @@ check-mr-not-being-behind:
 
 flake8:
   stage: convention-analysis
-  tags:
-    - test
   before_script:
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
     - touch /.python_history && \
-    # - chgrp -R 0        /.python_history /var/log /var/run /var/tmp && \
-    # - chmod -R g=u,a+rx /.python_history /var/log /var/run /var/tmp
     - pip install flake8
     - cd src/
   script:
@@ -46,28 +45,26 @@ django-tests:
   variables:
     POSTGRES_PASSWORD: cartera-pass
     POSTGRES_DB: cartera
-    POSTGRES_USER: hamid
-    PGPASSWORD: hamid
+    POSTGRES_USER: certera-user
+    PGPASSWORD: cartera-pass
     DB_HOST: postgres
-    PIP_CACHE_DIR: .pip
     POSTGRES_HOST_AUTH_METHOD: trust
-    IMAGE_USER: boursetech
-    IMAGE_REPO: cartera-core
-    MONGO_INITDB_DATABASE: admin
+    MONGO_INITDB_DATABASE: cartera
     MONGO_INITDB_ROOT_USERNAME: cartera
     MONGO_INITDB_ROOT_PASSWORD: carteratest
   services:
-    - docker.io/postgres:latest
-    - docker.io/redis:latest
-    - docker.io/mongo:latest
+    - name: docker.io/postgres:latest
+      alias: postgres
+    - name: docker.io/redis:latest
+      alias: redis
+    - name: docker.io/mongo:latest
+      alias: mongo
   before_script:
     - mkdir -p /data/db
     - apt-get update -qq && apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
     - touch /.python_history && \
-    # - chgrp -R 0        /.python_history /var/log /var/run /var/tmp && \
-    # - chmod -R g=u,a+rx /.python_history /var/log /var/run /var/tmp
     - pip install pipenv
     - pipenv install --deploy --ignore-pipfile
     - cp ci-env.cienv .env
@@ -84,23 +81,20 @@ django-tests:
 
 build:
   stage: build
-  # image: docker:stable
+  variables:
+    IMAGE_USER: boursetech
+    IMAGE_REPO: cartera-core
   tags:
     - build
   only:
     refs:
       - develop
   script:
-    - echo $CI_REGISTRY
-    # - echo $CI_REGISTRY_USER
-    # - echo $CI_REGISTRY_PASSWORD
     - export IMAGE="$CI_REGISTRY/$IMAGE_USER/$IMAGE_REPO/cartera-develop"
-    # - export IMAGE="$CI_REGISTRY/cartera-develop"
     - export CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHA:0:8}
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password-stdin
     - docker build -t $IMAGE:$CI_COMMIT_SHORT_SHA --build-arg GIT_ADDRESS=${CI_COMMIT_SHA} .
     - docker push $IMAGE:$CI_COMMIT_SHORT_SHA
-
 
 deploy-to-hamravesh:
   stage: deploy
