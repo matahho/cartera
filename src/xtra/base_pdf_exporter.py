@@ -11,14 +11,14 @@ class BasePDFExporter(ABC):
     def __init__(self, serialized_data: list):
         self._data = serialized_data
 
-    def get_title(self) -> str:
-        raise NotImplementedError
-
     def get_base_url(self):
         return settings.PUBLIC_BASE_URL
 
     @abstractmethod
     def get_context(self) -> dict:
+        raise NotImplementedError
+
+    def get_title(self) -> str:
         raise NotImplementedError
 
     def _render_html_template_as_str(self):

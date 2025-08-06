@@ -4,16 +4,11 @@ from xtra.base_pdf_exporter import BasePDFExporter
 from xtra.pdf_table_exporter_mixin import PDFTableExportMixin
 from receivables.models import ReceivableTypeChoice
 from core.utils.jalali import jalali_date
-from core.settings.base import DATE_STR_FORMAT
 
 
 class ReceivablePDFExporter(PDFTableExportMixin, BasePDFExporter):
     template_name = 'pdf_exports/table_report_portrait.html'
-
-    def __init__(self, serialized_data: list, start_date=None, end_date=None):
-        self.start_date = start_date
-        self.end_date = end_date
-        super().__init__(serialized_data)
+    table_title = _('Receivable')
 
     def _get_headers(self) -> list:
         return [
@@ -28,21 +23,27 @@ class ReceivablePDFExporter(PDFTableExportMixin, BasePDFExporter):
         ]
 
     def get_title(self):
-        title = 'Receivable-Export'
+        title = _('Receivable-Export')
 
-        if self.start_date:
-            title += '-from-{start_date})'.format(
-                start_date=jalali_date(
-                    datetime.strptime(self.start_date, DATE_STR_FORMAT)
-                )
-            )
+        if not self._data:
+            return title
 
-        if self.end_date:
-            title += '-to-{end_date})'.format(
-                end_date=jalali_date(datetime.strptime(self.end_date, DATE_STR_FORMAT))
-            )
+        min_date = min(self._data, key=lambda x: x['datetime'])['datetime']
+        max_date = max(self._data, key=lambda x: x['datetime'])['datetime']
 
-        return _(title)
+        min_jalali_date = jalali_date(
+            datetime.strptime(min_date, '%Y-%m-%dT%H:%M:%SZ').date()
+        )
+        max_jalali_date = jalali_date(
+            datetime.strptime(max_date, '%Y-%m-%dT%H:%M:%SZ').date()
+        )
+
+        return _(
+            'Receivable-Export-from-({min_jalali_date})-to-({max_jalali_date})'
+        ).format(
+            min_jalali_date=min_jalali_date,
+            max_jalali_date=max_jalali_date,
+        )
 
     def _get_formatted_row(self, data_row):
         datetime_obj = datetime.strptime(data_row['datetime'], '%Y-%m-%dT%H:%M:%SZ')
@@ -58,14 +59,3 @@ class ReceivablePDFExporter(PDFTableExportMixin, BasePDFExporter):
             str(data_row['checkout_datetime'] or '-'),
             'بله' if data_row['is_checked_out'] else 'خیر',
         ]
-
-    def get_context(self) -> dict:
-        context = super().get_context()
-        context.update(
-            {
-                'title': self.get_title(),
-                'base_url': self.get_base_url(),
-                'table_title': _('Receivables'),
-            }
-        )
-        return context
