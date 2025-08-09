@@ -17,6 +17,7 @@ from portfolios.api.v1.serializers.portfolio_statistics import (
 )
 from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from portfolios.exporters.performance_exporter import PerformanceExcelExporter
+from portfolios.exporters.performance_pdf_exporter import PerformancePDFExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
@@ -115,6 +116,7 @@ class PerformanceChartViewSet(
     filter_backends = [DjangoFilterBackend]
     filterset_class = PortfolioPerformanceChartFilter
     excel_exporter = PerformanceExcelExporter
+    pdf_exporter = PerformancePDFExporter
     exported_file_name_prefix = _('Performance-Export')
 
     def get_serializer_context(self):
@@ -133,7 +135,7 @@ class PerformanceChartViewSet(
         return context
 
     def get_file_name(self) -> str:
-        file_name = _('Performance-Export')
+        file_name = self.exported_file_name_prefix
         min_date_str = self.request.query_params.get('start_date')
         max_date_str = self.request.query_params.get('end_date')
         if min_date_str:
