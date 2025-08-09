@@ -65,7 +65,6 @@ class _TradeRow:
             )
         else:
             self.gross_value = self.price * self.volume
-        self.today_trade_value_before_this_trade = None
 
     def _parse_date(self, date_str: str) -> datetime.date:
         try:
@@ -98,7 +97,6 @@ class _TradeRow:
             action_type,
             self.date,
             trade_value=self.gross_value,
-            today_trade_value_before_this_trade=self.today_trade_value_before_this_trade,
         )
         action_type = (
             ActionTypeChoice.BUY if self.action_class == Buy else ActionTypeChoice.SALE
@@ -118,9 +116,6 @@ class _TradeRow:
         trade.set_actor(ActorChoice.DDN_IMPORTER)
 
         return trade
-
-    def set_today_trade_value_before_this_trade(self, amount):
-        self.today_trade_value_before_this_trade = amount
 
 
 class DDNExcelImporter(BaseExcelImporter):
@@ -179,15 +174,6 @@ class DDNExcelImporter(BaseExcelImporter):
                     ddn_import_request=self.import_request,
                     security_cache=self.security_cache,
                 )
-                trade_value_so_far = 0
-                for item in trade_rows:
-                    if (
-                        item.security == trade_row.security
-                        and item.date == trade_row.date
-                        and item.action_class is trade_row.action_class
-                    ):
-                        trade_value_so_far += item.price * item.volume
-                trade_row.set_today_trade_value_before_this_trade(trade_value_so_far)
                 trade_rows.append(trade_row)
             except ImporterRowError as e:
                 self.exceptions.append(
