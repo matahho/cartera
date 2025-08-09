@@ -103,23 +103,13 @@ class TradeCommission(TimeStampedModel):
 
     tax_rate = models.DecimalField(_('Tax Rate'), max_digits=12, decimal_places=10)
 
-    def get_total_commission_amount(
-        self, trade_total_value, today_trade_value_before_this_trade
-    ):
+    def get_total_commission_amount(self, trade_total_value):
         total_commission = 0
-        if trade_total_value < 0 or today_trade_value_before_this_trade < 0:
+        if trade_total_value < 0:
             raise NegativeTradeValue
 
         for rate, cap in self._get_rate_and_caps():
-            today_sub_commission_before_this_trade = (
-                today_trade_value_before_this_trade * rate
-            )
-            this_trade_sub_commission = trade_total_value * rate
-            if this_trade_sub_commission + today_sub_commission_before_this_trade > cap:
-                this_trade_sub_commission = max(
-                    cap - today_sub_commission_before_this_trade, 0
-                )
-            total_commission += this_trade_sub_commission
+            total_commission += min(trade_total_value * rate, cap)
 
         total_commission += trade_total_value * self.tax_rate
         return int(total_commission)

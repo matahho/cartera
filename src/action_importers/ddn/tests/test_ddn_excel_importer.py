@@ -568,7 +568,6 @@ class TestDDNExcelImporter:
             ActionTypeChoice.BUY,
             action_date,
             action.inoperative_price * action.volume,
-            0,
         )
         assert action.total_value == int(
             action.inoperative_price * action.volume + commission
@@ -607,7 +606,6 @@ class TestDDNExcelImporter:
             ActionTypeChoice.SALE,
             action_date,
             action.inoperative_price * action.volume,
-            0,
         )
         assert action.total_value == int(
             action.inoperative_price * action.volume + commission

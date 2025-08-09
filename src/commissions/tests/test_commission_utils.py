@@ -22,7 +22,6 @@ class TestCommissionUtils:
                 TradeTypeChoices.BUY,
                 datetime.date(2021, 12, 1),
                 1_000_000,
-                0,
             )
             == 1_000_000 * 0.003712
         )
@@ -33,7 +32,6 @@ class TestCommissionUtils:
                 TradeTypeChoices.SALE,
                 datetime.date(2021, 12, 1),
                 1_000_000,
-                0,
             )
             == -1_000_000 * 0.0088
         )
@@ -51,10 +49,9 @@ class TestCommissionUtils:
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2021, 12, 1),
-                1_000_000,
-                100_000_000_000,
+                10_000_000_000_000 + 1_000_000,
             )
-            == 672
+            == 940000000
         )
 
         assert (
@@ -62,32 +59,16 @@ class TestCommissionUtils:
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2021, 12, 1),
-                1_000_000,
-                10_000_000_000_000,
+                10_000_000_000_000 + 1_000_000,
             )
-            == 0
+            == 940000000
         )
-        assert (
-            commission_calculator.get_commission_amount_with_sign(
-                security,
-                TradeTypeChoices.SALE,
-                datetime.date(2021, 12, 1),
-                1_000_000,
-                100_000_000_000,
-            )
-            == -5760.0
-        )
-
-        assert (
-            commission_calculator.get_commission_amount_with_sign(
-                security,
-                TradeTypeChoices.SALE,
-                datetime.date(2021, 12, 1),
-                1_000_000,
-                10_000_000_000_000,
-            )
-            == -1_000_000 * 0.005  # tax only
-        )
+        assert commission_calculator.get_commission_amount_with_sign(
+            security,
+            TradeTypeChoices.SALE,
+            datetime.date(2021, 12, 1),
+            10_000_000_000_000 + 1_000_000,
+        ) == -1060000000 - ((10_000_000_000_000 + 1_000_000) * 0.005)
 
     @pytest.mark.django_db
     def test_underwriteSecurityWithSameUnderlyingAssetExists_getCommissionCalled_correctAmountReturnedForBoth(
@@ -104,7 +85,6 @@ class TestCommissionUtils:
                 TradeTypeChoices.BUY,
                 datetime.date(2024, 7, 1),
                 1_000_000,
-                0,
             )
             == 1_000_000 * 0.003712
         )
@@ -115,7 +95,6 @@ class TestCommissionUtils:
                 TradeTypeChoices.BUY,
                 datetime.date(2024, 5, 1),
                 1_000_000,
-                0,
             )
             == 1_000_000 * 0.002956
         )

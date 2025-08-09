@@ -72,7 +72,6 @@ class SecurityWithdrawal(
                     action_type=ActionTypeChoice.SALE,
                     date=self.datetime.date(),
                     trade_value=gross_value,
-                    today_trade_value_before_this_trade=0,
                 )
             )
         except CommissionDoesNotExists as e:
