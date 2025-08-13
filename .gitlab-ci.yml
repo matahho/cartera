@@ -1,14 +1,15 @@
 image: mcr.microsoft.com/playwright/python:v1.52.0-jammy
 
-variables:
-  PIP_CACHE_DIR: .pip
-
 stages:
   - check-mr-not-being-behind
   - convention-analysis
   - test
   - build
+  - push
   - deploy
+
+variables:
+  PIP_CACHE_DIR: .pip
 
 cache:
   key: pip
@@ -79,7 +80,7 @@ django-tests:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-build:
+build-hamravesh:
   stage: build
   variables:
     IMAGE_USER: boursetech
@@ -130,3 +131,18 @@ deploy-to-hamravesh:
     - darkube deploy --token ${DEPLOY_TOKEN_CARTERA_ACCOUNTS_WORKER_ENIGMA_HAMRAVESH_C13}
       --app-id ${APP_ID_CARTERA_ACCOUNTS_WORKER_ENIGMA_HAMRAVESH_C13} --image-tag ${CI_COMMIT_SHORT_SHA}
       --job-id ${CI_JOB_ID}
+
+trigger-arvan-ci:
+  stage: deploy
+  trigger:
+    include:
+      - project: 'devops/ci-templates'
+        ref: main
+        file: 'docker-ci.yaml'
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^(v|V)?[0-9]{1,2}\.[0-9]{1,3}\.[0-9]{1,3}[^\s\\]{0,48}$/'
+      variables:
+        version: $CI_COMMIT_TAG
+    - if: '$CI_PIPELINE_SOURCE =~ /^(push|web)$/'
+      variables:
+        version: $CI_COMMIT_SHORT_SHA-$CI_PIPELINE_ID
