@@ -74,7 +74,7 @@ class TestReceivablePDFExporterAPI:
             )
             + '?min_date=2024-10-10&max_date=2024-12-10'
         )
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_portfolioExists_recievablePDFExportAPICalledWithWrongUUID_errorReturned(

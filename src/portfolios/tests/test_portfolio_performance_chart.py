@@ -54,7 +54,7 @@ class TestPortfolioPerformanceChart:
             kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
         )
         response = random_ass_api_client.get(performance_chart_url)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()

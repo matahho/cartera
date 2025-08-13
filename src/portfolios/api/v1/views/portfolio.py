@@ -8,8 +8,9 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.viewsets import GenericViewSet
 
+from accounts.permissions import HasCarteraAccess
 from core.utils.jalali import jalali_date
-from portfolios.api.permissions import IsManagerOfThePortfolio
+from portfolios.api.permissions import HasPortfolioViewAccess
 from portfolios.api.v1.filters.portfolio import PortfolioFilter
 from portfolios.api.v1.serializers import PortfolioSerializer
 from portfolios.codal_exporter import PortfolioCodalReportGenerator
@@ -54,7 +55,7 @@ class PortfolioViewSet(
         detail=True,
         url_path='codal-export',
         url_name='codal-export',
-        permission_classes=[IsManagerOfThePortfolio],
+        permission_classes=[HasCarteraAccess, HasPortfolioViewAccess],
     )
     def codal_export(self, request, *args, **kwargs):
         start_date_str = request.GET.get('start_date', '').strip()

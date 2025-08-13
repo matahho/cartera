@@ -117,6 +117,8 @@ REST_FRAMEWORK = {
     'EXCEPTION_HANDLER': 'core.exception_handler.exception_handler',
 }
 
+SILENCED_SYSTEM_CHECKS = ['rest_framework.W001']
+
 SIMPLE_JWT = {'USER_ID_FIELD': 'enigma_id'}
 
 ROOT_URLCONF = 'core.urls'

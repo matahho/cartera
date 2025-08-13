@@ -55,7 +55,7 @@ snapshots[
 
 snapshots[
     'TestReceivableCheckoutAndDepositAPI.test_userIsNotOwnerOfPortfolio_checkoutAndDepositAPICalled_correctErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'
 
 snapshots[
     'TestReceivableCheckoutAndDepositAPI.test_userIsOwnerButReceivableDoesNotBelongToHisPortfolio_checkoutAndDepositAPICalled_correctErrorReturned 1'
@@ -109,7 +109,7 @@ snapshots[
 
 snapshots[
     'TestReceivableCheckoutAndWithdrawAPI.test_userIsNotOwnerOfPortfolio_checkoutAndWithdrawAPICalled_correctErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'
 
 snapshots[
     'TestReceivableCheckoutAndWithdrawAPI.test_userIsOwnerButReceivableDoesNotBelongToHisPortfolio_checkoutAndWithdrawAPICalled_correctErrorReturned 1'

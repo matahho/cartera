@@ -6,6 +6,7 @@ from model_bakery import baker
 
 from balance.models import BalanceChange
 from portfolios.models import PortfolioStatistics
+from portfolios.models.portfolio import PortfolioAccess
 from portfolios.models.preferences import PortfolioPreferencesLog
 from securities.models import SecurityChange
 from units.models import UnitsChange
@@ -15,15 +16,18 @@ from units.models import UnitsChange
 def portfolios(user):
     portfolios = []
     for i in range(5):
-        portfolios.append(
-            baker.make(
-                'portfolios.Portfolio',
-                name='porfto' + str(i),
-                bourse_code=f'bourse_code{i}',
-                portfolio_manager=user,
-                uuid=f'f9a81ad9-3a66-4a30-879d-d2aaa58bd40{i}',
-            )
+        portfolio = baker.make(
+            'portfolios.Portfolio',
+            name='porfto' + str(i),
+            bourse_code=f'bourse_code{i}',
+            portfolio_manager=user,
+            uuid=f'f9a81ad9-3a66-4a30-879d-d2aaa58bd40{i}',
         )
+        PortfolioAccess.objects.create(
+            user=user,
+            portfolio=portfolio,
+        )
+        portfolios.append(portfolio)
 
     return portfolios
 
@@ -37,6 +41,21 @@ def single_portfolio(user):
         uuid='f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
         bourse_code='a_bourse_code-x69',
     )
+    PortfolioAccess.objects.create(user=user, portfolio=portfolio, has_edit_access=True)
+
+    return portfolio
+
+
+@pytest.fixture
+def read_access_portfolio(user):
+    portfolio = baker.make(
+        'portfolios.Portfolio',
+        name='porfto',
+        portfolio_manager=user,
+        uuid='f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
+        bourse_code='a_bourse_code-x69',
+    )
+    PortfolioAccess.objects.create(user=user, portfolio=portfolio)
 
     return portfolio
 

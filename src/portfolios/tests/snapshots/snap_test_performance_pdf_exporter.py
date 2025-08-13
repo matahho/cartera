@@ -1422,4 +1422,4 @@ snapshots[
 
 snapshots[
     'TestPerformancePDFExporterAPI.test_userNotOwnerOfPortfolio_performanceChartPDFExportAPICalled_errorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'

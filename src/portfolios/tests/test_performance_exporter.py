@@ -68,7 +68,6 @@ class TestPerformanceExcelExporterAPI:
         self,
         snapshot,
         random_ass_api_client,
-        single_portfolio,
         portfolio_with_a_lot_of_statistics_data,
     ):
         performance_chart_url = (
@@ -82,7 +81,7 @@ class TestPerformanceExcelExporterAPI:
             performance_chart_url,
         )
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()

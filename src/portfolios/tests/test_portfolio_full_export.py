@@ -221,7 +221,7 @@ class TestPortfolioFullExcelExportAPI:
 
         response = random_ass_api_client.get(url)
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_invalidPortfolioUUID_fullExportCalled_notFoundReturned(

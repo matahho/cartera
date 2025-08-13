@@ -1,6 +1,8 @@
 from django.http import HttpResponse
 from rest_framework.decorators import action
-from portfolios.api.permissions import IsManagerOfThePortfolio
+
+from accounts.permissions import HasCarteraAccess
+from portfolios.api.permissions import HasPortfolioViewAccess
 from xtra.base_exporter import BaseExcelExporter
 from xtra.base_pdf_exporter import BasePDFExporter
 
@@ -27,7 +29,7 @@ class PortfolioExporterViewMixin:
         detail=False,
         url_path='excel-export',
         url_name='excel-export',
-        permission_classes=[IsManagerOfThePortfolio],
+        permission_classes=[HasCarteraAccess, HasPortfolioViewAccess],
     )
     def excel_export(self, request, *args, **kwargs):
         filtered_qs = self.filter_queryset(self.get_queryset())
@@ -45,7 +47,7 @@ class PortfolioExporterViewMixin:
         detail=False,
         url_path='pdf-export',
         url_name='pdf-export',
-        permission_classes=[IsManagerOfThePortfolio],
+        permission_classes=[HasCarteraAccess, HasPortfolioViewAccess],
     )
     def pdf_export(self, request, *args, **kwargs):
         filtered_qs = self.filter_queryset(self.get_queryset())

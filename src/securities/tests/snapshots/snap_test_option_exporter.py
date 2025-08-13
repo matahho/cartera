@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 # snapshottest: v1 - https://goo.gl/zC4yUc
 from __future__ import unicode_literals
-from securities.models.option_details import OptionPositionChoices
+
 from snapshottest import GenericRepr, Snapshot
 
+from securities.models.option_details import OptionPositionChoices
 
 snapshots = Snapshot()
 
@@ -41,4 +42,4 @@ snapshots[
 
 snapshots[
     'TestOptionExcelExporterAPI.test_userNotOwnerOfPortfolio_optionExportAPICalled_errorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'

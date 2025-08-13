@@ -19,4 +19,4 @@ snapshots[
 
 snapshots[
     'TestIncomeAPI.test_noActionExists_tryToCreateNewIncomeButManagerNotOwnerOfPortfolio_permissionErrorRaised 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'

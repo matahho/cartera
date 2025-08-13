@@ -13,4 +13,4 @@ snapshots[
 
 snapshots[
     'TestSecurityExcelExporterAPI.test_userNotOwnerOfPortfolio_SecurityExportAPICalled_errorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'

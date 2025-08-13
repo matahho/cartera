@@ -90,7 +90,7 @@ class TestPortfolioCodalExportAPI:
             )
             + '?start_date=2024-10-10&end_date=2024-12-10'
         )
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
