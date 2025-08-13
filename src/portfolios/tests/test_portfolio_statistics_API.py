@@ -90,7 +90,7 @@ class TestPortfolioStatisticsAPI:
         )
         response = random_ass_api_client.get(statistics_url)
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     @mock.patch(

@@ -39,7 +39,3 @@ snapshots[
 snapshots[
     'TestOptionExcelExporterAPI.test_portfolioExists_optionExportAPICalledWithWrongUUID_errorReturned 1'
 ] = b'{"detail":"Not found."}'
-
-snapshots[
-    'TestOptionExcelExporterAPI.test_userNotOwnerOfPortfolio_optionExportAPICalled_errorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'

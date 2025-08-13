@@ -33,7 +33,7 @@ snapshots[
 
 snapshots[
     'TestPortfolioCodalExportAPI.test_userNotOwnerOfPortfolio_exportAPICalled_errorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'
 
 snapshots[
     'TestPortfolioCodalExporter.test_coreReturnNoneForASecurity_codalExporterCreated_correctDataCalculated 1'

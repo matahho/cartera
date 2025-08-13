@@ -13,13 +13,25 @@ snapshots[
 
 snapshots[
     'TestBuyActionAPI.test_createBuy_managerNotOwnerOfPortfolio_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'
 
 snapshots[
     'TestBuyActionAPI.test_createBuy_securityNotValid_400 1'
 ] = b'{"security_id":["Security does not exist"]}'
 
 snapshots['TestBuyActionAPI.test_deleteBuy_checkIfDeleted_allOK 1'] = b''
+
+snapshots[
+    'TestBuyActionAPI.test_readAccessPortfolioExists_tryToCreateBuyAction_errorReturned 1'
+] = b'{"detail":"You do not have permission to perform this action."}'
+
+snapshots[
+    'TestBuyActionAPI.test_readAccessPortfolioExists_tryToDeleteBuyAction_errorReturned 1'
+] = b'{"detail":"You do not have permission to perform this action."}'
+
+snapshots[
+    'TestBuyActionAPI.test_readAccessPortfolioExists_tryToEditBuyAction_errorReturned 1'
+] = b'{"detail":"You do not have permission to perform this action."}'
 
 snapshots[
     'TestBuyActionAPI.test_updateBuy_checkIfUpdated_allOK 1'
@@ -31,4 +43,4 @@ snapshots[
 
 snapshots[
     'TestBuyActionAPI.test_updateBuy_portfolioNotBelongToManager_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'

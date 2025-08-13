@@ -9,7 +9,7 @@ snapshots = Snapshot()
 
 snapshots[
     'TestFinancialCostAPI.test_createFinancialCost_managerNotOwnerOfPortfolio_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'
 
 snapshots['TestFinancialCostAPI.test_deleteFinancialCost_checkIfDeleted_allOK 1'] = b''
 
@@ -23,4 +23,4 @@ snapshots[
 
 snapshots[
     'TestFinancialCostAPI.test_updateFinancialCost_portfolioNotBelongToManager_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'

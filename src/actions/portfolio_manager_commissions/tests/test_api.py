@@ -125,7 +125,7 @@ class TestPortfolioManagerCommissionAPI:
             ),
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     #
     @pytest.mark.django_db()
@@ -144,7 +144,7 @@ class TestPortfolioManagerCommissionAPI:
             data=dict(datetime=str(datetime(2023, 1, 5, 12, 0, 0)), amount=3000),
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_updatePortfolioManagerCommission_portfolioIDIncorrectButBelongToManager_NotFound(

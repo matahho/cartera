@@ -197,7 +197,7 @@ class TestReceivableCheckoutAndDepositAPI:
             },
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_userIsOwnerButReceivableDoesNotBelongToHisPortfolio_checkoutAndDepositAPICalled_correctErrorReturned(
@@ -512,7 +512,7 @@ class TestReceivableCheckoutAndWithdrawAPI:
             },
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_userIsOwnerButReceivableDoesNotBelongToHisPortfolio_checkoutAndWithdrawAPICalled_correctErrorReturned(

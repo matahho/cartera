@@ -125,7 +125,7 @@ class TestSecurityExcelExporterAPI:
             )
             + f'?target_date={datetime(2025, 5, 7).date()}'
         )
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()

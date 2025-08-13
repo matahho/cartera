@@ -53,7 +53,7 @@ class TestDPSAPI:
                 kwargs={'portfolio_uuid': single_portfolio.uuid, 'uuid': dps.uuid},
             )
         )
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
         assert DPS.objects.count() == 1
 
         response = random_ass_api_client.patch(
@@ -63,7 +63,7 @@ class TestDPSAPI:
             ),
             data={'dividend_per_share': 4_000, 'share_count': 2_000},
         )
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
         assert DPS.objects.count() == 1
         dps = DPS.objects.first()
         assert dps.dividend_per_share == 2_000

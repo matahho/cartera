@@ -109,7 +109,7 @@ class TestWithdrawalActionAPI:
             ),
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_updateWithdrawal_portfolioNotBelongToManager_permissionErrorReturned(
@@ -131,7 +131,7 @@ class TestWithdrawalActionAPI:
             ),
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_updateWithdrawal_portfolioIDIncorrectButBelongToManager_NotFound(

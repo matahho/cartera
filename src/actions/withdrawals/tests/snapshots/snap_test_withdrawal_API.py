@@ -9,7 +9,7 @@ snapshots = Snapshot()
 
 snapshots[
     'TestWithdrawalActionAPI.test_createWithdrawal_managerNotOwnerOfPortfolio_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'
 
 snapshots['TestWithdrawalActionAPI.test_deleteWithdrawal_checkIfDeleted_allOK 1'] = b''
 
@@ -23,4 +23,4 @@ snapshots[
 
 snapshots[
     'TestWithdrawalActionAPI.test_updateWithdrawal_portfolioNotBelongToManager_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'

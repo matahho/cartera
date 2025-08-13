@@ -50,7 +50,7 @@ class TestActionExcelExporterAPI:
             )
             + f'?min_date={datetime.date(1990, 10, 10)}&max_date={datetime.date(2030, 12, 10)}'
         )
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()

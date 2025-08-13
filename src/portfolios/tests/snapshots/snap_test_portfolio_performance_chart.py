@@ -2356,4 +2356,4 @@ snapshots[
 
 snapshots[
     'TestPortfolioPerformanceChart.test_userIsNotManagerOfPortfolio_callPortfolioPerformanceChartAPI_errorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'

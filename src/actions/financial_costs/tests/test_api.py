@@ -112,7 +112,7 @@ class TestFinancialCostAPI:
             ),
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_updateFinancialCost_portfolioNotBelongToManager_permissionErrorReturned(
@@ -130,7 +130,7 @@ class TestFinancialCostAPI:
             data=dict(datetime=str(datetime(2023, 1, 5, 12, 0, 0)), amount=3000),
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_updateFinancialCost_portfolioIDIncorrectButBelongToManager_NotFound(
