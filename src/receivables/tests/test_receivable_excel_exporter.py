@@ -67,7 +67,7 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to(1402-07-18).xlsx"'
+            == 'attachment; filename="Receivable-Export-from-1369-07-18-to-1409-09-19.xlsx"'
         )
         self.assert_excel_row_number(response, 10 + 2)
 
@@ -82,7 +82,7 @@ class TestReceivableExcelExporterAPI:
             )
             + '?min_date=2024-10-10&max_date=2024-12-10'
         )
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
@@ -170,7 +170,7 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to(1402-07-18).xlsx"'
+            == 'attachment; filename="Receivable-Export.xlsx"'
         )
         self.assert_excel_row_number(response, 10 + 2)
 
@@ -197,7 +197,7 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1402-07-18)-to(1402-07-18).xlsx"'
+            == 'attachment; filename="Receivable-Export-from-1388-10-11.xlsx"'
         )
 
     @pytest.mark.django_db()
@@ -223,5 +223,5 @@ class TestReceivableExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from(1401-08-10)-to(1402-08-10).xlsx"'
+            == 'attachment; filename="Receivable-Export-to-1388-10-11.xlsx"'
         )

@@ -10,6 +10,7 @@ from actions.buys.models import Buy
 from actions.models import ActorChoice, BaseAction
 from actions.reapply_meetings import reapply_meetings_side_effect
 from actions.underwrites.models import UnderwriteConversion
+from portfolios.models.portfolio import PortfolioAccess
 
 
 @mock.patch(
@@ -17,6 +18,88 @@ from actions.underwrites.models import UnderwriteConversion
     lambda x, y, z: [],
 )
 class TestBuyActionAPI:
+    @pytest.mark.django_db()
+    def test_readAccessPortfolioExists_tryToCreateBuyAction_errorReturned(
+        self,
+        api_client_with_auth_header,
+        determined_security,
+        read_access_portfolio,
+        snapshot,
+    ):
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:buy:buy-list',
+                kwargs={
+                    'portfolio_uuid': read_access_portfolio.uuid,
+                },
+            ),
+            data=dict(
+                datetime=str(datetime.datetime(2023, 1, 5, 12, 0, 0)),
+                inoperative_price=100,
+                total_value=200 * 100,
+                volume=200,
+                security_id=determined_security.enigma_id,
+            ),
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_readAccessPortfolioExists_tryToEditBuyAction_errorReturned(
+        self,
+        api_client_with_auth_header,
+        determined_security,
+        buy,
+        single_portfolio,
+        snapshot,
+    ):
+        PortfolioAccess.objects.filter(portfolio=single_portfolio).update(
+            has_edit_access=False
+        )
+        response = api_client_with_auth_header.patch(
+            reverse(
+                'portfolios:buy:buy-detail',
+                kwargs={
+                    'uuid': buy.uuid,
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            data=dict(
+                datetime=str(datetime.datetime(2023, 1, 5, 12, 0, 0)),
+                inoperative_price=100,
+                total_value=100 * 200,
+                volume=200,
+                security_id=determined_security.enigma_id,
+            ),
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_readAccessPortfolioExists_tryToDeleteBuyAction_errorReturned(
+        self,
+        api_client_with_auth_header,
+        determined_security,
+        buy,
+        single_portfolio,
+        snapshot,
+    ):
+        PortfolioAccess.objects.filter(portfolio=single_portfolio).update(
+            has_edit_access=False
+        )
+        response = api_client_with_auth_header.delete(
+            reverse(
+                'portfolios:buy:buy-detail',
+                kwargs={
+                    'uuid': buy.uuid,
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        snapshot.assert_match(response.content)
+
     @pytest.mark.django_db()
     def test_createBuy_checkIfCreated_allOK(
         self,
@@ -124,7 +207,7 @@ class TestBuyActionAPI:
             ),
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_createBuy_securityNotValid_400(
@@ -182,7 +265,7 @@ class TestBuyActionAPI:
             ),
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db()
     def test_updateBuy_portfolioIDIncorrectButBelongToManager_NotFound(
@@ -193,6 +276,9 @@ class TestBuyActionAPI:
         user,
     ):
         new_portfolio = baker.make('portfolios.Portfolio', portfolio_manager=user)
+        PortfolioAccess.objects.create(
+            user=user, portfolio=new_portfolio, has_edit_access=True
+        )
         response = api_client_with_auth_header.patch(
             reverse(
                 'portfolios:buy:buy-detail',

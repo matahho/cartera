@@ -112,4 +112,4 @@ class TestIncomeAPI:
             ),
         )
         snapshot.assert_match(response.content)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND

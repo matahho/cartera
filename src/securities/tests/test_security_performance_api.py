@@ -116,6 +116,7 @@ class TestSecurityPerformanceAPI:
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
+        industries,
     ):
         response = api_client_with_auth_header.get(
             reverse(
@@ -138,6 +139,7 @@ class TestSecurityPerformanceAPI:
         api_client_with_auth_header,
         snapshot,
         single_portfolio,
+        industries,
     ):
         response = api_client_with_auth_header.get(
             reverse(
@@ -183,6 +185,7 @@ class TestSecurityPerformanceAPI:
         snapshot,
         single_portfolio,
         securities,
+        industries,
     ):
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -223,6 +226,7 @@ class TestSecurityPerformanceAPI:
         snapshot,
         single_portfolio,
         securities,
+        industries,
     ):
         target_datetime = datetime.datetime(2024, 1, 1, 12, 0, 0) - timezone.timedelta(
             days=5

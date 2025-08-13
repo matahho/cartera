@@ -39,7 +39,7 @@ class SecurityDeposit(
             datetime=self.datetime,
             action=self,
             portfolio=self.portfolio,
-            is_tradable=self.is_tradable
+            is_tradable=self.is_tradable,
         )
         UnitsChange.objects.create(
             portfolio=self.portfolio,
@@ -75,7 +75,6 @@ class SecurityDeposit(
                     action_type=ActionTypeChoice.SALE,
                     date=self.datetime.date(),
                     trade_value=gross_value,
-                    today_trade_value_before_this_trade=0,
                 )
             )
         except CommissionDoesNotExists as e:

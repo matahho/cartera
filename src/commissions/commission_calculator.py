@@ -71,15 +71,14 @@ class CommissionCalculatorWithCache:
         action_type: ActionTypeChoice | TradeTypeChoices,
         date,
         trade_value,
-        today_trade_value_before_this_trade,
     ):
         trade_commission = self._get_trade_commission_object(
             security_with_trade_market, action_type, date
         )
 
-        return trade_commission.get_total_commission_amount(
-            trade_value, today_trade_value_before_this_trade
-        ) * (-1 if action_type == ActionTypeChoice.SALE else 1)
+        return trade_commission.get_total_commission_amount(trade_value) * (
+            -1 if action_type == ActionTypeChoice.SALE else 1
+        )
 
     def get_commission_absolute_rate(
         self,

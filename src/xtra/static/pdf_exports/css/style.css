@@ -1,0 +1,213 @@
+@media print {
+    @page {
+      size: A4 portrait;
+      margin: 10mm 0;
+    }
+
+    html, body {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 !important; 
+      padding: 0 !important;
+      background: #fdfafa;;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      transform: none !important;
+    }
+
+    .container {
+      zoom: 0.7; /* careful with cross-browser support */
+      width: 100%;
+      max-height: 100%;
+      padding: 0;
+    }
+
+    .box,
+    .important,
+    .chart-container,
+    .table-container,
+    .header {
+      box-shadow: none !important;
+      page-break-inside: avoid;
+    }
+
+    /* Optional: shrink font sizes or padding for tight layouts */
+    body, .box-value, .box-title, th, td {
+      font-size: 11px !important;
+    }
+
+    /* Prevent extra spacing */
+    .summary-boxes,
+    .charts-section {
+      gap: 10px !important;
+      margin: 10px 0 !important;
+    }
+  }
+
+@font-face {
+    font-family: iransans;
+    src: url('fonts/IRANSansWeb.ttf');
+    font-weight: normal;
+}
+
+html{
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body {
+    padding: 0 40px !important;
+    margin: 0 !important;
+    background-color: #fdfafa;
+    color: #000;
+    direction: rtl;
+    font-family: IRANSans, sans-serif;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 10px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    background-color: #2d4bb9;
+    padding: 15px 25px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 16px;
+}
+
+.header .logo {
+    display: flex;
+    align-items: center;
+}
+
+.header .logo-box {
+    background-color: white;
+    color: #2d4bb9;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 4px;
+}
+
+.important-parameter{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap:12px;
+}
+
+.summary-boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.box {
+    display: flex;
+    justify-content: center;
+    background-color: white;
+    flex-direction: column;
+    border-radius: 12px;
+    padding: 20px 16px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.important {
+    background-color: #F1F6FF;
+    border-radius: 12px;
+
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.box-title {
+    font-size: 14px;
+    color: #26272C;
+    font-weight: bold;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.box-value {
+    font-weight: bold;
+    font-size: 14px;
+    text-align: center;
+    gap: 6px;
+}
+
+.positive {
+    color: #1a9b00;
+}
+
+.negative {
+    color: #EF5350;
+}
+.primary {
+    color:  #3E52B1;
+}
+
+.charts-section {
+    display: flex;
+    gap: 20px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+    flex-direction: row-reverse;
+}
+
+.chart-container,
+.table-container {
+    flex: 1 1 460px;
+    background-color: white;
+    border-radius: 12px;
+
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.chart-container canvas {
+    display: block;
+    margin: 0 auto;
+    max-width: 220px;
+    height: 220px !important;
+    margin-top: 20px;
+}
+
+
+th, td {
+    text-align: right;
+    padding: 12px 10px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+th {
+    color: #444;
+    font-weight: bold;
+}
+
+.chart-legend {
+    font-size: 14px;
+    margin-top: 20px;
+    margin-right: 20px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    justify-content: flex-start;
+}
+
+.legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    margin-left: 10px;
+}
+

@@ -9,7 +9,7 @@ snapshots = Snapshot()
 
 snapshots[
     'TestSecurityDepositAPI.test_createSecurityDeposit_managerNotOwnerOfPortfolio_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'
 
 snapshots[
     'TestSecurityDepositAPI.test_createSecurityDeposit_securityNotValid_400 1'
@@ -33,4 +33,4 @@ snapshots[
 
 snapshots[
     'TestSecurityDepositAPI.test_updateSecurityDeposit_portfolioNotBelongToManager_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'

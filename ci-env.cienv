@@ -4,8 +4,8 @@ ALLOWED_HOSTS=127.0.0.1,*
 
 DB_ENGINE=django.db.backends.postgresql_psycopg2
 DB_NAME=cartera
-DB_USER=hamid
-DB_PASSWORD=hamid
+DB_USER=certera-user
+DB_PASSWORD=cartera-pass
 DB_HOST=postgres
 DB_PORT=5432
 

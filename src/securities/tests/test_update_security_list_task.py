@@ -7,12 +7,10 @@ from django.utils import timezone
 from model_bakery import baker
 from core.redis import price_redis_db
 from securities.exceptions import (
-    InvalidIndustryException,
     InvalidSecurityTypeError,
     MissingYesterdayPriceError,
 )
 from securities.models import Security
-from securities.models.industry_choices import INDUSTRY_CHOICE
 from securities.price_v2 import Price
 from securities.tasks.update_security_list import update_security_list_task
 
@@ -106,7 +104,7 @@ class TestUpdateSecurityListTask:
         mocked_fetch_security_from_core,
     )
     @pytest.mark.django_db()
-    def test_coreReturnSecurities_taskRun_securityListUpdated(self):
+    def test_coreReturnSecurities_taskRun_securityListUpdated(self, industries):
         update_security_list_task()
         assert Security.objects.all().count() == 100
         assert not Security.objects.filter(symbol_12chars__isnull=True).exists()
@@ -114,8 +112,9 @@ class TestUpdateSecurityListTask:
     @mock.patch('securities.tasks.update_security_list.fetch_security_list_from_core')
     @pytest.mark.django_db()
     def test_coreReturnSecuritiesWithInvalidSecurityType_taskRun_errorRaised(
-        self, mocked_fetch, determined_security
+        self, mocked_fetch, determined_security, industries
     ):
+        industry = industries[1]
         mocked_fetch.return_value = [
             {
                 'id': determined_security.enigma_id,
@@ -125,7 +124,7 @@ class TestUpdateSecurityListTask:
                 'industry': {
                     'id': 12,
                     'name': 'does not matter',
-                    'industry_code': INDUSTRY_CHOICE[0][0],
+                    'industry_code': industry.industry_code,
                 },
                 'symbol_12chars': 'null',
                 'latest_last_price': 202,
@@ -141,21 +140,11 @@ class TestUpdateSecurityListTask:
         mocked_fetch_security_from_core,
     )
     @pytest.mark.django_db()
-    def test_coreReturnSecurities_taskRunTwice_noDuplicateEntered(self):
+    def test_coreReturnSecurities_taskRunTwice_noDuplicateEntered(self, industries):
         update_security_list_task()
         assert Security.objects.all().count() == 100
         update_security_list_task()
         assert Security.objects.all().count() == 100
-
-    @mock.patch(
-        'securities.tasks.update_security_list.fetch_security_list_from_core',
-        mocked_fetch_security_from_core_with_invalid_industry_code,
-    )
-    @pytest.mark.django_db()
-    def test_coreReturnSecurities_invalidIndustryCode_exceptionRaised(self):
-        with pytest.raises(InvalidIndustryException):
-            update_security_list_task()
-        assert Security.objects.all().count() == 0
 
     @mock.patch(
         'securities.tasks.update_security_list.fetch_security_list_from_core',
@@ -164,6 +153,7 @@ class TestUpdateSecurityListTask:
     @pytest.mark.django_db()
     def test_coreReturnSecuritiesWithPrices_taskRun_cacheUpdatedSuccessfully(
         self,
+        industries,
     ):
         update_security_list_task()
         prices = price_redis_db.hgetall(
@@ -179,14 +169,16 @@ class TestUpdateSecurityListTask:
     @pytest.mark.django_db()
     def test_coreReturnSecuritiesWithInvalidPrices_taskRun_noErrorOccured(
         self,
+        industries,
     ):
         update_security_list_task()
 
     @mock.patch('securities.tasks.update_security_list.fetch_security_list_from_core')
     @pytest.mark.django_db()
     def test_coreReturnSecuritiesButYesterdayPriceIsNone_taskRun_noneSavedAsYesterdayPrice(
-        self, mocked_fetch, determined_security
+        self, mocked_fetch, determined_security, industries
     ):
+        industry = industries[1]
         mocked_fetch.return_value = [
             {
                 'id': determined_security.enigma_id,
@@ -196,7 +188,7 @@ class TestUpdateSecurityListTask:
                 'industry': {
                     'id': 12,
                     'name': 'does not matter',
-                    'industry_code': INDUSTRY_CHOICE[0][0],
+                    'industry_code': industry.industry_code,
                 },
                 'symbol_12chars': 'null',
                 'latest_last_price': 202,
@@ -219,8 +211,9 @@ class TestUpdateSecurityListTask:
     @mock.patch('securities.tasks.update_security_list.fetch_security_list_from_core')
     @pytest.mark.django_db()
     def test_coreReturnSecuritiesWithoutAnyYesterdayPrice_taskRun_properErrorRaised(
-        self, mocked_fetch, determined_security
+        self, mocked_fetch, determined_security, industries
     ):
+        industry = industries[1]
         mocked_fetch.return_value = [
             {
                 'id': determined_security.enigma_id,
@@ -230,7 +223,7 @@ class TestUpdateSecurityListTask:
                 'industry': {
                     'id': 12,
                     'name': 'does not matter',
-                    'industry_code': INDUSTRY_CHOICE[0][0],
+                    'industry_code': industry.industry_code,
                 },
                 'symbol_12chars': 'null',
                 'latest_last_price': 202,

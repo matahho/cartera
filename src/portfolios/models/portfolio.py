@@ -25,7 +25,7 @@ class Portfolio(TimeStampedModel):
     portfolio_manager = models.ForeignKey(
         User,
         on_delete=models.PROTECT,
-        related_name='portfolios',
+        related_name='+',
         to_field='enigma_id',
         verbose_name=_('Portfolio Manager'),
     )
@@ -36,6 +36,12 @@ class Portfolio(TimeStampedModel):
     )
     last_action_deletion_datetime = models.DateTimeField(
         _('Last Action Deletion datetime'), null=True, blank=True
+    )
+    users = models.ManyToManyField(
+        User,
+        through='PortfolioAccess',
+        related_name='portfolios',
+        verbose_name=_('Users'),
     )
 
     def __str__(self):
@@ -53,3 +59,20 @@ class Portfolio(TimeStampedModel):
                 violation_error_message=_('Portfolio with this name already exists.'),
             )
         ]
+
+
+class PortfolioAccess(models.Model):
+    portfolio = models.ForeignKey(
+        Portfolio, on_delete=models.CASCADE, related_name='user_accesses'
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='portfolio_accesses'
+    )
+    has_view_access = models.BooleanField(_('Has View Access'), default=True)
+    has_edit_access = models.BooleanField(_('Has Edit Access'), default=False)
+
+    class Meta:
+        unique_together = ('portfolio', 'user')
+
+    def __str__(self):
+        return f'{self.user} - {self.portfolio} - view: {self.has_view_access} - edit: {self.has_edit_access}'

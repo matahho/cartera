@@ -9,7 +9,7 @@ snapshots = Snapshot()
 
 snapshots[
     'TestInvestmentYieldsAPI.test_createYield_managerNotOwnerOfPortfolio_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'
 
 snapshots[
     'TestInvestmentYieldsAPI.test_createYield_securityIsNotValid_Error400 1'
@@ -33,7 +33,7 @@ snapshots[
 
 snapshots[
     'TestInvestmentYieldsAPI.test_updateYield_portfolioNotBelongToManager_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'
 
 snapshots[
     'TestInvestmentYieldsAPI.test_yieldActionExists_updateWithPUT_methodNotAllowed 1'

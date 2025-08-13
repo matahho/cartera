@@ -117,6 +117,8 @@ REST_FRAMEWORK = {
     'EXCEPTION_HANDLER': 'core.exception_handler.exception_handler',
 }
 
+SILENCED_SYSTEM_CHECKS = ['rest_framework.W001']
+
 SIMPLE_JWT = {'USER_ID_FIELD': 'enigma_id'}
 
 ROOT_URLCONF = 'core.urls'
@@ -297,6 +299,10 @@ ENIGMA_CORE_FUND_DETAILS_LIST_PATH = environ.get(
     'ENIGMA_CORE_FUND_DETAILS_LIST_PATH', 'securities/fund_details'
 )
 
+ENIGMA_CORE_INDUSTRY_LIST_PATH = environ.get(
+    'ENIGMA_CORE_INDUSTRY_LIST_PATH', 'securities/internal_industries'
+)
+
 ENIGMA_CORE_MARKET_CHANGE_LOG_PATH = environ.get(
     'ENIGMA_CORE_MARKET_CHANGE_LOG_PATH', 'securities/market_change_logs'
 )
@@ -405,3 +411,7 @@ SNAPSHOTS_MONGO_PASSWORD = environ.get('SNAPSHOTS_MONGO_PASSWORD', 'cartera')
 SNAPSHOTS_MONGO_HOST = environ.get('SNAPSHOTS_MONGO_HOST', 'localhost')
 SNAPSHOTS_MONGO_PORT = environ.get('SNAPSHOTS_MONGO_PORT', '27017')
 SNAPSHOTS_MONGO_DB_NAME = environ.get('SNAPSHOTS_MONGO_DB_NAME', 'cartera')
+
+PUBLIC_BASE_URL = environ.get(
+    'PUBLIC_BASE_URL', 'https://cartera.dev.enigmainvesting.ir'
+)

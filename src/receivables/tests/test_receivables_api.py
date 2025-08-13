@@ -65,7 +65,7 @@ class TestReceivableAPI:
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
         )
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.status_code == status.HTTP_404_NOT_FOUND
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()

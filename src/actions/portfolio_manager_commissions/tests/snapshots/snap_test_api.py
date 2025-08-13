@@ -9,7 +9,7 @@ snapshots = Snapshot()
 
 snapshots[
     'TestPortfolioManagerCommissionAPI.test_createPortfolioManagerCommission_managerNotOwnerOfPortfolio_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'
 
 snapshots[
     'TestPortfolioManagerCommissionAPI.test_deletePortfolioManagerCommission_checkIfDeleted_allOK 1'
@@ -25,4 +25,4 @@ snapshots[
 
 snapshots[
     'TestPortfolioManagerCommissionAPI.test_updatePortfolioManagerCommission_portfolioNotBelongToManager_permissionErrorReturned 1'
-] = b'{"detail":"You do not have permission to perform this action."}'
+] = b'{"detail":"Not found."}'

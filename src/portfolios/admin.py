@@ -5,6 +5,24 @@ from core.admin import market_admin_site
 from portfolios.models import (
     Portfolio,
 )
+from portfolios.models.portfolio import PortfolioAccess
+
+
+@register(PortfolioAccess)
+class PortfolioAccessAdmin(ModelAdmin):
+    list_display = [
+        'portfolio_name',
+        'user_enigma_id',
+        'has_edit_access',
+        'has_view_access',
+    ]
+    search_fields = ['portfolio__name', 'user__enigma_id']
+
+    def portfolio_name(self, obj):
+        return obj.portfolio.name
+
+    def user_enigma_id(self, obj):
+        return obj.user.enigma_id
 
 
 @register(Portfolio)

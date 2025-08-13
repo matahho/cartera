@@ -1,5 +1,4 @@
 import datetime
-
 from django.conf import settings
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
@@ -8,6 +7,7 @@ from rest_framework.generics import RetrieveAPIView
 from rest_framework.mixins import ListModelMixin
 from rest_framework.viewsets import GenericViewSet
 
+from core.settings.base import DATE_STR_FORMAT
 from portfolios.api.v1.filters.portfolio import PortfolioPerformanceChartFilter
 from portfolios.api.v1.serializers.portfolio_performance import (
     PortfolioPerformanceSerializer,
@@ -15,13 +15,15 @@ from portfolios.api.v1.serializers.portfolio_performance import (
 from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsSerializer,
 )
-from portfolios.api.v1.views.export_mixins import PortfolioExcelExporterViewMixin
+from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from portfolios.exporters.performance_exporter import PerformanceExcelExporter
+from portfolios.exporters.performance_pdf_exporter import PerformancePDFExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
 from xtra.view_mixins import MarketIndexChartAPIMixin
 from django.utils.translation import gettext_lazy as _
+from core.utils.jalali import jalali_date
 
 
 class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
@@ -105,16 +107,16 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
 class PerformanceChartViewSet(
     BasePortfolioViewMixin,
     MarketIndexChartAPIMixin,
-    PortfolioExcelExporterViewMixin,
+    PortfolioExporterViewMixin,
     GenericViewSet,
     ListModelMixin,
 ):
     serializer_class = PortfolioPerformanceSerializer
     queryset = PortfolioStatistics.objects.all()
-    start_date_kwarg = 'start_date'
     filter_backends = [DjangoFilterBackend]
     filterset_class = PortfolioPerformanceChartFilter
-    exporter = PerformanceExcelExporter
+    excel_exporter = PerformanceExcelExporter
+    pdf_exporter = PerformancePDFExporter
     exported_file_name_prefix = _('Performance-Export')
 
     def get_serializer_context(self):
@@ -131,3 +133,20 @@ class PerformanceChartViewSet(
                 }
             )
         return context
+
+    def get_file_name(self) -> str:
+        file_name = self.exported_file_name_prefix
+        min_date_str = self.request.query_params.get('start_date')
+        max_date_str = self.request.query_params.get('end_date')
+        if min_date_str:
+            min_date = jalali_date(
+                datetime.datetime.strptime(min_date_str, DATE_STR_FORMAT).date()
+            )
+            file_name += _('-from-{min_date}').format(min_date=min_date)
+        if max_date_str:
+            max_date = jalali_date(
+                datetime.datetime.strptime(max_date_str, DATE_STR_FORMAT).date()
+            )
+            file_name += _('-to-{max_date}').format(max_date=max_date)
+
+        return f'{file_name}'

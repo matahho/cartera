@@ -68,7 +68,6 @@ class _SecurityCache:
         action_type,
         date,
         trade_value,
-        today_trade_value_before_this_trade,
     ):
         try:
             return self._commission_cache.get_commission_amount_with_sign(
@@ -76,7 +75,6 @@ class _SecurityCache:
                 action_type,
                 date,
                 trade_value=trade_value,
-                today_trade_value_before_this_trade=today_trade_value_before_this_trade,
             )
         except CommissionDoesNotExists as e:
             logger.error(e)

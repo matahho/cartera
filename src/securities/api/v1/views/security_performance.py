@@ -9,7 +9,10 @@ from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
-
+from django.utils.translation import gettext_lazy as _
+from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
+from xtra.base_exporter import BaseExcelExporter
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from actions.buys.models import Buy
 from actions.models import BaseAction
 from actions.security_deposits.models import SecurityDeposit
@@ -25,16 +28,25 @@ from securities.models import (
     SecurityAggregation,
     Security,
 )
+from securities.exporters.security_exporter import SecurityExcelExporter
 from securities.performance_utils import get_security_performance_for_a_datetime
 from securities.price_v2 import Price
+from core.utils.jalali import jalali_date
 
 
-class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
+class SecurityViewSet(
+    BasePortfolioViewMixin,
+    PortfolioExporterViewMixin,
+    GenericViewSet,
+    ListModelMixin,
+):
     serializer_class = SecuritySerializer
     queryset = SecurityAggregation.objects.all().select_related(
         'security_performance',
         'security',
     )
+    excel_exporter = SecurityExcelExporter
+    exported_file_name_prefix = _('Detailed-Security-Report')
     lookup_field = 'security__enigma_id'
     target_date_kwarg = 'target_date'
     include_sold_securities_kwarg = 'include_sold'
@@ -212,3 +224,35 @@ class SecurityViewSet(BasePortfolioViewMixin, GenericViewSet, ListModelMixin):
                 data.get(item['security_id'], 0) + item['total_spent']
             )
         return data
+
+    def get_target_date_str(self):
+        if (
+            self.target_date_kwarg in self.request.GET
+            and self.request.GET[self.target_date_kwarg]
+        ):
+            return self.request.GET[self.target_date_kwarg]
+        return None
+
+    def get_target_datetime(self):
+        target_date_str = self.get_target_date_str()
+        if target_date_str:
+            return get_timezone_adjusted_max_datetime_of_a_date(target_date_str)
+        return timezone.now()
+
+    def get_excel_exporter(self, filtered_qs) -> BaseExcelExporter:
+        analyzer = PortfolioPerformanceAnalyzer(
+            self.request.portfolio, target_date=self.get_target_datetime()
+        )
+        return self.excel_exporter(
+            queryset=filtered_qs,
+            value_of_securities_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
+            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
+            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
+            target_date=self.get_target_datetime(),
+        )
+
+    def get_file_name(self) -> str:
+        return '{prefix}-({target_date})'.format(
+            prefix=self.exported_file_name_prefix,
+            target_date=jalali_date(self._get_date()),
+        )
