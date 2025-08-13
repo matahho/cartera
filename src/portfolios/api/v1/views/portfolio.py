@@ -31,7 +31,10 @@ class PortfolioViewSet(
     filterset_class = PortfolioFilter
 
     def get_queryset(self):
-        return Portfolio.objects.filter(portfolio_manager=self.request.user)
+        accessed_portfolios = self.request.user.portfolio_accesses.select_related(
+            'portfolio'
+        ).values_list('portfolio', flat=True)
+        return Portfolio.objects.filter(id__in=accessed_portfolios)
 
     @extend_schema(
         parameters=[

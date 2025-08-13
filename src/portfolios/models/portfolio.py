@@ -62,8 +62,12 @@ class Portfolio(TimeStampedModel):
 
 
 class PortfolioAccess(models.Model):
-    portfolio = models.ForeignKey(Portfolio, on_delete=models.CASCADE)
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    portfolio = models.ForeignKey(
+        Portfolio, on_delete=models.CASCADE, related_name='user_accesses'
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='portfolio_accesses'
+    )
     has_view_access = models.BooleanField(_('Has View Access'), default=True)
     has_edit_access = models.BooleanField(_('Has Edit Access'), default=False)
 

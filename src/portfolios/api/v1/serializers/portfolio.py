@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
@@ -8,6 +9,7 @@ from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsMinimalSerializer,
 )
 from portfolios.models import Portfolio, PortfolioStatistics
+from portfolios.models.portfolio import PortfolioAccess
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 
 
@@ -41,6 +43,17 @@ class PortfolioSerializer(serializers.ModelSerializer):
                 message=_('Portfolio with this name already exists.'),
             )
         ]
+
+    def create(self, validated_data):
+        with transaction.atomic():
+            instance = super().create(validated_data)
+            PortfolioAccess.objects.create(
+                user=validated_data['portfolio_manager'],
+                portfolio=instance,
+                has_edit_access=True,
+                has_view_access=True,
+            )
+        return instance
 
 
 class PortfolioWithStatisticsSerializer(PortfolioSerializer):
