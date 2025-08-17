@@ -7,6 +7,7 @@ from securities.models.security import SecurityTypeChoices
 from securities.models.security_performance_with_datetime import (
     SecurityPerformanceWithDateTime,
 )
+from securities.price_v2 import Price
 
 
 class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
@@ -110,6 +111,8 @@ class SecuritySerializer(serializers.ModelSerializer):
     industry_code = serializers.CharField(source='security.industry_code')
     industry_name = serializers.SerializerMethodField()
     is_stock_right = serializers.SerializerMethodField()
+    close_price = serializers.SerializerMethodField()
+    yesterday_price = serializers.SerializerMethodField()
 
     class Meta:
         model = SecurityAggregation
@@ -125,6 +128,8 @@ class SecuritySerializer(serializers.ModelSerializer):
             'industry_name',
             'is_stock_right',
             'security_type',
+            'close_price',
+            'yesterday_price',
         ]
 
     def get_industry_name(self, obj) -> str:
@@ -138,3 +143,13 @@ class SecuritySerializer(serializers.ModelSerializer):
         performance.__class__ = SecurityPerformanceWithDateTime
         performance.set_datetime(self.context['datetime'])
         return SecurityPerformanceSerializer(performance).data
+
+    def get_close_price(self, obj):
+        return Price().get_price_of_security_for_a_date(
+            obj.security.enigma_id, self.context['datetime'].date()
+        )
+
+    def get_yesterday_price(self, obj):
+        return Price().get_yesterday_price_of_security_for_a_date(
+            obj.security.enigma_id, self.context['datetime'].date()
+        )

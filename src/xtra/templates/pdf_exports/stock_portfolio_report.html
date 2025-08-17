@@ -1,0 +1,62 @@
+{% extends './table_report_landscape.html' %}
+{% load static %}
+
+{% block body %}
+
+<div class="table-container">
+    <div class="header">
+        <div>{{ title }}</div>
+        <div class="logo">
+            <img src="{{ base_url }}{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40">
+        </div>
+    </div>
+
+    <div class="table-header">{{ title }}</div>
+
+    <table class="custom-table">
+        <thead>
+            <tr>
+                {% for header in headers|slice:":11" %}
+                    <th>{{ header }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                {% for cell in row|slice:":11" %}
+                    <td>{{ cell }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="page-break-before: always;"></div>
+
+    <table class="custom-table">
+    <thead>
+        <tr>
+            {% for header in headers|slice:":1" %}
+                <th>{{ header }}</th>
+            {% endfor %}
+            {% for header in headers|slice:"11:" %}
+                <th>{{ header }}</th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in data %}
+        <tr>
+            {% for cell in row|slice:":1" %}
+                <td>{{ cell }}</td>
+            {% endfor %}
+            {% for cell in row|slice:"11:" %}
+                <td>{{ cell }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

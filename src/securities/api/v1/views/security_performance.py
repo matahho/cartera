@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from django.utils.translation import gettext_lazy as _
 from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
+from securities.exporters.security_pdf_exporter import SecurityPDFExporter
 from xtra.base_exporter import BaseExcelExporter
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from actions.buys.models import Buy
@@ -30,8 +31,8 @@ from securities.models import (
 )
 from securities.exporters.security_exporter import SecurityExcelExporter
 from securities.performance_utils import get_security_performance_for_a_datetime
-from securities.price_v2 import Price
 from core.utils.jalali import jalali_date
+from xtra.base_pdf_exporter import BasePDFExporter
 
 
 class SecurityViewSet(
@@ -46,6 +47,7 @@ class SecurityViewSet(
         'security',
     )
     excel_exporter = SecurityExcelExporter
+    pdf_exporter = SecurityPDFExporter
     exported_file_name_prefix = _('Detailed-Security-Report')
     lookup_field = 'security__enigma_id'
     target_date_kwarg = 'target_date'
@@ -86,7 +88,6 @@ class SecurityViewSet(
         ],
     )
     def list(self, request, *args, **kwargs):
-        date = self._get_date()
         queryset = self.filter_queryset(self.get_queryset())
 
         page = self.paginate_queryset(queryset)
@@ -95,14 +96,6 @@ class SecurityViewSet(
             return self.get_paginated_response(serializer.data)
         serializer = self.get_serializer(queryset, many=True)
         response_data = serializer.data
-        price = Price()
-        for item in response_data:
-            item['close_price'] = price.get_price_of_security_for_a_date(
-                item['id'], date
-            )
-            item['yesterday_price'] = price.get_yesterday_price_of_security_for_a_date(
-                item['id'], date
-            )
         response_data = sorted(
             response_data, key=lambda x: x['performance']['value'], reverse=True
         )
@@ -249,6 +242,18 @@ class SecurityViewSet(
             aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
             total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
             target_date=self.get_target_datetime(),
+        )
+
+    def get_pdf_exporter(self, serialized_data) -> BasePDFExporter:
+        analyzer = PortfolioPerformanceAnalyzer(
+            self.request.portfolio, target_date=self.get_target_datetime()
+        )
+        return self.pdf_exporter(
+            serialized_data=serialized_data,
+            value_of_securities_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
+            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
+            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
+            file_name=self.get_file_name(),
         )
 
     def get_file_name(self) -> str:
