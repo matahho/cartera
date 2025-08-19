@@ -10,7 +10,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from accounts.permissions import HasCarteraAccess
 from core.utils.jalali import jalali_date
-from portfolios.api.permissions import HasPortfolioViewAccess
+from portfolios.api.permissions import HasPortfolioViewAccess, HasPortfolioEditAccess
 from portfolios.api.v1.filters.portfolio import PortfolioFilter
 from portfolios.api.v1.serializers import PortfolioSerializer
 from portfolios.codal_exporter import PortfolioCodalReportGenerator
@@ -29,6 +29,13 @@ class PortfolioViewSet(
     lookup_field = 'uuid'
     filter_backends = [DjangoFilterBackend]
     filterset_class = PortfolioFilter
+
+    def get_permissions(self):
+        permissions = super().get_permissions()
+        if self.request.method in ['PATCH', 'DELETE']:
+            perm = HasPortfolioEditAccess()
+            permissions.append(perm)
+        return permissions
 
     def get_queryset(self):
         accessed_portfolios = self.request.user.portfolio_accesses.select_related(
