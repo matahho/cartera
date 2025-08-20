@@ -56,7 +56,7 @@ class TestPerformancePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-from-1369-07-18-to-1409-09-19.pdf"'
+            == 'attachment; filename*=UTF-8\'\'Performance-Export-from-1369-07-18-to-1409-09-19.pdf'
         )
 
     @pytest.mark.django_db()
@@ -124,7 +124,7 @@ class TestPerformancePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export.pdf"'
+            == 'attachment; filename*=UTF-8\'\'Performance-Export.pdf'
         )
 
     @pytest.mark.django_db()
@@ -156,7 +156,7 @@ class TestPerformancePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-from-1388-10-11.pdf"'
+            == 'attachment; filename*=UTF-8\'\'Performance-Export-from-1388-10-11.pdf'
         )
 
     @pytest.mark.django_db()
@@ -184,5 +184,5 @@ class TestPerformancePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-to-1388-10-11.pdf"'
+            == 'attachment; filename*=UTF-8\'\'Performance-Export-to-1388-10-11.pdf'
         )

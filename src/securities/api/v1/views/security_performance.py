@@ -257,7 +257,9 @@ class SecurityViewSet(
         )
 
     def get_file_name(self) -> str:
-        return '{prefix}-({target_date})'.format(
-            prefix=self.exported_file_name_prefix,
-            target_date=jalali_date(self._get_date()),
+        return _(
+            '{prefix}-{target_date}'.format(
+                prefix=self.exported_file_name_prefix,
+                target_date=jalali_date(self._get_date()),
+            )
         )

@@ -117,7 +117,7 @@ class PortfolioOptionsViewSet(
     def get_file_name(self) -> str:
         return (
             f'{self.exported_file_name_prefix}-'
-            f'to({jalali_date(self.get_target_datetime())})'
+            f'to-{jalali_date(self.get_target_datetime())}'
         )
 
     def get_excel_exporter(self, filtered_qs) -> BaseExcelExporter:

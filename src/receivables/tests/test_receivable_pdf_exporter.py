@@ -60,7 +60,7 @@ class TestReceivablePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from-1369-07-18-to-1409-09-19.pdf"'
+            == 'attachment; filename*=UTF-8\'\'Receivable-Export-from-1369-07-18-to-1409-09-19.pdf'
         )
 
     @pytest.mark.django_db()
@@ -159,7 +159,7 @@ class TestReceivablePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-from-1388-10-11.pdf"'
+            == 'attachment; filename*=UTF-8\'\'Receivable-Export-from-1388-10-11.pdf'
         )
 
     @pytest.mark.django_db()
@@ -185,5 +185,5 @@ class TestReceivablePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Receivable-Export-to-1388-10-11.pdf"'
+            == 'attachment; filename*=UTF-8\'\'Receivable-Export-to-1388-10-11.pdf'
         )

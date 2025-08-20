@@ -51,9 +51,6 @@ class PortfolioReceivablesViewSet(
             base_file_name += _('-to-{max_date}').format(max_date=max_date)
         return base_file_name
 
-    def get_pdf_exporter(self, serialized_data):
-        return self.pdf_exporter(serialized_data)
-
 
 class PortfolioReceivablesCheckoutAndDepositAPIView(
     BasePortfolioViewMixin, GenericAPIView, UpdateModelMixin
