@@ -5,6 +5,7 @@ from accounts.permissions import HasCarteraAccess
 from portfolios.api.permissions import HasPortfolioViewAccess
 from xtra.base_exporter import BaseExcelExporter
 from xtra.base_pdf_exporter import BasePDFExporter
+from urllib.parse import quote
 
 
 class PortfolioExporterViewMixin:
@@ -20,7 +21,6 @@ class PortfolioExporterViewMixin:
     def get_pdf_exporter(self, serialized_data) -> BasePDFExporter:
         if self.pdf_exporter:
             return self.pdf_exporter(serialized_data)
-        raise NotImplementedError
 
     def get_file_name(self) -> str:
         raise NotImplementedError
@@ -40,7 +40,10 @@ class PortfolioExporterViewMixin:
             content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         )
         filename = self.get_file_name()
-        response['Content-Disposition'] = f'attachment; filename="{filename}.xlsx"'
+        encoded_filename = quote(filename.encode('utf-8'))
+        response[
+            'Content-Disposition'
+        ] = f'attachment; filename*=UTF-8\'\'{encoded_filename}.xlsx'
         return response
 
     @action(
@@ -59,5 +62,8 @@ class PortfolioExporterViewMixin:
             content_type='application/pdf',
         )
         filename = self.get_file_name()
-        response['Content-Disposition'] = f'attachment; filename="{filename}.pdf"'
+        encoded_filename = quote(filename.encode('utf-8'))
+        response[
+            'Content-Disposition'
+        ] = f'attachment; filename*=UTF-8\'\'{encoded_filename}.pdf'
         return response

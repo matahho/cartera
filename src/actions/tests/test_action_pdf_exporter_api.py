@@ -24,7 +24,7 @@ class TestActionPDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-from-1369-07-18-to-1409-09-19.pdf"'
+            'filename*=UTF-8\'\'Portfolio-actions-export-from-1369-07-18-to-1409-09-19.pdf'
         )
 
     @pytest.mark.django_db()
@@ -85,7 +85,7 @@ class TestActionPDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export.pdf"'
+            'filename*=UTF-8\'\'Portfolio-actions-export.pdf'
         )
 
     @pytest.mark.django_db()
@@ -110,7 +110,7 @@ class TestActionPDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-from-1388-10-11.pdf"'
+            'filename*=UTF-8\'\'Portfolio-actions-export-from-1388-10-11.pdf'
         )
 
     @pytest.mark.django_db()
@@ -135,5 +135,5 @@ class TestActionPDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-to-1388-10-11.pdf"'
+            'filename*=UTF-8\'\'Portfolio-actions-export-to-1388-10-11.pdf'
         )

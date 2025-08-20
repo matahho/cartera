@@ -59,7 +59,7 @@ class TestPerformanceExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-from-1369-07-18-to-1409-09-19.xlsx"'
+            == 'attachment; filename*=UTF-8\'\'Performance-Export-from-1369-07-18-to-1409-09-19.xlsx'
         )
         self.assert_excel_row_number(response, 100 + 2)
 
@@ -127,7 +127,7 @@ class TestPerformanceExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export.xlsx"'
+            == 'attachment; filename*=UTF-8\'\'Performance-Export.xlsx'
         )
         self.assert_excel_row_number(response, 100 + 2)
 
@@ -160,7 +160,7 @@ class TestPerformanceExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-from-1388-10-11.xlsx"'
+            == 'attachment; filename*=UTF-8\'\'Performance-Export-from-1388-10-11.xlsx'
         )
 
     @pytest.mark.django_db()
@@ -188,5 +188,5 @@ class TestPerformanceExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-to-1388-10-11.xlsx"'
+            == 'attachment; filename*=UTF-8\'\'Performance-Export-to-1388-10-11.xlsx'
         )

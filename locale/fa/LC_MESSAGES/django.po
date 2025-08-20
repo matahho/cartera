@@ -897,7 +897,7 @@ msgstr ""
 
 #: receivables/api/v1/views.py:36
 msgid "Receivable-Export"
-msgstr ""
+msgstr "گزارش حساب های دریافتنی"
 
 #: receivables/models.py:11
 msgid "DPS"

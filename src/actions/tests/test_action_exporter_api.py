@@ -31,7 +31,7 @@ class TestActionExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-from-1369-07-18-to-1409-09-19.xlsx"'
+            'filename*=UTF-8\'\'Portfolio-actions-export-from-1369-07-18-to-1409-09-19.xlsx'
         )
         self.assert_excel_row_number(response, len(all_actions) + 2 + 2)
 
@@ -128,7 +128,7 @@ class TestActionExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export.xlsx"'
+            'filename*=UTF-8\'\'Portfolio-actions-export.xlsx'
         )
         self.assert_excel_row_number(response, 20 + 2)
 
@@ -154,7 +154,7 @@ class TestActionExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-from-1388-10-11.xlsx"'
+            'filename*=UTF-8\'\'Portfolio-actions-export-from-1388-10-11.xlsx'
         )
 
     @pytest.mark.django_db()
@@ -179,5 +179,5 @@ class TestActionExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-to-1388-10-11.xlsx"'
+            'filename*=UTF-8\'\'Portfolio-actions-export-to-1388-10-11.xlsx'
         )
