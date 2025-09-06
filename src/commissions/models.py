@@ -109,7 +109,7 @@ class TradeCommission(TimeStampedModel):
             raise NegativeTradeValue
 
         for rate, cap in self._get_rate_and_caps():
-            total_commission += min(trade_total_value * rate, cap)
+            total_commission += int(min(trade_total_value * rate, cap))
 
         total_commission += trade_total_value * self.tax_rate
         return int(total_commission)
