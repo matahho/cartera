@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from django.forms import DateField
 from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
@@ -12,9 +13,10 @@ from accounts.permissions import HasCarteraAccess
 from core.utils.jalali import jalali_date
 from portfolios.api.permissions import HasPortfolioViewAccess, HasPortfolioEditAccess
 from portfolios.api.v1.filters.portfolio import PortfolioFilter
-from portfolios.api.v1.serializers import PortfolioSerializer
+from portfolios.api.v1.serializers.portfolio import PortfolioWithAccessSerializer
 from portfolios.codal_exporter import PortfolioCodalReportGenerator
 from portfolios.models import Portfolio
+from portfolios.models.portfolio import PortfolioAccess
 
 
 class PortfolioViewSet(
@@ -24,7 +26,7 @@ class PortfolioViewSet(
     mixins.ListModelMixin,
     GenericViewSet,
 ):
-    serializer_class = PortfolioSerializer
+    serializer_class = PortfolioWithAccessSerializer
     lookup_url_kwarg = 'portfolio_uuid'
     lookup_field = 'uuid'
     filter_backends = [DjangoFilterBackend]
@@ -38,10 +40,15 @@ class PortfolioViewSet(
         return permissions
 
     def get_queryset(self):
-        accessed_portfolios = self.request.user.portfolio_accesses.select_related(
-            'portfolio'
-        ).values_list('portfolio', flat=True)
-        return Portfolio.objects.filter(id__in=accessed_portfolios)
+        return Portfolio.objects.filter(
+            user_accesses__user=self.request.user
+        ).prefetch_related(
+            Prefetch(
+                'user_accesses',
+                queryset=PortfolioAccess.objects.filter(user=self.request.user),
+                to_attr='current_user_accesses',
+            )
+        )
 
     @extend_schema(
         parameters=[
