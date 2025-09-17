@@ -1,0 +1,205 @@
+body {
+  font-family: "Vazirmatn", sans-serif; /* You can use Vazir or another Persian font */
+  background-color: #f9fafb;
+  margin: 0 auto;
+  padding: 0;
+  padding: 52px 40px 40px;
+  max-width: 1200px;
+}
+
+.header {
+  background-color: #3e52b1;
+  color: white;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 6px;
+  box-shadow: 0px 4px 20px 0px #0000000d;
+}
+
+.header .nav {
+  display: flex;
+  gap: 6px;
+  color: white;
+  font-size: 16px;
+}
+
+.card {
+  margin-top: 32px;
+  border-radius: 8px;
+  box-shadow: 0px 5px 10px 0px #0000000d;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.card-header {
+  background: #e2e9f7;
+  padding: 8px 12px;
+}
+
+.chart-container canvas {
+  width: 100% !important;
+  max-height: 370px !important;
+  height: auto !important;
+}
+
+.chart-header {
+  display: flex;
+  gap: 12px; /* Reduced gap for better alignment */
+  padding: 12px;
+  font-size: 12px;
+}
+
+.chart-header .value-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-header .positive-box {
+  padding: 2px 24px;
+  background-color: #18c297; /* Green for positive */
+  color: #fff;
+  border-radius: 6px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.chart-header .negative-box {
+  padding: 2px 24px;
+  background-color: #3e52b1; /* Blue for negative */
+  color: #fff;
+  border-radius: 6px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.chart-header .positive {
+  color: #18c297;
+}
+
+.chart-header .negative {
+  color: #3e52b1;
+}
+
+.chart-header {
+  display: flex;
+  gap: 12px; /* Reduced gap for better alignment */
+  padding: 12px;
+  font-size: 12px;
+}
+
+.chart-header .value-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-header .positive-box {
+  padding: 2px 24px;
+  background-color: #18c297; /* Green for positive */
+  color: #fff;
+  border-radius: 6px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  direction: ltr;
+}
+
+.chart-header .negative-box {
+  padding: 2px 24px;
+  background-color: #3e52b1; /* Blue for negative */
+  color: #fff;
+  border-radius: 6px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  direction: ltr;
+}
+
+.chart-header .positive {
+  color: #18c297;
+}
+
+.chart-header .negative {
+  color: #3e52b1;
+}
+
+#myChart {
+  padding: 0px 24px 24px;
+}
+
+.warning {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #fffac4;
+  padding: 10px;
+  text-align: center;
+  font-size: 14px;
+  color: #26272c;
+  margin: 32px 0 16px;
+  border-radius: 8px;
+}
+
+.table-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.custom-table thead {
+  background-color: #f8f9fa;
+}
+
+.custom-table thead th {
+  height: 36px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #333333;
+}
+
+.custom-table tbody tr {
+  border-bottom: 1px solid #eaeaea;
+}
+
+.custom-table tbody td {
+  padding: 14px;
+  font-size: 15px;
+  color: #555555;
+}
+
+.custom-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+/* Optional: Hover effect */
+.custom-table tbody tr:hover {
+  background-color: #f5f7fa;
+  transition: background-color 0.2s;
+}
+
+.table-header {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  background-color: #e2e9f7;
+  font-size: 12px;
+  padding: 0 12px;
+  font-weight: bold;
+  border-top-right-radius: 12px;
+  border-top-left-radius: 12px;
+}

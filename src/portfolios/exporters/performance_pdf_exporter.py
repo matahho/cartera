@@ -7,7 +7,7 @@ from xtra.pdf_table_exporter_mixin import PDFTableExportMixin
 
 
 class PerformancePDFExporter(PDFTableExportMixin, BasePDFExporter):
-    template_name = 'pdf_exports/table_report_portrait.html'
+    template_name = 'pdf_exports/performance_report.html'
     table_title = _('Performances')
     title = _('Performance-Export')
 
