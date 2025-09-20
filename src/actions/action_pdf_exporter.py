@@ -3,7 +3,6 @@ from actions.models import ActionTypeChoice
 from xtra.base_pdf_exporter import BasePDFExporter
 from xtra.pdf_table_exporter_mixin import PDFTableExportMixin
 from core.utils.jalali import jalali_datetime, jalali_date
-from datetime import datetime
 from django.utils.translation import gettext_lazy as _
 
 
@@ -48,15 +47,15 @@ class ActionPDFExporter(PDFTableExportMixin, BasePDFExporter):
         if not self._data:
             return title
 
-        min_date = min(self._data, key=lambda x: x['datetime'])['datetime']
-        max_date = max(self._data, key=lambda x: x['datetime'])['datetime']
+        min_date = parser.isoparse(
+            min(self._data, key=lambda x: x['datetime'])['datetime']
+        ).date()
+        max_date = parser.isoparse(
+            max(self._data, key=lambda x: x['datetime'])['datetime']
+        ).date()
 
-        min_jalali_date = jalali_date(
-            datetime.strptime(min_date, '%Y-%m-%dT%H:%M:%SZ').date()
-        )
-        max_jalali_date = jalali_date(
-            datetime.strptime(max_date, '%Y-%m-%dT%H:%M:%SZ').date()
-        )
+        min_jalali_date = jalali_date(min_date)
+        max_jalali_date = jalali_date(max_date)
 
         return _(
             'Action-Export-from-({min_jalali_date})-to-({max_jalali_date})'

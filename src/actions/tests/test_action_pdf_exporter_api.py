@@ -4,6 +4,7 @@ import pytest
 import pytz
 from rest_framework import status
 from rest_framework.reverse import reverse
+from django.test import override_settings
 
 
 class TestActionPDFExporterAPI:
@@ -137,3 +138,20 @@ class TestActionPDFExporterAPI:
             response.get('Content-Disposition') == 'attachment; '
             'filename*=UTF-8\'\'Portfolio-actions-export-to-1388-10-11.pdf'
         )
+
+    @pytest.mark.django_db()
+    @override_settings(TIME_ZONE='Asia/Tehran')
+    def test_portfolioWithActionsExists_actionPDFExportAPICalled_timeZoneIsHandledCorrectly(
+        self,
+        api_client_with_auth_header,
+        single_portfolio,
+        all_actions,
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-pdf-export',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+            + f'?min_date={datetime.date(1990, 10, 10)}&max_date={datetime.date(2030, 12, 10)}'
+        )
+        assert response.status_code == status.HTTP_200_OK
