@@ -1,4 +1,5 @@
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext
 
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
@@ -18,6 +19,7 @@ from actions.stock_right_usages.models import StockRightUsage
 from actions.underwrites.models import UnderwriteConversion
 from actions.visitors.base_visitor import BaseVisitor
 from actions.withdrawals.models import Withdrawal
+from actions.receivable_transfers.models import ReceivableTransfer
 
 
 class DescriptionActionVisitor(BaseVisitor):
@@ -251,5 +253,15 @@ class DescriptionActionVisitor(BaseVisitor):
             if income.portfolio_manager_description
             else _('Earned {amount} Rials as income.').format(
                 amount='{:,}'.format(int(income.amount))
+            )
+        )
+
+    def visit_receivable_transfer(self, receivable_transfer: ReceivableTransfer):
+        return gettext(
+            'Added receivable with total value of {total_amount} Rials and total volume of {total_volume} for the'
+            ' {security_name} security'.format(
+                total_amount='{:,}'.format(int(receivable_transfer.get_total_amount())),
+                security_name='{}'.format(receivable_transfer.security),
+                total_volume='{:,}'.format(receivable_transfer.total_receivable_volume),
             )
         )

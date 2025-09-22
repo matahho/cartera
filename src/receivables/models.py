@@ -10,6 +10,7 @@ from portfolios.preferences_utils import get_portfolio_preferences
 class ReceivableTypeChoice(models.TextChoices):
     dps = ('dps', _('DPS'))
     dismissed_stock_right = ('dismissed_stock_right', _('Dismissed Stock Right'))
+    receivable_transfer = ('receivable_transfer', _('Receivable Transfer'))
 
 
 class Receivable(TimeStampedModel, UUIDModel):

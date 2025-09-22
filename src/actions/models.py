@@ -63,6 +63,7 @@ class ActionTypeChoice(models.TextChoices):
     OPTION_SETTLEMENT = 'option_settlement', _('Option Settlement')
     UNDERWRITE_CONVERSION = 'underwrite_conversion', _('Underwrite Conversion')
     INCOME = 'income', _('Income')
+    RECEIVABLE_TRANSFER = 'receivable_transfer', _('Receivable Transfer')
 
 
 class TradeTypeChoices(models.TextChoices):
@@ -91,6 +92,7 @@ ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.OPTION_SETTLEMENT: 'option_settlements.OptionSettlement',
     ActionTypeChoice.UNDERWRITE_CONVERSION: 'underwrites.UnderwriteConversion',
     ActionTypeChoice.INCOME: 'income.Income',
+    ActionTypeChoice.RECEIVABLE_TRANSFER: 'receivable_transfers.ReceivableTransfer',
 }
 
 

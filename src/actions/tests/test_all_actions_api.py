@@ -16,7 +16,11 @@ from securities.models.security import SecurityTypeChoices
 class TestAllActionsAPI:
     @pytest.mark.django_db()
     def test_portfolioWithAllActionsExists_listAPICalled_correctResponseReturned(
-        self, snapshot, single_portfolio, api_client_with_auth_header, all_actions
+        self,
+        snapshot,
+        single_portfolio,
+        api_client_with_auth_header,
+        all_actions,
     ):
         response = api_client_with_auth_header.get(
             reverse(
@@ -76,7 +80,7 @@ class TestAllActionsAPI:
             + f'?security_id={determined_security.enigma_id}&descending=false',
         )
 
-        assert len(response.json()['results']) == 12
+        assert len(response.json()['results']) == 13
         snapshot.assert_match(response.content)
 
         response_for_fund = api_client_with_auth_header.get(
@@ -335,7 +339,7 @@ class TestAllActionsAPI:
             ),
             data={'descending': 'false', 'aggregate_trades': 'true'},
         )
-        assert response.data['count'] == 23
+        assert response.data['count'] == 24
         response_json = response.json()
         for item in response_json['results']:
             item.pop('id')

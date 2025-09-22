@@ -45,6 +45,9 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
     def visit_dps(self, dps):
         pass
 
+    def visit_receivable_transfer(self, receivable_transfer):
+        pass
+
     def visit_checkout_and_withdrawal(self, c_and_withdraw):
         pass
 

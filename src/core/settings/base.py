@@ -86,6 +86,7 @@ APPS = [
     'actions.option_settlements',
     'actions.underwrites',
     'actions.income',
+    'actions.receivable_transfers',
     'action_importers.ddn',
     'action_importers.dara',
     'notifications',

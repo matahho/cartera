@@ -18,6 +18,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.underwrites.models import UnderwriteConversion
+from actions.receivable_transfers.models import ReceivableTransfer
 from securities.models.security import SecurityTypeChoices
 
 
@@ -37,6 +38,7 @@ class AllActionsFilter(filters.FilterSet):
         InvestmentYield,
         OptionSettlement,
         UnderwriteConversion,
+        ReceivableTransfer,
     }
     max_date = filters.DateFilter(method='filter_by_max_date')
     min_date = filters.DateFilter(method='filter_by_min_date')

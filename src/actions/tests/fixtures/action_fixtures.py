@@ -22,6 +22,7 @@ from actions.denied_stock_right_usages.models import DeniedStockRightUsage
 from actions.underwrites.models import UnderwriteConversion
 from actions.withdrawals.models import Withdrawal
 from actions.investment_yields.models import InvestmentYield
+from actions.receivable_transfers.models import ReceivableTransfer
 from receivables.models import Receivable
 from securities.models.option_details import OptionTypeChoices
 
@@ -212,5 +213,13 @@ def all_actions(
             amount=1_000,
             datetime=datetime.datetime(2023, 10, 11, 12, 40),
             uuid='3dd14c27-0cc8-4f91-9505-55f0c88c92cb',
+        ),
+        ReceivableTransfer.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            total_receivable_amount=2000,
+            datetime=make_aware(datetime.datetime(2023, 11, 6, 13, 0, 0)),
+            uuid='892dccda-12a5-4e8e-8b16-a7d64a9bf3de',
+            total_receivable_volume=10,
         ),
     ]

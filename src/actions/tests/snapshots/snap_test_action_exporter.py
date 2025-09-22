@@ -10,6 +10,13 @@ snapshots = Snapshot()
 snapshots[
     'TestActionExcelExporter.test_portfolioWithSomeActionsExists_tryToExportActionsIntoExcel_excelExportedCorrectly 1'
 ] = [
+    {'action_type': 'receivable_transfer'},
+    {'datetime': '2023-11-06T13:00:00Z'},
+    {
+        'description': 'Added receivable with total value of 2,000 Rials and total volume of 10 for the foo (bar) security'
+    },
+    {'balance_change': 0},
+    {'remaining_balance': -199984100},
     {'action_type': 'income'},
     {'datetime': '2023-10-11T12:40:00Z'},
     {'description': 'Earned 1,000 Rials as income.'},
