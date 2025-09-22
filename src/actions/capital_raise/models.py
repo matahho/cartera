@@ -282,7 +282,7 @@ class CapitalRaiseRegistration(BaseAction):
         content = _(
             'Total volume of {share_count} made tradable by registration of capital raise of security {security}'
         ).format(
-            share_count=self.registered_bonus_shares_count,
+            share_count='{:,}'.format(self.registered_bonus_shares_count),
             security=str(self.security),
         )
 
