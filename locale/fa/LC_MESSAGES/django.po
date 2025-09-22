@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-08-17 11:13+0000\n"
+"POT-Creation-Date: 2025-09-17 16:52+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -177,7 +177,8 @@ msgid "Description"
 msgstr "توضیحات"
 
 #: actions/action_pdf_exporter.py:19 balance/models.py:27
-#: receivables/models.py:38 units/models.py:27
+#: receivables/models.py:39 receivables/receivable_pdf_exporter.py:17
+#: units/models.py:27
 msgid "Datetime"
 msgstr "تاریخ"
 
@@ -199,7 +200,7 @@ msgid "Action-Export-from-({min_jalali_date})-to-({max_jalali_date})"
 msgstr ""
 "گزارش گردش حساب و رویدادهای سبد از {min_jalali_date} تا {max_jalali_date}"
 
-#: actions/api/description_visitor.py:26
+#: actions/api/description_visitor.py:28
 #, python-brace-format
 msgid ""
 "Buy {volume} number of {security_name} security for a price of {price} Rials "
@@ -208,7 +209,7 @@ msgstr ""
 "خرید {volume} عدد سهم {security_name} به قیمت هر سهم {price} ریال و به مبلغ "
 "{total_value} ریال"
 
-#: actions/api/description_visitor.py:37
+#: actions/api/description_visitor.py:39
 #, python-brace-format
 msgid ""
 "Sold {volume} number of {security_name} security for a price of {price} "
@@ -217,17 +218,17 @@ msgstr ""
 "فروش {volume} عدد سهم {security_name} به قیمت هر سهم {price} ریال و به مبلغ "
 "{total_value} ریال"
 
-#: actions/api/description_visitor.py:47
+#: actions/api/description_visitor.py:49
 #, python-brace-format
 msgid "Deposited {amount} Rials."
 msgstr "واریز {amount} ریال به نقد کارگزاری"
 
-#: actions/api/description_visitor.py:54
+#: actions/api/description_visitor.py:56
 #, python-brace-format
 msgid "Withdraw {amount} Rials."
 msgstr "برداشت {amount} ریال از نقد کارگزاری"
 
-#: actions/api/description_visitor.py:66 actions/capital_raise/models.py:140
+#: actions/api/description_visitor.py:68 actions/capital_raise/models.py:140
 #, python-brace-format
 msgid ""
 "Capital raise of security {name} but in this capital raise no bonus share or "
@@ -236,40 +237,40 @@ msgstr ""
 "عدم تخصیص سهم جایزه یا حق تقدم {name} به دلیل نداشتن حداقل تعداد سهم مورد "
 "نیاز برای شرکت در افزایش سرمایه"
 
-#: actions/api/description_visitor.py:70 actions/capital_raise/models.py:144
+#: actions/api/description_visitor.py:72 actions/capital_raise/models.py:144
 #, python-brace-format
 msgid "{volume} number of {name} as stock right security"
 msgstr "{volume} عدد حق تقدم سهم {name}"
 
-#: actions/api/description_visitor.py:80 actions/capital_raise/models.py:154
+#: actions/api/description_visitor.py:82 actions/capital_raise/models.py:154
 #, python-brace-format
 msgid "{volume} number of {name} as bonus shares"
 msgstr "{volume} عدد سهم {name} به عنوان سهام جایزه"
 
-#: actions/api/description_visitor.py:94 actions/capital_raise/models.py:166
+#: actions/api/description_visitor.py:96 actions/capital_raise/models.py:166
 msgid "Earned "
 msgstr "تخصیص "
 
-#: actions/api/description_visitor.py:94 actions/capital_raise/models.py:166
+#: actions/api/description_visitor.py:96 actions/capital_raise/models.py:166
 msgid " and "
 msgstr " و "
 
-#: actions/api/description_visitor.py:100
+#: actions/api/description_visitor.py:102
 #, python-brace-format
 msgid "Withdraw {amount} Rials from portfolio for {description}."
 msgstr "برداشت {amount} ریال بابت {description}"
 
-#: actions/api/description_visitor.py:106
+#: actions/api/description_visitor.py:108
 #, python-brace-format
 msgid "Withdraw {amount} Rials from portfolio as portfolio manager commission."
 msgstr "برداشت {amount} ریال به عنوان کارمزد مدیر سبد"
 
-#: actions/api/description_visitor.py:111
+#: actions/api/description_visitor.py:113
 #, python-brace-format
 msgid "Withdraw {amount} Rials from portfolio as financial cost."
 msgstr "برداشت {amount} ریال به عنوان هزینه‌ی مالی"
 
-#: actions/api/description_visitor.py:117 actions/dps/models.py:44
+#: actions/api/description_visitor.py:119 actions/dps/models.py:44
 #, python-brace-format
 msgid ""
 "Earned {total} Rials from dividend profit of {name} security for holding "
@@ -278,14 +279,14 @@ msgstr ""
 "تخصیص {total} ریال به عنوان سود تقسیمی سهم {name} برای {share_count} عدد سهم "
 "و به ازای هر سهم {dividend} ریال"
 
-#: actions/api/description_visitor.py:128
+#: actions/api/description_visitor.py:130
 #, python-brace-format
 msgid ""
 "Withdraw {amount} Rials for withdrawal of receivables of {name} security"
 msgstr ""
 "برداشت {amount} ریال از محل حساب‌های دریافتنی تجاری بابت مطالبه‌ی سهم {name}"
 
-#: actions/api/description_visitor.py:136
+#: actions/api/description_visitor.py:138
 #, python-brace-format
 msgid ""
 "Add {amount} Rials to balance for receiving the receivable of {name} security"
@@ -293,7 +294,7 @@ msgstr ""
 "انتقال {amount} ریال از محل حساب‌های دریافتنی تجاری به نقد کارگزاری‌ها بابت "
 "دریافت مطالبه‌ی سهم {name}"
 
-#: actions/api/description_visitor.py:144
+#: actions/api/description_visitor.py:146
 #, python-brace-format
 msgid ""
 "Change {volume} number of stock right of {original_name} to {original_name} "
@@ -303,13 +304,13 @@ msgstr ""
 "تبدیل {volume} عدد حق تقدم سهم {original_name} به ارزش کل {amount} ریال بابت "
 "استفاده از حق تقدم"
 
-#: actions/api/description_visitor.py:155
+#: actions/api/description_visitor.py:157
 #, python-brace-format
 msgid ""
 "Change {volume} number of stock right of {original_name} to {original_name}"
 msgstr "تبدیل {volume} عدد حق تقدم سهم {original_name} به سهم {original_name}"
 
-#: actions/api/description_visitor.py:164
+#: actions/api/description_visitor.py:166
 #, python-brace-format
 msgid ""
 "Earned {amount} Rials as receivables and lost {volume} number of {name} for "
@@ -318,21 +319,21 @@ msgstr ""
 "ثبت {amount} ریال در حساب‌های دریافتنی تجاری و کاهش {volume} عدد سهم {name} "
 "بابت عدم استفاده از حق تقدم"
 
-#: actions/api/description_visitor.py:175
+#: actions/api/description_visitor.py:177
 #, python-brace-format
 msgid ""
 "Transferred {volume} numbers of {security} for a total value of "
 "{total_value} into portfolio"
 msgstr "انتقال {volume} عدد سهم {security} به سبد، به ارزش {total_value} ریال"
 
-#: actions/api/description_visitor.py:186
+#: actions/api/description_visitor.py:188
 #, python-brace-format
 msgid ""
 "Transferred {volume} numbers of {security} for a total value of "
 "{total_value} out of portfolio"
 msgstr "برداشت {volume} عدد سهم {security} از سبد، به ارزش {total_value} ریال"
 
-#: actions/api/description_visitor.py:202 actions/capital_raise/models.py:285
+#: actions/api/description_visitor.py:204 actions/capital_raise/models.py:285
 #, python-brace-format
 msgid ""
 "Total volume of {share_count} made tradable by registration of capital raise "
@@ -341,14 +342,14 @@ msgstr ""
 "تبدیل {share_count} عدد سهم {security} از حالت غیرقابل معامله به قابل معامله "
 "بابت ثبت افزایش سرمایه"
 
-#: actions/api/description_visitor.py:210
+#: actions/api/description_visitor.py:212
 #, python-brace-format
 msgid "Earned {total_value} Rials as yield of {yield_name} security ."
 msgstr ""
 "واریز {total_value} ریال به نقد کارگزاری‌ها بابت سود سرمایه گذاری سهم "
 "{yield_name}"
 
-#: actions/api/description_visitor.py:218
+#: actions/api/description_visitor.py:220
 #, python-brace-format
 msgid ""
 "Balance change of  {total_value} Rials, {option_change} change in number of "
@@ -359,7 +360,7 @@ msgstr ""
 "سهم {option_security_name} و تغییر {underlying_asset_change} عدد سهم "
 "{underlying_asset_security_name} بابت تسویه‌ی اختیار معامله"
 
-#: actions/api/description_visitor.py:234
+#: actions/api/description_visitor.py:236
 #, python-brace-format
 msgid ""
 "Earned {volume} number of {underlying_asset_name} security for underwrite of "
@@ -368,17 +369,24 @@ msgstr ""
 "تبدیل {volume} عدد سهم پذیره‌نویسی {underwrite_security_name} به "
 "{underlying_asset_name}"
 
-#: actions/api/description_visitor.py:244
+#: actions/api/description_visitor.py:246
 #, python-brace-format
 msgid "Earned {amount} Rials as income for {portfolio_manager_description}."
 msgstr ""
 "واریز {amount} ریال به نقد کارگزاری به عنوان درآمد بابت "
 "{portfolio_manager_description}"
 
-#: actions/api/description_visitor.py:250
+#: actions/api/description_visitor.py:252
 #, python-brace-format
 msgid "Earned {amount} Rials as income."
 msgstr "واریز {amount} ریال به کارگزاری به عنوان درآمد"
+
+#: actions/api/description_visitor.py:259
+#, python-brace-format
+msgid ""
+"Added receivable with total value of {total_amount} Rials and total volume "
+"of {total_volume} for the {security_name} security"
+msgstr "یک حساب دریافتنی به مبلغ {total_amount} و تعداد {total_volume} برای نماد {security_name} افزوده شد."
 
 #: actions/api/v1/serializers/bulk_deposit_serializers.py:45
 msgid "Issuance NAV per unit must not be zero."
@@ -467,7 +475,7 @@ msgstr ""
 #: actions/option_settlements/models.py:35
 #: actions/security_deposits/models.py:25
 #: actions/security_withdrawals/models.py:25
-#: actions/stock_right_dismissals/models.py:14 receivables/models.py:34
+#: actions/stock_right_dismissals/models.py:14 receivables/models.py:35
 #: securities/models/market_change_log.py:18
 #: securities/models/security_aggregation.py:19
 #: securities/models/security_change.py:21
@@ -486,7 +494,7 @@ msgid "Registered Shares Count"
 msgstr ""
 
 #: actions/checkouts/models.py:18 actions/checkouts/models.py:61
-#: receivables/receivable_pdf_exporter.py:11
+#: receivables/receivable_pdf_exporter.py:12
 msgid "Receivable"
 msgstr "حساب‌های دریافتنی"
 
@@ -511,7 +519,8 @@ msgstr ""
 msgid "Dividend Per Share"
 msgstr "سود تقسیمی سهام"
 
-#: actions/dps/models.py:20 receivables/models.py:41
+#: actions/dps/models.py:20 actions/receivable_transfers/models.py:11
+#: receivables/models.py:42
 msgid "Payday"
 msgstr ""
 
@@ -521,8 +530,9 @@ msgstr ""
 
 #: actions/financial_costs/models.py:9 actions/income/models.py:11
 #: actions/portfolio_manager_commissions/models.py:9 balance/models.py:24
+#: receivables/receivable_pdf_exporter.py:21
 msgid "Amount"
-msgstr ""
+msgstr "مبلغ"
 
 #: actions/income/models.py:14 actions/income/models.py:17
 msgid "Income Description"
@@ -604,19 +614,23 @@ msgstr "تبدیل پذیره نویسی"
 msgid "Income"
 msgstr "سایر درآمدها"
 
-#: actions/models.py:118 balance/models.py:12
+#: actions/models.py:66 receivables/models.py:13
+msgid "Receivable Transfer"
+msgstr "حساب‌های دریافتنی"
+
+#: actions/models.py:120 balance/models.py:12
 #: portfolios/models/portfolio_statistics.py:13
-#: portfolios/models/preferences.py:16 receivables/models.py:28
+#: portfolios/models/preferences.py:16 receivables/models.py:29
 #: securities/models/security_aggregation.py:13
 #: securities/models/security_change.py:15 units/models.py:12
 msgid "Portfolio"
 msgstr ""
 
-#: actions/models.py:123
+#: actions/models.py:125
 msgid "Actor"
 msgstr ""
 
-#: actions/models.py:129
+#: actions/models.py:131
 msgid "Tracing Number"
 msgstr ""
 
@@ -661,6 +675,15 @@ msgstr "توضیحات مدیر سبد"
 msgid "Portfolio Manager Description about other costs"
 msgstr ""
 
+#: actions/receivable_transfers/models.py:15
+msgid "Total Receivable Volume"
+msgstr "تعداد سهم های دریافتنی"
+
+#: actions/receivable_transfers/models.py:16
+#: actions/stock_right_dismissals/models.py:18
+msgid "Total Receivable Amount"
+msgstr "مبلغ حساب دریافتنی"
+
 #: actions/security_deposits/models.py:27
 msgid "Total Paid Amount"
 msgstr ""
@@ -688,10 +711,6 @@ msgstr ""
 
 #: actions/security_withdrawals/models.py:30 actions/withdrawals/models.py:12
 msgid "Redemption NAV per unit"
-msgstr ""
-
-#: actions/stock_right_dismissals/models.py:18
-msgid "Total Receivable Amount"
 msgstr ""
 
 #: actions/underwrites/models.py:11
@@ -794,11 +813,11 @@ msgstr ""
 msgid "-at-{target_date}"
 msgstr "-در-{target_date}"
 
-#: portfolios/api/v1/views/portfolio.py:66
+#: portfolios/api/v1/views/portfolio.py:80
 msgid "start_date query param is required"
 msgstr ""
 
-#: portfolios/api/v1/views/portfolio.py:70
+#: portfolios/api/v1/views/portfolio.py:84
 msgid "end_date query param is required"
 msgstr ""
 
@@ -844,10 +863,9 @@ msgid "MWRR Of Period"
 msgstr "بازدهی طی دوره (MWRR)"
 
 #: portfolios/exporters/performance_pdf_exporter.py:48
-
+#, python-brace-format
 msgid "Performance-Export-from-({min_jalali_date})-to-({max_jalali_date})"
-msgstr ""
-"گزارش بازدهی سبد از {min_jalali_date} تا {max_jalali_date}"
+msgstr "گزارش بازدهی سبد از {min_jalali_date} تا {max_jalali_date}"
 
 #: portfolios/exporters/portfolio_full_exporter.py:18
 msgid "Statistics"
@@ -937,7 +955,7 @@ msgstr ""
 msgid "Requested receivable has been checked out before"
 msgstr ""
 
-#: receivables/api/v1/views.py:36 receivables/receivable_pdf_exporter.py:26
+#: receivables/api/v1/views.py:36 receivables/receivable_pdf_exporter.py:27
 msgid "Receivable-Export"
 msgstr "گزارش حساب های دریافتنی"
 
@@ -949,11 +967,11 @@ msgstr "سود تقسیمی"
 msgid "Dismissed Stock Right"
 msgstr "حق تقدم استفاده نشده"
 
-#: receivables/models.py:17
+#: receivables/models.py:18 receivables/receivable_pdf_exporter.py:18
 msgid "Type"
 msgstr ""
 
-#: receivables/models.py:22
+#: receivables/models.py:23
 msgid "Causal Action"
 msgstr ""
 
@@ -962,46 +980,39 @@ msgstr ""
 msgid "Receivable-Export-from({end_date})-to-({start_date})"
 msgstr "گزارش حساب های دریافتنی از ({end_date}) تا ({start_date})"
 
-#: receivables/receivable_pdf_exporter.py:15
-msgid "symbol"
+#: receivables/receivable_pdf_exporter.py:16
+#: securities/exporters/security_pdf_exporter.py:29
+msgid "Symbol"
 msgstr "نماد"
 
-#: receivables/receivable_pdf_exporter.py:16
-msgid "datetime"
-msgstr "تاریخ"
-
-#: receivables/receivable_pdf_exporter.py:17
-msgid "type"
-msgstr "نوع"
-
-#: receivables/receivable_pdf_exporter.py:18
-msgid "amount_per_share"
+#: receivables/receivable_pdf_exporter.py:19
+msgid "Amount Per Share"
 msgstr "مبلغ واحد"
 
-#: receivables/receivable_pdf_exporter.py:19
-msgid "share_count"
+#: receivables/receivable_pdf_exporter.py:20
+msgid "Share Count"
 msgstr "تعداد"
 
-#: receivables/receivable_pdf_exporter.py:20
-msgid "amount"
-msgstr "مبلغ"
-
-#: receivables/receivable_pdf_exporter.py:21
-msgid "checkout_datetime"
+#: receivables/receivable_pdf_exporter.py:22
+msgid "Checkout Datetime"
 msgstr "تاریخ دریافت"
 
-#: receivables/receivable_pdf_exporter.py:22
-msgid "is_checked_out"
+#: receivables/receivable_pdf_exporter.py:23
+msgid "Is CheckedOut"
 msgstr ""
 
-#: receivables/receivable_pdf_exporter.py:42
+#: receivables/receivable_pdf_exporter.py:43
+#, python-brace-format
 msgid "Receivable-Export-from-({min_jalali_date})-to-({max_jalali_date})"
-msgstr ""
-"گزارش حساب‌های دریافتنی سبد از {min_jalali_date} تا {max_jalali_date}"
+msgstr "گزارش حساب‌های دریافتنی سبد از {min_jalali_date} تا {max_jalali_date}"
 
-#: securities/api/v1/views/security_performance.py:49
+#: securities/api/v1/views/security_performance.py:51
 msgid "Detailed-Security-Report"
 msgstr "گزارش ریز سهام"
+
+#: securities/api/v1/views/security_performance.py:261
+msgid "{prefix}-{target_date}"
+msgstr "-در-{target_date}"
 
 #: securities/exceptions.py:28
 msgid "Provided security is not type of a stock right security"
@@ -1015,6 +1026,82 @@ msgstr ""
 #, python-brace-format
 msgid "Detailed portfolio security report to {target_date}"
 msgstr "گزارش ریز پورتفو سهام تا تاریخ {target_date}"
+
+#: securities/exporters/security_pdf_exporter.py:11
+msgid "Stock Portfolio"
+msgstr "نام سبد"
+
+#: securities/exporters/security_pdf_exporter.py:30
+msgid "Name"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:31
+msgid "Total Volume"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:32
+msgid "Close Price"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:33
+msgid "Value Minus Commission"
+msgstr "سایر هزینه ها"
+
+#: securities/exporters/security_pdf_exporter.py:34
+msgid "Percent Of Portfolio"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:35
+msgid "Percent Of Total Assets"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:36
+msgid "Percent Of Net Assets"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:37
+msgid "Break Even Price"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:38
+msgid "Cost"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:39
+msgid "Cost Per Share"
+msgstr "سود تقسیمی سهام"
+
+#: securities/exporters/security_pdf_exporter.py:40
+msgid "Held Security Profit"
+msgstr "آورده دارایی"
+
+#: securities/exporters/security_pdf_exporter.py:41
+msgid "Profit From Held Securities Percentage"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:42
+msgid "Average Sold Price Since Start"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:43
+msgid "Sold Volume Since Start"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:44
+msgid "Profit From Sold Securities Minus Commission Since Start"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:45
+msgid "Sold Value Minus Commission Since Start"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:46
+msgid "Today Profit"
+msgstr ""
+
+#: securities/exporters/security_pdf_exporter.py:47
+msgid "Total Profit"
+msgstr ""
 
 #: securities/models/fund_details.py:7
 msgid "Fixed income fund"
@@ -1179,3 +1266,12 @@ msgstr ""
 #: securities/option_exporter.py:59
 msgid "Portfolio options export"
 msgstr "گزارش ریز پرتفوی اختیار معامله"
+
+#~ msgid "datetime"
+#~ msgstr "تاریخ"
+
+#~ msgid "type"
+#~ msgstr "نوع"
+
+#~ msgid "amount"
+#~ msgstr "مبلغ"

@@ -78,6 +78,12 @@ urlpatterns = [
         ),
     ),
     path(
+        '<uuid:portfolio_uuid>/receivable-transfers/',
+        include(
+            'actions.receivable_transfers.api.v1.urls', namespace='receivable-transfers'
+        ),
+    ),
+    path(
         '<uuid:portfolio_uuid>/financial-costs/',
         include(
             'actions.financial_costs.api.v1.urls',

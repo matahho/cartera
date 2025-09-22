@@ -37,6 +37,7 @@ from actions.stock_right_usages.api.v1.serializers import StockRightUsageSeriali
 from actions.underwrites.api.v1.serializers import UnderwriteConversionSerializer
 from actions.api.description_visitor import DescriptionActionVisitor
 from actions.withdrawals.api.v1.serializers import WithdrawalSerializer
+from actions.receivable_transfers.api.v1.serializers import ReceivableTransferSerializer
 from balance.models import BalanceChange
 
 ACTION_SERIALIZER_MAP = {
@@ -60,6 +61,7 @@ ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.UNDERWRITE_CONVERSION: UnderwriteConversionSerializer,
     ActionTypeChoice.INCOME: IncomeSerializer,
     ActionTypeChoice.DENIED_STOCK_RIGHT_USAGE: DeniedStockRightUsageSerializer,
+    ActionTypeChoice.RECEIVABLE_TRANSFER: ReceivableTransferSerializer,
 }
 
 

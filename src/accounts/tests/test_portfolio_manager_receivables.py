@@ -53,7 +53,7 @@ class TestPortfolioMangerReceivableAPI:
         for item in response_json['results']:
             item.pop('id')
         snapshot.assert_match(response_json)
-        assert len(response.json()['results']) == 20
+        assert len(response.json()['results']) == 21
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithSomeCheckedOutReceivablesExists_receivablesListAPICalled_correctResponseReturned(

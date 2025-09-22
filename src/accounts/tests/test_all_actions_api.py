@@ -76,7 +76,7 @@ class TestAllPortfolioManagerActionsAPI:
             + f'?security_id={determined_security.enigma_id}&descending=false',
         )
 
-        assert len(response.json()['results']) == 12
+        assert len(response.json()['results']) == 13
 
         snapshot.assert_match(response.content)
 

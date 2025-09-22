@@ -14,6 +14,7 @@ from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.visitors.base_visitor import BaseVisitor
 from actions.withdrawals.models import Withdrawal
+from actions.receivable_transfers.models import ReceivableTransfer
 
 
 class ReceivableActionVisitor(BaseVisitor):
@@ -49,6 +50,18 @@ class ReceivableActionVisitor(BaseVisitor):
             dps.share_count,
             dps.dividend_per_share,
         )
+
+    def visit_receivable_transfer(self, receivable_transfer: ReceivableTransfer):
+        self.share_count = receivable_transfer.total_receivable_volume
+
+        if receivable_transfer.total_receivable_volume == 0:
+            self.amount_per_share = None
+
+        else:
+            self.amount_per_share = (
+                receivable_transfer.total_receivable_amount
+                / receivable_transfer.total_receivable_volume
+            )
 
     def visit_checkout_and_withdrawal(
         self, checkout_and_withdrawal: CheckoutAndWithdrawal
