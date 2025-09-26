@@ -33,6 +33,13 @@ def get_original_security_of_a_stock_right(security):
     return original_security
 
 
+def validate_security_id(security_id):
+    security = Security.objects.filter(enigma_id=security_id).first()
+    if not security:
+        raise InvalidSecurityIDError
+    return security
+
+
 def validate_stock_right_security_id(security_id):
     stock_right_security = Security.objects.filter(enigma_id=security_id).first()
     if not stock_right_security:

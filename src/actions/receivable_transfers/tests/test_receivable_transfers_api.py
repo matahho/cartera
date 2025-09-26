@@ -7,6 +7,35 @@ from actions.receivable_transfers.models import ReceivableTransfer
 
 class TestReceivableTransferAPI:
     @pytest.mark.django_db()
+    def test_receivableTransferDoesNotExists_createAPICalled_receivableTransferCreated(
+        self,
+        api_client_with_auth_header,
+        snapshot,
+        receivable_transfer,
+        single_portfolio,
+        determined_security,
+    ):
+        before_create_count = ReceivableTransfer.objects.all().count()
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:receivable-transfers:receivable_transfers-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={
+                'security_id': determined_security.enigma_id,
+                'datetime': datetime.datetime(2025, 9, 13, 12, 0, 0),
+                'payday': datetime.date(2025, 9, 25),
+                'total_receivable_volume': 10,
+                'total_receivable_amount': 10000,
+            },
+        )
+        after_create_count = ReceivableTransfer.objects.all().count()
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert after_create_count - before_create_count == 1
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
     def test_receivableTransferExists_deleteAPICalled_receivableTransferDeleted(
         self,
         api_client_with_auth_header,
