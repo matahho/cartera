@@ -30,6 +30,7 @@ api_v1_urlpatterns = [
 urlpatterns = [
     path('api/v1/', include(api_v1_urlpatterns)),
     path('admin/', admin.site.urls),
+    path('captcha/', include('captcha.urls')),
     path('market-admin/', market_admin_site.urls),
 ]
 

@@ -37,6 +37,7 @@ GENERATE_RANDOM_MARKET_INDICES = (
 # Application definition
 
 DEFAULT_INSTALLED_APPS = [
+    'multi_captcha_admin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -55,6 +56,7 @@ THIRD_PARTIES = [
     'django_extensions',
     'silk',
     'import_export',
+    'captcha',
 ]
 
 APPS = [
@@ -413,3 +415,7 @@ SNAPSHOTS_MONGO_DB_NAME = environ.get('SNAPSHOTS_MONGO_DB_NAME', 'cartera')
 PUBLIC_BASE_URL = environ.get(
     'PUBLIC_BASE_URL', 'https://cartera.dev.enigmainvesting.ir'
 )
+
+MULTI_CAPTCHA_ADMIN = {
+    'engine': 'simple-captcha',
+}
