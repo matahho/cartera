@@ -33,7 +33,9 @@ class TestReceivableTransferAPI:
 
         assert response.status_code == status.HTTP_201_CREATED
         assert after_create_count - before_create_count == 1
-        snapshot.assert_match(response.content)
+        data = response.json()
+        data.pop('uuid', None)
+        snapshot.assert_match(data)
 
     @pytest.mark.django_db()
     def test_receivableTransferExists_deleteAPICalled_receivableTransferDeleted(
@@ -77,7 +79,8 @@ class TestReceivableTransferAPI:
                 'payday': '2023-09-09',
             },
         )
-        snapshot.assert_match(response.content)
+        data = response.json()
+        snapshot.assert_match(data)
         assert ReceivableTransfer.objects.count() == 1
         receivable_transfer_obj = ReceivableTransfer.objects.first()
         assert receivable_transfer_obj.total_receivable_amount == 2_000
