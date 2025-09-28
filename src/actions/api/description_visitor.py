@@ -1,6 +1,4 @@
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import gettext
-
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
@@ -257,11 +255,11 @@ class DescriptionActionVisitor(BaseVisitor):
         )
 
     def visit_receivable_transfer(self, receivable_transfer: ReceivableTransfer):
-        return gettext(
+        return _(
             'Added receivable with total value of {total_amount} Rials and total volume of {total_volume} for the'
-            ' {security_name} security'.format(
-                total_amount='{:,}'.format(int(receivable_transfer.get_total_amount())),
-                security_name='{}'.format(receivable_transfer.security),
-                total_volume='{:,}'.format(receivable_transfer.total_receivable_volume),
-            )
+            ' {security_name} security'
+        ).format(
+            total_amount='{:,}'.format(int(receivable_transfer.get_total_amount())),
+            security_name='{}'.format(receivable_transfer.security),
+            total_volume='{:,}'.format(receivable_transfer.total_receivable_volume),
         )

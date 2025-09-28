@@ -31,6 +31,7 @@ class ReceivableTransferCreateSerializer(ManualActionModelSerializer):
     class Meta:
         model = ReceivableTransfer
         fields = (
+            'uuid',
             'total_receivable_volume',
             'total_receivable_amount',
             'security',
@@ -54,6 +55,7 @@ class ReceivableTransferUpdateSerializer(ManualActionModelSerializer):
     class Meta:
         model = ReceivableTransfer
         fields = (
+            'uuid',
             'total_receivable_volume',
             'total_receivable_amount',
             'security',
