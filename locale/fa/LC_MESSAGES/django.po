@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-09-27 14:52+0330\n"
+"POT-Creation-Date: 2025-09-28 14:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -428,9 +428,9 @@ msgid "Security does not exist"
 msgstr "سهمی با این مشخصات پیدا نشد."
 
 #: actions/buys/models.py:10 actions/sales/models.py:11
-#: actions/underwrites/models.py:22
+#: actions/underwrites/models.py:22 securities/option_pdf_exporter.py:48
 msgid "Volume"
-msgstr ""
+msgstr "موقعیت‌های باز"
 
 #: actions/buys/models.py:11 actions/investment_yields/models.py:11
 #: actions/sales/models.py:12
@@ -636,17 +636,17 @@ msgstr ""
 msgid "Tracing Number"
 msgstr ""
 
-#: actions/option_settlements/models.py:29
+#: actions/option_settlements/models.py:29 securities/option_pdf_exporter.py:47
 msgid "Option Type"
-msgstr ""
+msgstr "نوع اختیار"
 
 #: actions/option_settlements/models.py:41
 msgid "Underlying Asset"
 msgstr ""
 
-#: actions/option_settlements/models.py:43
+#: actions/option_settlements/models.py:43 securities/option_pdf_exporter.py:56
 msgid "Strike Price"
-msgstr ""
+msgstr "قیمت اعمال"
 
 #: actions/option_settlements/models.py:44
 msgid "Contract Size"
@@ -874,6 +874,7 @@ msgid "Statistics"
 msgstr ""
 
 #: portfolios/exporters/portfolio_full_exporter.py:19
+#: securities/option_pdf_exporter.py:10
 msgid "Options"
 msgstr "اختیار معامله"
 
@@ -984,6 +985,7 @@ msgstr "گزارش حساب های دریافتنی از ({end_date}) تا ({sta
 
 #: receivables/receivable_pdf_exporter.py:16
 #: securities/exporters/security_pdf_exporter.py:29
+#: securities/option_pdf_exporter.py:45
 msgid "Symbol"
 msgstr "نماد"
 
@@ -1007,6 +1009,10 @@ msgstr ""
 #, python-brace-format
 msgid "Receivable-Export-from-({min_jalali_date})-to-({max_jalali_date})"
 msgstr "گزارش حساب‌های دریافتنی سبد از {min_jalali_date} تا {max_jalali_date}"
+
+#: securities/api/v1/views/options.py:43
+msgid "Option-Export"
+msgstr "گزارش اختیار معامله‌ها"
 
 #: securities/api/v1/views/security_performance.py:51
 msgid "Detailed-Security-Report"
@@ -1034,16 +1040,18 @@ msgid "Stock Portfolio"
 msgstr "نام سبد"
 
 #: securities/exporters/security_pdf_exporter.py:30
+#: securities/option_pdf_exporter.py:46
 msgid "Name"
-msgstr ""
+msgstr "نام"
 
 #: securities/exporters/security_pdf_exporter.py:31
 msgid "Total Volume"
 msgstr ""
 
 #: securities/exporters/security_pdf_exporter.py:32
+#: securities/option_pdf_exporter.py:54
 msgid "Close Price"
-msgstr ""
+msgstr "قیمت پایانی"
 
 #: securities/exporters/security_pdf_exporter.py:33
 msgid "Value Minus Commission"
@@ -1066,10 +1074,12 @@ msgid "Break Even Price"
 msgstr ""
 
 #: securities/exporters/security_pdf_exporter.py:38
+#: securities/option_pdf_exporter.py:49
 msgid "Cost"
-msgstr ""
+msgstr "بهای تمام شده"
 
 #: securities/exporters/security_pdf_exporter.py:39
+#: securities/option_pdf_exporter.py:55
 msgid "Cost Per Share"
 msgstr "سود تقسیمی سهام"
 
@@ -1269,11 +1279,26 @@ msgstr ""
 msgid "Portfolio options export"
 msgstr "گزارش ریز پرتفوی اختیار معامله"
 
-#~ msgid "datetime"
-#~ msgstr "تاریخ"
+#: securities/option_pdf_exporter.py:50
+msgid "Value"
+msgstr "ارزش روز"
 
-#~ msgid "type"
-#~ msgstr "نوع"
+#: securities/option_pdf_exporter.py:51
+msgid "Percentage Of Portfolio"
+msgstr "درصد از پورتفو"
 
-#~ msgid "amount"
-#~ msgstr "مبلغ"
+#: securities/option_pdf_exporter.py:52
+msgid "Percentage Of Total Asset"
+msgstr "درصد از کل دارایی"
+
+#: securities/option_pdf_exporter.py:53
+msgid "Percentage Of Net Asset"
+msgstr "درصد از خالص دارایی"
+
+#: securities/option_pdf_exporter.py:57
+msgid "Expiration Date"
+msgstr "تاریخ سررسید"
+
+#: securities/option_pdf_exporter.py:78
+msgid "Portfolio options PDF export"
+msgstr "گزارش پی‌دی‌‌اف پرتفوی اختیار معامله"
