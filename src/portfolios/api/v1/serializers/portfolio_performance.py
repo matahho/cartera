@@ -11,8 +11,6 @@ logger = logging.getLogger('django')
 class PortfolioPerformanceSerializer(serializers.ModelSerializer):
     market_index_return = serializers.SerializerMethodField()
     market_index_return_of_period = serializers.SerializerMethodField()
-    twrr = serializers.DecimalField(max_digits=36, decimal_places=2)
-    mwrr = serializers.DecimalField(max_digits=36, decimal_places=2)
     twrr_of_period = serializers.SerializerMethodField()
     mwrr_of_period = serializers.SerializerMethodField()
     nav_per_unit = serializers.SerializerMethodField()
@@ -47,13 +45,13 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
         if obj.mwrr is None:
             return None
         mwrr = obj.mwrr - self.context.get('start_mwrr', 0)
-        return round(mwrr, 2)
+        return mwrr
 
     def get_twrr_of_period(self, obj) -> Union[float, None]:
         if obj.twrr is None:
             return None
         twrr = obj.twrr - self.context.get('start_twrr', 0)
-        return round(twrr, 2)
+        return twrr
 
     def get_nav_per_unit(self, obj: PortfolioStatistics) -> float:
         return obj.total_nav / obj.units if obj.units else obj.INITIAL_NAV_PER_UNIT
