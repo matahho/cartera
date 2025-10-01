@@ -120,14 +120,11 @@ def get_sliced_market_index_return_of_a_period(
             return_data.append(
                 {
                     'date': market_data[start_index].date,
-                    'return': round(
-                        (
-                            market_data[start_index].overall_index
-                            - start_market_data.overall_index
-                        )
-                        / start_market_data.overall_index,
-                        2,
-                    ),
+                    'return': (
+                        market_data[start_index].overall_index
+                        - start_market_data.overall_index
+                    )
+                    / start_market_data.overall_index,
                 }
             )
             break
@@ -139,11 +136,8 @@ def get_sliced_market_index_return_of_a_period(
             return_data.append(
                 {
                     'date': date,
-                    'return': round(
-                        (md.overall_index - start_market_data.overall_index)
-                        / start_market_data.overall_index,
-                        2,
-                    ),
+                    'return': (md.overall_index - start_market_data.overall_index)
+                    / start_market_data.overall_index,
                 }
             )
         except IndexError:
@@ -151,11 +145,8 @@ def get_sliced_market_index_return_of_a_period(
             return_data.append(
                 {
                     'date': date,
-                    'return': round(
-                        (md.overall_index - start_market_data.overall_index)
-                        / start_market_data.overall_index,
-                        2,
-                    ),
+                    'return': (md.overall_index - start_market_data.overall_index)
+                    / start_market_data.overall_index,
                 }
             )
 
