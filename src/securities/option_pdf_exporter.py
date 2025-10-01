@@ -1,5 +1,7 @@
 import datetime
 from django.utils.translation import gettext_lazy as _
+from core.utils.jalali import jalali_date
+from securities.models.option_details import OptionTypeChoices
 from securities.price_v2 import Price
 from xtra.base_pdf_exporter import BasePDFExporter
 from xtra.pdf_table_exporter_mixin import PDFTableExportMixin
@@ -7,7 +9,7 @@ from xtra.pdf_table_exporter_mixin import PDFTableExportMixin
 
 class OptionPDFExporter(PDFTableExportMixin, BasePDFExporter):
     template_name = 'pdf_exports/table_report_landscape.html'
-    table_title = _('Options')
+    table_title = _('Options Portfolio')
 
     def __init__(
         self,
@@ -61,17 +63,19 @@ class OptionPDFExporter(PDFTableExportMixin, BasePDFExporter):
         return [
             data_row['symbol'],
             data_row['name'],
-            data_row['option_type'],
-            data_row['volume'],
-            data_row['cost'],
-            data_row['value'],
-            self._calculate_percentage_of_portfolio(data_row['cost']),
-            self._calculate_percentage_of_total_asset(data_row['cost']),
-            self._calculate_percentage_of_net_asset(data_row['cost']),
-            self._get_close_price(data_row['id']),
-            data_row['cost_per_share'],
-            data_row['strike_price'],
-            data_row['expiration_date'],
+            OptionTypeChoices(data_row['option_type']).label,
+            '{:,}'.format(data_row['volume']),
+            '{:,}'.format(data_row['cost']),
+            '{:,}'.format(data_row['value']),
+            '{}%'.format(self._calculate_percentage_of_portfolio(data_row['cost'])),
+            '{}%'.format(self._calculate_percentage_of_total_asset(data_row['cost'])),
+            '{}%'.format(self._calculate_percentage_of_net_asset(data_row['cost'])),
+            '{:,}'.format(self._get_close_price(data_row['id']))
+            if self._get_close_price(data_row['id'])
+            else '-',
+            '{:,}'.format(data_row['cost_per_share']),
+            '{:,}'.format(data_row['strike_price']),
+            jalali_date(data_row['expiration_date']).replace('-', '/'),
         ]
 
     def get_title(self):

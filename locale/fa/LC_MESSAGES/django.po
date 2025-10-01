@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-09-29 18:15+0330\n"
+"POT-Creation-Date: 2025-09-30 15:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -410,7 +410,7 @@ msgid "Security does not exist"
 msgstr "سهمی با این مشخصات پیدا نشد."
 
 #: actions/buys/models.py:10 actions/sales/models.py:11
-#: actions/underwrites/models.py:22 securities/option_pdf_exporter.py:48
+#: actions/underwrites/models.py:22 securities/option_pdf_exporter.py:50
 msgid "Volume"
 msgstr "موقعیت‌های باز"
 
@@ -618,7 +618,7 @@ msgstr ""
 msgid "Tracing Number"
 msgstr ""
 
-#: actions/option_settlements/models.py:29 securities/option_pdf_exporter.py:47
+#: actions/option_settlements/models.py:29 securities/option_pdf_exporter.py:49
 msgid "Option Type"
 msgstr "نوع اختیار"
 
@@ -626,7 +626,7 @@ msgstr "نوع اختیار"
 msgid "Underlying Asset"
 msgstr ""
 
-#: actions/option_settlements/models.py:43 securities/option_pdf_exporter.py:56
+#: actions/option_settlements/models.py:43 securities/option_pdf_exporter.py:58
 msgid "Strike Price"
 msgstr "قیمت اعمال"
 
@@ -855,7 +855,6 @@ msgid "Statistics"
 msgstr ""
 
 #: portfolios/exporters/portfolio_full_exporter.py:19
-#: securities/option_pdf_exporter.py:10
 msgid "Options"
 msgstr "اختیار معامله"
 
@@ -962,7 +961,7 @@ msgstr "گزارش حساب های دریافتنی از ({end_date}) تا ({sta
 
 #: receivables/receivable_pdf_exporter.py:15
 #: securities/exporters/security_pdf_exporter.py:29
-#: securities/option_pdf_exporter.py:45
+#: securities/option_pdf_exporter.py:47
 msgid "Symbol"
 msgstr "نماد"
 
@@ -1014,7 +1013,7 @@ msgid "Stock Portfolio"
 msgstr "نام سبد"
 
 #: securities/exporters/security_pdf_exporter.py:30
-#: securities/option_pdf_exporter.py:46
+#: securities/option_pdf_exporter.py:48
 msgid "Name"
 msgstr "نام"
 
@@ -1023,7 +1022,7 @@ msgid "Total Volume"
 msgstr ""
 
 #: securities/exporters/security_pdf_exporter.py:32
-#: securities/option_pdf_exporter.py:54
+#: securities/option_pdf_exporter.py:56
 msgid "Close Price"
 msgstr "قیمت پایانی"
 
@@ -1048,14 +1047,14 @@ msgid "Break Even Price"
 msgstr ""
 
 #: securities/exporters/security_pdf_exporter.py:38
-#: securities/option_pdf_exporter.py:49
+#: securities/option_pdf_exporter.py:51
 msgid "Cost"
 msgstr "بهای تمام شده"
 
 #: securities/exporters/security_pdf_exporter.py:39
-#: securities/option_pdf_exporter.py:55
+#: securities/option_pdf_exporter.py:57
 msgid "Cost Per Share"
-msgstr "سود تقسیمی سهام"
+msgstr "بهای تمام‌شده‌ی هر سهم"
 
 #: securities/exporters/security_pdf_exporter.py:40
 msgid "Held Security Profit"
@@ -1177,6 +1176,14 @@ msgstr "مشتقه"
 msgid "Active Market"
 msgstr ""
 
+#: securities/models/option_details.py:12
+msgid "Call"
+msgstr "خرید"
+
+#: securities/models/option_details.py:13
+msgid "Put"
+msgstr "فروش"
+
 #: securities/models/security.py:7
 msgid "Stock"
 msgstr "سهام بورسی"
@@ -1253,29 +1260,30 @@ msgstr ""
 msgid "Portfolio options export"
 msgstr "گزارش ریز پرتفوی اختیار معامله"
 
-#: securities/option_pdf_exporter.py:50
+#: securities/option_pdf_exporter.py:12
+msgid "Options Portfolio"
+msgstr "پرتفو اختیار معامله"
+
+#: securities/option_pdf_exporter.py:52
 msgid "Value"
 msgstr "ارزش روز"
 
-#: securities/option_pdf_exporter.py:51
+#: securities/option_pdf_exporter.py:53
 msgid "Percentage Of Portfolio"
 msgstr "درصد از پورتفو"
 
-#: securities/option_pdf_exporter.py:52
+#: securities/option_pdf_exporter.py:54
 msgid "Percentage Of Total Asset"
 msgstr "درصد از کل دارایی"
 
-#: securities/option_pdf_exporter.py:53
+#: securities/option_pdf_exporter.py:55
 msgid "Percentage Of Net Asset"
 msgstr "درصد از خالص دارایی"
 
-#: securities/option_pdf_exporter.py:57
+#: securities/option_pdf_exporter.py:59
 msgid "Expiration Date"
 msgstr "تاریخ سررسید"
 
-#: securities/option_pdf_exporter.py:78
+#: securities/option_pdf_exporter.py:82
 msgid "Portfolio options PDF export"
-msgstr "گزارش پی‌دی‌‌اف پرتفوی اختیار معامله"
-
-#~ msgid "Detailed-Security-Report"
-#~ msgstr "گزارش ریز سهام"
+msgstr "گزارش ریز پرتفو اختیار معامله"
