@@ -107,7 +107,7 @@ class TestSecurityExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename*=UTF-8\'\'Detailed-Security-Report-1404-02-17.xlsx'
+            == 'attachment; filename=Detailed-Security-Report-1404-02-17.xlsx'
         )
         self.assert_excel_row_number(response, 3 + 2)
 

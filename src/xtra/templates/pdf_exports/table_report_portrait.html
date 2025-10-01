@@ -13,22 +13,20 @@
               size: A4 portrait;
               margin: 10mm 0;
             }
-          
+
             html, body {
               width: 210mm;
               height: 297mm;
               margin: 0 !important; 
               padding: 0 !important;
-              overflow: hidden;
+              {% comment %} overflow: hidden; {% endcomment %}
               background: #fdfafa;;
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
             }
-        
             body {
               transform: none !important;
             }
-        
             .container {
               zoom: 0.7; /* careful with cross-browser support */
               width: 100%;
@@ -57,15 +55,13 @@
               margin: 10px 0 !important;
             }
           }
-          
+
           .table-container {
             padding: 0 20px !important;
         }
-        
-        
-    </style>
-    <link rel="stylesheet" href="{{ base_url }}{% static 'pdf_exports/css/table/style.css' %}">
 
+    </style>
+    <link rel="stylesheet" href="{% static 'pdf_exports/css/table/style.css' %}">
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap" rel="stylesheet">
 
 </head>
@@ -74,7 +70,7 @@
     <div class="header">
         <div>{{ title }}</div>
         <div class="logo">
-            <img src="{{ base_url }}{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40" >
+            <img src="{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40" >
         </div>
     </div>
     <div class="table-header">{{ table_title }}</div>
@@ -91,7 +87,7 @@
             {% for row in data %}
             <tr>
                 {% for cell in row %}
-                <td>{{ cell }}</td>
+                <td style="direction:ltr; text-align:right">{{ cell }}</td>
                 {% endfor %}
             </tr>
             {% endfor %}

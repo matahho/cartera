@@ -17,7 +17,6 @@ from actions.api.v1.serializers.general_action_serializers import (
     GeneralPortfolioActionSerializer,
 )
 from core.utils.jalali import jalali_date
-from django.utils.translation import gettext_lazy as _
 
 
 class AllPortfolioActionsViewSet(
@@ -33,7 +32,7 @@ class AllPortfolioActionsViewSet(
     filterset_class = AllActionsFilter
     excel_exporter = ActionExcelExporter
     pdf_exporter = ActionPDFExporter
-    exported_file_name_prefix = _('Portfolio-actions-export')
+    exported_file_name_prefix = 'Portfolio-actions-export'
 
     def get_queryset(self):
         return (
@@ -86,11 +85,11 @@ class AllPortfolioActionsViewSet(
             min_date = jalali_date(
                 datetime.strptime(min_date_str, DATE_STR_FORMAT).date()
             )
-            file_name += _('-from-{min_date}').format(min_date=min_date)
+            file_name += '-from-{min_date}'.format(min_date=min_date)
         if max_date_str:
             max_date = jalali_date(
                 datetime.strptime(max_date_str, DATE_STR_FORMAT).date()
             )
-            file_name += _('-to-{max_date}').format(max_date=max_date)
+            file_name += '-to-{max_date}'.format(max_date=max_date)
 
-        return f'{file_name}'
+        return file_name

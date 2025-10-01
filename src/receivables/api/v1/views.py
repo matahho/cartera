@@ -15,7 +15,6 @@ from receivables.api.v1.serializers import (
 )
 from receivables.api.v1.filters import ReceivablesFilter
 from receivables.models import Receivable
-from django.utils.translation import gettext_lazy as _
 from datetime import datetime
 from core.utils.jalali import jalali_date
 
@@ -33,23 +32,23 @@ class PortfolioReceivablesViewSet(
 
     excel_exporter = ReceivableExcelExporter
     pdf_exporter = ReceivablePDFExporter
-    exported_file_name_prefix = _('Receivable-Export')
+    exported_file_name_prefix = 'Receivable-Export'
 
     def get_file_name(self) -> str:
-        base_file_name = self.exported_file_name_prefix
+        file_name = self.exported_file_name_prefix
         min_date_str = self.request.query_params.get('min_date')
         max_date_str = self.request.query_params.get('max_date')
         if min_date_str:
             min_date = jalali_date(
                 datetime.strptime(min_date_str, DATE_STR_FORMAT).date()
             )
-            base_file_name += _('-from-{min_date}').format(min_date=min_date)
+            file_name += '-from-{min_date}'.format(min_date=min_date)
         if max_date_str:
             max_date = jalali_date(
                 datetime.strptime(max_date_str, DATE_STR_FORMAT).date()
             )
-            base_file_name += _('-to-{max_date}').format(max_date=max_date)
-        return base_file_name
+            file_name += '-to-{max_date}'.format(max_date=max_date)
+        return file_name
 
 
 class PortfolioReceivablesCheckoutAndDepositAPIView(

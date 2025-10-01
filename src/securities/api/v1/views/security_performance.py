@@ -9,7 +9,6 @@ from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
-from django.utils.translation import gettext_lazy as _
 from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from securities.exporters.security_pdf_exporter import SecurityPDFExporter
 from xtra.base_exporter import BaseExcelExporter
@@ -48,7 +47,7 @@ class SecurityViewSet(
     )
     excel_exporter = SecurityExcelExporter
     pdf_exporter = SecurityPDFExporter
-    exported_file_name_prefix = _('Detailed-Security-Report')
+    exported_file_name_prefix = 'Detailed-Security-Report'
     lookup_field = 'security__enigma_id'
     target_date_kwarg = 'target_date'
     include_sold_securities_kwarg = 'include_sold'
@@ -257,9 +256,7 @@ class SecurityViewSet(
         )
 
     def get_file_name(self) -> str:
-        return _(
-            '{prefix}-{target_date}'.format(
-                prefix=self.exported_file_name_prefix,
-                target_date=jalali_date(self._get_date()),
-            )
+        return '{prefix}-{target_date}'.format(
+            prefix=self.exported_file_name_prefix,
+            target_date=jalali_date(self._get_date()),
         )

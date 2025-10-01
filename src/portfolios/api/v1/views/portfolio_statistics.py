@@ -22,7 +22,6 @@ from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
 from xtra.view_mixins import MarketIndexChartAPIMixin
-from django.utils.translation import gettext_lazy as _
 from core.utils.jalali import jalali_date
 
 
@@ -117,7 +116,7 @@ class PerformanceChartViewSet(
     filterset_class = PortfolioPerformanceChartFilter
     excel_exporter = PerformanceExcelExporter
     pdf_exporter = PerformancePDFExporter
-    exported_file_name_prefix = _('Performance-Export')
+    exported_file_name_prefix = 'Performance-Export'
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -142,11 +141,11 @@ class PerformanceChartViewSet(
             min_date = jalali_date(
                 datetime.datetime.strptime(min_date_str, DATE_STR_FORMAT).date()
             )
-            file_name += _('-from-{min_date}').format(min_date=min_date)
+            file_name += '-from-{min_date}'.format(min_date=min_date)
         if max_date_str:
             max_date = jalali_date(
                 datetime.datetime.strptime(max_date_str, DATE_STR_FORMAT).date()
             )
-            file_name += _('-to-{max_date}').format(max_date=max_date)
+            file_name += '-to-{max_date}'.format(max_date=max_date)
 
-        return f'{file_name}'
+        return file_name

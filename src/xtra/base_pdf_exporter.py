@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 from django.template.loader import render_to_string
 from playwright.sync_api import sync_playwright
-from django.conf import settings
 
 
 class BasePDFExporter(ABC):
@@ -10,9 +9,6 @@ class BasePDFExporter(ABC):
 
     def __init__(self, serialized_data: list):
         self._data = serialized_data
-
-    def get_base_url(self):
-        return settings.PUBLIC_BASE_URL
 
     @abstractmethod
     def get_context(self) -> dict:
