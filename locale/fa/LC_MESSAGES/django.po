@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-09-28 14:08+0000\n"
+"POT-Creation-Date: 2025-09-29 18:15+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -177,7 +177,7 @@ msgid "Description"
 msgstr "توضیحات"
 
 #: actions/action_pdf_exporter.py:18 balance/models.py:27
-#: receivables/models.py:39 receivables/receivable_pdf_exporter.py:17
+#: receivables/models.py:39 receivables/receivable_pdf_exporter.py:16
 #: units/models.py:27
 msgid "Datetime"
 msgstr "تاریخ"
@@ -398,24 +398,6 @@ msgstr "NAV واریز نمی‌تواند صفر باشد."
 msgid "At least one of the cash deposit or security deposits must be filled."
 msgstr "حداقل باید یک آورده دارایی یا آورده نقدی وارد شود."
 
-#: actions/api/v1/views/all_portfolio_actions_views.py:36
-msgid "Portfolio-actions-export"
-msgstr "گزارش رویداد های پورتفو"
-
-#: actions/api/v1/views/all_portfolio_actions_views.py:89
-#: portfolios/api/v1/views/portfolio_statistics.py:145
-#: receivables/api/v1/views.py:46
-#, python-brace-format
-msgid "-from-{min_date}"
-msgstr "-از-{min_date}"
-
-#: actions/api/v1/views/all_portfolio_actions_views.py:94
-#: portfolios/api/v1/views/portfolio_statistics.py:150
-#: receivables/api/v1/views.py:51
-#, python-brace-format
-msgid "-to-{max_date}"
-msgstr "-تا-{max_date}"
-
 #: actions/buys/api/v1/serializers/buy.py:39
 #: actions/investment_yields/api/v1/serializers/investment_yield.py:31
 #: actions/option_settlements/api/v1/serializers/create_serializers.py:53
@@ -496,7 +478,7 @@ msgid "Registered Shares Count"
 msgstr ""
 
 #: actions/checkouts/models.py:18 actions/checkouts/models.py:61
-#: receivables/receivable_pdf_exporter.py:12
+#: receivables/receivable_pdf_exporter.py:11
 msgid "Receivable"
 msgstr "حساب‌های دریافتنی"
 
@@ -532,7 +514,7 @@ msgstr ""
 
 #: actions/financial_costs/models.py:9 actions/income/models.py:11
 #: actions/portfolio_manager_commissions/models.py:9 balance/models.py:24
-#: receivables/receivable_pdf_exporter.py:21
+#: receivables/receivable_pdf_exporter.py:20
 msgid "Amount"
 msgstr "مبلغ"
 
@@ -823,11 +805,6 @@ msgstr ""
 msgid "end_date query param is required"
 msgstr ""
 
-#: portfolios/api/v1/views/portfolio_statistics.py:120
-#: portfolios/exporters/performance_pdf_exporter.py:12
-msgid "Performance-Export"
-msgstr "گزارش بازدهی"
-
 #: portfolios/exporters/performance_exporter.py:48
 #, python-brace-format
 msgid "Performance-Export-from-({end_date})-to-({start_date})"
@@ -837,6 +814,10 @@ msgstr "گزارش بازدهی سبد از {start_date} تا {end_date}"
 #: portfolios/exporters/portfolio_full_exporter.py:20
 msgid "Performances"
 msgstr "بازدهی"
+
+#: portfolios/exporters/performance_pdf_exporter.py:12
+msgid "Performance-Export"
+msgstr "گزارش بازدهی"
 
 #: portfolios/exporters/performance_pdf_exporter.py:16
 #: portfolios/models/portfolio_statistics.py:18
@@ -958,10 +939,6 @@ msgstr ""
 msgid "Requested receivable has been checked out before"
 msgstr ""
 
-#: receivables/api/v1/views.py:36 receivables/receivable_pdf_exporter.py:27
-msgid "Receivable-Export"
-msgstr "گزارش حساب های دریافتنی"
-
 #: receivables/models.py:11
 msgid "DPS"
 msgstr "سود تقسیمی"
@@ -970,9 +947,9 @@ msgstr "سود تقسیمی"
 msgid "Dismissed Stock Right"
 msgstr "حق تقدم استفاده نشده"
 
-#: receivables/models.py:18 receivables/receivable_pdf_exporter.py:18
+#: receivables/models.py:18 receivables/receivable_pdf_exporter.py:17
 msgid "Type"
-msgstr ""
+msgstr "نوع"
 
 #: receivables/models.py:23
 msgid "Causal Action"
@@ -983,44 +960,41 @@ msgstr ""
 msgid "Receivable-Export-from({end_date})-to-({start_date})"
 msgstr "گزارش حساب های دریافتنی از ({end_date}) تا ({start_date})"
 
-#: receivables/receivable_pdf_exporter.py:16
+#: receivables/receivable_pdf_exporter.py:15
 #: securities/exporters/security_pdf_exporter.py:29
 #: securities/option_pdf_exporter.py:45
 msgid "Symbol"
 msgstr "نماد"
 
-#: receivables/receivable_pdf_exporter.py:19
+#: receivables/receivable_pdf_exporter.py:18
 msgid "Amount Per Share"
 msgstr "مبلغ واحد"
 
-#: receivables/receivable_pdf_exporter.py:20
+#: receivables/receivable_pdf_exporter.py:19
 msgid "Share Count"
 msgstr "تعداد"
 
-#: receivables/receivable_pdf_exporter.py:22
+#: receivables/receivable_pdf_exporter.py:21
 msgid "Checkout Datetime"
 msgstr "تاریخ دریافت"
 
-#: receivables/receivable_pdf_exporter.py:23
+#: receivables/receivable_pdf_exporter.py:22
 msgid "Is CheckedOut"
-msgstr ""
+msgstr "تعیین وضعیت شده"
 
-#: receivables/receivable_pdf_exporter.py:43
+#: receivables/receivable_pdf_exporter.py:26
+msgid "Receivable-Export"
+msgstr "گزارش حساب‌های دریافتنی"
+
+#: receivables/receivable_pdf_exporter.py:38
 #, python-brace-format
-msgid "Receivable-Export-from-({min_jalali_date})-to-({max_jalali_date})"
-msgstr "گزارش حساب‌های دریافتنی سبد از {min_jalali_date} تا {max_jalali_date}"
+msgid "Receivable-Export-from-{min_jalali_date}-to-{max_jalali_date}"
+msgstr ""
+"گزارش حساب‌های دریافتنی سبد از {min_jalali_date} تا {max_jalali_date}"
 
 #: securities/api/v1/views/options.py:43
 msgid "Option-Export"
 msgstr "گزارش اختیار معامله‌ها"
-
-#: securities/api/v1/views/security_performance.py:51
-msgid "Detailed-Security-Report"
-msgstr "گزارش ریز سهام"
-
-#: securities/api/v1/views/security_performance.py:261
-msgid "{prefix}-{target_date}"
-msgstr "-در-{target_date}"
 
 #: securities/exceptions.py:28
 msgid "Provided security is not type of a stock right security"
@@ -1302,3 +1276,6 @@ msgstr "تاریخ سررسید"
 #: securities/option_pdf_exporter.py:78
 msgid "Portfolio options PDF export"
 msgstr "گزارش پی‌دی‌‌اف پرتفوی اختیار معامله"
+
+#~ msgid "Detailed-Security-Report"
+#~ msgstr "گزارش ریز سهام"

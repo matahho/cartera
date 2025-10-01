@@ -5,7 +5,6 @@ from accounts.permissions import HasCarteraAccess
 from portfolios.api.permissions import HasPortfolioViewAccess
 from xtra.base_exporter import BaseExcelExporter
 from xtra.base_pdf_exporter import BasePDFExporter
-from urllib.parse import quote
 
 
 class PortfolioExporterViewMixin:
@@ -39,11 +38,9 @@ class PortfolioExporterViewMixin:
             output.read(),
             content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         )
-        filename = self.get_file_name()
-        encoded_filename = quote(filename.encode('utf-8'))
         response[
             'Content-Disposition'
-        ] = f'attachment; filename*=UTF-8\'\'{encoded_filename}.xlsx'
+        ] = f'attachment; filename={self.get_file_name()}.xlsx'
         return response
 
     @action(
@@ -61,9 +58,7 @@ class PortfolioExporterViewMixin:
             pdf_content,
             content_type='application/pdf',
         )
-        filename = self.get_file_name()
-        encoded_filename = quote(filename.encode('utf-8'))
         response[
             'Content-Disposition'
-        ] = f'attachment; filename*=UTF-8\'\'{encoded_filename}.pdf'
+        ] = f'attachment; filename={self.get_file_name()}.pdf'
         return response

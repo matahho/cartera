@@ -22,6 +22,7 @@ class TestReceivablePDFExporter:
         exporter = ReceivablePDFExporter(serialized_data=serializer.data)
 
         exporter.generate_pdf()
+
         for i, item in enumerate(exporter._data):
             item.pop('id')
         snapshot.assert_match(list(exporter._data))
@@ -48,7 +49,12 @@ class TestReceivablePDFExporter:
 class TestReceivablePDFExporterAPI:
     @pytest.mark.django_db()
     def test_portfolioWithReceivablesExists_receivablePDFExportAPICalled_correctResponseReturned(
-        self, snapshot, api_client_with_auth_header, single_portfolio, receivables
+        self,
+        snapshot,
+        api_client_with_auth_header,
+        single_portfolio,
+        receivables,
+        live_server,
     ):
         response = api_client_with_auth_header.get(
             reverse(
@@ -57,10 +63,11 @@ class TestReceivablePDFExporterAPI:
             )
             + '?min_date=1990-10-10&max_date=2030-12-10'
         )
+
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename*=UTF-8\'\'Receivable-Export-from-1369-07-18-to-1409-09-19.pdf'
+            == 'attachment; filename=Receivable-Export-from-1369-07-18-to-1409-09-19.pdf'
         )
 
     @pytest.mark.django_db()
@@ -159,7 +166,7 @@ class TestReceivablePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename*=UTF-8\'\'Receivable-Export-from-1388-10-11.pdf'
+            == 'attachment; filename=Receivable-Export-from-1388-10-11.pdf'
         )
 
     @pytest.mark.django_db()
@@ -185,5 +192,32 @@ class TestReceivablePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename*=UTF-8\'\'Receivable-Export-to-1388-10-11.pdf'
+            == 'attachment; filename=Receivable-Export-to-1388-10-11.pdf'
+        )
+
+    @pytest.mark.django_db()
+    @mock.patch('django.utils.timezone.now')
+    def test_receivablesExist_receivablePDFExportAPICalledWithTimeZoneDateFormat_ReturnedForLastYearSinceEndDate(
+        self,
+        mocked_timezone,
+        snapshot,
+        api_client_with_auth_header,
+        single_portfolio,
+        receivables,
+    ):
+        tehran_tz = pytz.timezone('Asia/Tehran')
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 11, 1, 12, 0, 0, tzinfo=tehran_tz
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:receivables:receivables-pdf-export',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+            + '?max_date=2010-1-1'
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert (
+            response.get('Content-Disposition')
+            == 'attachment; filename=Receivable-Export-to-1388-10-11.pdf'
         )

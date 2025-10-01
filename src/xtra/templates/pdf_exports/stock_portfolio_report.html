@@ -7,7 +7,7 @@
     <div class="header">
         <div>{{ title }}</div>
         <div class="logo">
-            <img src="{{ base_url }}{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40">
+            <img src="{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40">
         </div>
     </div>
 
@@ -25,7 +25,7 @@
             {% for row in data %}
             <tr>
                 {% for cell in row|slice:":11" %}
-                    <td>{{ cell }}</td>
+                    <td style="direction:ltr; text-align:right">{{ cell }}</td>
                 {% endfor %}
             </tr>
             {% endfor %}
@@ -49,10 +49,10 @@
         {% for row in data %}
         <tr>
             {% for cell in row|slice:":1" %}
-                <td>{{ cell }}</td>
+                <td style="direction:ltr; text-align:right">{{ cell }}</td>
             {% endfor %}
             {% for cell in row|slice:"11:" %}
-                <td>{{ cell }}</td>
+                <td style="direction:ltr; text-align:right">{{ cell }}</td>
             {% endfor %}
         </tr>
         {% endfor %}

@@ -18,5 +18,4 @@ class PDFTableExportMixin:
             'data': formatted_data,
             'table_title': self._get_table_title(),
             'title': self.get_title(),
-            'base_url': self.get_base_url(),
         }
