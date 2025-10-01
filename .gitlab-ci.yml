@@ -18,7 +18,7 @@ cache:
 
 check-mr-not-being-behind:
   stage: check-mr-not-being-behind
-  image: docker.io/bitnamilegacy/git
+  image: registry.ops.enigmainvesting.ir/docker-cache/bitnamilegacy/git
   variables:
     GIT_DEPTH: 30
   rules:
@@ -54,13 +54,14 @@ django-tests:
     MONGO_INITDB_ROOT_USERNAME: cartera
     MONGO_INITDB_ROOT_PASSWORD: carteratest
   services:
-    - name: docker.io/postgres:latest
+    - name: registry.ops.enigmainvesting.ir/docker-cache/postgres:latest
       alias: postgres
-    - name: docker.io/redis:latest
+    - name: registry.ops.enigmainvesting.ir/docker-cache/redis:latest
       alias: redis
-    - name: docker.io/mongo:latest
+    - name: registry.ops.enigmainvesting.ir/docker-cache/mongo:latest
       alias: mongo
   before_script:
+    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-proxy/simple/
     - mkdir -p /data/db
     - apt-get update -qq && apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
     - ln -sf /usr/bin/python3 /usr/bin/python
