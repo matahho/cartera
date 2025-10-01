@@ -1,5 +1,6 @@
 from django.db import models
 from model_utils.models import TimeStampedModel
+from django.utils.translation import gettext_lazy as _
 
 
 class OptionPositionChoices(models.TextChoices):
@@ -8,8 +9,8 @@ class OptionPositionChoices(models.TextChoices):
 
 
 class OptionTypeChoices(models.TextChoices):
-    CALL = ('call', 'Call')
-    PUT = ('put', 'Put')
+    CALL = ('call', _('Call'))
+    PUT = ('put', _('Put'))
 
 
 class OptionDetail(TimeStampedModel):
