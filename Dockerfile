@@ -7,6 +7,8 @@ ENV LC_ALL=C.UTF-8
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
+ENV PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-proxy/simple/
+
 RUN apt update && apt install -y \
     libpq-dev \
     gcc \
@@ -36,10 +38,12 @@ RUN apt update && apt install -y \
     xdg-utils \
     --no-install-recommends \
     && apt-get clean
+
 ENV LIBRARY_PATH=/lib:/usr/lib
 
 RUN pip install --upgrade pip
 RUN pip install --no-cache-dir -U pipenv
+
 COPY Pipfile Pipfile.lock ./
 RUN pipenv install --system --deploy
 
