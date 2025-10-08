@@ -17,6 +17,7 @@ from receivables.api.v1.filters import ReceivablesFilter
 from receivables.models import Receivable
 from datetime import datetime
 from core.utils.jalali import jalali_date
+from rest_framework import filters
 
 
 class PortfolioReceivablesViewSet(
@@ -26,8 +27,9 @@ class PortfolioReceivablesViewSet(
 ):
     serializer_class = ReceivableSerializer
     queryset = Receivable.objects.all()
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
     filterset_class = ReceivablesFilter
+    ordering_fields = ['datetime']
     pagination_class = CarteraPageNumberPagination
 
     excel_exporter = ReceivableExcelExporter
