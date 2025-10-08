@@ -329,3 +329,19 @@ class TestReceivableAPI:
             item.pop('id')
         assert len(response.json()['results']) == 1
         snapshot.assert_match(response_json)
+
+    @pytest.mark.django_db()
+    def test_portfolioWithReceivablesExists_receivablesListAPICalledWithDateTimeOrder_orderedResponseReturned(
+        self, snapshot, single_portfolio, receivables, api_client_with_auth_header
+    ):
+        response = api_client_with_auth_header.get(
+            reverse(
+                self.receivables_list_url_name,
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            )
+            + '?ordering=-datetime'
+        )
+        response_json = response.json()
+        for item in response_json['results']:
+            item.pop('id')
+        snapshot.assert_match(response_json)
