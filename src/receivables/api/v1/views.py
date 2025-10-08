@@ -18,8 +18,20 @@ from receivables.models import Receivable
 from datetime import datetime
 from core.utils.jalali import jalali_date
 from rest_framework import filters
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 
 
+@extend_schema(
+    parameters=[
+        OpenApiParameter(
+            name='ordering',
+            location=OpenApiParameter.QUERY,
+            description='Which field to use when ordering the results. Available fields: datetime',
+            required=False,
+            type=str,
+        )
+    ]
+)
 class PortfolioReceivablesViewSet(
     BasePortfolioViewMixin,
     PortfolioExporterViewMixin,
