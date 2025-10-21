@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-05 13:42+0000\n"
+"POT-Creation-Date: 2025-10-21 19:41+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -270,7 +270,7 @@ msgstr "برداشت {amount} ریال به عنوان کارمزد مدیر س�
 msgid "Withdraw {amount} Rials from portfolio as financial cost."
 msgstr "برداشت {amount} ریال به عنوان هزینه‌ی مالی"
 
-#: actions/api/description_visitor.py:117 actions/dps/models.py:44
+#: actions/api/description_visitor.py:117 actions/dps/models.py:45
 #, python-brace-format
 msgid ""
 "Earned {total} Rials from dividend profit of {name} security for holding "
@@ -499,19 +499,6 @@ msgstr ""
 msgid "Issuance NAV per unit"
 msgstr ""
 
-#: actions/dps/models.py:17 actions/models.py:51
-msgid "Dividend Per Share"
-msgstr "سود تقسیمی سهام"
-
-#: actions/dps/models.py:20 actions/receivable_transfers/models.py:11
-#: receivables/models.py:42
-msgid "Payday"
-msgstr ""
-
-#: actions/dps/models.py:24
-msgid "Owned Shares Count"
-msgstr ""
-
 #: actions/financial_costs/models.py:9 actions/income/models.py:11
 #: actions/portfolio_manager_commissions/models.py:9 balance/models.py:24
 #: receivables/receivable_pdf_exporter.py:20
@@ -549,6 +536,10 @@ msgstr "سایر هزینه ها"
 #: actions/models.py:50
 msgid "Financial Cost"
 msgstr "هزینه های مالی"
+
+#: actions/models.py:51
+msgid "Dividend Per Share"
+msgstr "سود تقسیمی سهام"
 
 #: actions/models.py:52
 msgid "Checkout and Deposit"
@@ -608,7 +599,7 @@ msgstr "حساب‌های دریافتنی"
 #: securities/models/security_aggregation.py:13
 #: securities/models/security_change.py:15 units/models.py:12
 msgid "Portfolio"
-msgstr ""
+msgstr "سبد"
 
 #: actions/models.py:125
 msgid "Actor"
@@ -657,6 +648,10 @@ msgstr "توضیحات مدیر سبد"
 
 #: actions/portfolio_manager_commissions/models.py:14
 msgid "Portfolio Manager Description about other costs"
+msgstr ""
+
+#: actions/receivable_transfers/models.py:11 receivables/models.py:42
+msgid "Payday"
 msgstr ""
 
 #: actions/receivable_transfers/models.py:16
@@ -866,6 +861,22 @@ msgstr ""
 msgid "Portfolio statistics export"
 msgstr ""
 
+#: portfolios/exporters/statistics_pdf_exporter.py:11
+msgid "Portfolio-PDF-Report"
+msgstr "گزارش خلاصه پورتفو"
+
+#: portfolios/exporters/statistics_pdf_exporter.py:69
+msgid "industry"
+msgstr "صنعت"
+
+#: portfolios/exporters/statistics_pdf_exporter.py:70
+msgid "stock"
+msgstr "سهام"
+
+#: portfolios/exporters/statistics_pdf_exporter.py:71
+msgid "asset"
+msgstr "دارایی"
+
 #: portfolios/models/portfolio.py:19
 msgid "Portfolio Name"
 msgstr "نام سبد"
@@ -960,7 +971,7 @@ msgid "Receivable-Export-from({end_date})-to-({start_date})"
 msgstr "گزارش حساب های دریافتنی از ({end_date}) تا ({start_date})"
 
 #: receivables/receivable_pdf_exporter.py:15
-#: securities/exporters/security_pdf_exporter.py:29
+#: securities/exporters/security_pdf_exporter.py:30
 #: securities/option_pdf_exporter.py:47
 msgid "Symbol"
 msgstr "نماد"
@@ -1011,83 +1022,85 @@ msgstr ""
 msgid "Detailed portfolio security report to {target_date}"
 msgstr "گزارش ریز پورتفو سهام تا تاریخ {target_date}"
 
-#: securities/exporters/security_pdf_exporter.py:11
+#: securities/exporters/security_pdf_exporter.py:12
+#, fuzzy
+#| msgid "Stock Portfolio"
 msgid "Security Portfolio"
-msgstr "پرتفو سهام"
+msgstr "نام سبد"
 
-#: securities/exporters/security_pdf_exporter.py:30
+#: securities/exporters/security_pdf_exporter.py:31
 #: securities/option_pdf_exporter.py:48
 msgid "Name"
 msgstr "نام"
 
-#: securities/exporters/security_pdf_exporter.py:31
+#: securities/exporters/security_pdf_exporter.py:32
 msgid "Total Volume"
 msgstr "تعداد سهم"
 
-#: securities/exporters/security_pdf_exporter.py:32
+#: securities/exporters/security_pdf_exporter.py:33
 #: securities/option_pdf_exporter.py:56
 msgid "Close Price"
 msgstr "قیمت پایانی"
 
-#: securities/exporters/security_pdf_exporter.py:33
+#: securities/exporters/security_pdf_exporter.py:34
 msgid "Value Minus Commission"
 msgstr "ارزش روز"
 
-#: securities/exporters/security_pdf_exporter.py:34
+#: securities/exporters/security_pdf_exporter.py:35
 msgid "Percent Of Portfolio"
 msgstr "درصد از پرتفو"
 
-#: securities/exporters/security_pdf_exporter.py:35
+#: securities/exporters/security_pdf_exporter.py:36
 msgid "Percent Of Total Assets"
 msgstr "درصد از کل دارایی"
 
-#: securities/exporters/security_pdf_exporter.py:36
+#: securities/exporters/security_pdf_exporter.py:37
 msgid "Percent Of Net Assets"
 msgstr "درصد از خالص دارایی"
 
-#: securities/exporters/security_pdf_exporter.py:37
+#: securities/exporters/security_pdf_exporter.py:38
 msgid "Break Even Price"
 msgstr "قیمت سر به سر"
 
-#: securities/exporters/security_pdf_exporter.py:38
+#: securities/exporters/security_pdf_exporter.py:39
 #: securities/option_pdf_exporter.py:51
 msgid "Cost"
 msgstr "بهای تمام شده"
 
-#: securities/exporters/security_pdf_exporter.py:39
+#: securities/exporters/security_pdf_exporter.py:40
 #: securities/option_pdf_exporter.py:57
 msgid "Cost Per Share"
 msgstr "بهای تمام‌شده‌ی هر سهم"
 
-#: securities/exporters/security_pdf_exporter.py:40
+#: securities/exporters/security_pdf_exporter.py:41
 msgid "Held Security Profit"
 msgstr "سود و زیان حاصل از مانده دارایی"
 
-#: securities/exporters/security_pdf_exporter.py:41
+#: securities/exporters/security_pdf_exporter.py:42
 msgid "Profit From Held Securities Percentage"
 msgstr "درصد سود حاصل از مانده دارایی"
 
-#: securities/exporters/security_pdf_exporter.py:42
+#: securities/exporters/security_pdf_exporter.py:43
 msgid "Average Sold Price Since Start"
 msgstr "میانگین قیمت فروش‌رفته"
 
-#: securities/exporters/security_pdf_exporter.py:43
+#: securities/exporters/security_pdf_exporter.py:44
 msgid "Sold Volume Since Start"
 msgstr "تعداد فروش‌رفته"
 
-#: securities/exporters/security_pdf_exporter.py:44
+#: securities/exporters/security_pdf_exporter.py:45
 msgid "Profit From Sold Securities Minus Commission Since Start"
 msgstr "سود و زیان حاصل از فروش‌رفته"
 
-#: securities/exporters/security_pdf_exporter.py:45
+#: securities/exporters/security_pdf_exporter.py:46
 msgid "Sold Value Minus Commission Since Start"
 msgstr "خالص ارزش فروش‌رفته"
 
-#: securities/exporters/security_pdf_exporter.py:46
+#: securities/exporters/security_pdf_exporter.py:47
 msgid "Today Profit"
 msgstr "سود و زیان امروز"
 
-#: securities/exporters/security_pdf_exporter.py:47
+#: securities/exporters/security_pdf_exporter.py:48
 msgid "Total Profit"
 msgstr "سود و زیان کل"
 
