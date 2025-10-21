@@ -1413,7 +1413,7 @@ snapshots[
 ]
 
 snapshots[
-    'TestPerformancePDFExporter.test_portfolioWithoutAnyStatistics_tryToExportThemIntoPDF_emptyExcelEportedCorrectly 1'
+    'TestPerformancePDFExporter.test_portfolioWithoutAnyStatistics_tryToExportThemIntoPDF_emptyPDFEportedCorrectly 1'
 ] = []
 
 snapshots[

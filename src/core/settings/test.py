@@ -42,6 +42,5 @@ LOGGING = {
 
 STATICFILES_LOCATION = 'static'
 
-
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'

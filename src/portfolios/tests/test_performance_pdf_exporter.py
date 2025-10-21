@@ -24,7 +24,7 @@ class TestPerformancePDFExporter:
         snapshot.assert_match(list(exporter._data))
 
     @pytest.mark.django_db()
-    def test_portfolioWithoutAnyStatistics_tryToExportThemIntoPDF_emptyExcelEportedCorrectly(
+    def test_portfolioWithoutAnyStatistics_tryToExportThemIntoPDF_emptyPDFEportedCorrectly(
         self, single_portfolio, snapshot
     ):
         filtered_qs = PortfolioStatistics.objects.filter(portfolio=single_portfolio)

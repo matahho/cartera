@@ -140,6 +140,7 @@ body {
     font-weight: bold;
     font-size: 14px;
     text-align: center;
+    direction: ltr;
     gap: 6px;
 }
 
@@ -211,3 +212,26 @@ th {
     margin-left: 10px;
 }
 
+.legend-item:nth-child(1) .legend-color{
+    background-color: #3E52B1;
+}
+
+.legend-item:nth-child(2) .legend-color{
+    background-color: #E57373;
+}
+
+.legend-item:nth-child(3) .legend-color{
+    background-color: #C62828;
+}
+
+.legend-item:nth-child(4) .legend-color{
+    background-color: #F44336;
+}
+
+.legend-item:nth-child(5) .legend-color{
+    background-color: #FD9C35;
+}
+
+.legend-item:nth-child(6) .legend-color{
+    background-color: #FEC42C;
+}
