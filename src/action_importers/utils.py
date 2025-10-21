@@ -12,6 +12,10 @@ class ImportStatusChoices(models.TextChoices):
 
 def get_storage():
     from core.s3_storage import ImporterFilesStorage
+    from django.core.files.storage import FileSystemStorage
 
-    storage_map = {'ImporterFilesStorage': ImporterFilesStorage}
+    storage_map = {
+        'ImporterFilesStorage': ImporterFilesStorage,
+        'FileSystemStorage': FileSystemStorage,
+    }
     return storage_map.get(settings.IMPORTER_STORAGE, InMemoryStorage)()
