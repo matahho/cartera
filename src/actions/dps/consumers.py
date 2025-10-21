@@ -1,19 +1,25 @@
 import json
 import logging
 
+from confluent_kafka import KafkaException
 from django.conf import settings
 
 from actions.dps.utils import create_dps_for_respective_portfolios
 from actions.models import ActorChoice
 from core.consumer import CarteraKafkaConsumer
 from portfolios.models import Portfolio
+from urllib.error import URLError
 
 logger = logging.getLogger('django')
 
 
 def consume_dividends():
-    consumer = CarteraKafkaConsumer()
-    consumer.subscribe([settings.KAFKA_DPS_TOPIC_NAME])
+    try:
+        consumer = CarteraKafkaConsumer()
+        consumer.subscribe([settings.KAFKA_DPS_TOPIC_NAME])
+    except (KafkaException, TimeoutError, URLError) as e:
+        logger.error(f'Kafka connection failed while consuming DPS: {e}')
+        return
 
     while True:
         msg = consumer.poll(1.0)

@@ -1,19 +1,24 @@
 import json
 import logging
+from urllib.error import URLError
 
 from django.conf import settings
-
 from actions.capital_raise.utils import create_capital_raise_for_respective_portfolios
 from actions.models import ActorChoice
 from core.consumer import CarteraKafkaConsumer
 from portfolios.models import Portfolio
+from confluent_kafka import KafkaException
 
 logger = logging.getLogger('django')
 
 
 def consume_capital_raises():
-    consumer = CarteraKafkaConsumer()
-    consumer.subscribe([settings.KAFKA_CAPITAL_RAISE_TOPIC_NAME])
+    try:
+        consumer = CarteraKafkaConsumer()
+        consumer.subscribe([settings.KAFKA_CAPITAL_RAISE_TOPIC_NAME])
+    except (KafkaException, TimeoutError, URLError) as e:
+        logger.error(f'Kafka connection failed while consuming capital raise: {e}')
+        return
 
     while True:
         msg = consumer.poll(1.0)
