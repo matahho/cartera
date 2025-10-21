@@ -32,6 +32,7 @@ from securities.exporters.security_exporter import SecurityExcelExporter
 from securities.performance_utils import get_security_performance_for_a_datetime
 from core.utils.jalali import jalali_date
 from xtra.base_pdf_exporter import BasePDFExporter
+from django.utils.translation import gettext_lazy as _
 
 
 class SecurityViewSet(
@@ -47,7 +48,8 @@ class SecurityViewSet(
     )
     excel_exporter = SecurityExcelExporter
     pdf_exporter = SecurityPDFExporter
-    exported_file_name_prefix = 'Detailed-Security-Report'
+    exported_file_name_prefix = 'Security-Report'
+    exported_pdf_title = _('Detailed-Security-Report')
     lookup_field = 'security__enigma_id'
     target_date_kwarg = 'target_date'
     include_sold_securities_kwarg = 'include_sold'
@@ -252,11 +254,17 @@ class SecurityViewSet(
             value_of_securities_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
             aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
             total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
-            file_name=self.get_file_name(),
+            title=self.get_pdf_title(),
         )
 
     def get_file_name(self) -> str:
         return '{prefix}-{target_date}'.format(
             prefix=self.exported_file_name_prefix,
             target_date=jalali_date(self._get_date()),
+        )
+
+    def get_pdf_title(self):
+        return '{prefix}-{target_date}'.format(
+            prefix=self.exported_pdf_title,
+            target_date=jalali_date(self._get_date()).replace('-', '/'),
         )
