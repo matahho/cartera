@@ -40,7 +40,7 @@ class PortfolioExporterViewMixin:
         )
         response[
             'Content-Disposition'
-        ] = f'attachment; filename={self.get_file_name()}.xlsx'
+        ] = f'attachment; filename="{self.get_file_name()}.xlsx"'
         return response
 
     @action(
@@ -60,5 +60,5 @@ class PortfolioExporterViewMixin:
         )
         response[
             'Content-Disposition'
-        ] = f'attachment; filename={self.get_file_name()}.pdf'
+        ] = f'attachment; filename="{self.get_file_name()}.pdf"'
         return response

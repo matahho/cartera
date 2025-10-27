@@ -136,7 +136,7 @@ class TestOptionExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename=Option-Export-to-1409-09-19.xlsx'
+            == 'attachment; filename="Option-Export-to-1409-09-19.xlsx"'
         )
         self.assert_excel_row_number(response, 1 + 2)
 
@@ -197,7 +197,7 @@ class TestOptionExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename=Option-Export-to-1402-08-10.xlsx'
+            == 'attachment; filename="Option-Export-to-1402-08-10.xlsx"'
         )
 
         self.assert_excel_row_number(response, 1 + 2)

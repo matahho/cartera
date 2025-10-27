@@ -134,7 +134,7 @@ class TestOptionPDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename=Option-Export-to-1409-09-19.pdf'
+            == 'attachment; filename="Option-Export-to-1409-09-19.pdf"'
         )
 
     @pytest.mark.django_db()
@@ -194,5 +194,5 @@ class TestOptionPDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename=Option-Export-to-1402-08-10.pdf'
+            == 'attachment; filename="Option-Export-to-1402-08-10.pdf"'
         )
