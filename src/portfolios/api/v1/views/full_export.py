@@ -12,7 +12,6 @@ from portfolios.exporters.performance_exporter import PerformanceExcelExporter
 from portfolios.exporters.portfolio_full_exporter import (
     PortfolioFullExcelExporter,
 )
-from django.utils.translation import gettext_lazy as _
 from portfolios.exporters.statistics_exporter import StatisticsExcelExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
@@ -149,8 +148,9 @@ class PortfolioFullExcelExportAPIView(BasePortfolioViewMixin, GenericAPIView):
 
     def get_file_name(self) -> str:
         target_date = self._extract_target_date_from_kwargs()
-        file_name = _('portfolio-full-export')
-        file_name += _('-at-{target_date}').format(target_date=target_date)
+        file_name = 'portfolio-full-export-at-{target_date}'.format(
+            target_date=target_date
+        )
         return f'{file_name}.xlsx'
 
     def get(self, request, *args, **kwargs):
