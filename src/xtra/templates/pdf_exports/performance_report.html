@@ -12,7 +12,7 @@
   <body>
     <div class="header">
       <div class="nav">
-        <div>{{ table_title }}</div>
+        <div>{{ title }}</div>
       </div>
       <svg
         width="110"
@@ -33,10 +33,25 @@
       <div class="chart-container">
         <div class="chart-header">
           <div class="value-box positive">
-            بازدهی سبد <span class="positive-box">108٪</span>
+            بازدهی سبد (TWRR)
+            {% if twrr is None %}
+              <span class="negative-box">-</span>
+            {% elif twrr > 0 %}
+              <span class="positive-box">{{ twrr }}%</span>
+            {% else %}
+              <span class="negative-box">{{ twrr }}%</span>
+            {% endif %}
           </div>
+
           <div class="value-box negative">
-            بازدهی بازار <span class="negative-box">−34٪</span>
+            بازدهی بازار
+            {% if market_index_return is None %}
+              <span class="negative-box">-</span>
+            {% elif market_index_return > 0 %}
+              <span class="positive-box">{{ market_index_return }}%</span>
+            {% else %}
+              <span class="negative-box">{{ market_index_return }}%</span>
+            {% endif %}
           </div>
         </div>
         <canvas id="myChart"></canvas>
@@ -106,7 +121,7 @@
       });
 
       // Since all dates are identical, use indices for x-axis labels to avoid overlap
-      const labels = chartData.dates.map((date, index) => `نقطه ${index + 1}`);
+      const labels = chartData.dates.map((date, index) => date);
 
       // Calculate min and max for y-axis with padding
       const allValues = [

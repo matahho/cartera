@@ -797,44 +797,44 @@ msgid "Performance-Export-from-({end_date})-to-({start_date})"
 msgstr "گزارش بازدهی سبد از {start_date} تا {end_date}"
 
 #: portfolios/exporters/performance_pdf_exporter.py:11
-#: portfolios/exporters/portfolio_full_exporter.py:20
-msgid "Performances"
-msgstr "بازدهی"
+msgid "Performances Table"
+msgstr "جدول بازدهی"
 
 #: portfolios/exporters/performance_pdf_exporter.py:12
 msgid "Performance-Export"
-msgstr "گزارش بازدهی"
+msgstr "گزارش بازدهی پرتفوی"
 
-#: portfolios/exporters/performance_pdf_exporter.py:16
+#: portfolios/exporters/performance_pdf_exporter.py:30
 #: portfolios/models/portfolio_statistics.py:18
 #: securities/models/market_change_log.py:22
 msgid "Date"
 msgstr "تاریخ"
 
-#: portfolios/exporters/performance_pdf_exporter.py:17
+#: portfolios/exporters/performance_pdf_exporter.py:31
 msgid "AUM"
 msgstr "دارایی تحت مدیریت"
 
-#: portfolios/exporters/performance_pdf_exporter.py:18
+#: portfolios/exporters/performance_pdf_exporter.py:32
 msgid "TWRR"
 msgstr "بازده از ابتدا (TWRR)"
 
-#: portfolios/exporters/performance_pdf_exporter.py:19
+#: portfolios/exporters/performance_pdf_exporter.py:33
 msgid "TWRR Of Period"
 msgstr "بازدهی طول دوره (TWRR)"
 
-#: portfolios/exporters/performance_pdf_exporter.py:20
+#: portfolios/exporters/performance_pdf_exporter.py:34
 msgid "MWRR"
 msgstr "بازده از ابتدا (MWRR)"
 
-#: portfolios/exporters/performance_pdf_exporter.py:21
+#: portfolios/exporters/performance_pdf_exporter.py:35
 msgid "MWRR Of Period"
 msgstr "بازدهی طی دوره (MWRR)"
 
-#: portfolios/exporters/performance_pdf_exporter.py:48
+#: portfolios/exporters/performance_pdf_exporter.py:59
 #, python-brace-format
 msgid "Performance-Export-from-({min_jalali_date})-to-({max_jalali_date})"
-msgstr "گزارش بازدهی سبد از {min_jalali_date} تا {max_jalali_date}"
+msgstr ""
+"گزارش بازدهی پرتفوی از تاریخ {min_jalali_date} تا تاریخ {max_jalali_date}"
 
 #: portfolios/exporters/portfolio_full_exporter.py:18
 msgid "Statistics"
@@ -843,6 +843,10 @@ msgstr ""
 #: portfolios/exporters/portfolio_full_exporter.py:19
 msgid "Options"
 msgstr "اختیار معامله"
+
+#: portfolios/exporters/portfolio_full_exporter.py:20
+msgid "Performances"
+msgstr "بازدهی"
 
 #: portfolios/exporters/portfolio_full_exporter.py:22
 msgid "Receivables"
@@ -962,7 +966,7 @@ msgid "Receivable-Export-from({end_date})-to-({start_date})"
 msgstr "گزارش حساب های دریافتنی از ({end_date}) تا ({start_date})"
 
 #: receivables/receivable_pdf_exporter.py:15
-#: securities/exporters/security_pdf_exporter.py:30
+#: securities/exporters/security_pdf_exporter.py:29
 #: securities/option_pdf_exporter.py:47
 msgid "Symbol"
 msgstr "نماد"
