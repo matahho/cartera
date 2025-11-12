@@ -133,7 +133,6 @@ class SecurityViewSet(
                 self.request.portfolio,
                 security,
                 target_datetime,
-                total_volume=owned_stocks_dict[enigma_id],
                 snapshot=snapshot_dict.get(enigma_id),
                 total_spent=total_spent.get(security.id, 0),
             )
