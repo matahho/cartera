@@ -39,9 +39,10 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
             )
         except CommissionDoesNotExists as e:
             logger.error(e, exc_info=True, extra={'combination': e.combination})
-            return DEFAULT_COMMISSIONS[
-                self.security_aggregation.security.security_type
-            ][ActionTypeChoice.SALE]
+            return DEFAULT_COMMISSIONS.get(
+                self.security_aggregation.security.security_type,
+                DEFAULT_COMMISSIONS['default'],
+            )[ActionTypeChoice.SALE]
         return self._cached_commission_rate
 
     @property
