@@ -284,7 +284,9 @@ CELERY_TASK_QUEUES = (
     Queue('actions', routing_key=ACTIONS_ROUTING_KEY),
 )
 
-ENIGMA_CORE_BASE_URL = environ.get('ENIGMA_CORE_BASE_URL')
+ENIGMA_CORE_BASE_URL = environ.get(
+    'ENIGMA_CORE_BASE_URL', 'https://core.uat.enigmainvesting.ir'
+)
 ENIGMA_API_KEY = environ.get('ENIGMA_API_KEY')
 
 ENIGMA_SECURITY_CORE_BASE_URL = environ.get('ENIGMA_SECURITY_CORE_BASE_URL')
@@ -319,10 +321,14 @@ ENIGMA_CORE_MD_OF_MULTIPLE_SECURITY_FOR_A_DATE_PATH = environ.get(
     'securities/securities_for_a_date',
 )
 
-PRESTO_BASE_URL = environ.get('PRESTO_BASE_URL')
+ENIGMA_CORE_COIN_AND_CURRENCY_PATH = environ.get(
+    'ENIGMA_CORE_COIN_AND_CURRENCY_PATH', 'api/v1/commodities/dollars_and_coin/'
+)
+
+PRESTO_BASE_URL = environ.get('PRESTO_BASE_URL', 'https://live.uat.enigmainvesting.ir')
 
 PRESTO_MARKET_INDICES_PATH = environ.get(
-    'PRESTO_MARKET_INDICES_PATH', 'market_watch/market_indices'
+    'PRESTO_MARKET_INDICES_PATH', 'market_watch/market_indices/'
 )
 
 CACHES = {
