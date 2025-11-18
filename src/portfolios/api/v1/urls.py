@@ -12,6 +12,7 @@ from portfolios.api.v1.views.portfolio_with_statistics import (
 )
 from portfolios.api.v1.views.preferences import PortfolioPreferenceCreateRetrieveAPIView
 
+
 app_name = 'v1.portfolio'
 
 router = NoPutRouter()

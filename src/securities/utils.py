@@ -52,7 +52,7 @@ def validate_stock_right_security_id(security_id):
 def get_market_data_of_securities_for_a_date_from_core(security_list, date):
     response = requests.post(
         f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/'
-        f'{settings.ENIGMA_CORE_MD_OF_MULTIPLE_SECURITY_FOR_A_DATE_PATH}/',
+        f'{settings.ENIGMA_CORE_MD_OF_MULTIPLE_SECURITY_FOR_A_DATE_PATH}',
         headers={'authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'},
         data={'security_ids': [sec.enigma_id for sec in security_list], 'date': date},
     )

@@ -52,7 +52,7 @@ def update_market_change_log_task():
 def _get_single_page_of_market_change_logs(page_num):
     url = (
         f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/'
-        f'{settings.ENIGMA_CORE_MARKET_CHANGE_LOG_PATH}/?page={page_num}&page_size=500'
+        f'{settings.ENIGMA_CORE_MARKET_CHANGE_LOG_PATH}?page={page_num}&page_size=500'
     )
     response = requests.get(
         url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}

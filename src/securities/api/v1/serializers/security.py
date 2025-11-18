@@ -100,6 +100,29 @@ class SecurityMinimalSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'symbol', 'security_type']
 
 
+class SecuritySummarySerializer(serializers.ModelSerializer):
+    id = serializers.CharField(source='security.enigma_id')
+    symbol = serializers.CharField(source='security.symbol')
+    volume = serializers.IntegerField(source='total_volume')
+    value = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SecurityAggregation
+        fields = ['id', 'symbol', 'volume', 'value']
+
+    def get_value(self, obj) -> float:
+        datetime = self.context.get('datetime')
+        performance = obj.security_performance
+        performance.__class__ = SecurityPerformanceWithDateTime
+        performance.set_datetime(datetime)
+        return performance.value
+
+
+class PortfolioSummarySerializer(serializers.Serializer):
+    aum = serializers.FloatField()
+    securities = SecuritySummarySerializer(many=True, read_only=True)
+
+
 class SecuritySerializer(serializers.ModelSerializer):
     def __init__(self, *args, **kwargs):
         self.datetime = kwargs.pop('datetime')

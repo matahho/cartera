@@ -1,6 +1,6 @@
 import zoneinfo
 from datetime import datetime
-
+from rest_framework.decorators import action
 from django.conf import settings
 from django.db.models import Sum
 from django.forms import NullBooleanField
@@ -33,6 +33,14 @@ from securities.performance_utils import get_security_performance_for_a_datetime
 from core.utils.jalali import jalali_date
 from xtra.base_pdf_exporter import BasePDFExporter
 from django.utils.translation import gettext_lazy as _
+from securities.api.v1.serializers.security import (
+    SecuritySummarySerializer,
+    PortfolioSummarySerializer,
+)
+from accounts.permissions import IPPermission
+from accounts.auth import EnigmaAPIKeyAuthentication
+from portfolios.models import Portfolio
+from django.shortcuts import get_object_or_404
 
 
 class SecurityViewSet(
@@ -53,6 +61,7 @@ class SecurityViewSet(
     lookup_field = 'security__enigma_id'
     target_date_kwarg = 'target_date'
     include_sold_securities_kwarg = 'include_sold'
+    allowed_ips = settings.ENIGMA_ALLOWED_IPS
 
     def _get_date(self):
         date = self.request.GET.get(self.target_date_kwarg, None)
@@ -104,10 +113,10 @@ class SecurityViewSet(
 
     def get_queryset(self):
         if self.target_date_kwarg in self.request.GET:
-            return self.get_queryset_for_a_date(self._get_datetime())
-        return self.get_queryset_for_a_date(timezone.now())
+            return self._get_queryset_for_a_date(self._get_datetime())
+        return self._get_queryset_for_a_date(timezone.now())
 
-    def get_queryset_for_a_date(self, target_datetime):
+    def _get_queryset_for_a_date(self, target_datetime):
         owned_stocks_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
             datetime=target_datetime,
             filter_kwargs={'portfolio': self.request.portfolio},
@@ -221,7 +230,7 @@ class SecurityViewSet(
             return self.request.GET[self.target_date_kwarg]
         return None
 
-    def get_target_datetime(self):
+    def _get_target_datetime(self):
         target_date_str = self.get_target_date_str()
         if target_date_str:
             return get_timezone_adjusted_max_datetime_of_a_date(target_date_str)
@@ -229,19 +238,19 @@ class SecurityViewSet(
 
     def get_excel_exporter(self, filtered_qs) -> BaseExcelExporter:
         analyzer = PortfolioPerformanceAnalyzer(
-            self.request.portfolio, target_date=self.get_target_datetime()
+            self.request.portfolio, target_date=self._get_target_datetime()
         )
         return self.excel_exporter(
             queryset=filtered_qs,
             value_of_securities_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
             aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
             total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
-            target_date=self.get_target_datetime(),
+            target_date=self._get_target_datetime(),
         )
 
     def get_pdf_exporter(self, serialized_data) -> BasePDFExporter:
         analyzer = PortfolioPerformanceAnalyzer(
-            self.request.portfolio, target_date=self.get_target_datetime()
+            self.request.portfolio, target_date=self._get_target_datetime()
         )
         return self.pdf_exporter(
             serialized_data=serialized_data,
@@ -266,3 +275,30 @@ class SecurityViewSet(
     def get_serializer(self, *args, **kwargs):
         kwargs['datetime'] = self._get_datetime()
         return super().get_serializer(*args, **kwargs)
+
+    @action(
+        detail=False,
+        methods=['get'],
+        authentication_classes=[EnigmaAPIKeyAuthentication],
+        permission_classes=[IPPermission],
+        serializer_class=SecuritySummarySerializer,
+        url_path='summary',
+        url_name='summary',
+    )
+    def summary(self, request, *args, **kwargs):
+        portfolio_uuid = kwargs.get('portfolio_uuid')
+        request.portfolio = get_object_or_404(Portfolio, uuid=portfolio_uuid)
+        target_datetime = self._get_target_datetime()
+        security_aggregations = self._get_queryset_for_a_date(target_datetime)
+        portfolio_performance_analyzer = PortfolioPerformanceAnalyzer(
+            request.portfolio, target_date=target_datetime
+        )
+
+        serializer = PortfolioSummarySerializer(
+            {
+                'aum': portfolio_performance_analyzer.nav_calculator.aum,
+                'securities': security_aggregations,
+            },
+            context={'datetime': target_datetime},
+        )
+        return Response(serializer.data)
