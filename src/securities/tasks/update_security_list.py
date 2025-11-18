@@ -94,7 +94,7 @@ def update_security_list_task():
 
 
 def fetch_security_list_from_core():
-    url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_SECURITY_LIST_PATH}/'
+    url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_SECURITY_LIST_PATH}'
     response = requests.get(
         url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}
     )

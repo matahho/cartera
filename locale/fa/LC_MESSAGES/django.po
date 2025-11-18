@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-22 10:36+0330\n"
+"POT-Creation-Date: 2025-11-03 12:07+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,6 +15,24 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: accounts/api/v1/views/portfolio_summary.py:41
+#, fuzzy, python-brace-format
+#| msgid "Security does not exist"
+msgid "User_id {user_id} does not exist"
+msgstr "سهمی با این مشخصات پیدا نشد."
+
+#: accounts/api/v1/views/portfolio_summary.py:53
+#, fuzzy, python-brace-format
+#| msgid "You can not access portfolio_uuid {}"
+msgid "You can not access portfolio_uuid {portfolio_uuid}"
+msgstr "شما اجازه دسترسی به پوتفولیوی {portfolio_uuid} را ندارید."
+
+#: accounts/api/v1/views/portfolio_summary.py:80
+#, fuzzy
+#| msgid "Portfolio options export"
+msgid "Portfolio not found."
+msgstr "گزارش ریز پرتفوی اختیار معامله"
 
 #: accounts/models/statistics.py:10
 #: portfolios/models/portfolio_statistics.py:24
@@ -79,6 +97,16 @@ msgstr ""
 #: portfolios/models/portfolio_statistics.py:56
 msgid "Value of Receivables"
 msgstr ""
+
+#: accounts/permissions.py:19
+msgid "Please provide API key."
+msgstr ""
+
+#: accounts/permissions.py:23
+#, fuzzy
+#| msgid "Invalid action type."
+msgid "Invalid API key."
+msgstr "مقادیر ستون‌های خرید و فروش نامعتبر است."
 
 #: action_importers/dara/dara_handler.py:41
 #: action_importers/ddn/ddn_handler.py:46
@@ -804,33 +832,33 @@ msgstr "جدول بازدهی"
 msgid "Performance-Export"
 msgstr "گزارش بازدهی پرتفوی"
 
-#: portfolios/exporters/performance_pdf_exporter.py:30
+#: portfolios/exporters/performance_pdf_exporter.py:33
 #: portfolios/models/portfolio_statistics.py:18
 #: securities/models/market_change_log.py:22
 msgid "Date"
 msgstr "تاریخ"
 
-#: portfolios/exporters/performance_pdf_exporter.py:31
+#: portfolios/exporters/performance_pdf_exporter.py:34
 msgid "AUM"
 msgstr "دارایی تحت مدیریت"
 
-#: portfolios/exporters/performance_pdf_exporter.py:32
+#: portfolios/exporters/performance_pdf_exporter.py:35
 msgid "TWRR"
 msgstr "بازده از ابتدا (TWRR)"
 
-#: portfolios/exporters/performance_pdf_exporter.py:33
+#: portfolios/exporters/performance_pdf_exporter.py:36
 msgid "TWRR Of Period"
 msgstr "بازدهی طول دوره (TWRR)"
 
-#: portfolios/exporters/performance_pdf_exporter.py:34
+#: portfolios/exporters/performance_pdf_exporter.py:37
 msgid "MWRR"
 msgstr "بازده از ابتدا (MWRR)"
 
-#: portfolios/exporters/performance_pdf_exporter.py:35
+#: portfolios/exporters/performance_pdf_exporter.py:38
 msgid "MWRR Of Period"
 msgstr "بازدهی طی دوره (MWRR)"
 
-#: portfolios/exporters/performance_pdf_exporter.py:59
+#: portfolios/exporters/performance_pdf_exporter.py:62
 #, python-brace-format
 msgid "Performance-Export-from-({min_jalali_date})-to-({max_jalali_date})"
 msgstr ""
@@ -966,7 +994,7 @@ msgid "Receivable-Export-from({end_date})-to-({start_date})"
 msgstr "گزارش حساب های دریافتنی از ({end_date}) تا ({start_date})"
 
 #: receivables/receivable_pdf_exporter.py:15
-#: securities/exporters/security_pdf_exporter.py:29
+#: securities/exporters/security_pdf_exporter.py:30
 #: securities/option_pdf_exporter.py:47
 msgid "Symbol"
 msgstr "نماد"

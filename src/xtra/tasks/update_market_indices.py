@@ -18,7 +18,7 @@ def update_market_indices_task():
 
 
 def fetch_market_indices_from_core():
-    url = f'{settings.PRESTO_BASE_URL}/api/v1/{settings.PRESTO_MARKET_INDICES_PATH}/'
+    url = f'{settings.PRESTO_BASE_URL}/api/v1/{settings.PRESTO_MARKET_INDICES_PATH}'
     response = requests.get(url)
     try:
         response.raise_for_status()
