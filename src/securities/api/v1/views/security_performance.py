@@ -163,6 +163,11 @@ class SecurityViewSet(
             )
         )
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context.update({'datetime': self._get_datetime()})
+        return context
+
     def _get_snapshots(self, target_datetime):
         latest_action = (
             BaseAction.objects.filter(
@@ -271,10 +276,6 @@ class SecurityViewSet(
             prefix=self.exported_pdf_title,
             target_date=jalali_date(self._get_date()).replace('-', '/'),
         )
-
-    def get_serializer(self, *args, **kwargs):
-        kwargs['datetime'] = self._get_datetime()
-        return super().get_serializer(*args, **kwargs)
 
     @action(
         detail=False,

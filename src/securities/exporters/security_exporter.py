@@ -138,7 +138,8 @@ class SecurityExcelExporter(BaseExcelExporter):
         return data
 
     def get_serializer(self, *args, **kwargs):
-        kwargs['datetime'] = timezone.now()
+        context = {'datetime': timezone.now()}
+        kwargs.setdefault('context', context)
         return self.serializer_class(*args, **kwargs)
 
     def get_title(self):
