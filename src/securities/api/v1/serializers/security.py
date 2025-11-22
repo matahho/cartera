@@ -124,10 +124,6 @@ class PortfolioSummarySerializer(serializers.Serializer):
 
 
 class SecuritySerializer(serializers.ModelSerializer):
-    def __init__(self, *args, **kwargs):
-        self.datetime = kwargs.pop('datetime')
-        super().__init__(*args, **kwargs)
-
     id = serializers.CharField(source='security.enigma_id')
     name = serializers.CharField(source='security.name')
     symbol = serializers.CharField(source='security.symbol')
@@ -168,15 +164,15 @@ class SecuritySerializer(serializers.ModelSerializer):
     def get_performance(self, obj) -> SecurityPerformanceSerializer:
         performance = obj.security_performance
         performance.__class__ = SecurityPerformanceWithDateTime
-        performance.set_datetime(self.datetime)
+        performance.set_datetime(self.context['datetime'])
         return SecurityPerformanceSerializer(performance).data
 
     def get_close_price(self, obj):
         return Price().get_price_of_security_for_a_date(
-            obj.security.enigma_id, self.datetime.date()
+            obj.security.enigma_id, self.context['datetime'].date()
         )
 
     def get_yesterday_price(self, obj):
         return Price().get_yesterday_price_of_security_for_a_date(
-            obj.security.enigma_id, self.datetime.date()
+            obj.security.enigma_id, self.context['datetime'].date()
         )

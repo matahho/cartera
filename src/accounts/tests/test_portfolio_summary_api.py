@@ -61,6 +61,34 @@ class TestPortfolioSummaryAPI:
 
     @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
     @pytest.mark.django_db
+    def test_aUserWithSomePortfoliosExists_userPortfoliosAPICalledWithWrongEnigmaID_userNotFoundErrorResponded(
+        self, mock_get_client_ip, api_client_with_api_key_header, snapshot, user
+    ):
+        some_invalid_enigma_id = 1111111
+        response = api_client_with_api_key_header.get(
+            reverse(
+                'accounts:user-portfolios',
+                kwargs={'enigma_id': some_invalid_enigma_id},
+            ),
+        )
+        assert response.status_code == 404
+
+    @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
+    @pytest.mark.django_db
+    def test_aUserWithSomePortfoliosExists_userPortfoliosAPICalledWithInvalidEnigmaIDFormat_badRequestErrorResponded(
+        self, mock_get_client_ip, api_client_with_api_key_header, snapshot, user
+    ):
+        some_enigma_id_with_invalid_format = '8386d786-bcd4-4a3b-87fe-a83c2a15390d'
+        response = api_client_with_api_key_header.get(
+            reverse(
+                'accounts:user-portfolios',
+                kwargs={'enigma_id': some_enigma_id_with_invalid_format},
+            ),
+        )
+        assert response.status_code == 400
+
+    @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
+    @pytest.mark.django_db
     def test_aUserWithSomePortfoliosExists_userPortfoliosAPICalledWithoutAPIKey_notAuthenticatedResponseReturned(
         self, snapshot, user
     ):
