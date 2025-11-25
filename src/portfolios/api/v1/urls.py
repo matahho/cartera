@@ -6,6 +6,7 @@ from portfolios.api.v1.views.full_export import PortfolioFullExcelExportAPIView
 from portfolios.api.v1.views.portfolio_statistics import (
     PortfolioStatisticsAPIView,
     PerformanceChartViewSet,
+    PortfolioAUMSummaryAPIView,
 )
 from portfolios.api.v1.views.portfolio_with_statistics import (
     PortfolioWithStatisticsListAPIView,
@@ -38,6 +39,11 @@ urlpatterns = [
         '<uuid:portfolio_uuid>/statistics/',
         PortfolioStatisticsAPIView.as_view(),
         name='statistics',
+    ),
+    path(
+        '<uuid:portfolio_uuid>/aum-summary/',
+        PortfolioAUMSummaryAPIView.as_view(),
+        name='aum-summary',
     ),
     path(
         '<uuid:portfolio_uuid>/actions/',
