@@ -98,6 +98,81 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
         )
 
 
+class PortfolioAUMSummarySerializer(serializers.Serializer):
+    aum = serializers.ReadOnlyField()
+    aum_changes = serializers.SerializerMethodField()
+    aum_changes_percentage = serializers.SerializerMethodField()
+    free_usd_aum = serializers.SerializerMethodField()
+    free_usd_aum_changes = serializers.SerializerMethodField()
+    free_usd_aum_changes_percentage = serializers.SerializerMethodField()
+    nima_usd_aum = serializers.SerializerMethodField()
+    nima_usd_aum_changes = serializers.SerializerMethodField()
+    nima_usd_aum_changes_percentage = serializers.SerializerMethodField()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.prev_date_aum = self.context['prev_date_aum']
+        self.target_date_free_usd = self.context['target_date_free_usd']
+        self.target_date_nima_usd = self.context['target_date_nima_usd']
+        self.prev_date_free_usd = self.context['prev_date_free_usd']
+        self.prev_date_nima_usd = self.context['prev_date_nima_usd']
+
+    def get_aum_changes(self, obj):
+        return self._calculate_changes(obj.aum, self.prev_date_aum)
+
+    def get_aum_changes_percentage(self, obj):
+        return self._calculate_changes_percentage(obj.aum, self.prev_date_aum)
+
+    def get_free_usd_aum(self, obj):
+        return self._calculate_in_currency(obj.aum, self.target_date_free_usd)
+
+    def get_free_usd_aum_changes(self, obj):
+        prev_val = self._calculate_in_currency(
+            self.prev_date_aum, self.prev_date_free_usd
+        )
+        current_val = self.get_free_usd_aum(obj)
+        return self._calculate_changes(current_val, prev_val)
+
+    def get_free_usd_aum_changes_percentage(self, obj):
+        prev_val = self._calculate_in_currency(
+            self.prev_date_aum, self.prev_date_free_usd
+        )
+        current_val = self.get_free_usd_aum(obj)
+        return self._calculate_changes_percentage(current_val, prev_val)
+
+    def get_nima_usd_aum(self, obj):
+        return self._calculate_in_currency(obj.aum, self.target_date_nima_usd)
+
+    def get_nima_usd_aum_changes(self, obj):
+        prev_val = self._calculate_in_currency(
+            self.prev_date_aum, self.prev_date_nima_usd
+        )
+        current_val = self.get_nima_usd_aum(obj)
+        return self._calculate_changes(current_val, prev_val)
+
+    def get_nima_usd_aum_changes_percentage(self, obj):
+        prev_val = self._calculate_in_currency(
+            self.prev_date_aum, self.prev_date_nima_usd
+        )
+        current_val = self.get_nima_usd_aum(obj)
+        return self._calculate_changes_percentage(current_val, prev_val)
+
+    def _calculate_in_currency(self, aum_value, rate):
+        if aum_value is None or not rate:
+            return None
+        return aum_value / rate
+
+    def _calculate_changes(self, current_val, prev_val):
+        if prev_val is None or current_val is None:
+            return None
+        return current_val - prev_val
+
+    def _calculate_changes_percentage(self, current_val, prev_val):
+        if not prev_val or current_val is None:
+            return None
+        return (current_val - prev_val) / prev_val * 100
+
+
 class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):
     class Meta:
         model = PortfolioStatistics

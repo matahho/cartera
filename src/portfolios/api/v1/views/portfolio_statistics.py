@@ -14,6 +14,7 @@ from portfolios.api.v1.serializers.portfolio_performance import (
 )
 from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsSerializer,
+    PortfolioAUMSummarySerializer,
 )
 from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from portfolios.exporters.performance_exporter import PerformanceExcelExporter
@@ -21,6 +22,7 @@ from portfolios.exporters.performance_pdf_exporter import PerformancePDFExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
+from xtra.coin_and_usd_cache_service import CoinAndUSDCacheService
 from xtra.view_mixins import MarketIndexChartAPIMixin
 from core.utils.jalali import jalali_date
 
@@ -101,6 +103,95 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
         else:
             date = datetime.datetime.strptime(date, settings.DATE_STR_FORMAT).date()
         return date
+
+
+class PortfolioAUMSummaryAPIView(BasePortfolioViewMixin, RetrieveAPIView):
+    serializer_class = PortfolioAUMSummarySerializer
+    lookup_field = 'portfolio__uuid'
+    lookup_url_kwarg = 'portfolio_uuid'
+    target_date_kwarg = 'target_date'
+
+    def _extract_target_date_from_kwargs(self):
+        date = self.request.GET.get(self.target_date_kwarg)
+        if date is None:
+            return timezone.now().date()
+        return datetime.datetime.strptime(date, settings.DATE_STR_FORMAT).date()
+
+    def get_object(self):
+        # Perform the lookup filtering.
+        lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
+        date = self._extract_target_date_from_kwargs()
+
+        assert lookup_url_kwarg in self.kwargs, (
+            'Expected view %s to be called with a URL keyword argument '
+            'named "%s". Fix your URL conf, or set the `.lookup_field` '
+            'attribute on the view correctly.'
+            % (self.__class__.__name__, lookup_url_kwarg)
+        )
+        analyzer = PortfolioPerformanceAnalyzer(
+            self.request.portfolio, target_date=date
+        )
+
+        self.check_object_permissions(self.request, self.request.portfolio)
+
+        obj = PortfolioStatistics(
+            portfolio=analyzer.portfolio,
+            date=date,
+            aum=analyzer.nav_calculator.aum,
+        )
+        return obj
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+
+        target_date = self._extract_target_date_from_kwargs()
+
+        prev_date_portfolio_statistics_obj = (
+            PortfolioStatistics.objects.filter(date__lt=target_date)
+            .order_by('-date')
+            .first()
+        )
+
+        prev_date = prev_date_portfolio_statistics_obj.date
+        prev_date_aum = prev_date_portfolio_statistics_obj.aum
+
+        coin_and_usd_cache_service = CoinAndUSDCacheService()
+        target_date_coin_and_usd_data = coin_and_usd_cache_service.get(target_date)
+        prev_date_coin_and_usd_data = coin_and_usd_cache_service.get(prev_date)
+
+        context.update(
+            {
+                'prev_date_aum': prev_date_aum,
+                'target_date_free_usd': target_date_coin_and_usd_data.free_usd
+                if target_date_coin_and_usd_data
+                else None,
+                'target_date_nima_usd': target_date_coin_and_usd_data.nima_usd
+                if target_date_coin_and_usd_data
+                else None,
+                'prev_date_free_usd': prev_date_coin_and_usd_data.free_usd
+                if prev_date_coin_and_usd_data
+                else None,
+                'prev_date_nima_usd': prev_date_coin_and_usd_data.nima_usd
+                if prev_date_coin_and_usd_data
+                else None,
+            }
+        )
+
+        return context
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name='target_date',
+                location=OpenApiParameter.QUERY,
+                description='Filter for a specific date (YYYY-MM-DD)',
+                required=False,
+                type=str,
+            ),
+        ],
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
 
 class PerformanceChartViewSet(
