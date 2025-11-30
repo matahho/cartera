@@ -50,7 +50,8 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
     def get_twrr_of_period(self, obj) -> Union[float, None]:
         if obj.twrr is None:
             return None
-        twrr = obj.twrr - self.context.get('start_twrr', 0)
+        twrr = ((obj.twrr + 1) / (self.context.get('start_twrr', 0) + 1)) - 1
+
         return twrr
 
     def get_nav_per_unit(self, obj: PortfolioStatistics) -> float:

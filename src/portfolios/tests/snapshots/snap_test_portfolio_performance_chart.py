@@ -87,7 +87,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 110000,
         'twrr': 1.1,
-        'twrr_of_period': 0.010000000000000009,
+        'twrr_of_period': 0.004784688995215447,
         'units': 100.0,
     },
     {
@@ -125,7 +125,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 111000,
         'twrr': 1.11,
-        'twrr_of_period': 0.020000000000000018,
+        'twrr_of_period': 0.009569377990430894,
         'units': 100.0,
     },
     {
@@ -163,7 +163,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 112000,
         'twrr': 1.12,
-        'twrr_of_period': 0.030000000000000027,
+        'twrr_of_period': 0.014354066985646119,
         'units': 100.0,
     },
     {
@@ -201,7 +201,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 113000,
         'twrr': 1.13,
-        'twrr_of_period': 0.039999999999999813,
+        'twrr_of_period': 0.019138755980861344,
         'units': 100.0,
     },
     {
@@ -239,7 +239,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 114000,
         'twrr': 1.1400000000000001,
-        'twrr_of_period': 0.050000000000000044,
+        'twrr_of_period': 0.02392344497607679,
         'units': 100.0,
     },
     {
@@ -277,7 +277,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 115000,
         'twrr': 1.15,
-        'twrr_of_period': 0.05999999999999983,
+        'twrr_of_period': 0.028708133971291794,
         'units': 100.0,
     },
     {
@@ -315,7 +315,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 116000,
         'twrr': 1.16,
-        'twrr_of_period': 0.06999999999999984,
+        'twrr_of_period': 0.03349282296650724,
         'units': 100.0,
     },
     {
@@ -353,7 +353,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 117000,
         'twrr': 1.17,
-        'twrr_of_period': 0.07999999999999985,
+        'twrr_of_period': 0.038277511961722466,
         'units': 100.0,
     },
     {
@@ -391,7 +391,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 118000,
         'twrr': 1.18,
-        'twrr_of_period': 0.08999999999999986,
+        'twrr_of_period': 0.04306220095693769,
         'units': 100.0,
     },
     {
@@ -429,7 +429,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 119000,
         'twrr': 1.19,
-        'twrr_of_period': 0.09999999999999987,
+        'twrr_of_period': 0.04784688995215314,
         'units': 100.0,
     },
     {
@@ -467,7 +467,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 120000,
         'twrr': 1.2,
-        'twrr_of_period': 0.10999999999999988,
+        'twrr_of_period': 0.052631578947368585,
         'units': 100.0,
     },
     {
@@ -505,7 +505,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 121000,
         'twrr': 1.21,
-        'twrr_of_period': 0.11999999999999988,
+        'twrr_of_period': 0.05741626794258381,
         'units': 100.0,
     },
     {
@@ -543,7 +543,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 122000,
         'twrr': 1.22,
-        'twrr_of_period': 0.1299999999999999,
+        'twrr_of_period': 0.062200956937799035,
         'units': 100.0,
     },
     {
@@ -581,7 +581,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 123000,
         'twrr': 1.23,
-        'twrr_of_period': 0.1399999999999999,
+        'twrr_of_period': 0.06698564593301448,
         'units': 100.0,
     },
     {
@@ -619,7 +619,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 124000,
         'twrr': 1.24,
-        'twrr_of_period': 0.1499999999999999,
+        'twrr_of_period': 0.07177033492822993,
         'units': 100.0,
     },
     {
@@ -657,7 +657,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 125000,
         'twrr': 1.25,
-        'twrr_of_period': 0.15999999999999992,
+        'twrr_of_period': 0.07655502392344515,
         'units': 100.0,
     },
     {
@@ -695,7 +695,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 126000,
         'twrr': 1.26,
-        'twrr_of_period': 0.16999999999999993,
+        'twrr_of_period': 0.08133971291866016,
         'units': 100.0,
     },
     {
@@ -733,7 +733,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 127000,
         'twrr': 1.27,
-        'twrr_of_period': 0.17999999999999994,
+        'twrr_of_period': 0.0861244019138756,
         'units': 100.0,
     },
     {
@@ -771,7 +771,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 128000,
         'twrr': 1.28,
-        'twrr_of_period': 0.18999999999999995,
+        'twrr_of_period': 0.09090909090909105,
         'units': 100.0,
     },
     {
@@ -809,7 +809,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 129000,
         'twrr': 1.29,
-        'twrr_of_period': 0.19999999999999996,
+        'twrr_of_period': 0.09569377990430628,
         'units': 100.0,
     },
     {
@@ -847,7 +847,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 130000,
         'twrr': 1.3,
-        'twrr_of_period': 0.20999999999999996,
+        'twrr_of_period': 0.1004784688995215,
         'units': 100.0,
     },
     {
@@ -885,7 +885,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 131000,
         'twrr': 1.31,
-        'twrr_of_period': 0.21999999999999997,
+        'twrr_of_period': 0.10526315789473695,
         'units': 100.0,
     },
     {
@@ -923,7 +923,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 132000,
         'twrr': 1.32,
-        'twrr_of_period': 0.22999999999999998,
+        'twrr_of_period': 0.1100478468899524,
         'units': 100.0,
     },
     {
@@ -961,7 +961,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 133000,
         'twrr': 1.33,
-        'twrr_of_period': 0.24,
+        'twrr_of_period': 0.11483253588516762,
         'units': 100.0,
     },
     {
@@ -999,7 +999,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 134000,
         'twrr': 1.34,
-        'twrr_of_period': 0.25,
+        'twrr_of_period': 0.11961722488038284,
         'units': 100.0,
     },
     {
@@ -1037,7 +1037,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 135000,
         'twrr': 1.35,
-        'twrr_of_period': 0.26,
+        'twrr_of_period': 0.12440191387559829,
         'units': 100.0,
     },
     {
@@ -1075,7 +1075,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 135999,
         'twrr': 1.3599999999999999,
-        'twrr_of_period': 0.2699999999999998,
+        'twrr_of_period': 0.12918660287081352,
         'units': 100.0,
     },
     {
@@ -1113,7 +1113,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 137000,
         'twrr': 1.37,
-        'twrr_of_period': 0.28,
+        'twrr_of_period': 0.13397129186602874,
         'units': 100.0,
     },
     {
@@ -1151,7 +1151,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 138000,
         'twrr': 1.38,
-        'twrr_of_period': 0.2899999999999998,
+        'twrr_of_period': 0.13875598086124397,
         'units': 100.0,
     },
     {
@@ -1189,7 +1189,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 139000,
         'twrr': 1.3900000000000001,
-        'twrr_of_period': 0.30000000000000004,
+        'twrr_of_period': 0.1435406698564594,
         'units': 100.0,
     },
     {
@@ -1227,7 +1227,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 140000,
         'twrr': 1.4,
-        'twrr_of_period': 0.30999999999999983,
+        'twrr_of_period': 0.14832535885167464,
         'units': 100.0,
     },
     {
@@ -1265,7 +1265,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 141000,
         'twrr': 1.4100000000000001,
-        'twrr_of_period': 0.32000000000000006,
+        'twrr_of_period': 0.15311004784689008,
         'units': 100.0,
     },
     {
@@ -1303,7 +1303,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 142000,
         'twrr': 1.42,
-        'twrr_of_period': 0.32999999999999985,
+        'twrr_of_period': 0.1578947368421053,
         'units': 100.0,
     },
     {
@@ -1341,7 +1341,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 143000,
         'twrr': 1.43,
-        'twrr_of_period': 0.33999999999999986,
+        'twrr_of_period': 0.16267942583732053,
         'units': 100.0,
     },
     {
@@ -1379,7 +1379,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 144000,
         'twrr': 1.44,
-        'twrr_of_period': 0.34999999999999987,
+        'twrr_of_period': 0.16746411483253598,
         'units': 100.0,
     },
     {
@@ -1417,7 +1417,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 145000,
         'twrr': 1.45,
-        'twrr_of_period': 0.3599999999999999,
+        'twrr_of_period': 0.17224880382775143,
         'units': 100.0,
     },
     {
@@ -1455,7 +1455,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 146000,
         'twrr': 1.46,
-        'twrr_of_period': 0.3699999999999999,
+        'twrr_of_period': 0.17703349282296665,
         'units': 100.0,
     },
     {
@@ -1493,7 +1493,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 147000,
         'twrr': 1.47,
-        'twrr_of_period': 0.3799999999999999,
+        'twrr_of_period': 0.18181818181818188,
         'units': 100.0,
     },
     {
@@ -1531,7 +1531,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 148000,
         'twrr': 1.48,
-        'twrr_of_period': 0.3899999999999999,
+        'twrr_of_period': 0.1866028708133971,
         'units': 100.0,
     },
     {
@@ -1569,7 +1569,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 149000,
         'twrr': 1.49,
-        'twrr_of_period': 0.3999999999999999,
+        'twrr_of_period': 0.19138755980861255,
         'units': 100.0,
     },
     {
@@ -1607,7 +1607,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 150000,
         'twrr': 1.5,
-        'twrr_of_period': 0.4099999999999999,
+        'twrr_of_period': 0.19617224880382778,
         'units': 100.0,
     },
     {
@@ -1645,7 +1645,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 151000,
         'twrr': 1.51,
-        'twrr_of_period': 0.41999999999999993,
+        'twrr_of_period': 0.200956937799043,
         'units': 100.0,
     },
     {
@@ -1683,7 +1683,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 152000,
         'twrr': 1.52,
-        'twrr_of_period': 0.42999999999999994,
+        'twrr_of_period': 0.20574162679425845,
         'units': 100.0,
     },
     {
@@ -1721,7 +1721,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 153000,
         'twrr': 1.53,
-        'twrr_of_period': 0.43999999999999995,
+        'twrr_of_period': 0.2105263157894739,
         'units': 100.0,
     },
     {
@@ -1759,7 +1759,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 154000,
         'twrr': 1.54,
-        'twrr_of_period': 0.44999999999999996,
+        'twrr_of_period': 0.21531100478468912,
         'units': 100.0,
     },
     {
@@ -1797,7 +1797,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 155000,
         'twrr': 1.55,
-        'twrr_of_period': 0.45999999999999996,
+        'twrr_of_period': 0.22009569377990434,
         'units': 100.0,
     },
     {
@@ -1835,7 +1835,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 156000,
         'twrr': 1.56,
-        'twrr_of_period': 0.47,
+        'twrr_of_period': 0.2248803827751198,
         'units': 100.0,
     },
     {
@@ -1873,7 +1873,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 157000,
         'twrr': 1.57,
-        'twrr_of_period': 0.48,
+        'twrr_of_period': 0.22966507177033524,
         'units': 100.0,
     },
     {
@@ -1911,7 +1911,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 158000,
         'twrr': 1.58,
-        'twrr_of_period': 0.49,
+        'twrr_of_period': 0.23444976076555046,
         'units': 100.0,
     },
     {
@@ -1949,7 +1949,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 158999,
         'twrr': 1.5899999999999999,
-        'twrr_of_period': 0.4999999999999998,
+        'twrr_of_period': 0.23923444976076547,
         'units': 100.0,
     },
     {
@@ -1987,7 +1987,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 160000,
         'twrr': 1.6,
-        'twrr_of_period': 0.51,
+        'twrr_of_period': 0.2440191387559809,
         'units': 100.0,
     },
     {
@@ -2025,7 +2025,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 160999,
         'twrr': 1.6099999999999999,
-        'twrr_of_period': 0.5199999999999998,
+        'twrr_of_period': 0.24880382775119614,
         'units': 100.0,
     },
     {
@@ -2063,7 +2063,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 162000,
         'twrr': 1.62,
-        'twrr_of_period': 0.53,
+        'twrr_of_period': 0.2535885167464116,
         'units': 100.0,
     },
     {
@@ -2101,7 +2101,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 163000,
         'twrr': 1.63,
-        'twrr_of_period': 0.5399999999999998,
+        'twrr_of_period': 0.2583732057416268,
         'units': 100.0,
     },
     {
@@ -2139,7 +2139,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 164000,
         'twrr': 1.6400000000000001,
-        'twrr_of_period': 0.55,
+        'twrr_of_period': 0.26315789473684226,
         'units': 100.0,
     },
     {
@@ -2177,7 +2177,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 165000,
         'twrr': 1.65,
-        'twrr_of_period': 0.5599999999999998,
+        'twrr_of_period': 0.2679425837320575,
         'units': 100.0,
     },
     {
@@ -2215,7 +2215,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 166000,
         'twrr': 1.6600000000000001,
-        'twrr_of_period': 0.5700000000000001,
+        'twrr_of_period': 0.27272727272727293,
         'units': 100.0,
     },
     {
@@ -2253,7 +2253,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 167000,
         'twrr': 1.67,
-        'twrr_of_period': 0.5799999999999998,
+        'twrr_of_period': 0.27751196172248815,
         'units': 100.0,
     },
     {
@@ -2291,7 +2291,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 168000,
         'twrr': 1.6800000000000002,
-        'twrr_of_period': 0.5900000000000001,
+        'twrr_of_period': 0.2822966507177036,
         'units': 100.0,
     },
     {
@@ -2329,7 +2329,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 169000,
         'twrr': 1.69,
-        'twrr_of_period': 0.5999999999999999,
+        'twrr_of_period': 0.2870813397129188,
         'units': 100.0,
     },
     {
@@ -2367,7 +2367,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 170000,
         'twrr': 1.7000000000000002,
-        'twrr_of_period': 0.6100000000000001,
+        'twrr_of_period': 0.29186602870813405,
         'units': 100.0,
     },
     {
@@ -2405,7 +2405,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 171000,
         'twrr': 1.71,
-        'twrr_of_period': 0.6199999999999999,
+        'twrr_of_period': 0.2966507177033493,
         'units': 100.0,
     },
     {
@@ -2443,7 +2443,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 172000,
         'twrr': 1.72,
-        'twrr_of_period': 0.6299999999999999,
+        'twrr_of_period': 0.3014354066985645,
         'units': 100.0,
     },
     {
@@ -2481,7 +2481,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 173000,
         'twrr': 1.73,
-        'twrr_of_period': 0.6399999999999999,
+        'twrr_of_period': 0.30622009569377995,
         'units': 100.0,
     },
     {
@@ -2519,7 +2519,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 174000,
         'twrr': 1.74,
-        'twrr_of_period': 0.6499999999999999,
+        'twrr_of_period': 0.3110047846889954,
         'units': 100.0,
     },
     {
@@ -2557,7 +2557,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 175000,
         'twrr': 1.75,
-        'twrr_of_period': 0.6599999999999999,
+        'twrr_of_period': 0.3157894736842106,
         'units': 100.0,
     },
     {
@@ -2595,7 +2595,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 176000,
         'twrr': 1.76,
-        'twrr_of_period': 0.6699999999999999,
+        'twrr_of_period': 0.32057416267942584,
         'units': 100.0,
     },
     {
@@ -2633,7 +2633,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 177000,
         'twrr': 1.77,
-        'twrr_of_period': 0.6799999999999999,
+        'twrr_of_period': 0.3253588516746413,
         'units': 100.0,
     },
     {
@@ -2671,7 +2671,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 178000,
         'twrr': 1.78,
-        'twrr_of_period': 0.69,
+        'twrr_of_period': 0.33014354066985674,
         'units': 100.0,
     },
     {
@@ -2709,7 +2709,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 179000,
         'twrr': 1.79,
-        'twrr_of_period': 0.7,
+        'twrr_of_period': 0.33492822966507196,
         'units': 100.0,
     },
     {
@@ -2747,7 +2747,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 180000,
         'twrr': 1.8,
-        'twrr_of_period': 0.71,
+        'twrr_of_period': 0.3397129186602872,
         'units': 100.0,
     },
     {
@@ -2785,7 +2785,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 181000,
         'twrr': 1.81,
-        'twrr_of_period': 0.72,
+        'twrr_of_period': 0.3444976076555024,
         'units': 100.0,
     },
     {
@@ -2823,7 +2823,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 182000,
         'twrr': 1.82,
-        'twrr_of_period': 0.73,
+        'twrr_of_period': 0.34928229665071786,
         'units': 100.0,
     },
     {
@@ -2861,7 +2861,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 183000,
         'twrr': 1.83,
-        'twrr_of_period': 0.74,
+        'twrr_of_period': 0.3540669856459331,
         'units': 100.0,
     },
     {
@@ -2899,7 +2899,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 183999,
         'twrr': 1.8399999999999999,
-        'twrr_of_period': 0.7499999999999998,
+        'twrr_of_period': 0.3588516746411483,
         'units': 100.0,
     },
     {
@@ -2937,7 +2937,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 185000,
         'twrr': 1.85,
-        'twrr_of_period': 0.76,
+        'twrr_of_period': 0.36363636363636376,
         'units': 100.0,
     },
     {
@@ -2975,7 +2975,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 185999,
         'twrr': 1.8599999999999999,
-        'twrr_of_period': 0.7699999999999998,
+        'twrr_of_period': 0.368421052631579,
         'units': 100.0,
     },
     {
@@ -3013,7 +3013,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 187000,
         'twrr': 1.87,
-        'twrr_of_period': 0.78,
+        'twrr_of_period': 0.37320574162679443,
         'units': 100.0,
     },
     {
@@ -3051,7 +3051,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 188000,
         'twrr': 1.88,
-        'twrr_of_period': 0.7899999999999998,
+        'twrr_of_period': 0.37799043062200965,
         'units': 100.0,
     },
     {
@@ -3089,7 +3089,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 189000,
         'twrr': 1.8900000000000001,
-        'twrr_of_period': 0.8,
+        'twrr_of_period': 0.3827751196172251,
         'units': 100.0,
     },
     {
@@ -3127,7 +3127,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 190000,
         'twrr': 1.9,
-        'twrr_of_period': 0.8099999999999998,
+        'twrr_of_period': 0.3875598086124403,
         'units': 100.0,
     },
     {
@@ -3165,7 +3165,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 191000,
         'twrr': 1.9100000000000001,
-        'twrr_of_period': 0.8200000000000001,
+        'twrr_of_period': 0.3923444976076558,
         'units': 100.0,
     },
     {
@@ -3203,7 +3203,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 192000,
         'twrr': 1.92,
-        'twrr_of_period': 0.8299999999999998,
+        'twrr_of_period': 0.3971291866028708,
         'units': 100.0,
     },
     {
@@ -3241,7 +3241,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 193000,
         'twrr': 1.9300000000000002,
-        'twrr_of_period': 0.8400000000000001,
+        'twrr_of_period': 0.4019138755980862,
         'units': 100.0,
     },
     {
@@ -3279,7 +3279,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 194000,
         'twrr': 1.94,
-        'twrr_of_period': 0.8499999999999999,
+        'twrr_of_period': 0.40669856459330145,
         'units': 100.0,
     },
     {
@@ -3317,7 +3317,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 195000,
         'twrr': 1.9500000000000002,
-        'twrr_of_period': 0.8600000000000001,
+        'twrr_of_period': 0.4114832535885169,
         'units': 100.0,
     },
     {
@@ -3355,7 +3355,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 196000,
         'twrr': 1.96,
-        'twrr_of_period': 0.8699999999999999,
+        'twrr_of_period': 0.4162679425837321,
         'units': 100.0,
     },
     {
@@ -3393,7 +3393,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 197000,
         'twrr': 1.97,
-        'twrr_of_period': 0.8799999999999999,
+        'twrr_of_period': 0.42105263157894735,
         'units': 100.0,
     },
     {
@@ -3431,7 +3431,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 198000,
         'twrr': 1.98,
-        'twrr_of_period': 0.8899999999999999,
+        'twrr_of_period': 0.4258373205741628,
         'units': 100.0,
     },
     {
@@ -3469,7 +3469,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 199000,
         'twrr': 1.99,
-        'twrr_of_period': 0.8999999999999999,
+        'twrr_of_period': 0.43062200956937824,
         'units': 100.0,
     },
 ]
@@ -3550,7 +3550,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 110000,
         'twrr': 1.1,
-        'twrr_of_period': 0.010000000000000009,
+        'twrr_of_period': 0.004784688995215447,
         'units': 100.0,
     },
     {
@@ -3588,7 +3588,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 111000,
         'twrr': 1.11,
-        'twrr_of_period': 0.020000000000000018,
+        'twrr_of_period': 0.009569377990430894,
         'units': 100.0,
     },
 ]
@@ -3669,7 +3669,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 101000,
         'twrr': 1.01,
-        'twrr_of_period': 0.010000000000000009,
+        'twrr_of_period': 0.004999999999999893,
         'units': 100.0,
     },
     {
@@ -3707,7 +3707,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 102000,
         'twrr': 1.02,
-        'twrr_of_period': 0.020000000000000018,
+        'twrr_of_period': 0.010000000000000009,
         'units': 100.0,
     },
     {
@@ -3745,7 +3745,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 103000,
         'twrr': 1.03,
-        'twrr_of_period': 0.030000000000000027,
+        'twrr_of_period': 0.015000000000000124,
         'units': 100.0,
     },
     {
@@ -3783,7 +3783,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 104000,
         'twrr': 1.04,
-        'twrr_of_period': 0.040000000000000036,
+        'twrr_of_period': 0.020000000000000018,
         'units': 100.0,
     },
     {
@@ -3821,7 +3821,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 105000,
         'twrr': 1.05,
-        'twrr_of_period': 0.050000000000000044,
+        'twrr_of_period': 0.02499999999999991,
         'units': 100.0,
     },
     {
@@ -3859,7 +3859,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 106000,
         'twrr': 1.06,
-        'twrr_of_period': 0.06000000000000005,
+        'twrr_of_period': 0.030000000000000027,
         'units': 100.0,
     },
     {
@@ -3897,7 +3897,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 107000,
         'twrr': 1.07,
-        'twrr_of_period': 0.07000000000000006,
+        'twrr_of_period': 0.03500000000000014,
         'units': 100.0,
     },
     {
@@ -3935,7 +3935,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 108000,
         'twrr': 1.08,
-        'twrr_of_period': 0.08000000000000007,
+        'twrr_of_period': 0.040000000000000036,
         'units': 100.0,
     },
     {
@@ -3973,7 +3973,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 109000,
         'twrr': 1.09,
-        'twrr_of_period': 0.09000000000000008,
+        'twrr_of_period': 0.04499999999999993,
         'units': 100.0,
     },
     {
@@ -4011,7 +4011,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 110000,
         'twrr': 1.1,
-        'twrr_of_period': 0.10000000000000009,
+        'twrr_of_period': 0.050000000000000044,
         'units': 100.0,
     },
     {
@@ -4049,7 +4049,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 111000,
         'twrr': 1.11,
-        'twrr_of_period': 0.1100000000000001,
+        'twrr_of_period': 0.05500000000000016,
         'units': 100.0,
     },
     {
@@ -4087,7 +4087,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 112000,
         'twrr': 1.12,
-        'twrr_of_period': 0.1200000000000001,
+        'twrr_of_period': 0.06000000000000005,
         'units': 100.0,
     },
     {
@@ -4125,7 +4125,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 113000,
         'twrr': 1.13,
-        'twrr_of_period': 0.1299999999999999,
+        'twrr_of_period': 0.06499999999999995,
         'units': 100.0,
     },
     {
@@ -4163,7 +4163,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 114000,
         'twrr': 1.1400000000000001,
-        'twrr_of_period': 0.14000000000000012,
+        'twrr_of_period': 0.07000000000000006,
         'units': 100.0,
     },
     {
@@ -4201,7 +4201,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 115000,
         'twrr': 1.15,
-        'twrr_of_period': 0.1499999999999999,
+        'twrr_of_period': 0.07499999999999996,
         'units': 100.0,
     },
     {
@@ -4239,7 +4239,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 116000,
         'twrr': 1.16,
-        'twrr_of_period': 0.15999999999999992,
+        'twrr_of_period': 0.08000000000000007,
         'units': 100.0,
     },
     {
@@ -4277,7 +4277,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 117000,
         'twrr': 1.17,
-        'twrr_of_period': 0.16999999999999993,
+        'twrr_of_period': 0.08499999999999996,
         'units': 100.0,
     },
     {
@@ -4315,7 +4315,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 118000,
         'twrr': 1.18,
-        'twrr_of_period': 0.17999999999999994,
+        'twrr_of_period': 0.08999999999999986,
         'units': 100.0,
     },
     {
@@ -4353,7 +4353,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 119000,
         'twrr': 1.19,
-        'twrr_of_period': 0.18999999999999995,
+        'twrr_of_period': 0.09499999999999997,
         'units': 100.0,
     },
     {
@@ -4391,7 +4391,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 120000,
         'twrr': 1.2,
-        'twrr_of_period': 0.19999999999999996,
+        'twrr_of_period': 0.10000000000000009,
         'units': 100.0,
     },
     {
@@ -4429,7 +4429,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 121000,
         'twrr': 1.21,
-        'twrr_of_period': 0.20999999999999996,
+        'twrr_of_period': 0.10499999999999998,
         'units': 100.0,
     },
     {
@@ -4467,7 +4467,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 122000,
         'twrr': 1.22,
-        'twrr_of_period': 0.21999999999999997,
+        'twrr_of_period': 0.10999999999999988,
         'units': 100.0,
     },
     {
@@ -4505,7 +4505,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 123000,
         'twrr': 1.23,
-        'twrr_of_period': 0.22999999999999998,
+        'twrr_of_period': 0.11499999999999999,
         'units': 100.0,
     },
     {
@@ -4543,7 +4543,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 124000,
         'twrr': 1.24,
-        'twrr_of_period': 0.24,
+        'twrr_of_period': 0.1200000000000001,
         'units': 100.0,
     },
     {
@@ -4581,7 +4581,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 125000,
         'twrr': 1.25,
-        'twrr_of_period': 0.25,
+        'twrr_of_period': 0.125,
         'units': 100.0,
     },
     {
@@ -4619,7 +4619,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 126000,
         'twrr': 1.26,
-        'twrr_of_period': 0.26,
+        'twrr_of_period': 0.1299999999999999,
         'units': 100.0,
     },
     {
@@ -4657,7 +4657,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 127000,
         'twrr': 1.27,
-        'twrr_of_period': 0.27,
+        'twrr_of_period': 0.135,
         'units': 100.0,
     },
     {
@@ -4695,7 +4695,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 128000,
         'twrr': 1.28,
-        'twrr_of_period': 0.28,
+        'twrr_of_period': 0.14000000000000012,
         'units': 100.0,
     },
     {
@@ -4733,7 +4733,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 129000,
         'twrr': 1.29,
-        'twrr_of_period': 0.29000000000000004,
+        'twrr_of_period': 0.14500000000000002,
         'units': 100.0,
     },
     {
@@ -4771,7 +4771,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 130000,
         'twrr': 1.3,
-        'twrr_of_period': 0.30000000000000004,
+        'twrr_of_period': 0.1499999999999999,
         'units': 100.0,
     },
     {
@@ -4809,7 +4809,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 131000,
         'twrr': 1.31,
-        'twrr_of_period': 0.31000000000000005,
+        'twrr_of_period': 0.15500000000000003,
         'units': 100.0,
     },
     {
@@ -4847,7 +4847,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 132000,
         'twrr': 1.32,
-        'twrr_of_period': 0.32000000000000006,
+        'twrr_of_period': 0.16000000000000014,
         'units': 100.0,
     },
     {
@@ -4885,7 +4885,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 133000,
         'twrr': 1.33,
-        'twrr_of_period': 0.33000000000000007,
+        'twrr_of_period': 0.16500000000000004,
         'units': 100.0,
     },
     {
@@ -4923,7 +4923,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 134000,
         'twrr': 1.34,
-        'twrr_of_period': 0.3400000000000001,
+        'twrr_of_period': 0.16999999999999993,
         'units': 100.0,
     },
     {
@@ -4961,7 +4961,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 135000,
         'twrr': 1.35,
-        'twrr_of_period': 0.3500000000000001,
+        'twrr_of_period': 0.17500000000000004,
         'units': 100.0,
     },
     {
@@ -4999,7 +4999,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 135999,
         'twrr': 1.3599999999999999,
-        'twrr_of_period': 0.3599999999999999,
+        'twrr_of_period': 0.17999999999999994,
         'units': 100.0,
     },
     {
@@ -5037,7 +5037,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 137000,
         'twrr': 1.37,
-        'twrr_of_period': 0.3700000000000001,
+        'twrr_of_period': 0.18500000000000005,
         'units': 100.0,
     },
     {
@@ -5075,7 +5075,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 138000,
         'twrr': 1.38,
-        'twrr_of_period': 0.3799999999999999,
+        'twrr_of_period': 0.18999999999999995,
         'units': 100.0,
     },
     {
@@ -5113,7 +5113,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 139000,
         'twrr': 1.3900000000000001,
-        'twrr_of_period': 0.3900000000000001,
+        'twrr_of_period': 0.19500000000000006,
         'units': 100.0,
     },
     {
@@ -5151,7 +5151,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 140000,
         'twrr': 1.4,
-        'twrr_of_period': 0.3999999999999999,
+        'twrr_of_period': 0.19999999999999996,
         'units': 100.0,
     },
     {
@@ -5189,7 +5189,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 141000,
         'twrr': 1.4100000000000001,
-        'twrr_of_period': 0.41000000000000014,
+        'twrr_of_period': 0.20500000000000007,
         'units': 100.0,
     },
     {
@@ -5227,7 +5227,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 142000,
         'twrr': 1.42,
-        'twrr_of_period': 0.41999999999999993,
+        'twrr_of_period': 0.20999999999999996,
         'units': 100.0,
     },
     {
@@ -5265,7 +5265,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 143000,
         'twrr': 1.43,
-        'twrr_of_period': 0.42999999999999994,
+        'twrr_of_period': 0.21499999999999986,
         'units': 100.0,
     },
     {
@@ -5303,7 +5303,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 144000,
         'twrr': 1.44,
-        'twrr_of_period': 0.43999999999999995,
+        'twrr_of_period': 0.21999999999999997,
         'units': 100.0,
     },
     {
@@ -5341,7 +5341,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 145000,
         'twrr': 1.45,
-        'twrr_of_period': 0.44999999999999996,
+        'twrr_of_period': 0.2250000000000001,
         'units': 100.0,
     },
     {
@@ -5379,7 +5379,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 146000,
         'twrr': 1.46,
-        'twrr_of_period': 0.45999999999999996,
+        'twrr_of_period': 0.22999999999999998,
         'units': 100.0,
     },
     {
@@ -5417,7 +5417,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 147000,
         'twrr': 1.47,
-        'twrr_of_period': 0.47,
+        'twrr_of_period': 0.23499999999999988,
         'units': 100.0,
     },
     {
@@ -5455,7 +5455,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 148000,
         'twrr': 1.48,
-        'twrr_of_period': 0.48,
+        'twrr_of_period': 0.24,
         'units': 100.0,
     },
     {
@@ -5493,7 +5493,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 149000,
         'twrr': 1.49,
-        'twrr_of_period': 0.49,
+        'twrr_of_period': 0.2450000000000001,
         'units': 100.0,
     },
     {
@@ -5531,7 +5531,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 150000,
         'twrr': 1.5,
-        'twrr_of_period': 0.5,
+        'twrr_of_period': 0.25,
         'units': 100.0,
     },
     {
@@ -5569,7 +5569,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 151000,
         'twrr': 1.51,
-        'twrr_of_period': 0.51,
+        'twrr_of_period': 0.2549999999999999,
         'units': 100.0,
     },
     {
@@ -5607,7 +5607,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 152000,
         'twrr': 1.52,
-        'twrr_of_period': 0.52,
+        'twrr_of_period': 0.26,
         'units': 100.0,
     },
     {
@@ -5645,7 +5645,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 153000,
         'twrr': 1.53,
-        'twrr_of_period': 0.53,
+        'twrr_of_period': 0.2650000000000001,
         'units': 100.0,
     },
     {
@@ -5683,7 +5683,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 154000,
         'twrr': 1.54,
-        'twrr_of_period': 0.54,
+        'twrr_of_period': 0.27,
         'units': 100.0,
     },
     {
@@ -5721,7 +5721,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 155000,
         'twrr': 1.55,
-        'twrr_of_period': 0.55,
+        'twrr_of_period': 0.2749999999999999,
         'units': 100.0,
     },
     {
@@ -5759,7 +5759,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 156000,
         'twrr': 1.56,
-        'twrr_of_period': 0.56,
+        'twrr_of_period': 0.28,
         'units': 100.0,
     },
     {
@@ -5797,7 +5797,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 157000,
         'twrr': 1.57,
-        'twrr_of_period': 0.5700000000000001,
+        'twrr_of_period': 0.28500000000000014,
         'units': 100.0,
     },
     {
@@ -5835,7 +5835,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 158000,
         'twrr': 1.58,
-        'twrr_of_period': 0.5800000000000001,
+        'twrr_of_period': 0.29000000000000004,
         'units': 100.0,
     },
     {
@@ -5873,7 +5873,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 158999,
         'twrr': 1.5899999999999999,
-        'twrr_of_period': 0.5899999999999999,
+        'twrr_of_period': 0.29499999999999993,
         'units': 100.0,
     },
     {
@@ -5911,7 +5911,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 160000,
         'twrr': 1.6,
-        'twrr_of_period': 0.6000000000000001,
+        'twrr_of_period': 0.30000000000000004,
         'units': 100.0,
     },
     {
@@ -5949,7 +5949,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 160999,
         'twrr': 1.6099999999999999,
-        'twrr_of_period': 0.6099999999999999,
+        'twrr_of_period': 0.30499999999999994,
         'units': 100.0,
     },
     {
@@ -5987,7 +5987,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 162000,
         'twrr': 1.62,
-        'twrr_of_period': 0.6200000000000001,
+        'twrr_of_period': 0.31000000000000005,
         'units': 100.0,
     },
     {
@@ -6025,7 +6025,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 163000,
         'twrr': 1.63,
-        'twrr_of_period': 0.6299999999999999,
+        'twrr_of_period': 0.31499999999999995,
         'units': 100.0,
     },
     {
@@ -6063,7 +6063,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 164000,
         'twrr': 1.6400000000000001,
-        'twrr_of_period': 0.6400000000000001,
+        'twrr_of_period': 0.32000000000000006,
         'units': 100.0,
     },
     {
@@ -6101,7 +6101,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 165000,
         'twrr': 1.65,
-        'twrr_of_period': 0.6499999999999999,
+        'twrr_of_period': 0.32499999999999996,
         'units': 100.0,
     },
     {
@@ -6139,7 +6139,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 166000,
         'twrr': 1.6600000000000001,
-        'twrr_of_period': 0.6600000000000001,
+        'twrr_of_period': 0.33000000000000007,
         'units': 100.0,
     },
     {
@@ -6177,7 +6177,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 167000,
         'twrr': 1.67,
-        'twrr_of_period': 0.6699999999999999,
+        'twrr_of_period': 0.33499999999999996,
         'units': 100.0,
     },
     {
@@ -6215,7 +6215,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 168000,
         'twrr': 1.6800000000000002,
-        'twrr_of_period': 0.6800000000000002,
+        'twrr_of_period': 0.3400000000000001,
         'units': 100.0,
     },
     {
@@ -6253,7 +6253,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 169000,
         'twrr': 1.69,
-        'twrr_of_period': 0.69,
+        'twrr_of_period': 0.345,
         'units': 100.0,
     },
     {
@@ -6291,7 +6291,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 170000,
         'twrr': 1.7000000000000002,
-        'twrr_of_period': 0.7000000000000002,
+        'twrr_of_period': 0.3500000000000001,
         'units': 100.0,
     },
     {
@@ -6329,7 +6329,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 171000,
         'twrr': 1.71,
-        'twrr_of_period': 0.71,
+        'twrr_of_period': 0.355,
         'units': 100.0,
     },
     {
@@ -6367,7 +6367,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 172000,
         'twrr': 1.72,
-        'twrr_of_period': 0.72,
+        'twrr_of_period': 0.3599999999999999,
         'units': 100.0,
     },
     {
@@ -6405,7 +6405,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 173000,
         'twrr': 1.73,
-        'twrr_of_period': 0.73,
+        'twrr_of_period': 0.365,
         'units': 100.0,
     },
     {
@@ -6443,7 +6443,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 174000,
         'twrr': 1.74,
-        'twrr_of_period': 0.74,
+        'twrr_of_period': 0.3700000000000001,
         'units': 100.0,
     },
     {
@@ -6481,7 +6481,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 175000,
         'twrr': 1.75,
-        'twrr_of_period': 0.75,
+        'twrr_of_period': 0.375,
         'units': 100.0,
     },
     {
@@ -6519,7 +6519,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 176000,
         'twrr': 1.76,
-        'twrr_of_period': 0.76,
+        'twrr_of_period': 0.3799999999999999,
         'units': 100.0,
     },
     {
@@ -6557,7 +6557,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 177000,
         'twrr': 1.77,
-        'twrr_of_period': 0.77,
+        'twrr_of_period': 0.385,
         'units': 100.0,
     },
     {
@@ -6595,7 +6595,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 178000,
         'twrr': 1.78,
-        'twrr_of_period': 0.78,
+        'twrr_of_period': 0.3900000000000001,
         'units': 100.0,
     },
     {
@@ -6633,7 +6633,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 179000,
         'twrr': 1.79,
-        'twrr_of_period': 0.79,
+        'twrr_of_period': 0.395,
         'units': 100.0,
     },
     {
@@ -6671,7 +6671,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 180000,
         'twrr': 1.8,
-        'twrr_of_period': 0.8,
+        'twrr_of_period': 0.3999999999999999,
         'units': 100.0,
     },
     {
@@ -6709,7 +6709,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 181000,
         'twrr': 1.81,
-        'twrr_of_period': 0.81,
+        'twrr_of_period': 0.405,
         'units': 100.0,
     },
     {
@@ -6747,7 +6747,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 182000,
         'twrr': 1.82,
-        'twrr_of_period': 0.8200000000000001,
+        'twrr_of_period': 0.41000000000000014,
         'units': 100.0,
     },
     {
@@ -6785,7 +6785,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 183000,
         'twrr': 1.83,
-        'twrr_of_period': 0.8300000000000001,
+        'twrr_of_period': 0.41500000000000004,
         'units': 100.0,
     },
     {
@@ -6823,7 +6823,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 183999,
         'twrr': 1.8399999999999999,
-        'twrr_of_period': 0.8399999999999999,
+        'twrr_of_period': 0.41999999999999993,
         'units': 100.0,
     },
     {
@@ -6861,7 +6861,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 185000,
         'twrr': 1.85,
-        'twrr_of_period': 0.8500000000000001,
+        'twrr_of_period': 0.42500000000000004,
         'units': 100.0,
     },
     {
@@ -6899,7 +6899,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 185999,
         'twrr': 1.8599999999999999,
-        'twrr_of_period': 0.8599999999999999,
+        'twrr_of_period': 0.42999999999999994,
         'units': 100.0,
     },
     {
@@ -6937,7 +6937,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 187000,
         'twrr': 1.87,
-        'twrr_of_period': 0.8700000000000001,
+        'twrr_of_period': 0.43500000000000005,
         'units': 100.0,
     },
     {
@@ -6975,7 +6975,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 188000,
         'twrr': 1.88,
-        'twrr_of_period': 0.8799999999999999,
+        'twrr_of_period': 0.43999999999999995,
         'units': 100.0,
     },
     {
@@ -7013,7 +7013,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 189000,
         'twrr': 1.8900000000000001,
-        'twrr_of_period': 0.8900000000000001,
+        'twrr_of_period': 0.44500000000000006,
         'units': 100.0,
     },
     {
@@ -7051,7 +7051,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 190000,
         'twrr': 1.9,
-        'twrr_of_period': 0.8999999999999999,
+        'twrr_of_period': 0.44999999999999996,
         'units': 100.0,
     },
     {
@@ -7089,7 +7089,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 191000,
         'twrr': 1.9100000000000001,
-        'twrr_of_period': 0.9100000000000001,
+        'twrr_of_period': 0.45500000000000007,
         'units': 100.0,
     },
     {
@@ -7127,7 +7127,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 192000,
         'twrr': 1.92,
-        'twrr_of_period': 0.9199999999999999,
+        'twrr_of_period': 0.45999999999999996,
         'units': 100.0,
     },
     {
@@ -7165,7 +7165,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 193000,
         'twrr': 1.9300000000000002,
-        'twrr_of_period': 0.9300000000000002,
+        'twrr_of_period': 0.4650000000000001,
         'units': 100.0,
     },
     {
@@ -7203,7 +7203,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 194000,
         'twrr': 1.94,
-        'twrr_of_period': 0.94,
+        'twrr_of_period': 0.47,
         'units': 100.0,
     },
     {
@@ -7241,7 +7241,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 195000,
         'twrr': 1.9500000000000002,
-        'twrr_of_period': 0.9500000000000002,
+        'twrr_of_period': 0.4750000000000001,
         'units': 100.0,
     },
     {
@@ -7279,7 +7279,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 196000,
         'twrr': 1.96,
-        'twrr_of_period': 0.96,
+        'twrr_of_period': 0.48,
         'units': 100.0,
     },
     {
@@ -7317,7 +7317,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 197000,
         'twrr': 1.97,
-        'twrr_of_period': 0.97,
+        'twrr_of_period': 0.4849999999999999,
         'units': 100.0,
     },
     {
@@ -7355,7 +7355,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 198000,
         'twrr': 1.98,
-        'twrr_of_period': 0.98,
+        'twrr_of_period': 0.49,
         'units': 100.0,
     },
     {
@@ -7393,7 +7393,7 @@ snapshots[
         'overall_index_return_of_period': None,
         'total_nav': 199000,
         'twrr': 1.99,
-        'twrr_of_period': 0.99,
+        'twrr_of_period': 0.4950000000000001,
         'units': 100.0,
     },
 ]
