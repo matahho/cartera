@@ -19,6 +19,6 @@ class AllMarketIndicesReturnData(BaseMarketData):
 
 
 class MarketIndicesReturnService(BaseMarketDataReturnService):
-    cache_class = MarketIndicesCacheService
+    cache_service = MarketIndicesCacheService
     data_class = AllMarketIndicesData
     return_data_class = AllMarketIndicesReturnData

@@ -9,6 +9,8 @@ class TestPortfolioManagerPerformanceChart:
         self,
         snapshot,
         portfolio_manager_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         performance_chart_url = reverse(
@@ -37,6 +39,8 @@ class TestPortfolioManagerPerformanceChart:
         self,
         snapshot,
         portfolio_manager_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         performance_chart_url = (
@@ -57,6 +61,8 @@ class TestPortfolioManagerPerformanceChart:
         self,
         snapshot,
         portfolio_manager_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         performance_chart_url = (
