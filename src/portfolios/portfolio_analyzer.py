@@ -129,6 +129,7 @@ class PortfolioPerformanceAnalyzer:
         self.portfolio_start_datetime = self._get_portfolio_start_datetime()
         if self.target_datetime < self.portfolio_start_datetime:
             return
+        self.average_capital = self._calculate_average_capital()
         self.twrr = self._calculate_twrr()
         self.mwrr = self._calculate_mwrr()
         self.daily_twrr = self._calculate_daily_twrr()
@@ -425,3 +426,16 @@ class PortfolioPerformanceAnalyzer:
             key=attrgetter('datetime'),
         )
         return actions
+
+    def _calculate_average_capital(self):
+        total_days = (
+            self.target_datetime - self._get_portfolio_start_datetime()
+        ).days + 1
+        weighted_total_capital = 0
+        for cash_flow in self._cash_flows:
+            if cash_flow.datetime < self.target_datetime:
+                weighted_total_capital += (
+                    cash_flow.get_subclass_related_instance().get_net_cash_flow()
+                    * ((self.target_datetime - cash_flow.datetime).days + 1)
+                )
+        return int(weighted_total_capital / total_days)
