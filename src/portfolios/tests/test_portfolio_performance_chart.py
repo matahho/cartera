@@ -124,7 +124,7 @@ class TestPortfolioPerformanceChart:
 
     @pytest.mark.django_db()
     @mock.patch('time.time')
-    def test_marketIndexRetrievedFromAPI_performanceAPICalledAgainAfterADay_TTLCacheCleared(
+    def test_marketIndexRetrievedFromAPI_performanceAPICalledAgainAfterADay_TTLCacheStillExists(
         self,
         mocked_time,
         portfolio_with_a_lot_of_statistics_data,
@@ -145,4 +145,4 @@ class TestPortfolioPerformanceChart:
         mocked_time.return_value = 1_723_378_825 + (24 * 3600)
         response2 = api_client_with_auth_header.get(performance_chart_url)
 
-        assert response2.json() != response.json()
+        assert response2.json() == response.json()

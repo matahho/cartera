@@ -1,45 +1,104 @@
+import datetime
 from rest_framework.response import Response
-
-from xtra.market_data import (
-    get_sliced_market_index_return_of_a_period,
+from dataclasses import fields
+from xtra.coin_and_usd_return_service import (
+    CoinAndUSDReturnService,
+    CoinAndUSDReturnData,
+)
+from xtra.market_indices_return_service import (
+    MarketIndicesReturnService,
+    AllMarketIndicesReturnData,
 )
 
 
+# WARNING: This mixin mutates serializer.data after serialization.
+# It is kept only for backward compatibility / quick delivery.
+# Long-term plan: move all enrichment into context + serializer (EI-3584)
 class MarketIndexChartAPIMixin:
     def get_absolute_start_date(self):
         raise NotImplementedError
 
+    def _update_coin_usd_and_market_indices_in_serialized_data_instance(
+        self,
+        instance,
+        market_indices_returns_of_a_period: AllMarketIndicesReturnData,
+        market_indices_returns: AllMarketIndicesReturnData,
+        coin_and_usd_returns_of_a_period: CoinAndUSDReturnData,
+        coin_and_usd_returns: CoinAndUSDReturnData,
+    ):
+        market_indices_returns_field_names = [
+            f.name for f in fields(AllMarketIndicesReturnData) if f.name != 'date'
+        ]
+        for field_name in market_indices_returns_field_names:
+            instance[field_name] = getattr(market_indices_returns, field_name)
+            instance[f'{field_name}_of_period'] = getattr(
+                market_indices_returns_of_a_period, field_name
+            )
+
+        coin_and_usd_returns_field_names = [
+            f.name for f in fields(CoinAndUSDReturnData) if f.name != 'date'
+        ]
+        for field_name in coin_and_usd_returns_field_names:
+            instance[field_name] = getattr(coin_and_usd_returns, field_name)
+            instance[f'{field_name}_of_period'] = getattr(
+                coin_and_usd_returns_of_a_period, field_name
+            )
+
     def list(self, request, *args, **kwargs):
-        first_performance = self.get_queryset().first()
         queryset = self.filter_queryset(self.get_queryset())
-
-        page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-
+        first_performance = self.get_queryset().first()
         self.qs_list = list(queryset)
         serializer = self.get_serializer(self.qs_list, many=True)
-        data = serializer.data
-        if data:
+        serialized_data = serializer.data
+        if serialized_data:
             start_date = self.qs_list[0].date
             end_date = self.qs_list[-1].date
-            md_return_of_period = get_sliced_market_index_return_of_a_period(
-                start_date, start_date, end_date
+
+            market_indices_returns_of_a_period_dict = (
+                MarketIndicesReturnService().get_return_of_a_period(
+                    initial_date=start_date,
+                    slice_start_date=start_date,
+                    slice_end_date=end_date,
+                )
             )
-            for i in range(len(md_return_of_period)):
-                try:
-                    data[i]['market_index_return_of_period'] = md_return_of_period[i][
-                        'return'
-                    ]
-                except IndexError:
-                    break
-            md_return_sliced = get_sliced_market_index_return_of_a_period(
-                first_performance.date, start_date, end_date
+            market_indices_returns_dict = (
+                MarketIndicesReturnService().get_return_of_a_period(
+                    initial_date=first_performance.date,
+                    slice_start_date=start_date,
+                    slice_end_date=end_date,
+                )
             )
-            for i in range(len(md_return_sliced)):
-                try:
-                    data[i]['market_index_return'] = md_return_sliced[i]['return']
-                except IndexError:
-                    break
-        return Response(data)
+            coin_and_usd_returns_of_a_period_dict = (
+                CoinAndUSDReturnService().get_return_of_a_period(
+                    initial_date=start_date,
+                    slice_start_date=start_date,
+                    slice_end_date=end_date,
+                )
+            )
+            coin_and_usd_returns_dict = (
+                CoinAndUSDReturnService().get_return_of_a_period(
+                    initial_date=first_performance.date,
+                    slice_start_date=start_date,
+                    slice_end_date=end_date,
+                )
+            )
+
+            for item in serialized_data:
+                item_date = datetime.date.fromisoformat(item['date'])
+                self._update_coin_usd_and_market_indices_in_serialized_data_instance(
+                    instance=item,
+                    market_indices_returns=market_indices_returns_dict.get(
+                        item_date, AllMarketIndicesReturnData(date=item_date)
+                    ),
+                    market_indices_returns_of_a_period=market_indices_returns_of_a_period_dict.get(
+                        item_date, AllMarketIndicesReturnData(date=item_date)
+                    ),
+                    coin_and_usd_returns=coin_and_usd_returns_dict.get(
+                        item_date, CoinAndUSDReturnData(date=item_date)
+                    ),
+                    coin_and_usd_returns_of_a_period=coin_and_usd_returns_of_a_period_dict.get(
+                        item_date, CoinAndUSDReturnData(date=item_date)
+                    ),
+                )
+
+        return Response(serialized_data)

@@ -1,5 +1,4 @@
 import datetime
-
 import pytest
 from rest_framework.reverse import reverse
 
@@ -17,9 +16,6 @@ class TestPortfolioManagerPerformanceChart:
         )
         response = api_client_with_auth_header.get(performance_chart_url)
         response_json = response.json()
-        for item in response_json:
-            del item['market_index_return']
-            del item['market_index_return_of_period']
         snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
