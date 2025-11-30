@@ -17,6 +17,8 @@ class TestPortfolioPerformanceChart:
         self,
         snapshot,
         portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         performance_chart_url = reverse(
@@ -62,6 +64,8 @@ class TestPortfolioPerformanceChart:
         self,
         snapshot,
         portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         performance_chart_url = (
@@ -83,6 +87,8 @@ class TestPortfolioPerformanceChart:
         self,
         snapshot,
         portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         performance_chart_url = (
@@ -105,6 +111,8 @@ class TestPortfolioPerformanceChart:
         self,
         mocked_time,
         portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         mocked_time.return_value = 1_723_378_825
@@ -128,6 +136,8 @@ class TestPortfolioPerformanceChart:
         self,
         mocked_time,
         portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         mocked_time.return_value = 1_723_378_825

@@ -30,10 +30,20 @@ class MarketIndexChartAPIMixin:
             f.name for f in fields(AllMarketIndicesReturnData) if f.name != 'date'
         ]
         for field_name in market_indices_returns_field_names:
-            instance[field_name] = getattr(market_indices_returns, field_name)
-            instance[f'{field_name}_of_period'] = getattr(
+            instance[f'market_{field_name}'] = getattr(
+                market_indices_returns, field_name
+            )
+            instance[f'market_{field_name}_of_period'] = getattr(
                 market_indices_returns_of_a_period, field_name
             )
+
+        # for the sake of compatibility with former data schema
+        instance['market_index_return'] = getattr(
+            market_indices_returns, 'overall_index_return'
+        )
+        instance['market_index_return_of_period'] = getattr(
+            market_indices_returns_of_a_period, 'overall_index_return'
+        )
 
         coin_and_usd_returns_field_names = [
             f.name for f in fields(CoinAndUSDReturnData) if f.name != 'date'
@@ -100,5 +110,4 @@ class MarketIndexChartAPIMixin:
                         item_date, CoinAndUSDReturnData(date=item_date)
                     ),
                 )
-
         return Response(serialized_data)

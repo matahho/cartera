@@ -76,8 +76,8 @@ class PortfolioPerformanceWithAllMarketIndicesSerializer(
     market_free_float_indicator_return_of_period = serializers.SerializerMethodField()
     market_no_duplicate_indicator_return = serializers.SerializerMethodField()
     market_no_duplicate_indicator_return_of_period = serializers.SerializerMethodField()
-    enigma_indicator_return = serializers.SerializerMethodField()
-    enigma_indicator_return_of_period = serializers.SerializerMethodField()
+    market_enigma_indicator_return = serializers.SerializerMethodField()
+    market_enigma_indicator_return_of_period = serializers.SerializerMethodField()
     bahar_azadi_coin_return = serializers.SerializerMethodField()
     bahar_azadi_coin_return_of_period = serializers.SerializerMethodField()
     free_usd_return = serializers.SerializerMethodField()
@@ -98,8 +98,8 @@ class PortfolioPerformanceWithAllMarketIndicesSerializer(
             'market_free_float_indicator_return_of_period',
             'market_no_duplicate_indicator_return',
             'market_no_duplicate_indicator_return_of_period',
-            'enigma_indicator_return',
-            'enigma_indicator_return_of_period',
+            'market_enigma_indicator_return',
+            'market_enigma_indicator_return_of_period',
             'bahar_azadi_coin_return',
             'bahar_azadi_coin_return_of_period',
             'free_usd_return',
@@ -142,11 +142,11 @@ class PortfolioPerformanceWithAllMarketIndicesSerializer(
         # should be filled outside serializer
         return None
 
-    def get_enigma_indicator_return(self, obj):
+    def get_market_enigma_indicator_return(self, obj):
         # should be filled outside serializer
         return None
 
-    def get_enigma_indicator_return_of_period(self, obj):
+    def get_market_enigma_indicator_return_of_period(self, obj):
         # should be filled outside serializer
         return None
 

@@ -3,7 +3,7 @@ from dateutil.rrule import rrule, DAILY
 from abc import ABC
 from dataclasses import fields, is_dataclass
 from bisect import bisect_left
-from xtra.base_cache_service import BaseMarketDataCacheService, BaseMarketData
+from xtra.base_cache_service import BaseMarketData
 
 
 class InvalidMarketIndexTimeFrameError(Exception):
@@ -11,13 +11,14 @@ class InvalidMarketIndexTimeFrameError(Exception):
 
 
 class BaseMarketDataReturnService(ABC):
-    cache_service = BaseMarketDataCacheService
-    data_class = BaseMarketData
+    cache_service = None
+    data_class = None
     return_data_class = None
 
     def __init__(self):
         self._cache = self.cache_service()
         self._is_return_data_class_valid()
+        assert self.cache_service is not None
 
     def _is_return_data_class_valid(self):
         """
@@ -31,8 +32,9 @@ class BaseMarketDataReturnService(ABC):
         field_names = [f.name for f in fields(self.data_class) if f.name != 'date']
         for field_name in field_names:
             return_field = f'{field_name}_return'
-            assert hasattr(self.return_data_class, return_field)
-
+            assert hasattr(
+                self.return_data_class, return_field
+            ), f'return_data_class must have field "{return_field}"'
         return True
 
     def get_return_of_a_period(
@@ -55,7 +57,7 @@ class BaseMarketDataReturnService(ABC):
 
         sorted_dates = sorted(sliced_market_data_dict.keys())
 
-        ref_market_indices = self.return_data_class()
+        ref_market_indices = self.data_class()
 
         for key in sorted_dates:
             cur_market_data = sliced_market_data_dict[key]

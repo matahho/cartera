@@ -30,6 +30,7 @@ pytest_plugins = [
     'action_importers.dara.tests.fixtures',
     'notifications.tests.fixtures',
     'commissions.tests.fixtures',
+    'xtra.tests.fixtures',
 ]
 
 

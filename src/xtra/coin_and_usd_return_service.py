@@ -14,6 +14,6 @@ class CoinAndUSDReturnData(BaseMarketData):
 
 
 class CoinAndUSDReturnService(BaseMarketDataReturnService):
-    cache_class = CoinAndUSDCacheService
+    cache_service = CoinAndUSDCacheService
     data_class = CoinAndUSDData
     return_data_class = CoinAndUSDReturnData
