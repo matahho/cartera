@@ -55,6 +55,7 @@ def calculate_portfolio_statistics_task_for_a_date(portfolio_id, date_str):
             'daily_gain': analyzer.daily_gain,
             'monthly_gain': analyzer.monthly_gain,
             'annual_gain': analyzer.annual_gain,
+            'average_capital': analyzer.average_capital,
         },
     )
 
@@ -89,10 +90,23 @@ def update_all_portfolio_statistics():
 def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
     from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 
+    portfolio = Portfolio.objects.get(id=portfolio_id)
+    first_action = (
+        BaseAction.objects.filter(portfolio_id=portfolio.id)
+        .order_by('datetime')
+        .first()
+    )
+    if first_action:
+        PortfolioStatistics.objects.filter(
+            portfolio_id=portfolio.id, date__lt=first_action.datetime.date()
+        ).delete()
+    else:
+        PortfolioStatistics.objects.filter(portfolio_id=portfolio.id).delete()
+        return
+
     start_date = datetime.datetime.strptime(
         start_date_str, settings.DATE_STR_FORMAT
     ).date()
-    portfolio = Portfolio.objects.get(id=portfolio_id)
     day = start_date
     today = timezone.now().date()
     derivative_actions_all = get_portfolio_derivative_actions(portfolio)
@@ -211,21 +225,10 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
                 'daily_gain': analyzer.daily_gain,
                 'monthly_gain': analyzer.monthly_gain,
                 'annual_gain': analyzer.annual_gain,
+                'average_capital': analyzer.average_capital,
             },
         )
         day += datetime.timedelta(days=1)
-
-    first_action = (
-        BaseAction.objects.filter(portfolio_id=portfolio.id)
-        .order_by('datetime')
-        .first()
-    )
-    if first_action:
-        PortfolioStatistics.objects.filter(
-            portfolio_id=portfolio.id, date__lt=first_action.datetime.date()
-        ).delete()
-    else:
-        PortfolioStatistics.objects.filter(portfolio_id=portfolio.id).delete()
 
 
 @app.task(

@@ -3,6 +3,10 @@ from unittest import mock
 import pytest
 from django.conf import settings
 from django.utils import timezone
+from django.utils.timezone import make_aware
+
+from actions.deposits.models import Deposit
+from actions.withdrawals.models import Withdrawal
 from portfolios.models import PortfolioStatistics
 from portfolios.tasks import (
     calculate_today_portfolio_statistics_task,
@@ -10,6 +14,7 @@ from portfolios.tasks import (
     calculate_portfolio_statistics_task_for_a_date,
     recalculate_portfolio_statistics_from_a_date,
 )
+from portfolios.tasks.populate_average_capital import populate_average_capital
 from securities.models import SecurityChange
 
 
@@ -135,3 +140,87 @@ class TestPortfolioStatisticsTasks:
         )
 
         assert buggy_stats.total_nav == correct_stats.total_nav
+
+    @pytest.mark.django_db()
+    @mock.patch('portfolios.tasks.portfolio_statistics.timezone.now')
+    def test_portfolioWithMultipleCashFlowActionsExists_statisticsCalculated_averageCapitalCalculatedCorrectly(
+        self, mocked_timezone, single_portfolio, snapshot
+    ):
+        mocked_timezone.return_value = make_aware(
+            datetime.datetime(2023, 1, 12, 12, 0, 0)
+        )
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=make_aware(datetime.datetime(2023, 1, 1, 12, 0, 0)),
+            issuance_nav_per_unit=1,
+            issued_units=100_000,
+            uuid='892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+        ),
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=make_aware(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+            issuance_nav_per_unit=1,
+            issued_units=1_000_000,
+            uuid='892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
+        ),
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=make_aware(datetime.datetime(2023, 1, 6, 12, 0, 0)),
+            redemption_nav_per_unit=1,
+            redeemed_units=500_000,
+            uuid='892dccda-12a5-4e8e-8b16-a3d64a5bf2db',
+        ),
+        recalculate_portfolio_statistics_from_a_date(
+            single_portfolio.id,
+            datetime.datetime.strftime(
+                datetime.date(2023, 1, 1), settings.DATE_STR_FORMAT
+            ),
+        )
+        stats = PortfolioStatistics.objects.filter(portfolio=single_portfolio).order_by(
+            'date'
+        )
+        average_capital_map = {item.date: item.average_capital for item in stats}
+        snapshot.assert_match(average_capital_map)
+
+    @pytest.mark.django_db()
+    @mock.patch('portfolios.tasks.portfolio_statistics.timezone.now')
+    def test_temp_populateAverageCapital(
+        self, mocked_timezone, single_portfolio, snapshot
+    ):
+        mocked_timezone.return_value = make_aware(
+            datetime.datetime(2023, 1, 12, 12, 0, 0)
+        )
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=make_aware(datetime.datetime(2023, 1, 1, 12, 0, 0)),
+            issuance_nav_per_unit=1,
+            issued_units=100_000,
+            uuid='892dccda-12a5-4e8e-8b16-a3d64a9bf3db',
+        ),
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=make_aware(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+            issuance_nav_per_unit=1,
+            issued_units=1_000_000,
+            uuid='892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
+        ),
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=make_aware(datetime.datetime(2023, 1, 6, 12, 0, 0)),
+            redemption_nav_per_unit=1,
+            redeemed_units=500_000,
+            uuid='892dccda-12a5-4e8e-8b16-a3d64a5bf2db',
+        ),
+        recalculate_portfolio_statistics_from_a_date(
+            single_portfolio.id,
+            datetime.datetime.strftime(
+                datetime.date(2023, 1, 1), settings.DATE_STR_FORMAT
+            ),
+        )
+        stats = PortfolioStatistics.objects.filter(portfolio=single_portfolio).order_by(
+            'date'
+        )
+        stats.update(average_capital=None)
+        populate_average_capital(single_portfolio)
+        average_capital_map = {item.date: item.average_capital for item in stats}
+        snapshot.assert_match(average_capital_map)
