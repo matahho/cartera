@@ -10,6 +10,7 @@ from rest_framework.viewsets import GenericViewSet
 from core.settings.base import DATE_STR_FORMAT
 from portfolios.api.v1.filters.portfolio import PortfolioPerformanceChartFilter
 from portfolios.api.v1.serializers.portfolio_performance import (
+    PortfolioPerformanceWithAllMarketIndicesSerializer,
     PortfolioPerformanceSerializer,
 )
 from portfolios.api.v1.serializers.portfolio_statistics import (
@@ -22,9 +23,14 @@ from portfolios.exporters.performance_pdf_exporter import PerformancePDFExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
-from xtra.coin_and_usd_cache_service import CoinAndUSDCacheService
 from xtra.view_mixins import MarketIndexChartAPIMixin
 from core.utils.jalali import jalali_date
+from xtra.coin_and_usd_cache_service import CoinAndUSDCacheService
+from django.http import HttpResponse
+from rest_framework.decorators import action
+
+from accounts.permissions import HasCarteraAccess
+from portfolios.api.permissions import HasPortfolioViewAccess
 
 
 class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
@@ -201,7 +207,7 @@ class PerformanceChartViewSet(
     GenericViewSet,
     ListModelMixin,
 ):
-    serializer_class = PortfolioPerformanceSerializer
+    serializer_class = PortfolioPerformanceWithAllMarketIndicesSerializer
     queryset = PortfolioStatistics.objects.all()
     filter_backends = [DjangoFilterBackend]
     filterset_class = PortfolioPerformanceChartFilter
@@ -213,21 +219,49 @@ class PerformanceChartViewSet(
         context = super().get_serializer_context()
         if hasattr(self, 'qs_list') and self.qs_list:
             start_date_performance = self.qs_list[0]
+            last_date_performance = self.qs_list[-1]
         else:
             start_date_performance = self.filter_queryset(self.get_queryset()).first()
+            last_date_performance = self.filter_queryset(self.get_queryset()).last()
+
         if start_date_performance:
+            coin_and_usd_cache_service = CoinAndUSDCacheService()
+            start_date_str = self._get_start_date_str()
+            end_date_str = self._get_end_date_str()
+            start_date = (
+                datetime.date.fromisoformat(start_date_str)
+                if start_date_str
+                else start_date_performance.date
+            )
+            end_date = (
+                datetime.date.fromisoformat(end_date_str)
+                if end_date_str
+                else last_date_performance.date
+            )
+
+            coin_and_usd_data = coin_and_usd_cache_service.get_range(
+                start_date=start_date, end_date=end_date
+            )
+
             context.update(
                 {
                     'start_mwrr': (start_date_performance.mwrr or 0),
                     'start_twrr': (start_date_performance.twrr or 0),
+                    'coin_and_usd_data': coin_and_usd_data,
                 }
             )
         return context
 
+    def _get_start_date_str(self):
+        return self.request.query_params.get('start_date')
+
+    def _get_end_date_str(self):
+        return self.request.query_params.get('end_date')
+
     def get_file_name(self) -> str:
         file_name = self.exported_file_name_prefix
-        min_date_str = self.request.query_params.get('start_date')
-        max_date_str = self.request.query_params.get('end_date')
+        min_date_str = self._get_start_date_str()
+        max_date_str = self._get_end_date_str()
         if min_date_str:
             min_date = jalali_date(
                 datetime.datetime.strptime(min_date_str, DATE_STR_FORMAT).date()
@@ -240,3 +274,25 @@ class PerformanceChartViewSet(
             file_name += '-to-{max_date}'.format(max_date=max_date)
 
         return file_name
+
+    @action(
+        detail=False,
+        url_path='pdf-export',
+        url_name='pdf-export',
+        permission_classes=[HasCarteraAccess, HasPortfolioViewAccess],
+    )
+    def pdf_export(self, request, *args, **kwargs):
+        filtered_qs = self.filter_queryset(self.get_queryset())
+        serializer = PortfolioPerformanceSerializer(
+            filtered_qs, many=True, context=self.get_serializer_context()
+        )
+        exporter = self.get_pdf_exporter(serializer.data)
+        pdf_content = exporter.generate_pdf()
+        response = HttpResponse(
+            pdf_content,
+            content_type='application/pdf',
+        )
+        response[
+            'Content-Disposition'
+        ] = f'attachment; filename="{self.get_file_name()}.pdf"'
+        return response

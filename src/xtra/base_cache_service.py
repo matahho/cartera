@@ -1,13 +1,12 @@
 import datetime
 import json
-
 from dateutil.rrule import rrule, DAILY
 from django.core.cache import cache
 from core.singleton import SingletonMetaClass
 from logging import getLogger
 from dataclasses import dataclass, asdict, fields
 from abc import abstractmethod, ABC, ABCMeta
-from typing import Set
+from typing import Set, Dict
 
 
 logger = getLogger('django')
@@ -53,6 +52,13 @@ class BaseMarketData:
             if getattr(other_instance, field) is not None:
                 setattr(self, field, getattr(other_instance, field))
 
+    def has_none_fields(self) -> bool:
+        field_names = [f.name for f in fields(self) if f.name != 'date']
+        for field in field_names:
+            if getattr(self, field) is None:
+                return True
+        return False
+
 
 class BaseMarketDataCacheService(ABC, metaclass=ABCSingletonMeta):
     CACHE_TTL = None
@@ -78,6 +84,34 @@ class BaseMarketDataCacheService(ABC, metaclass=ABCSingletonMeta):
             dict_data = json.loads(data_str)
             return self.data_class.from_dict(dict_data)
         return None
+
+    def get_range(
+        self, start_date: datetime.date, end_date: datetime.date
+    ) -> Dict[datetime.date, BaseMarketData]:
+        if start_date > end_date:
+            raise ValueError('Start date must be before end date')
+
+        cached_data_dict = {}
+        dates = [d.date() for d in rrule(DAILY, dtstart=start_date, until=end_date)]
+        cache_keys = [self._get_cache_key(d) for d in dates]
+
+        try:
+            raw_data = cache.get_many(cache_keys)
+        except (ConnectionError, TimeoutError) as e:
+            logger.exception(
+                f'Error getting data from cache for {len(cache_keys)} key(s): {e}'
+            )
+            return cached_data_dict
+
+        for data_str in raw_data.values():
+            try:
+                dict_data = json.loads(data_str)
+                market_data = self.data_class.from_dict(dict_data)
+                cached_data_dict[market_data.date] = market_data
+            except json.decoder.JSONDecodeError as e:
+                logger.exception(f'Invalid JSON in cache data: {e}')
+
+        return cached_data_dict
 
     def set(self, data: BaseMarketData, timeout: int = None):
         cache_key = self._get_cache_key(data.date)

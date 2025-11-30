@@ -322,7 +322,7 @@ ENIGMA_CORE_MD_OF_MULTIPLE_SECURITY_FOR_A_DATE_PATH = environ.get(
 )
 
 ENIGMA_CORE_COIN_AND_CURRENCY_PATH = environ.get(
-    'ENIGMA_CORE_COIN_AND_CURRENCY_PATH', 'api/v1/commodities/dollars_and_coin/'
+    'ENIGMA_CORE_COIN_AND_CURRENCY_PATH', 'commodities/dollars_and_coin/'
 )
 
 PRESTO_BASE_URL = environ.get('PRESTO_BASE_URL', 'https://live.uat.enigmainvesting.ir')
