@@ -438,4 +438,4 @@ class PortfolioPerformanceAnalyzer:
                     cash_flow.get_subclass_related_instance().get_net_cash_flow()
                     * ((self.target_datetime - cash_flow.datetime).days + 1)
                 )
-        return int(weighted_total_capital / total_days)
+        return round(weighted_total_capital / total_days)

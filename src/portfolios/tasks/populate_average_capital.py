@@ -45,7 +45,7 @@ def populate_average_capital(portfolio):
                     action.get_subclass_related_instance().get_net_cash_flow()
                     * ((target_dt.date() - action.datetime.date()).days + 1)
                 )
-        item.average_capital = int(weighted_total_capital / total_days)
+        item.average_capital = round(weighted_total_capital / total_days)
 
     with transaction.atomic():
         PortfolioStatistics.objects.bulk_update(
