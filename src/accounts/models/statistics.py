@@ -54,3 +54,26 @@ class PortfolioManagerStatistics(models.Model):
             (self.value_of_derivatives or 0)
             + (self.value_of_stocks_minus_commission or 0)
         )
+
+    @staticmethod
+    def get_dummy_object(portfolio_manager, date):
+        return PortfolioManagerStatistics(
+            portfolio_manager=portfolio_manager,
+            date=date,
+            total_nav=0,
+            total_nav_minus_commission=0,
+            aum=0,
+            aum_minus_commission=0,
+            value_of_stocks=0,
+            value_of_derivatives=0,
+            twrr=0,
+            monthly_twrr=0,
+            annual_twrr=0,
+            daily_twrr=0,
+            gain=0,
+            daily_gain=0,
+            monthly_gain=0,
+            annual_gain=0,
+            value_of_receivables=0,
+            value_of_stocks_minus_commission=0,
+        )

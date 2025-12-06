@@ -1,4 +1,5 @@
 import datetime
+
 from django.conf import settings
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
@@ -8,10 +9,10 @@ from rest_framework.mixins import ListModelMixin
 from rest_framework.viewsets import GenericViewSet
 
 from core.settings.base import DATE_STR_FORMAT
+from core.utils.jalali import jalali_date
 from portfolios.api.v1.filters.portfolio import PortfolioPerformanceChartFilter
 from portfolios.api.v1.serializers.portfolio_performance import (
     PortfolioPerformanceWithAllMarketIndicesSerializer,
-    PortfolioPerformanceSerializer,
 )
 from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsSerializer,
@@ -23,14 +24,8 @@ from portfolios.exporters.performance_pdf_exporter import PerformancePDFExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
-from xtra.view_mixins import MarketIndexChartAPIMixin
-from core.utils.jalali import jalali_date
 from xtra.coin_and_usd_cache_service import CoinAndUSDCacheService
-from django.http import HttpResponse
-from rest_framework.decorators import action
-
-from accounts.permissions import HasCarteraAccess
-from portfolios.api.permissions import HasPortfolioViewAccess
+from xtra.view_mixins import MarketIndexChartAPIMixin
 
 
 class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
@@ -168,18 +163,26 @@ class PortfolioAUMSummaryAPIView(BasePortfolioViewMixin, RetrieveAPIView):
         context.update(
             {
                 'prev_date_aum': prev_date_aum,
-                'target_date_free_usd': target_date_coin_and_usd_data.free_usd
-                if target_date_coin_and_usd_data
-                else None,
-                'target_date_nima_usd': target_date_coin_and_usd_data.nima_usd
-                if target_date_coin_and_usd_data
-                else None,
-                'prev_date_free_usd': prev_date_coin_and_usd_data.free_usd
-                if prev_date_coin_and_usd_data
-                else None,
-                'prev_date_nima_usd': prev_date_coin_and_usd_data.nima_usd
-                if prev_date_coin_and_usd_data
-                else None,
+                'target_date_free_usd': (
+                    target_date_coin_and_usd_data.free_usd
+                    if target_date_coin_and_usd_data
+                    else None
+                ),
+                'target_date_nima_usd': (
+                    target_date_coin_and_usd_data.nima_usd
+                    if target_date_coin_and_usd_data
+                    else None
+                ),
+                'prev_date_free_usd': (
+                    prev_date_coin_and_usd_data.free_usd
+                    if prev_date_coin_and_usd_data
+                    else None
+                ),
+                'prev_date_nima_usd': (
+                    prev_date_coin_and_usd_data.nima_usd
+                    if prev_date_coin_and_usd_data
+                    else None
+                ),
             }
         )
 
@@ -215,23 +218,67 @@ class PerformanceChartViewSet(
     pdf_exporter = PerformancePDFExporter
     exported_file_name_prefix = 'Performance-Export'
 
+    def _get_baseline_performance(self):
+        if hasattr(self, '_baseline_performance'):
+            return self._baseline_performance
+        baseline_date = self._get_baseline_date()
+        self._get_baseline_performance = PortfolioStatistics.objects.filter(
+            portfolio=self.request.portfolio, date=baseline_date
+        ).first() or PortfolioStatistics.get_dummy_object(
+            self.request.portfolio, baseline_date
+        )
+        return self._get_baseline_performance
+
+    def _get_baseline_date(self):
+        if hasattr(self, '_baseline_date'):
+            return self._baseline_date
+        start_date_str = self._get_start_date_str()
+        if start_date_str:
+            start_date = datetime.datetime.strptime(
+                start_date_str, settings.DATE_STR_FORMAT
+            ).date()
+            user_requested_baseline_date = start_date - datetime.timedelta(days=1)
+            first_performance = PortfolioStatistics.objects.filter(
+                portfolio=self.request.portfolio
+            ).first()
+            portfolio_start_date = (
+                first_performance.date if first_performance else timezone.now().date()
+            )
+            baseline_date = max(
+                [
+                    user_requested_baseline_date,
+                    portfolio_start_date - datetime.timedelta(days=1),
+                ]
+            )
+        else:
+            first_performance = (
+                PortfolioStatistics.objects.filter(portfolio=self.request.portfolio)
+                .order_by('date')
+                .first()
+            )
+            baseline_date = (
+                first_performance.date - datetime.timedelta(days=1)
+                if first_performance
+                else timezone.now().date() - datetime.timedelta(days=1)
+            )
+        return baseline_date
+
     def get_serializer_context(self):
         context = super().get_serializer_context()
         if hasattr(self, 'qs_list') and self.qs_list:
-            start_date_performance = self.qs_list[0]
             last_date_performance = self.qs_list[-1]
         else:
-            start_date_performance = self.filter_queryset(self.get_queryset()).first()
             last_date_performance = self.filter_queryset(self.get_queryset()).last()
-
-        if start_date_performance:
+        baseline_performance = self._get_baseline_performance()
+        performance_exists = last_date_performance is not None
+        if performance_exists:
             coin_and_usd_cache_service = CoinAndUSDCacheService()
             start_date_str = self._get_start_date_str()
             end_date_str = self._get_end_date_str()
             start_date = (
                 datetime.date.fromisoformat(start_date_str)
                 if start_date_str
-                else start_date_performance.date
+                else baseline_performance.date
             )
             end_date = (
                 datetime.date.fromisoformat(end_date_str)
@@ -245,8 +292,8 @@ class PerformanceChartViewSet(
 
             context.update(
                 {
-                    'start_mwrr': (start_date_performance.mwrr or 0),
-                    'start_twrr': (start_date_performance.twrr or 0),
+                    'start_mwrr': (baseline_performance.mwrr or 0),
+                    'start_twrr': (baseline_performance.twrr or 0),
                     'coin_and_usd_data': coin_and_usd_data,
                 }
             )
@@ -274,25 +321,3 @@ class PerformanceChartViewSet(
             file_name += '-to-{max_date}'.format(max_date=max_date)
 
         return file_name
-
-    @action(
-        detail=False,
-        url_path='pdf-export',
-        url_name='pdf-export',
-        permission_classes=[HasCarteraAccess, HasPortfolioViewAccess],
-    )
-    def pdf_export(self, request, *args, **kwargs):
-        filtered_qs = self.filter_queryset(self.get_queryset())
-        serializer = PortfolioPerformanceSerializer(
-            filtered_qs, many=True, context=self.get_serializer_context()
-        )
-        exporter = self.get_pdf_exporter(serializer.data)
-        pdf_content = exporter.generate_pdf()
-        response = HttpResponse(
-            pdf_content,
-            content_type='application/pdf',
-        )
-        response[
-            'Content-Disposition'
-        ] = f'attachment; filename="{self.get_file_name()}.pdf"'
-        return response

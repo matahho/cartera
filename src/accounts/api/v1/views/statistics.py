@@ -71,16 +71,68 @@ class PortfolioManagerPerformanceChartListAPIView(
     filter_backends = [DjangoFilterBackend]
     filterset_class = PortfolioManagerPerformanceChartFilter
 
+    def _get_baseline_performance(self):
+        if hasattr(self, '_baseline_performance'):
+            return self._baseline_performance
+        baseline_date = self._get_baseline_date()
+        self._get_baseline_performance = PortfolioManagerStatistics.objects.filter(
+            portfolio_manager=self.request.user, date=baseline_date
+        ).first() or PortfolioManagerStatistics.get_dummy_object(
+            self.request.user, baseline_date
+        )
+        return self._get_baseline_performance
+
+    def _get_baseline_date(self):
+        if hasattr(self, '_baseline_date'):
+            return self._baseline_date
+        start_date_str = self._get_start_date_str()
+        if start_date_str:
+            start_date = datetime.datetime.strptime(
+                start_date_str, settings.DATE_STR_FORMAT
+            ).date()
+            user_requested_baseline_date = start_date - datetime.timedelta(days=1)
+            first_performance = PortfolioManagerStatistics.objects.filter(
+                portfolio_manager=self.request.user
+            ).first()
+            portfolio_start_date = (
+                first_performance.date if first_performance else timezone.now().date()
+            )
+            baseline_date = max(
+                [
+                    user_requested_baseline_date,
+                    portfolio_start_date - datetime.timedelta(days=1),
+                ]
+            )
+        else:
+            first_performance = (
+                PortfolioManagerStatistics.objects.filter(
+                    portfolio_manager=self.request.user
+                )
+                .order_by('date')
+                .first()
+            )
+            baseline_date = (
+                first_performance.date - datetime.timedelta(days=1)
+                if first_performance
+                else timezone.now().date() - datetime.timedelta(days=1)
+            )
+        return baseline_date
+
+    def _get_start_date_str(self):
+        return self.request.query_params.get('start_date')
+
     def get_serializer_context(self):
         context = super().get_serializer_context()
+        baseline_performance = self._get_baseline_performance()
         if hasattr(self, 'qs_list') and self.qs_list:
             start_date_performance = self.qs_list[0]
         else:
             start_date_performance = self.filter_queryset(self.get_queryset()).first()
-        if start_date_performance:
+        performance_exists = start_date_performance is not None
+        if performance_exists:
             context.update(
                 {
-                    'start_twrr': (start_date_performance.twrr or 0),
+                    'start_twrr': (baseline_performance.twrr or 0),
                 }
             )
         return context
