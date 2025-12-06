@@ -15,7 +15,7 @@ from xtra.market_indices_return_service import (
 # It is kept only for backward compatibility / quick delivery.
 # Long-term plan: move all enrichment into context + serializer (EI-3584)
 class MarketIndexChartAPIMixin:
-    def get_absolute_start_date(self):
+    def _get_baseline_date(self):
         raise NotImplementedError
 
     def _update_coin_usd_and_market_indices_in_serialized_data_instance(
@@ -56,39 +56,41 @@ class MarketIndexChartAPIMixin:
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
-        first_performance = self.get_queryset().first()
+        unfiltered_queryset = self.get_queryset()
+        first_performance = unfiltered_queryset.first()
+        baseline_date = self._get_baseline_date()
         self.qs_list = list(queryset)
         serializer = self.get_serializer(self.qs_list, many=True)
         serialized_data = serializer.data
         if serialized_data:
-            start_date = self.qs_list[0].date
+            first_performance_date = first_performance.date - datetime.timedelta(days=1)
             end_date = self.qs_list[-1].date
 
             market_indices_returns_of_a_period_dict = (
                 MarketIndicesReturnService().get_return_of_a_period(
-                    initial_date=start_date,
-                    slice_start_date=start_date,
+                    initial_date=baseline_date,
+                    slice_start_date=baseline_date,
                     slice_end_date=end_date,
                 )
             )
             market_indices_returns_dict = (
                 MarketIndicesReturnService().get_return_of_a_period(
-                    initial_date=first_performance.date,
-                    slice_start_date=start_date,
+                    initial_date=first_performance_date,
+                    slice_start_date=baseline_date,
                     slice_end_date=end_date,
                 )
             )
             coin_and_usd_returns_of_a_period_dict = (
                 CoinAndUSDReturnService().get_return_of_a_period(
-                    initial_date=start_date,
-                    slice_start_date=start_date,
+                    initial_date=baseline_date,
+                    slice_start_date=baseline_date,
                     slice_end_date=end_date,
                 )
             )
             coin_and_usd_returns_dict = (
                 CoinAndUSDReturnService().get_return_of_a_period(
-                    initial_date=first_performance.date,
-                    slice_start_date=start_date,
+                    initial_date=first_performance_date,
+                    slice_start_date=baseline_date,
                     slice_end_date=end_date,
                 )
             )

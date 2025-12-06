@@ -87,3 +87,31 @@ class PortfolioStatistics(TimeStampedModel):
                 name='portfolio_per_date_unique_constraint',
             ),
         )
+
+    @staticmethod
+    def get_dummy_object(portfolio, date):
+        return PortfolioStatistics(
+            portfolio=portfolio,
+            date=date,
+            units=0,
+            total_nav=0,
+            total_nav_minus_commission=0,
+            aum=0,
+            aum_minus_commission=0,
+            value_of_stocks=0,
+            value_of_derivatives=0,
+            twrr=0,
+            mwrr=0,
+            monthly_mwrr=0,
+            monthly_twrr=0,
+            annual_mwrr=0,
+            annual_twrr=0,
+            daily_twrr=0,
+            daily_mwrr=0,
+            gain=0,
+            daily_gain=0,
+            monthly_gain=0,
+            annual_gain=0,
+            value_of_receivables=0,
+            value_of_stocks_minus_commission=0,
+        )

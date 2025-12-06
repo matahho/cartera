@@ -31,7 +31,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 109000,
         'twrr': '0.09',
-        'twrr_of_period': 0.0,
+        'twrr_of_period': 0.01,
     },
     {
         'aum': 1100,
@@ -54,7 +54,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 110000,
         'twrr': '0.10',
-        'twrr_of_period': 0.01,
+        'twrr_of_period': 0.02,
     },
     {
         'aum': 1110,
@@ -77,7 +77,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 111000,
         'twrr': '0.11',
-        'twrr_of_period': 0.02,
+        'twrr_of_period': 0.03,
     },
 ]
 
@@ -105,7 +105,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 109000,
         'twrr': '0.09',
-        'twrr_of_period': 0.0,
+        'twrr_of_period': 0.01,
     },
     {
         'aum': 1100,
@@ -128,7 +128,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 110000,
         'twrr': '0.10',
-        'twrr_of_period': 0.01,
+        'twrr_of_period': 0.02,
     },
     {
         'aum': 1110,
@@ -151,7 +151,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 111000,
         'twrr': '0.11',
-        'twrr_of_period': 0.02,
+        'twrr_of_period': 0.03,
     },
     {
         'aum': 1120,
@@ -174,7 +174,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 112000,
         'twrr': '0.12',
-        'twrr_of_period': 0.03,
+        'twrr_of_period': 0.04,
     },
     {
         'aum': 1130,
@@ -197,7 +197,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 113000,
         'twrr': '0.13',
-        'twrr_of_period': 0.04,
+        'twrr_of_period': 0.05,
     },
     {
         'aum': 1140,
@@ -220,7 +220,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 114000,
         'twrr': '0.14',
-        'twrr_of_period': 0.05,
+        'twrr_of_period': 0.06,
     },
     {
         'aum': 1150,
@@ -243,7 +243,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 115000,
         'twrr': '0.15',
-        'twrr_of_period': 0.06,
+        'twrr_of_period': 0.07,
     },
     {
         'aum': 1160,
@@ -266,7 +266,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 116000,
         'twrr': '0.16',
-        'twrr_of_period': 0.07,
+        'twrr_of_period': 0.08,
     },
     {
         'aum': 1170,
@@ -289,7 +289,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 117000,
         'twrr': '0.17',
-        'twrr_of_period': 0.08,
+        'twrr_of_period': 0.09,
     },
     {
         'aum': 1180,
@@ -312,7 +312,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 118000,
         'twrr': '0.18',
-        'twrr_of_period': 0.09,
+        'twrr_of_period': 0.1,
     },
     {
         'aum': 1190,
@@ -335,7 +335,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 119000,
         'twrr': '0.19',
-        'twrr_of_period': 0.1,
+        'twrr_of_period': 0.11,
     },
     {
         'aum': 1200,
@@ -358,7 +358,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 120000,
         'twrr': '0.20',
-        'twrr_of_period': 0.11,
+        'twrr_of_period': 0.12,
     },
     {
         'aum': 1210,
@@ -381,7 +381,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 121000,
         'twrr': '0.21',
-        'twrr_of_period': 0.12,
+        'twrr_of_period': 0.13,
     },
     {
         'aum': 1220,
@@ -404,7 +404,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 122000,
         'twrr': '0.22',
-        'twrr_of_period': 0.13,
+        'twrr_of_period': 0.14,
     },
     {
         'aum': 1230,
@@ -427,7 +427,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 123000,
         'twrr': '0.23',
-        'twrr_of_period': 0.14,
+        'twrr_of_period': 0.15,
     },
     {
         'aum': 1240,
@@ -450,7 +450,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 124000,
         'twrr': '0.24',
-        'twrr_of_period': 0.15,
+        'twrr_of_period': 0.16,
     },
     {
         'aum': 1250,
@@ -473,7 +473,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 125000,
         'twrr': '0.25',
-        'twrr_of_period': 0.16,
+        'twrr_of_period': 0.17,
     },
     {
         'aum': 1260,
@@ -496,7 +496,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 126000,
         'twrr': '0.26',
-        'twrr_of_period': 0.17,
+        'twrr_of_period': 0.18,
     },
     {
         'aum': 1270,
@@ -519,7 +519,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 127000,
         'twrr': '0.27',
-        'twrr_of_period': 0.18,
+        'twrr_of_period': 0.19,
     },
     {
         'aum': 1280,
@@ -542,7 +542,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 128000,
         'twrr': '0.28',
-        'twrr_of_period': 0.19,
+        'twrr_of_period': 0.2,
     },
     {
         'aum': 1290,
@@ -565,7 +565,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 129000,
         'twrr': '0.29',
-        'twrr_of_period': 0.2,
+        'twrr_of_period': 0.21,
     },
     {
         'aum': 1300,
@@ -588,7 +588,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 130000,
         'twrr': '0.30',
-        'twrr_of_period': 0.21,
+        'twrr_of_period': 0.22,
     },
     {
         'aum': 1310,
@@ -611,7 +611,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 131000,
         'twrr': '0.31',
-        'twrr_of_period': 0.22,
+        'twrr_of_period': 0.23,
     },
     {
         'aum': 1320,
@@ -634,7 +634,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 132000,
         'twrr': '0.32',
-        'twrr_of_period': 0.23,
+        'twrr_of_period': 0.24,
     },
     {
         'aum': 1330,
@@ -657,7 +657,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 133000,
         'twrr': '0.33',
-        'twrr_of_period': 0.24,
+        'twrr_of_period': 0.25,
     },
     {
         'aum': 1340,
@@ -680,7 +680,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 134000,
         'twrr': '0.34',
-        'twrr_of_period': 0.25,
+        'twrr_of_period': 0.26,
     },
     {
         'aum': 1350,
@@ -703,7 +703,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 135000,
         'twrr': '0.35',
-        'twrr_of_period': 0.26,
+        'twrr_of_period': 0.27,
     },
     {
         'aum': 1359,
@@ -726,7 +726,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 135999,
         'twrr': '0.36',
-        'twrr_of_period': 0.27,
+        'twrr_of_period': 0.28,
     },
     {
         'aum': 1370,
@@ -749,7 +749,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 137000,
         'twrr': '0.37',
-        'twrr_of_period': 0.28,
+        'twrr_of_period': 0.29,
     },
     {
         'aum': 1380,
@@ -772,7 +772,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 138000,
         'twrr': '0.38',
-        'twrr_of_period': 0.29,
+        'twrr_of_period': 0.3,
     },
     {
         'aum': 1390,
@@ -795,7 +795,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 139000,
         'twrr': '0.39',
-        'twrr_of_period': 0.3,
+        'twrr_of_period': 0.31,
     },
     {
         'aum': 1400,
@@ -818,7 +818,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 140000,
         'twrr': '0.40',
-        'twrr_of_period': 0.31,
+        'twrr_of_period': 0.32,
     },
     {
         'aum': 1410,
@@ -841,7 +841,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 141000,
         'twrr': '0.41',
-        'twrr_of_period': 0.32,
+        'twrr_of_period': 0.33,
     },
     {
         'aum': 1420,
@@ -864,7 +864,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 142000,
         'twrr': '0.42',
-        'twrr_of_period': 0.33,
+        'twrr_of_period': 0.34,
     },
     {
         'aum': 1430,
@@ -887,7 +887,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 143000,
         'twrr': '0.43',
-        'twrr_of_period': 0.34,
+        'twrr_of_period': 0.35,
     },
     {
         'aum': 1440,
@@ -910,7 +910,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 144000,
         'twrr': '0.44',
-        'twrr_of_period': 0.35,
+        'twrr_of_period': 0.36,
     },
     {
         'aum': 1450,
@@ -933,7 +933,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 145000,
         'twrr': '0.45',
-        'twrr_of_period': 0.36,
+        'twrr_of_period': 0.37,
     },
     {
         'aum': 1460,
@@ -956,7 +956,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 146000,
         'twrr': '0.46',
-        'twrr_of_period': 0.37,
+        'twrr_of_period': 0.38,
     },
     {
         'aum': 1470,
@@ -979,7 +979,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 147000,
         'twrr': '0.47',
-        'twrr_of_period': 0.38,
+        'twrr_of_period': 0.39,
     },
     {
         'aum': 1480,
@@ -1002,7 +1002,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 148000,
         'twrr': '0.48',
-        'twrr_of_period': 0.39,
+        'twrr_of_period': 0.4,
     },
     {
         'aum': 1490,
@@ -1025,7 +1025,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 149000,
         'twrr': '0.49',
-        'twrr_of_period': 0.4,
+        'twrr_of_period': 0.41,
     },
     {
         'aum': 1500,
@@ -1048,7 +1048,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 150000,
         'twrr': '0.50',
-        'twrr_of_period': 0.41,
+        'twrr_of_period': 0.42,
     },
     {
         'aum': 1510,
@@ -1071,7 +1071,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 151000,
         'twrr': '0.51',
-        'twrr_of_period': 0.42,
+        'twrr_of_period': 0.43,
     },
     {
         'aum': 1520,
@@ -1094,7 +1094,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 152000,
         'twrr': '0.52',
-        'twrr_of_period': 0.43,
+        'twrr_of_period': 0.44,
     },
     {
         'aum': 1530,
@@ -1117,7 +1117,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 153000,
         'twrr': '0.53',
-        'twrr_of_period': 0.44,
+        'twrr_of_period': 0.45,
     },
     {
         'aum': 1540,
@@ -1140,7 +1140,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 154000,
         'twrr': '0.54',
-        'twrr_of_period': 0.45,
+        'twrr_of_period': 0.46,
     },
     {
         'aum': 1550,
@@ -1163,7 +1163,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 155000,
         'twrr': '0.55',
-        'twrr_of_period': 0.46,
+        'twrr_of_period': 0.47,
     },
     {
         'aum': 1560,
@@ -1186,7 +1186,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 156000,
         'twrr': '0.56',
-        'twrr_of_period': 0.47,
+        'twrr_of_period': 0.48,
     },
     {
         'aum': 1570,
@@ -1209,7 +1209,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 157000,
         'twrr': '0.57',
-        'twrr_of_period': 0.48,
+        'twrr_of_period': 0.49,
     },
     {
         'aum': 1580,
@@ -1232,7 +1232,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 158000,
         'twrr': '0.58',
-        'twrr_of_period': 0.49,
+        'twrr_of_period': 0.5,
     },
     {
         'aum': 1589,
@@ -1255,7 +1255,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 158999,
         'twrr': '0.59',
-        'twrr_of_period': 0.5,
+        'twrr_of_period': 0.51,
     },
     {
         'aum': 1600,
@@ -1278,7 +1278,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 160000,
         'twrr': '0.60',
-        'twrr_of_period': 0.51,
+        'twrr_of_period': 0.52,
     },
     {
         'aum': 1609,
@@ -1301,7 +1301,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 160999,
         'twrr': '0.61',
-        'twrr_of_period': 0.52,
+        'twrr_of_period': 0.53,
     },
     {
         'aum': 1620,
@@ -1324,7 +1324,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 162000,
         'twrr': '0.62',
-        'twrr_of_period': 0.53,
+        'twrr_of_period': 0.54,
     },
     {
         'aum': 1630,
@@ -1347,7 +1347,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 163000,
         'twrr': '0.63',
-        'twrr_of_period': 0.54,
+        'twrr_of_period': 0.55,
     },
     {
         'aum': 1640,
@@ -1370,7 +1370,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 164000,
         'twrr': '0.64',
-        'twrr_of_period': 0.55,
+        'twrr_of_period': 0.56,
     },
     {
         'aum': 1650,
@@ -1393,7 +1393,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 165000,
         'twrr': '0.65',
-        'twrr_of_period': 0.56,
+        'twrr_of_period': 0.57,
     },
     {
         'aum': 1660,
@@ -1416,7 +1416,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 166000,
         'twrr': '0.66',
-        'twrr_of_period': 0.57,
+        'twrr_of_period': 0.58,
     },
     {
         'aum': 1670,
@@ -1439,7 +1439,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 167000,
         'twrr': '0.67',
-        'twrr_of_period': 0.58,
+        'twrr_of_period': 0.59,
     },
     {
         'aum': 1680,
@@ -1462,7 +1462,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 168000,
         'twrr': '0.68',
-        'twrr_of_period': 0.59,
+        'twrr_of_period': 0.6,
     },
     {
         'aum': 1690,
@@ -1485,7 +1485,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 169000,
         'twrr': '0.69',
-        'twrr_of_period': 0.6,
+        'twrr_of_period': 0.61,
     },
     {
         'aum': 1700,
@@ -1508,7 +1508,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 170000,
         'twrr': '0.70',
-        'twrr_of_period': 0.61,
+        'twrr_of_period': 0.62,
     },
     {
         'aum': 1710,
@@ -1531,7 +1531,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 171000,
         'twrr': '0.71',
-        'twrr_of_period': 0.62,
+        'twrr_of_period': 0.63,
     },
     {
         'aum': 1720,
@@ -1554,7 +1554,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 172000,
         'twrr': '0.72',
-        'twrr_of_period': 0.63,
+        'twrr_of_period': 0.64,
     },
     {
         'aum': 1730,
@@ -1577,7 +1577,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 173000,
         'twrr': '0.73',
-        'twrr_of_period': 0.64,
+        'twrr_of_period': 0.65,
     },
     {
         'aum': 1740,
@@ -1600,7 +1600,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 174000,
         'twrr': '0.74',
-        'twrr_of_period': 0.65,
+        'twrr_of_period': 0.66,
     },
     {
         'aum': 1750,
@@ -1623,7 +1623,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 175000,
         'twrr': '0.75',
-        'twrr_of_period': 0.66,
+        'twrr_of_period': 0.67,
     },
     {
         'aum': 1760,
@@ -1646,7 +1646,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 176000,
         'twrr': '0.76',
-        'twrr_of_period': 0.67,
+        'twrr_of_period': 0.68,
     },
     {
         'aum': 1770,
@@ -1669,7 +1669,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 177000,
         'twrr': '0.77',
-        'twrr_of_period': 0.68,
+        'twrr_of_period': 0.69,
     },
     {
         'aum': 1780,
@@ -1692,7 +1692,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 178000,
         'twrr': '0.78',
-        'twrr_of_period': 0.69,
+        'twrr_of_period': 0.7,
     },
     {
         'aum': 1790,
@@ -1715,7 +1715,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 179000,
         'twrr': '0.79',
-        'twrr_of_period': 0.7,
+        'twrr_of_period': 0.71,
     },
     {
         'aum': 1800,
@@ -1738,7 +1738,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 180000,
         'twrr': '0.80',
-        'twrr_of_period': 0.71,
+        'twrr_of_period': 0.72,
     },
     {
         'aum': 1810,
@@ -1761,7 +1761,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 181000,
         'twrr': '0.81',
-        'twrr_of_period': 0.72,
+        'twrr_of_period': 0.73,
     },
     {
         'aum': 1820,
@@ -1784,7 +1784,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 182000,
         'twrr': '0.82',
-        'twrr_of_period': 0.73,
+        'twrr_of_period': 0.74,
     },
     {
         'aum': 1830,
@@ -1807,7 +1807,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 183000,
         'twrr': '0.83',
-        'twrr_of_period': 0.74,
+        'twrr_of_period': 0.75,
     },
     {
         'aum': 1839,
@@ -1830,7 +1830,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 183999,
         'twrr': '0.84',
-        'twrr_of_period': 0.75,
+        'twrr_of_period': 0.76,
     },
     {
         'aum': 1850,
@@ -1853,7 +1853,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 185000,
         'twrr': '0.85',
-        'twrr_of_period': 0.76,
+        'twrr_of_period': 0.77,
     },
     {
         'aum': 1859,
@@ -1876,7 +1876,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 185999,
         'twrr': '0.86',
-        'twrr_of_period': 0.77,
+        'twrr_of_period': 0.78,
     },
     {
         'aum': 1870,
@@ -1899,7 +1899,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 187000,
         'twrr': '0.87',
-        'twrr_of_period': 0.78,
+        'twrr_of_period': 0.79,
     },
     {
         'aum': 1880,
@@ -1922,7 +1922,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 188000,
         'twrr': '0.88',
-        'twrr_of_period': 0.79,
+        'twrr_of_period': 0.8,
     },
     {
         'aum': 1890,
@@ -1945,7 +1945,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 189000,
         'twrr': '0.89',
-        'twrr_of_period': 0.8,
+        'twrr_of_period': 0.81,
     },
     {
         'aum': 1900,
@@ -1968,7 +1968,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 190000,
         'twrr': '0.90',
-        'twrr_of_period': 0.81,
+        'twrr_of_period': 0.82,
     },
     {
         'aum': 1910,
@@ -1991,7 +1991,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 191000,
         'twrr': '0.91',
-        'twrr_of_period': 0.82,
+        'twrr_of_period': 0.83,
     },
     {
         'aum': 1920,
@@ -2014,7 +2014,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 192000,
         'twrr': '0.92',
-        'twrr_of_period': 0.83,
+        'twrr_of_period': 0.84,
     },
     {
         'aum': 1930,
@@ -2037,7 +2037,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 193000,
         'twrr': '0.93',
-        'twrr_of_period': 0.84,
+        'twrr_of_period': 0.85,
     },
     {
         'aum': 1940,
@@ -2060,7 +2060,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 194000,
         'twrr': '0.94',
-        'twrr_of_period': 0.85,
+        'twrr_of_period': 0.86,
     },
     {
         'aum': 1950,
@@ -2083,7 +2083,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 195000,
         'twrr': '0.95',
-        'twrr_of_period': 0.86,
+        'twrr_of_period': 0.87,
     },
     {
         'aum': 1960,
@@ -2106,7 +2106,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 196000,
         'twrr': '0.96',
-        'twrr_of_period': 0.87,
+        'twrr_of_period': 0.88,
     },
     {
         'aum': 1970,
@@ -2129,7 +2129,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 197000,
         'twrr': '0.97',
-        'twrr_of_period': 0.88,
+        'twrr_of_period': 0.89,
     },
     {
         'aum': 1980,
@@ -2152,7 +2152,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 198000,
         'twrr': '0.98',
-        'twrr_of_period': 0.89,
+        'twrr_of_period': 0.9,
     },
     {
         'aum': 1990,
@@ -2175,7 +2175,7 @@ snapshots[
         'nima_usd_return_of_period': None,
         'total_nav': 199000,
         'twrr': '0.99',
-        'twrr_of_period': 0.9,
+        'twrr_of_period': 0.91,
     },
 ]
 
