@@ -23,7 +23,9 @@ from portfolios.cash_flow_interval import (
 )
 from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
 from receivables.models import Receivable
-from securities.models import SecurityChange
+from securities.models import (
+    SecurityChange,
+)
 from securities.models.security import OPTION_TYPES
 from units.models import UnitsChange
 
