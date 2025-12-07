@@ -17,7 +17,12 @@ from commissions.commission_calculator import (
     DEFAULT_COMMISSIONS,
 )
 from securities.exceptions import CommissionDoesNotExists
-from securities.models import Security, SecurityWithTradeMarket, SecurityMarketChangeLog
+from securities.models import (
+    Security,
+    SecurityWithTradeMarket,
+    SecurityMarketChangeLog,
+    SecurityAggregation,
+)
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
 
@@ -63,6 +68,17 @@ class BaseNAVCalculator:
         self._balance_changes = balance_changes
         self._unit_changes = list(unit_changes)
         self._stock_security_changes = stock_security_changes
+        owned_securities_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
+            datetime=self.target_datetime,
+            filter_kwargs=self.filter_of_changes,
+            include_sold=True,
+        )
+        owned_securities = SecurityWithTradeMarket.objects.filter(
+            enigma_id__in=owned_securities_dict.keys()
+        ).prefetch_related('underwrite_detail', 'fund_detail')
+        self._all_owned_securities_map = {
+            sec.enigma_id: sec for sec in owned_securities
+        }
         self._derivatives_security_changes = list(derivative_changes)
         self._derivative_actions = derivatives_actions
 
@@ -114,12 +130,12 @@ class BaseNAVCalculator:
         owned_stocks_dict = self._get_owned_securities_for_a_datetime(
             datetime, self._stock_security_changes
         )
-        security_with_trade = SecurityWithTradeMarket.objects.filter(
-            enigma_id__in=list(owned_stocks_dict.keys())
-        ).prefetch_related('underwrite_detail', 'fund_detail')
-        security_with_trade_market_map = {}
-        for security in security_with_trade:
-            security_with_trade_market_map[security.enigma_id] = security
+        owned_stocks_enigma_ids = list(owned_stocks_dict.keys())
+        security_with_trade_market_map = {
+            enigma_id: security_with_trade_market
+            for enigma_id, security_with_trade_market in self._all_owned_securities_map.items()
+            if enigma_id in owned_stocks_enigma_ids
+        }
         price = Price()
         total = 0
         for enigma_id, owned_security in owned_stocks_dict.items():
