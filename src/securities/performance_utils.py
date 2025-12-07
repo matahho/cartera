@@ -6,16 +6,24 @@ from securities.models.security_performance_with_datetime import (
 
 
 def get_security_performance_for_a_datetime(
-    portfolio, security_with_trade_market, datetime, snapshot=None, total_spent=None
+    portfolio,
+    security_with_trade_market,
+    datetime,
+    snapshot=None,
+    total_spent=None,
+    tradable_volume=None,
+    non_tradable_volume=None,
 ):
     aggregation_for_a_date = SecurityAggregation(
         portfolio=portfolio,
         security=security_with_trade_market,
-        total_tradable_volume=SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
+        total_tradable_volume=tradable_volume
+        or SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
             security_with_trade_market,
             {'datetime__lte': datetime, 'portfolio': portfolio},
         ),
-        total_non_tradable_volume=SecurityAggregation.get_total_non_tradable_shares_count_for_a_datetime(
+        total_non_tradable_volume=non_tradable_volume
+        or SecurityAggregation.get_total_non_tradable_shares_count_for_a_datetime(
             security_with_trade_market,
             {'datetime__lte': datetime, 'portfolio': portfolio},
         ),

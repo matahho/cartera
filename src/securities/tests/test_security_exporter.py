@@ -95,7 +95,7 @@ class TestSecurityExcelExporterAPI:
 
     @pytest.mark.django_db()
     def test_portfolioWithSecuritiesExists_securityExportAPICalled_correctResponseReturned(
-        self, snapshot, api_client_with_auth_header, portfolio_with_owned_securities
+        self, api_client_with_auth_header, portfolio_with_owned_securities
     ):
         response = api_client_with_auth_header.get(
             reverse(
