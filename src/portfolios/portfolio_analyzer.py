@@ -3,7 +3,7 @@ from functools import cache
 from itertools import chain
 from operator import attrgetter
 
-from django.db.models import Q
+from django.db.models import Q, Prefetch
 from django.utils import timezone
 
 from actions.buys.models import Buy
@@ -25,6 +25,7 @@ from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculato
 from receivables.models import Receivable
 from securities.models import (
     SecurityChange,
+    SecurityMarketChangeLog,
 )
 from securities.models.security import OPTION_TYPES
 from units.models import UnitsChange
@@ -60,24 +61,51 @@ class PortfolioPerformanceAnalyzer:
                     ActionTypeChoice.SECURITY_DEPOSIT,
                     ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
                 ],
-            ).select_related(
+            )
+            .select_related(
                 'withdrawal',
                 'deposit',
                 'securitywithdrawal',
                 'securitywithdrawal__security',
+                'securitywithdrawal__security__fund_detail',
+                'securitywithdrawal__security__underwrite_detail',
                 'securitydeposit',
                 'securitydeposit__security',
+                'securitydeposit__security__fund_detail',
+                'securitydeposit__security__underwrite_detail',
                 'checkoutandwithdrawal',
                 'checkoutandwithdrawal__receivable',
                 'checkoutandwithdrawal__receivable__causal_action',
                 'checkoutandwithdrawal__receivable__causal_action__dps',
                 'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
             )
+            .prefetch_related(
+                Prefetch(
+                    'securitydeposit__security__market_change_logs',
+                    queryset=SecurityMarketChangeLog.objects.order_by(
+                        'security_id', '-date'
+                    ),
+                ),
+                Prefetch(
+                    'securitywithdrawal__security__market_change_logs',
+                    queryset=SecurityMarketChangeLog.objects.order_by(
+                        'security_id', '-date'
+                    ),
+                ),
+            )
         )
         derivative_actions = derivative_actions or self._get_derivative_actions()
         receivables = receivables or Receivable.objects.filter(
             portfolio=self.portfolio, datetime__lte=self.target_datetime
-        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
+        ).select_related(
+            'checkout_and_deposit',
+            'checkout_and_withdrawal',
+            'causal_action',
+        ).prefetch_related(
+            'causal_action__dps',
+            'causal_action__stockrightdismissal',
+            'causal_action__receivabletransfer',
+        )
         derivatives_security_changes = derivatives_security_changes or (
             SecurityChange.objects.filter(
                 self.OPTION_QUERY_FILTER,
