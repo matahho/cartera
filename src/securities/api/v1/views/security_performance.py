@@ -127,9 +127,7 @@ class SecurityViewSet(
 
         owned_stocks_security_objs = SecurityWithTradeMarket.objects.filter(
             id__in=owned_stocks_dict.keys()
-        ).prefetch_related(
-            'underwrite_detail',
-        )
+        ).prefetch_related('underwrite_detail', 'fund_detail')
 
         owned_stocks_security_objs = {
             item.enigma_id: item for item in owned_stocks_security_objs
