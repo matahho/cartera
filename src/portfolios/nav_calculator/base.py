@@ -2,7 +2,7 @@ import logging
 from dataclasses import dataclass
 from functools import cache
 
-from django.db.models import F, BigIntegerField, Q
+from django.db.models import F, BigIntegerField, Q, Prefetch
 from django.db.models.functions import Cast
 from django.utils import timezone
 
@@ -17,7 +17,7 @@ from commissions.commission_calculator import (
     DEFAULT_COMMISSIONS,
 )
 from securities.exceptions import CommissionDoesNotExists
-from securities.models import Security, SecurityWithTradeMarket
+from securities.models import Security, SecurityWithTradeMarket, SecurityMarketChangeLog
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
 
@@ -116,7 +116,7 @@ class BaseNAVCalculator:
         )
         security_with_trade = SecurityWithTradeMarket.objects.filter(
             enigma_id__in=list(owned_stocks_dict.keys())
-        )
+        ).prefetch_related('underwrite_detail', 'fund_detail')
         security_with_trade_market_map = {}
         for security in security_with_trade:
             security_with_trade_market_map[security.enigma_id] = security
@@ -244,14 +244,31 @@ class BaseNAVCalculator:
             total=Cast('withdrawal_volume', output_field=BigIntegerField())
             * Cast('withdrawal_price', output_field=BigIntegerField())
         )
-        security_deposits = SecurityDeposit.objects.filter(
-            datetime__gt=start_datetime,
-            datetime__lte=self.target_datetime,
-            **self.filter_of_changes
-        ).annotate(
-            total=Cast('deposit_volume', output_field=BigIntegerField())
-            * Cast('deposit_price', output_field=BigIntegerField())
+        security_deposits = (
+            SecurityDeposit.objects.filter(
+                datetime__gt=start_datetime,
+                datetime__lte=self.target_datetime,
+                **self.filter_of_changes
+            )
+            .annotate(
+                total=Cast('deposit_volume', output_field=BigIntegerField())
+                * Cast('deposit_price', output_field=BigIntegerField())
+            )
+            .select_related('security')
+            .prefetch_related(
+                'security__fund_detail',
+                'security__underwrite_detail',
+                Prefetch(
+                    'security__market_change_logs',
+                    queryset=SecurityMarketChangeLog.objects.order_by(
+                        'security_id', '-date'
+                    ),
+                    to_attr='security__trade_markets',
+                ),
+            )
         )
+        for sec_depo in security_deposits:
+            sec_depo.security.__class__ = SecurityWithTradeMarket
         return sum(
             deposit.total for deposit in list(deposits) + list(security_deposits)
         ) - sum(
