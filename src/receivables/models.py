@@ -61,16 +61,17 @@ class Receivable(TimeStampedModel, UUIDModel):
             return checkout_action.datetime
         return None
 
-    def get_discounted_value(self, date):
+    def get_discounted_value(self, date, portfolio_preferences=None):
         checkout_action = self.get_checkout_action()
         if checkout_action and date >= self.checkout_datetime.date():
             return 0
         if self.forecasted_payday is None or date >= self.forecasted_payday:
             return self.get_amount()
         remaining_days = (self.forecasted_payday - date).days
-        interest_rate = get_portfolio_preferences(
+        preferences = portfolio_preferences or get_portfolio_preferences(
             portfolio=self.portfolio_id, date=date
-        ).interest_rate
+        )
+        interest_rate = preferences.interest_rate
         return self.get_amount() / ((1 + interest_rate) ** (remaining_days / 365))
 
     @cache

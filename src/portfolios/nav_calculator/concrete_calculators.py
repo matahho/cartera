@@ -1,5 +1,6 @@
 from functools import cache
 
+from portfolios.models.preferences import PortfolioPreferencesLog
 from portfolios.nav_calculator.base import BaseNAVCalculator
 from securities.analyzer.concrete_analyzers import (
     PortfolioSecurityAnalyzer,
@@ -10,6 +11,11 @@ from securities.analyzer.concrete_analyzers import (
 class PortfolioNAVCalculator(BaseNAVCalculator):
     def __init__(self, portfolio, *args, **kwargs):
         self.portfolio = portfolio
+        self.portfolio_preferences_logs = list(
+            PortfolioPreferencesLog.objects.filter(portfolio=self.portfolio).order_by(
+                '-created'
+            )
+        )
         super().__init__(*args, **kwargs)
 
     def _create_filter_of_changes(self):
@@ -32,6 +38,22 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
             analyzer.calculate_all()
             total_value += analyzer.cost
         return total_value
+
+    @cache
+    def _get_receivables_total_value_for_a_datetime(self, datetime):
+        target_receivables = list(
+            filter(lambda x: x.datetime <= datetime, self._receivables)
+        )
+        portfolio_preferences = next(
+            filter(lambda x: x.created <= datetime, self.portfolio_preferences_logs),
+            PortfolioPreferencesLog.get_default_in_memory(),
+        )
+        return sum(
+            receivable.get_discounted_value(
+                datetime.date(), portfolio_preferences=portfolio_preferences
+            )
+            for receivable in target_receivables
+        )
 
 
 class PortfolioManagerNAVCalculator(BaseNAVCalculator):
