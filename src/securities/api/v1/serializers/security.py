@@ -1,8 +1,13 @@
 from rest_framework import serializers
+
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.industry_cache import IndustryCache
-from securities.models import SecurityAggregation, Security
+from securities.models import (
+    SecurityAggregation,
+    Security,
+    SecurityWithTradeMarket,
+)
 from securities.models.security import SecurityTypeChoices
 from securities.models.security_performance_with_datetime import (
     SecurityPerformanceWithDateTime,
@@ -114,6 +119,11 @@ class SecuritySummarySerializer(serializers.ModelSerializer):
         datetime = self.context.get('datetime')
         performance = obj.security_performance
         performance.__class__ = SecurityPerformanceWithDateTime
+        performance.set_security_with_trade_market(
+            SecurityWithTradeMarket.objects.prefetch_related(
+                'underwrite_detail',
+            ).get(id=performance.security_aggregation.security.id)
+        )
         performance.set_datetime(datetime)
         return performance.value
 
@@ -164,6 +174,11 @@ class SecuritySerializer(serializers.ModelSerializer):
     def get_performance(self, obj) -> SecurityPerformanceSerializer:
         performance = obj.security_performance
         performance.__class__ = SecurityPerformanceWithDateTime
+        performance.set_security_with_trade_market(
+            SecurityWithTradeMarket.objects.prefetch_related(
+                'underwrite_detail',
+            ).get(id=performance.security_aggregation.security.id)
+        )
         performance.set_datetime(self.context['datetime'])
         return SecurityPerformanceSerializer(performance).data
 

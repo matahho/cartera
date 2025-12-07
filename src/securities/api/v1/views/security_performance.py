@@ -2,7 +2,7 @@ import zoneinfo
 from datetime import datetime
 from rest_framework.decorators import action
 from django.conf import settings
-from django.db.models import Sum
+from django.db.models import Sum, Prefetch
 from django.forms import NullBooleanField
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, OpenApiParameter
@@ -27,6 +27,7 @@ from securities.api.v1.serializers import (
 from securities.models import (
     SecurityAggregation,
     Security,
+    SecurityMarketChangeLog,
 )
 from securities.exporters.security_exporter import SecurityExcelExporter
 from securities.performance_utils import get_security_performance_for_a_datetime
@@ -125,6 +126,15 @@ class SecurityViewSet(
 
         owned_stocks_security_objs = Security.objects.filter(
             enigma_id__in=owned_stocks_dict.keys()
+        ).prefetch_related(
+            Prefetch(
+                'market_change_logs',
+                queryset=SecurityMarketChangeLog.objects.order_by(
+                    'security_id', '-date'
+                ),
+                to_attr='trade_markets',
+            ),
+            'underwrite_detail',
         )
 
         owned_stocks_security_objs = {

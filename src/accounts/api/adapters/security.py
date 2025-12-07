@@ -2,7 +2,7 @@ from functools import cached_property
 
 from django.utils import timezone
 
-from securities.models import SecurityChange
+from securities.models import SecurityChange, SecurityWithTradeMarket
 from securities.models.security_performance_with_datetime import (
     SecurityPerformanceWithDateTime,
 )
@@ -26,6 +26,11 @@ class PortfolioManagerSecurityAdapter:
                 security_aggregation__portfolio__portfolio_manager=self.portfolio_manager,
             ).select_related('security_aggregation')
             for item in performances:
+                item.set_security_with_trade_market(
+                    SecurityWithTradeMarket.objects.get(
+                        id=item.security_aggregation.security_id
+                    )
+                )
                 item.set_datetime(timezone.now())
             return performances
         security_changes = SecurityChange.objects.filter(
@@ -36,7 +41,9 @@ class PortfolioManagerSecurityAdapter:
         return [
             get_security_performance_for_a_datetime(
                 portfolio=item.portfolio,
-                security=item.security,
+                security_with_trade_market=SecurityWithTradeMarket.objects.get(
+                    id=item.security_id
+                ),
                 datetime=target_datetime,
             )
             for item in security_changes

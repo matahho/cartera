@@ -18,6 +18,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
+from core.singleton import SingletonMetaClass
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from receivables.models import Receivable
 from securities.models import Security, SecurityChange
@@ -1462,7 +1463,9 @@ class TestPortfolioAnalyzer:
         determined_security,
         tweaked_fara_bourse_sales_rate_commissions,
         fara_bourse_security,
+        monkeypatch,
     ):
+        monkeypatch.setattr(SingletonMetaClass, '_instances', {})
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issued_units=2000,
