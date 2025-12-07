@@ -1,22 +1,28 @@
 import zoneinfo
 from datetime import datetime
-from rest_framework.decorators import action
+
 from django.conf import settings
-from django.db.models import Sum, Prefetch
+from django.db.models import Sum
 from django.forms import NullBooleanField
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema, OpenApiParameter
+from rest_framework.decorators import action
 from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
-from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
-from securities.exporters.security_pdf_exporter import SecurityPDFExporter
-from xtra.base_exporter import BaseExcelExporter
-from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
+
+from accounts.auth import EnigmaAPIKeyAuthentication
+from accounts.permissions import IPPermission
 from actions.buys.models import Buy
 from actions.models import BaseAction
 from actions.security_deposits.models import SecurityDeposit
+from core.utils.jalali import jalali_date
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
+from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
+from portfolios.models import Portfolio
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.analyzer.repository.mongo import (
     PortfolioSecurityAnalyzerMongoRepository,
@@ -24,24 +30,19 @@ from securities.analyzer.repository.mongo import (
 from securities.api.v1.serializers import (
     SecuritySerializer,
 )
-from securities.models import (
-    SecurityAggregation,
-    Security,
-    SecurityMarketChangeLog,
-)
-from securities.exporters.security_exporter import SecurityExcelExporter
-from securities.performance_utils import get_security_performance_for_a_datetime
-from core.utils.jalali import jalali_date
-from xtra.base_pdf_exporter import BasePDFExporter
-from django.utils.translation import gettext_lazy as _
 from securities.api.v1.serializers.security import (
     SecuritySummarySerializer,
     PortfolioSummarySerializer,
 )
-from accounts.permissions import IPPermission
-from accounts.auth import EnigmaAPIKeyAuthentication
-from portfolios.models import Portfolio
-from django.shortcuts import get_object_or_404
+from securities.exporters.security_exporter import SecurityExcelExporter
+from securities.exporters.security_pdf_exporter import SecurityPDFExporter
+from securities.models import (
+    SecurityAggregation,
+    SecurityWithTradeMarket,
+)
+from securities.performance_utils import get_security_performance_for_a_datetime
+from xtra.base_exporter import BaseExcelExporter
+from xtra.base_pdf_exporter import BasePDFExporter
 
 
 class SecurityViewSet(
@@ -118,22 +119,15 @@ class SecurityViewSet(
         return self._get_queryset_for_a_date(timezone.now())
 
     def _get_queryset_for_a_date(self, target_datetime):
-        owned_stocks_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
+        owned_stocks_dict = SecurityAggregation.get_tradable_and_non_tradable_stocks_of_a_portfolio_for_a_datetime(
             datetime=target_datetime,
-            filter_kwargs={'portfolio': self.request.portfolio},
+            portfolio=self.request.portfolio,
             include_sold=self._include_sold(),
         )
 
-        owned_stocks_security_objs = Security.objects.filter(
-            enigma_id__in=owned_stocks_dict.keys()
+        owned_stocks_security_objs = SecurityWithTradeMarket.objects.filter(
+            id__in=owned_stocks_dict.keys()
         ).prefetch_related(
-            Prefetch(
-                'market_change_logs',
-                queryset=SecurityMarketChangeLog.objects.order_by(
-                    'security_id', '-date'
-                ),
-                to_attr='trade_markets',
-            ),
             'underwrite_detail',
         )
 
@@ -154,6 +148,10 @@ class SecurityViewSet(
                 target_datetime,
                 snapshot=snapshot_dict.get(enigma_id),
                 total_spent=total_spent.get(security.id, 0),
+                tradable_volume=owned_stocks_dict[security.id]['tradable_volume'],
+                non_tradable_volume=owned_stocks_dict[security.id][
+                    'non_tradable_volume'
+                ],
             )
             for enigma_id, security in owned_stocks_security_objs.items()
         ]

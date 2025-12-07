@@ -174,11 +174,12 @@ class SecuritySerializer(serializers.ModelSerializer):
     def get_performance(self, obj) -> SecurityPerformanceSerializer:
         performance = obj.security_performance
         performance.__class__ = SecurityPerformanceWithDateTime
-        performance.set_security_with_trade_market(
-            SecurityWithTradeMarket.objects.prefetch_related(
-                'underwrite_detail',
-            ).get(id=performance.security_aggregation.security.id)
-        )
+        if not hasattr(performance, 'security_with_trade_market'):
+            performance.set_security_with_trade_market(
+                SecurityWithTradeMarket.objects.prefetch_related(
+                    'underwrite_detail',
+                ).get(id=performance.security_aggregation.security.id)
+            )
         performance.set_datetime(self.context['datetime'])
         return SecurityPerformanceSerializer(performance).data
 

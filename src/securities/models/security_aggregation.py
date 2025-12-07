@@ -1,5 +1,5 @@
 from django.db import models
-from django.db.models import Sum
+from django.db.models import Sum, Q
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
@@ -77,3 +77,24 @@ class SecurityAggregation(TimeStampedModel):
         if include_sold:
             return stocks_dict
         return {k: volume for k, volume in stocks_dict.items() if volume != 0}
+
+    @staticmethod
+    def get_tradable_and_non_tradable_stocks_of_a_portfolio_for_a_datetime(
+        portfolio, datetime, include_sold
+    ):
+        qs = (
+            SecurityChange.objects.filter(portfolio=portfolio, datetime__lte=datetime)
+            .values('security_id')
+            .annotate(
+                tradable_volume=Sum('volume_change', filter=Q(is_tradable=True)),
+                non_tradable_volume=Sum('volume_change', filter=Q(is_tradable=False)),
+            )
+        )
+        return {
+            item['security_id']: {
+                'tradable_volume': item['tradable_volume'] or 0,
+                'non_tradable_volume': item['non_tradable_volume'] or 0,
+            }
+            for item in qs
+            if include_sold or item['tradable_volume'] or item['non_tradable_volume']
+        }
