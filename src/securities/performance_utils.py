@@ -17,15 +17,21 @@ def get_security_performance_for_a_datetime(
     aggregation_for_a_date = SecurityAggregation(
         portfolio=portfolio,
         security=security_with_trade_market,
-        total_tradable_volume=tradable_volume
-        or SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
-            security_with_trade_market,
-            {'datetime__lte': datetime, 'portfolio': portfolio},
+        total_tradable_volume=(
+            tradable_volume
+            if tradable_volume is not None
+            else SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
+                security_with_trade_market,
+                {'datetime__lte': datetime, 'portfolio': portfolio},
+            )
         ),
-        total_non_tradable_volume=non_tradable_volume
-        or SecurityAggregation.get_total_non_tradable_shares_count_for_a_datetime(
-            security_with_trade_market,
-            {'datetime__lte': datetime, 'portfolio': portfolio},
+        total_non_tradable_volume=(
+            non_tradable_volume
+            if non_tradable_volume is not None
+            else SecurityAggregation.get_total_non_tradable_shares_count_for_a_datetime(
+                security_with_trade_market,
+                {'datetime__lte': datetime, 'portfolio': portfolio},
+            )
         ),
     )
 
