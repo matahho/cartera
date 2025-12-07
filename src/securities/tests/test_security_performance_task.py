@@ -11,7 +11,12 @@ from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_usages.models import StockRightUsage
-from securities.models import SecurityPerformance, SecurityAggregation, Security
+from securities.models import (
+    SecurityPerformance,
+    SecurityAggregation,
+    Security,
+    SecurityWithTradeMarket,
+)
 from securities.models.security_performance_with_datetime import (
     SecurityPerformanceWithDateTime,
 )
@@ -203,6 +208,11 @@ class TestSecurityPerformanceTask:
         performance = SecurityPerformanceWithDateTime.objects.get(
             security_aggregation=security_aggregation
         )
+        performance.set_security_with_trade_market(
+            SecurityWithTradeMarket.objects.prefetch_related(
+                'underwrite_detail',
+            ).get(id=performance.security_aggregation.security.id)
+        )
         performance.set_datetime(timezone.now())
         assert performance.cost == 5_000_000
         assert performance.sold_volume == 0
@@ -243,6 +253,11 @@ class TestSecurityPerformanceTask:
 
         performance = SecurityPerformanceWithDateTime.objects.get(
             security_aggregation=security_aggregation
+        )
+        performance.set_security_with_trade_market(
+            SecurityWithTradeMarket.objects.prefetch_related(
+                'underwrite_detail',
+            ).get(id=performance.security_aggregation.security.id)
         )
         performance.set_datetime(timezone.now())
         assert performance.break_even_price == 5_000_000 / (

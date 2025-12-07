@@ -7,12 +7,12 @@ from commissions.models import (
     CommodityMarketCommodityChoices,
     underwrite_asset_type,
 )
+from core.singleton import SingletonMetaClass
 from securities.exceptions import NotTradeError, CommissionDoesNotExists
 from securities.models import SecurityWithTradeMarket
 from securities.models.fund_details import FundTypeChoices, FundDetail
 from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices, OPTION_TYPES
-from securities.models.underwrite_details import UnderwriteDetails
 
 logger = logging.getLogger('django')
 DEFAULT_COMMISSIONS = {
@@ -59,7 +59,7 @@ CAPACITY_SYMBOL_KEYWORD = 'ظرفیت'
 GOLD_COIN_SYMBOL_KEYWORD = 'سکه'
 
 
-class CommissionCalculatorWithCache:
+class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
     def __init__(self):
         self.commissions_cache = list(
             TradeCommission.objects.all().order_by('-start_date')
@@ -133,7 +133,7 @@ class CommissionCalculatorWithCache:
             return self._get_fund_asset_type(security)
         if security.security_type == SecurityTypeChoices.COMMODITY:
             return self._get_commodity_asset_type(security, market)
-        underwrite_detail = UnderwriteDetails.objects.filter(security=security).first()
+        underwrite_detail = getattr(security, 'underwrite_detail', None)
         not_converted_yet = (
             underwrite_detail and underwrite_detail.conversion_date > date
         )

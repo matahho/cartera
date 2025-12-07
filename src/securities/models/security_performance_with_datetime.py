@@ -1,3 +1,5 @@
+import logging
+
 from django.db.models import Sum
 
 from actions.buys.models import Buy
@@ -8,10 +10,9 @@ from commissions.commission_calculator import (
     DEFAULT_COMMISSIONS,
 )
 from securities.exceptions import CommissionDoesNotExists
-from securities.models import Security, SecurityWithTradeMarket
+from securities.models import Security
 from securities.models import SecurityPerformance
 from securities.price_v2 import Price
-import logging
 
 logger = logging.getLogger('django')
 
@@ -19,6 +20,9 @@ logger = logging.getLogger('django')
 class SecurityPerformanceWithDateTime(SecurityPerformance):
     def set_datetime(self, datetime):
         self.datetime = datetime
+
+    def set_security_with_trade_market(self, security_with_trade_market):
+        self.security_with_trade_market = security_with_trade_market
 
     def set_total_spent(self, total_spent):
         self.total_spent = total_spent
@@ -30,9 +34,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
         try:
             self._cached_commission_rate = (
                 commission_calculator.get_commission_absolute_rate(
-                    security_with_trade_market=SecurityWithTradeMarket.objects.get(
-                        id=self.security_aggregation.security.id
-                    ),
+                    security_with_trade_market=self.security_with_trade_market,
                     action_type=ActionTypeChoice.SALE,
                     date=self.datetime.date(),
                 )
