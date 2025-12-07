@@ -69,6 +69,9 @@ class PortfolioPerformanceAnalyzer:
                 'securitydeposit__security',
                 'checkoutandwithdrawal',
                 'checkoutandwithdrawal__receivable',
+                'checkoutandwithdrawal__receivable__causal_action',
+                'checkoutandwithdrawal__receivable__causal_action__dps',
+                'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
             )
         )
         derivative_actions = derivative_actions or self._get_derivative_actions()

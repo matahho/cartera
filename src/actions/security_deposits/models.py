@@ -65,9 +65,14 @@ class SecurityDeposit(
             )
             or self.deposit_price
         )
-        security_with_trade_market = SecurityWithTradeMarket.objects.get(
-            id=self.security.id
-        )
+        if not isinstance(self.security, SecurityWithTradeMarket):
+            security_with_trade_market = (
+                SecurityWithTradeMarket.objects.prefetch_related(
+                    'underwrite_detail', 'fund_detail'
+                ).get(id=self.security.id)
+            )
+        else:
+            security_with_trade_market = self.security
         try:
             commission_amount_with_sign = (
                 CommissionCalculatorWithCache().get_commission_amount_with_sign(
