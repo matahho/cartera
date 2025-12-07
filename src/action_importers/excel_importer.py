@@ -26,6 +26,7 @@ logger = logging.getLogger('django')
 
 class _SecurityCache:
     FARABOURSE_SYMBOL_FIRST_CHAR = 'ذ'
+    BONUS_SHARE_SYMBOL_LAST_CHAR = 'ج'
 
     def __init__(self, symbols: set[str], symbol_12chars: set[str]):
         self.preloaded_security_map = self._preload_relevant_securities(
@@ -50,6 +51,12 @@ class _SecurityCache:
             | Q(
                 symbol__in=[
                     symbol.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
+                    for symbol in symbols_or_symbol_12chars
+                ]
+            )
+            | Q(
+                symbol__in=[
+                    symbol.rstrip(self.BONUS_SHARE_SYMBOL_LAST_CHAR)
                     for symbol in symbols_or_symbol_12chars
                 ]
             )
@@ -105,7 +112,18 @@ class _SecurityCache:
                 if security:
                     return security
 
+            if possible_symbol.endswith(self.BONUS_SHARE_SYMBOL_LAST_CHAR):
+                stripped_symbol = self._remove_bonus_symbol_last_char(possible_symbol)
+                security = self.preloaded_security_map.get(stripped_symbol)
+                if security:
+                    return security
+
         return None
+
+    def _remove_bonus_symbol_last_char(self, symbol):
+        if symbol.endswith(self.BONUS_SHARE_SYMBOL_LAST_CHAR):
+            return symbol.rstrip(self.BONUS_SHARE_SYMBOL_LAST_CHAR)
+        return symbol
 
     def _remove_farabourse_symbol_first_char(self, symbol):
         if symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
