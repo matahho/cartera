@@ -79,6 +79,23 @@ class SecurityAggregation(TimeStampedModel):
         return {k: volume for k, volume in stocks_dict.items() if volume != 0}
 
     @staticmethod
+    def get_traded_securities_for_a_datetime(
+        datetime, filter_kwargs, include_sold
+    ) -> dict[str, int]:
+        owned_securities = (
+            SecurityChange.objects.filter(datetime__lte=datetime, **filter_kwargs)
+            .values('security__enigma_id')
+            .order_by('security__enigma_id')
+            .annotate(total_volume=Sum('volume_change'))
+        )
+        stocks_dict = {}
+        for item in owned_securities:
+            stocks_dict[item['security__enigma_id']] = item['total_volume']
+        if include_sold:
+            return stocks_dict
+        return {k: volume for k, volume in stocks_dict.items() if volume != 0}
+
+    @staticmethod
     def get_tradable_and_non_tradable_stocks_of_a_portfolio_for_a_datetime(
         portfolio, datetime, include_sold
     ):

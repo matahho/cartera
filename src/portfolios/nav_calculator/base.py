@@ -48,6 +48,7 @@ class BaseNAVCalculator:
         derivatives_actions,
         cash_flow_actions,
         target_datetime=timezone.now(),
+        all_owned_securities_dict=None,
     ):
         self.filter_of_changes = self._create_filter_of_changes()
         self.target_datetime = target_datetime
@@ -68,6 +69,13 @@ class BaseNAVCalculator:
         self._balance_changes = balance_changes
         self._unit_changes = list(unit_changes)
         self._stock_security_changes = stock_security_changes
+        self._all_owned_securities_map = (
+            all_owned_securities_dict or self._initialize_owned_securities_dict()
+        )
+        self._derivatives_security_changes = list(derivative_changes)
+        self._derivative_actions = derivatives_actions
+
+    def _initialize_owned_securities_dict(self):
         owned_securities_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
             datetime=self.target_datetime,
             filter_kwargs=self.filter_of_changes,
@@ -76,11 +84,7 @@ class BaseNAVCalculator:
         owned_securities = SecurityWithTradeMarket.objects.filter(
             enigma_id__in=owned_securities_dict.keys()
         ).prefetch_related('underwrite_detail', 'fund_detail')
-        self._all_owned_securities_map = {
-            sec.enigma_id: sec for sec in owned_securities
-        }
-        self._derivatives_security_changes = list(derivative_changes)
-        self._derivative_actions = derivatives_actions
+        return {sec.enigma_id: sec for sec in owned_securities}
 
     def _get_units_for_a_datetime(self, datetime):
         return sum(

@@ -3,7 +3,8 @@ from functools import cache
 from itertools import chain
 from operator import attrgetter
 
-from django.db.models import Q, Prefetch
+from django.db.models import Q, Prefetch, Sum, Min
+from django.db.models.functions import TruncMinute
 from django.utils import timezone
 
 from actions.buys.models import Buy
@@ -27,6 +28,7 @@ from securities.models import (
     SecurityChange,
     SecurityMarketChangeLog,
     SecurityWithTradeMarket,
+    SecurityAggregation,
 )
 from securities.models.security import OPTION_TYPES
 from units.models import UnitsChange
@@ -117,28 +119,26 @@ class PortfolioPerformanceAnalyzer:
             'causal_action__stockrightdismissal',
             'causal_action__receivabletransfer',
         )
-        derivatives_security_changes = derivatives_security_changes or (
-            SecurityChange.objects.filter(
-                self.OPTION_QUERY_FILTER,
-                portfolio=self.portfolio,
-                datetime__lte=self.target_datetime,
+        owned_securities_dict = (
+            SecurityAggregation.get_traded_securities_for_a_datetime(
+                datetime=self.target_datetime,
+                filter_kwargs={'portfolio': self.portfolio},
+                include_sold=True,
             )
-            .select_related('security')
-            .order_by('datetime')
         )
-        stock_security_changes = stock_security_changes or (
-            SecurityChange.objects.exclude(self.OPTION_QUERY_FILTER)
-            .filter(
-                portfolio=self.portfolio,
-                datetime__lte=self.target_datetime,
-            )
-            .select_related('security')
-            .order_by('datetime')
+        self.owned_securities = list(
+            SecurityWithTradeMarket.objects.filter(
+                enigma_id__in=owned_securities_dict.keys()
+            ).prefetch_related('underwrite_detail', 'fund_detail')
         )
-        balance_changes = (
-            balance_changes
-            or BalanceChange.objects.filter(portfolio=self.portfolio).order_by()
+        derivatives_security_changes = (
+            derivatives_security_changes
+            or self._initialize_derivative_security_changes()
         )
+        stock_security_changes = (
+            stock_security_changes or self._initialize_stocks_security_changes()
+        )
+        balance_changes = balance_changes or self._initialize_balance_changes()
         unit_changes = unit_changes or UnitsChange.objects.filter(
             portfolio=self.portfolio
         )
@@ -152,6 +152,9 @@ class PortfolioPerformanceAnalyzer:
             target_datetime=self.target_datetime,
             cash_flow_actions=self._cash_flows,
             derivatives_actions=derivative_actions,
+            all_owned_securities_dict={
+                sec.enigma_id: sec for sec in self.owned_securities
+            },
         )
         self.nav_calculator.calculate_all()
         self.portfolio_start_datetime = None
@@ -207,6 +210,68 @@ class PortfolioPerformanceAnalyzer:
         if self.portfolio_start_datetime.date() > one_month_ago:
             return None
         return self._calculate_gain(one_month_ago)
+
+    def _initialize_derivative_security_changes(self):
+        aggregated_security_changes = list(
+            SecurityChange.objects.filter(
+                portfolio=self.portfolio, datetime__lte=self.target_datetime
+            )
+            .filter(self.OPTION_QUERY_FILTER)
+            .annotate(bucket=TruncMinute('datetime'))
+            .values('security', 'bucket')
+            .annotate(total=Sum('volume_change'), first_id=Min('id'))
+        )
+        security_dict = {sec.id: sec for sec in self.owned_securities}
+        return [
+            SecurityChange(
+                portfolio=self.portfolio,
+                datetime=item['bucket'],
+                volume_change=item['total'],
+                security=security_dict[item['security']],
+                is_tradable=True,
+            )
+            for item in aggregated_security_changes
+        ]
+
+    def _initialize_stocks_security_changes(self):
+        aggregated_security_changes = list(
+            SecurityChange.objects.filter(
+                portfolio=self.portfolio, datetime__lte=self.target_datetime
+            )
+            .exclude(self.OPTION_QUERY_FILTER)
+            .annotate(bucket=TruncMinute('datetime'))
+            .values('security', 'bucket')
+            .annotate(total=Sum('volume_change'), first_id=Min('id'))
+        )
+        security_dict = {sec.id: sec for sec in self.owned_securities}
+        return [
+            SecurityChange(
+                portfolio=self.portfolio,
+                datetime=item['bucket'],
+                volume_change=item['total'],
+                security=security_dict[item['security']],
+                is_tradable=True,
+            )
+            for item in aggregated_security_changes
+        ]
+
+    def _initialize_balance_changes(self):
+        aggregated_balance_changes = list(
+            BalanceChange.objects.filter(
+                portfolio=self.portfolio, datetime__lte=self.target_datetime
+            )
+            .annotate(bucket=TruncMinute('datetime'))
+            .values('bucket')
+            .annotate(total=Sum('change_amount'), first_id=Min('id'))
+        )
+        return [
+            BalanceChange(
+                portfolio=self.portfolio,
+                datetime=item['bucket'],
+                change_amount=item['total'],
+            )
+            for item in aggregated_balance_changes
+        ]
 
     def _calculate_daily_gain(self):
         yesterday = self.target_datetime.date() - datetime.timedelta(days=1)
