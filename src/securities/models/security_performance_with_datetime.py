@@ -39,8 +39,8 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
                     date=self.datetime.date(),
                 )
             )
-        except CommissionDoesNotExists as e:
-            logger.error(e, exc_info=True, extra={'combination': e.combination})
+        except CommissionDoesNotExists:
+            # logger.error(e, exc_info=True, extra={'combination': e.combination})
             return DEFAULT_COMMISSIONS.get(
                 self.security_aggregation.security.security_type,
                 DEFAULT_COMMISSIONS['default'],

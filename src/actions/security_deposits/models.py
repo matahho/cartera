@@ -82,8 +82,8 @@ class SecurityDeposit(
                     trade_value=gross_value,
                 )
             )
-        except CommissionDoesNotExists as e:
-            logger.error(e, exc_info=True, extra={'combination': e.combination})
+        except CommissionDoesNotExists:
+            # logger.error(e, exc_info=True, extra={'combination': e.combination})
             commission_rate = DEFAULT_COMMISSIONS.get(
                 security_with_trade_market.security_type, DEFAULT_COMMISSIONS['default']
             )

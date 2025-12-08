@@ -83,8 +83,8 @@ class _SecurityCache:
                 date,
                 trade_value=trade_value,
             )
-        except CommissionDoesNotExists as e:
-            logger.error(e)
+        except CommissionDoesNotExists:
+            # logger.error(e)
             commission_rate = DEFAULT_COMMISSIONS.get(
                 security_with_market.security_type, DEFAULT_COMMISSIONS['default']
             )
