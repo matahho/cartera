@@ -110,11 +110,10 @@ class PortfolioPerformanceAnalyzer:
         derivative_actions = derivative_actions or self._get_derivative_actions()
         receivables = receivables or Receivable.objects.filter(
             portfolio=self.portfolio, datetime__lte=self.target_datetime
-        ).select_related(
+        ).prefetch_related(
             'checkout_and_deposit',
             'checkout_and_withdrawal',
             'causal_action',
-        ).prefetch_related(
             'causal_action__dps',
             'causal_action__stockrightdismissal',
             'causal_action__receivabletransfer',
