@@ -1,4 +1,3 @@
-import zoneinfo
 from datetime import datetime
 
 from django.conf import settings
@@ -16,7 +15,6 @@ from rest_framework.viewsets import GenericViewSet
 from accounts.auth import EnigmaAPIKeyAuthentication
 from accounts.permissions import IPPermission
 from actions.buys.models import Buy
-from actions.models import BaseAction
 from actions.security_deposits.models import SecurityDeposit
 from core.utils.jalali import jalali_date
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
@@ -175,28 +173,11 @@ class SecurityViewSet(
         return context
 
     def _get_snapshots(self, target_datetime):
-        latest_action = (
-            BaseAction.objects.filter(
-                portfolio=self.request.portfolio, datetime__lte=target_datetime
-            )
-            .order_by('-created')
-            .first()
-        )
-        if latest_action:
-            min_rehydration_datetime = latest_action.created
-        else:
-            min_rehydration_datetime = datetime(
-                1, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
-            )
-
-        last_deletion_time = self.request.portfolio.last_action_deletion_datetime
-        if last_deletion_time:
-            min_rehydration_datetime = max(
-                [min_rehydration_datetime, last_deletion_time]
-            )
         snapshots_dict = PortfolioSecurityAnalyzerMongoRepository().get_all_latest_snapshots_of_a_portfolio(
             max_datetime=target_datetime,
-            min_rehydration_datetime=min_rehydration_datetime,
+            min_rehydration_datetime=self.request.portfolio.get_min_rehydration_datetime(
+                target_datetime
+            ),
             portfolio=self.request.portfolio,
         )
 

@@ -1,4 +1,6 @@
+import datetime
 import uuid
+import zoneinfo
 
 from django.db import models
 from django.db.models.functions import Lower
@@ -6,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
 from accounts.models import User
+from actions.models import BaseAction
 
 
 class PortfolioStatusChoice(models.TextChoices):
@@ -43,6 +46,26 @@ class Portfolio(TimeStampedModel):
         related_name='portfolios',
         verbose_name=_('Users'),
     )
+
+    def get_min_rehydration_datetime(self, target_datetime):
+        latest_action = (
+            BaseAction.objects.filter(portfolio=self, datetime__lte=target_datetime)
+            .order_by('-created')
+            .first()
+        )
+        if latest_action:
+            min_rehydration_datetime = latest_action.created
+        else:
+            min_rehydration_datetime = datetime.datetime(
+                1, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+            )
+
+        last_deletion_time = self.last_action_deletion_datetime
+        if last_deletion_time:
+            min_rehydration_datetime = max(
+                [min_rehydration_datetime, last_deletion_time]
+            )
+        return min_rehydration_datetime
 
     def __str__(self):
         return self.name

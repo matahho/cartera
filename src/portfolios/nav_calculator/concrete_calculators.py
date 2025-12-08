@@ -6,6 +6,9 @@ from securities.analyzer.concrete_analyzers import (
     PortfolioSecurityAnalyzer,
     PortfolioManagerSecurityAnalyzer,
 )
+from securities.analyzer.repository.mongo import (
+    PortfolioSecurityAnalyzerMongoRepository,
+)
 
 
 class PortfolioNAVCalculator(BaseNAVCalculator):
@@ -17,6 +20,16 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
             )
         )
         super().__init__(*args, **kwargs)
+        repo = PortfolioSecurityAnalyzerMongoRepository()
+        self._all_portfolio_security_snapshots = (
+            repo.get_all_latest_snapshots_of_a_portfolio(
+                max_datetime=self.target_datetime,
+                min_rehydration_datetime=self.portfolio.get_min_rehydration_datetime(
+                    self.target_datetime
+                ),
+                portfolio=self.portfolio,
+            )
+        )
 
     def _create_filter_of_changes(self):
         return {'portfolio': self.portfolio}
@@ -34,6 +47,9 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
                 portfolio=self.portfolio,
                 security_changes=self._derivatives_security_changes,
                 base_actions_qs=self._derivative_actions,
+                snapshot=self._all_portfolio_security_snapshots.get(
+                    owned_derivative.security.enigma_id
+                ),
             )
             analyzer.calculate_all()
             total_value += analyzer.cost
