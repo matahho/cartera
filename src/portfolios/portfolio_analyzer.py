@@ -26,6 +26,7 @@ from receivables.models import Receivable
 from securities.models import (
     SecurityChange,
     SecurityMarketChangeLog,
+    SecurityWithTradeMarket,
 )
 from securities.models.security import OPTION_TYPES
 from units.models import UnitsChange
@@ -85,15 +86,25 @@ class PortfolioPerformanceAnalyzer:
                     queryset=SecurityMarketChangeLog.objects.order_by(
                         'security_id', '-date'
                     ),
+                    to_attr='trade_markets',
                 ),
                 Prefetch(
                     'securitywithdrawal__security__market_change_logs',
                     queryset=SecurityMarketChangeLog.objects.order_by(
                         'security_id', '-date'
                     ),
+                    to_attr='trade_markets',
                 ),
             )
         )
+        for action in self._cash_flows:
+            if action.action_type in [
+                ActionTypeChoice.SECURITY_WITHDRAWAL,
+                ActionTypeChoice.SECURITY_DEPOSIT,
+            ]:
+                action.get_subclass_related_instance().security.__class__ = (
+                    SecurityWithTradeMarket
+                )
         derivative_actions = derivative_actions or self._get_derivative_actions()
         receivables = receivables or Receivable.objects.filter(
             portfolio=self.portfolio, datetime__lte=self.target_datetime
