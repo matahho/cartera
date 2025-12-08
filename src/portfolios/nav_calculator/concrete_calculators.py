@@ -46,8 +46,8 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
                 security_changes=self._derivatives_security_changes,
                 base_actions_qs=self._derivative_actions,
                 snapshot=self._all_portfolio_security_snapshots.get(
-                    owned_derivative.security.enigma_id, {}
-                ).get(datetime.date().isoformat()),
+                    datetime.date().isoformat(), {}
+                ).get(owned_derivative.security.enigma_id),
             )
             analyzer.calculate_all()
             total_value += analyzer.cost
