@@ -160,3 +160,54 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
             ] = self._convert_document_analyzer_to_security_analyzer(item)
 
         return security_analyzers
+
+    def get_all_snapshots_of_a_portfolio(
+        self, max_datetime, min_rehydration_datetime, portfolio
+    ):
+        results = self.collection.aggregate(
+            [
+                {
+                    '$match': {
+                        'portfolioId': portfolio.id,
+                        'targetDate': {'$lte': max_datetime.date().isoformat()},
+                        'rehydratedAt': {'$gte': min_rehydration_datetime.isoformat()},
+                    }
+                },
+                {
+                    '$sort': {
+                        'targetDate': -1,
+                        'securityEnigmaId': 1,
+                    }
+                },
+                {'$group': {'_id': '$targetDate', 'snapshots': {'$push': '$$ROOT'}}},
+                {'$sort': {'_id': -1}},
+                {
+                    '$project': {
+                        '_id': 0,
+                        'date': '$_id',
+                        'snapshots': {
+                            '$map': {
+                                'input': '$snapshots',
+                                'as': 's',
+                                'in': {
+                                    **{
+                                        field_name: f'$$s.{field_name}'
+                                        for field_name in self.projection_fields
+                                    }
+                                },
+                            }
+                        },
+                    }
+                },
+            ]
+        )
+        results = list(results)
+        security_analyzers = dict()
+        for item in results:
+            security_analyzers[item['date']] = dict()
+            for snap in item['snapshots']:
+                security_analyzers[item['date']][
+                    snap['securityEnigmaId']
+                ] = self._convert_document_analyzer_to_security_analyzer(snap)
+
+        return security_analyzers
