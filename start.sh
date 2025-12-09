@@ -21,7 +21,7 @@ elif [[ "$PROCESS_TYPE" = "worker" ]]; then
     python manage.py compilemessages && celery -A core worker --loglevel INFO --events
 elif [[ "$PROCESS_TYPE" = "flower" ]]; then
     python manage.py compilemessages
-    exec celery -A core flower --loglevel INFO --enable-events --basic_auth="${FLOWER_USER}:${FLOWER_PASSWORD}"
+    exec celery -A core flower --loglevel INFO --enable-events --basic_auth="${FLOWER_USER}:${FLOWER_PASSWORD}" --url_prefix=flower
 elif [[ "$PROCESS_TYPE" = "importers_worker" ]]; then
     python manage.py compilemessages && celery -A core worker -Q importers --loglevel INFO --events
 elif [[ "$PROCESS_TYPE" = "portfolio_worker" ]]; then
