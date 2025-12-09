@@ -292,3 +292,32 @@ class TestDaraExcelImporter:
 
         assert BaseAction.objects.count() == 1
         assert SecurityDeposit.objects.first().security == the_security
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDaraimporter_queryOnSecurityCoverAlternativeETFSymbolCorrectly(
+        self, mocked_records, dara_import_request, ddn_securities
+    ):
+        baker.make(
+            'securities.Security',
+            symbol='اطلس',
+            symbol_12chars='IRO1PNES0002',
+            industry_code=1,
+            security_type=SecurityTypeChoices.FUND,
+        )
+
+        the_security = Security.objects.get(symbol__exact='اطلس')
+        alternative_etf_symbol = 'ذژاطلس'
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': alternative_etf_symbol,
+                'security_deposit_volume': 50,
+                'total_paid': 500,
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 1
+        assert SecurityDeposit.objects.first().security == the_security
