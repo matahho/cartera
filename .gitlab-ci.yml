@@ -132,6 +132,8 @@ deploy-to-hamravesh:
     - darkube deploy --token ${DEPLOY_TOKEN_CARTERA_ACCOUNTS_WORKER_ENIGMA_HAMRAVESH_C13}
       --app-id ${APP_ID_CARTERA_ACCOUNTS_WORKER_ENIGMA_HAMRAVESH_C13} --image-tag ${CI_COMMIT_SHORT_SHA}
       --job-id ${CI_JOB_ID}
+    - darkube deploy --token ${DEPLOY_TOKEN_FLOWER_ENIGMA_HAMRAVESH_C13} --app-id ${APP_ID_FLOWER_ENIGMA_HAMRAVESH_C13}
+      --image-tag ${CI_COMMIT_SHORT_SHA} --job-id ${CI_JOB_ID}
 
 trigger-arvan-ci:
   stage: deploy
