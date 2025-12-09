@@ -18,13 +18,16 @@ elif [[ "$PROCESS_TYPE" = "beat" ]]; then
         --loglevel INFO \
         --scheduler django_celery_beat.schedulers:DatabaseScheduler
 elif [[ "$PROCESS_TYPE" = "worker" ]]; then
-    python manage.py compilemessages && celery -A core worker --loglevel INFO
+    python manage.py compilemessages && celery -A core worker --loglevel INFO --events
+elif [[ "$PROCESS_TYPE" = "flower" ]]; then
+    python manage.py compilemessages
+    exec celery -A core flower --loglevel INFO --enable-events --basic_auth="${FLOWER_USER}:${FLOWER_PASSWORD}"
 elif [[ "$PROCESS_TYPE" = "importers_worker" ]]; then
-    python manage.py compilemessages && celery -A core worker -Q importers --loglevel INFO
+    python manage.py compilemessages && celery -A core worker -Q importers --loglevel INFO --events
 elif [[ "$PROCESS_TYPE" = "portfolio_worker" ]]; then
-  python manage.py compilemessages && celery -A core worker -Q portfolio --loglevel INFO
+  python manage.py compilemessages && celery -A core worker -Q portfolio --loglevel INFO --events
 elif [[ "$PROCESS_TYPE" = "accounts_worker" ]]; then
-    python manage.py compilemessages && celery -A core worker -Q accounts --loglevel INFO
+    python manage.py compilemessages && celery -A core worker -Q accounts --loglevel INFO --events
 elif [ "$PROCESS_TYPE" = "dps_consumer" ]; then
     python /app/src/manage.py consume_dps
 elif [ "$PROCESS_TYPE" = "capital_raise_consumer" ]; then

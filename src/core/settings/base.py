@@ -284,6 +284,9 @@ CELERY_TASK_QUEUES = (
     Queue('actions', routing_key=ACTIONS_ROUTING_KEY),
 )
 
+FLOWER_USER = environ.get('FLOWER_USER', 'cartera')
+FLOWER_PASS = environ.get('FLOWER_PASS', 'cartera')
+
 ENIGMA_CORE_BASE_URL = environ.get(
     'ENIGMA_CORE_BASE_URL', 'https://core.uat.enigmainvesting.ir'
 )
