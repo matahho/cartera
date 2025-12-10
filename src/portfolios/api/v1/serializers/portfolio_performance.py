@@ -15,6 +15,8 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
     mwrr_of_period = serializers.SerializerMethodField()
     nav_per_unit = serializers.SerializerMethodField()
     nav_minus_commission_per_unit = serializers.SerializerMethodField()
+    aum = serializers.IntegerField()
+    total_nav = serializers.IntegerField()
 
     class Meta:
         model = PortfolioStatistics
@@ -54,11 +56,11 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
 
         return twrr
 
-    def get_nav_per_unit(self, obj: PortfolioStatistics) -> float:
-        return obj.total_nav / obj.units if obj.units else obj.INITIAL_NAV_PER_UNIT
+    def get_nav_per_unit(self, obj: PortfolioStatistics) -> int:
+        return int(obj.total_nav / obj.units if obj.units else obj.INITIAL_NAV_PER_UNIT)
 
-    def get_nav_minus_commission_per_unit(self, obj: PortfolioStatistics) -> float:
-        return (
+    def get_nav_minus_commission_per_unit(self, obj: PortfolioStatistics) -> int:
+        return int(
             obj.total_nav_minus_commission / obj.units
             if obj.units
             else obj.INITIAL_NAV_PER_UNIT

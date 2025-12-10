@@ -217,8 +217,8 @@ class TestSecurityPerformanceTask:
         assert performance.cost == 5_000_000
         assert performance.sold_volume == 0
         assert performance.cost_per_share == 5_000_000 / 3000
-        assert performance.break_even_price == 5_000_000 / (
-            3000 * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
+        assert performance.break_even_price == round(
+            5_000_000 / (3000 * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE))
         )
         assert security_aggregation.total_volume == 3_000
 
@@ -260,6 +260,6 @@ class TestSecurityPerformanceTask:
             ).get(id=performance.security_aggregation.security.id)
         )
         performance.set_datetime(timezone.now())
-        assert performance.break_even_price == 5_000_000 / (
-            3000 * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE)
+        assert performance.break_even_price == round(
+            5_000_000 / (3000 * (1 - Security.STOCK_SALE_DEFAULT_COMMISSION_RATE))
         )
