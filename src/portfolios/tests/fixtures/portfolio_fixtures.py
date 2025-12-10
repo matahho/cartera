@@ -128,6 +128,7 @@ def portfolio_with_a_lot_of_statistics_data(single_portfolio):
             value_of_receivables=0,
             twrr=(1 + i * 0.01),
             mwrr=(1 + i * 0.01),
+            average_capital=400 - 2 * i,
         )
     return single_portfolio
 

@@ -12,6 +12,7 @@ snapshots[
 ] = [
     {
         'aum': 1000,
+        'average_capital': 400,
         'date': '2022-01-01',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -26,6 +27,7 @@ snapshots[
     },
     {
         'aum': 1010,
+        'average_capital': 398,
         'date': '2022-01-02',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -40,6 +42,7 @@ snapshots[
     },
     {
         'aum': 1020,
+        'average_capital': 396,
         'date': '2022-01-03',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -54,6 +57,7 @@ snapshots[
     },
     {
         'aum': 1030,
+        'average_capital': 394,
         'date': '2022-01-04',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -68,6 +72,7 @@ snapshots[
     },
     {
         'aum': 1040,
+        'average_capital': 392,
         'date': '2022-01-05',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -82,6 +87,7 @@ snapshots[
     },
     {
         'aum': 1050,
+        'average_capital': 390,
         'date': '2022-01-06',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -96,6 +102,7 @@ snapshots[
     },
     {
         'aum': 1060,
+        'average_capital': 388,
         'date': '2022-01-07',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -110,6 +117,7 @@ snapshots[
     },
     {
         'aum': 1070,
+        'average_capital': 386,
         'date': '2022-01-08',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -124,6 +132,7 @@ snapshots[
     },
     {
         'aum': 1080,
+        'average_capital': 384,
         'date': '2022-01-09',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -138,6 +147,7 @@ snapshots[
     },
     {
         'aum': 1090,
+        'average_capital': 382,
         'date': '2022-01-10',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -152,6 +162,7 @@ snapshots[
     },
     {
         'aum': 1100,
+        'average_capital': 380,
         'date': '2022-01-11',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -166,6 +177,7 @@ snapshots[
     },
     {
         'aum': 1110,
+        'average_capital': 378,
         'date': '2022-01-12',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -180,6 +192,7 @@ snapshots[
     },
     {
         'aum': 1120,
+        'average_capital': 376,
         'date': '2022-01-13',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -194,6 +207,7 @@ snapshots[
     },
     {
         'aum': 1130,
+        'average_capital': 374,
         'date': '2022-01-14',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -208,6 +222,7 @@ snapshots[
     },
     {
         'aum': 1140,
+        'average_capital': 372,
         'date': '2022-01-15',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -222,6 +237,7 @@ snapshots[
     },
     {
         'aum': 1150,
+        'average_capital': 370,
         'date': '2022-01-16',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -236,6 +252,7 @@ snapshots[
     },
     {
         'aum': 1160,
+        'average_capital': 368,
         'date': '2022-01-17',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -250,6 +267,7 @@ snapshots[
     },
     {
         'aum': 1170,
+        'average_capital': 366,
         'date': '2022-01-18',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -264,6 +282,7 @@ snapshots[
     },
     {
         'aum': 1180,
+        'average_capital': 364,
         'date': '2022-01-19',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -278,6 +297,7 @@ snapshots[
     },
     {
         'aum': 1190,
+        'average_capital': 362,
         'date': '2022-01-20',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -292,6 +312,7 @@ snapshots[
     },
     {
         'aum': 1200,
+        'average_capital': 360,
         'date': '2022-01-21',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -306,6 +327,7 @@ snapshots[
     },
     {
         'aum': 1210,
+        'average_capital': 358,
         'date': '2022-01-22',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -320,6 +342,7 @@ snapshots[
     },
     {
         'aum': 1220,
+        'average_capital': 356,
         'date': '2022-01-23',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -334,6 +357,7 @@ snapshots[
     },
     {
         'aum': 1230,
+        'average_capital': 354,
         'date': '2022-01-24',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -348,6 +372,7 @@ snapshots[
     },
     {
         'aum': 1240,
+        'average_capital': 352,
         'date': '2022-01-25',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -362,6 +387,7 @@ snapshots[
     },
     {
         'aum': 1250,
+        'average_capital': 350,
         'date': '2022-01-26',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -376,6 +402,7 @@ snapshots[
     },
     {
         'aum': 1260,
+        'average_capital': 348,
         'date': '2022-01-27',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -390,6 +417,7 @@ snapshots[
     },
     {
         'aum': 1270,
+        'average_capital': 346,
         'date': '2022-01-28',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -404,6 +432,7 @@ snapshots[
     },
     {
         'aum': 1280,
+        'average_capital': 344,
         'date': '2022-01-29',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -418,6 +447,7 @@ snapshots[
     },
     {
         'aum': 1290,
+        'average_capital': 342,
         'date': '2022-01-30',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -432,6 +462,7 @@ snapshots[
     },
     {
         'aum': 1300,
+        'average_capital': 340,
         'date': '2022-01-31',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -446,6 +477,7 @@ snapshots[
     },
     {
         'aum': 1310,
+        'average_capital': 338,
         'date': '2022-02-01',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -460,6 +492,7 @@ snapshots[
     },
     {
         'aum': 1320,
+        'average_capital': 336,
         'date': '2022-02-02',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -474,6 +507,7 @@ snapshots[
     },
     {
         'aum': 1330,
+        'average_capital': 334,
         'date': '2022-02-03',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -488,6 +522,7 @@ snapshots[
     },
     {
         'aum': 1340,
+        'average_capital': 332,
         'date': '2022-02-04',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -502,6 +537,7 @@ snapshots[
     },
     {
         'aum': 1350,
+        'average_capital': 330,
         'date': '2022-02-05',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -516,6 +552,7 @@ snapshots[
     },
     {
         'aum': 1359,
+        'average_capital': 328,
         'date': '2022-02-06',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -530,6 +567,7 @@ snapshots[
     },
     {
         'aum': 1370,
+        'average_capital': 326,
         'date': '2022-02-07',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -544,6 +582,7 @@ snapshots[
     },
     {
         'aum': 1380,
+        'average_capital': 324,
         'date': '2022-02-08',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -558,6 +597,7 @@ snapshots[
     },
     {
         'aum': 1390,
+        'average_capital': 322,
         'date': '2022-02-09',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -572,6 +612,7 @@ snapshots[
     },
     {
         'aum': 1400,
+        'average_capital': 320,
         'date': '2022-02-10',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -586,6 +627,7 @@ snapshots[
     },
     {
         'aum': 1410,
+        'average_capital': 318,
         'date': '2022-02-11',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -600,6 +642,7 @@ snapshots[
     },
     {
         'aum': 1420,
+        'average_capital': 316,
         'date': '2022-02-12',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -614,6 +657,7 @@ snapshots[
     },
     {
         'aum': 1430,
+        'average_capital': 314,
         'date': '2022-02-13',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -628,6 +672,7 @@ snapshots[
     },
     {
         'aum': 1440,
+        'average_capital': 312,
         'date': '2022-02-14',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -642,6 +687,7 @@ snapshots[
     },
     {
         'aum': 1450,
+        'average_capital': 310,
         'date': '2022-02-15',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -656,6 +702,7 @@ snapshots[
     },
     {
         'aum': 1460,
+        'average_capital': 308,
         'date': '2022-02-16',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -670,6 +717,7 @@ snapshots[
     },
     {
         'aum': 1470,
+        'average_capital': 306,
         'date': '2022-02-17',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -684,6 +732,7 @@ snapshots[
     },
     {
         'aum': 1480,
+        'average_capital': 304,
         'date': '2022-02-18',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -698,6 +747,7 @@ snapshots[
     },
     {
         'aum': 1490,
+        'average_capital': 302,
         'date': '2022-02-19',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -712,6 +762,7 @@ snapshots[
     },
     {
         'aum': 1500,
+        'average_capital': 300,
         'date': '2022-02-20',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -726,6 +777,7 @@ snapshots[
     },
     {
         'aum': 1510,
+        'average_capital': 298,
         'date': '2022-02-21',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -740,6 +792,7 @@ snapshots[
     },
     {
         'aum': 1520,
+        'average_capital': 296,
         'date': '2022-02-22',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -754,6 +807,7 @@ snapshots[
     },
     {
         'aum': 1530,
+        'average_capital': 294,
         'date': '2022-02-23',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -768,6 +822,7 @@ snapshots[
     },
     {
         'aum': 1540,
+        'average_capital': 292,
         'date': '2022-02-24',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -782,6 +837,7 @@ snapshots[
     },
     {
         'aum': 1550,
+        'average_capital': 290,
         'date': '2022-02-25',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -796,6 +852,7 @@ snapshots[
     },
     {
         'aum': 1560,
+        'average_capital': 288,
         'date': '2022-02-26',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -810,6 +867,7 @@ snapshots[
     },
     {
         'aum': 1570,
+        'average_capital': 286,
         'date': '2022-02-27',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -824,6 +882,7 @@ snapshots[
     },
     {
         'aum': 1580,
+        'average_capital': 284,
         'date': '2022-02-28',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -838,6 +897,7 @@ snapshots[
     },
     {
         'aum': 1589,
+        'average_capital': 282,
         'date': '2022-03-01',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -852,6 +912,7 @@ snapshots[
     },
     {
         'aum': 1600,
+        'average_capital': 280,
         'date': '2022-03-02',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -866,6 +927,7 @@ snapshots[
     },
     {
         'aum': 1609,
+        'average_capital': 278,
         'date': '2022-03-03',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -880,6 +942,7 @@ snapshots[
     },
     {
         'aum': 1620,
+        'average_capital': 276,
         'date': '2022-03-04',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -894,6 +957,7 @@ snapshots[
     },
     {
         'aum': 1630,
+        'average_capital': 274,
         'date': '2022-03-05',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -908,6 +972,7 @@ snapshots[
     },
     {
         'aum': 1640,
+        'average_capital': 272,
         'date': '2022-03-06',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -922,6 +987,7 @@ snapshots[
     },
     {
         'aum': 1650,
+        'average_capital': 270,
         'date': '2022-03-07',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -936,6 +1002,7 @@ snapshots[
     },
     {
         'aum': 1660,
+        'average_capital': 268,
         'date': '2022-03-08',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -950,6 +1017,7 @@ snapshots[
     },
     {
         'aum': 1670,
+        'average_capital': 266,
         'date': '2022-03-09',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -964,6 +1032,7 @@ snapshots[
     },
     {
         'aum': 1680,
+        'average_capital': 264,
         'date': '2022-03-10',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -978,6 +1047,7 @@ snapshots[
     },
     {
         'aum': 1690,
+        'average_capital': 262,
         'date': '2022-03-11',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -992,6 +1062,7 @@ snapshots[
     },
     {
         'aum': 1700,
+        'average_capital': 260,
         'date': '2022-03-12',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1006,6 +1077,7 @@ snapshots[
     },
     {
         'aum': 1710,
+        'average_capital': 258,
         'date': '2022-03-13',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1020,6 +1092,7 @@ snapshots[
     },
     {
         'aum': 1720,
+        'average_capital': 256,
         'date': '2022-03-14',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1034,6 +1107,7 @@ snapshots[
     },
     {
         'aum': 1730,
+        'average_capital': 254,
         'date': '2022-03-15',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1048,6 +1122,7 @@ snapshots[
     },
     {
         'aum': 1740,
+        'average_capital': 252,
         'date': '2022-03-16',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1062,6 +1137,7 @@ snapshots[
     },
     {
         'aum': 1750,
+        'average_capital': 250,
         'date': '2022-03-17',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1076,6 +1152,7 @@ snapshots[
     },
     {
         'aum': 1760,
+        'average_capital': 248,
         'date': '2022-03-18',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1090,6 +1167,7 @@ snapshots[
     },
     {
         'aum': 1770,
+        'average_capital': 246,
         'date': '2022-03-19',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1104,6 +1182,7 @@ snapshots[
     },
     {
         'aum': 1780,
+        'average_capital': 244,
         'date': '2022-03-20',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1118,6 +1197,7 @@ snapshots[
     },
     {
         'aum': 1790,
+        'average_capital': 242,
         'date': '2022-03-21',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1132,6 +1212,7 @@ snapshots[
     },
     {
         'aum': 1800,
+        'average_capital': 240,
         'date': '2022-03-22',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1146,6 +1227,7 @@ snapshots[
     },
     {
         'aum': 1810,
+        'average_capital': 238,
         'date': '2022-03-23',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1160,6 +1242,7 @@ snapshots[
     },
     {
         'aum': 1820,
+        'average_capital': 236,
         'date': '2022-03-24',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1174,6 +1257,7 @@ snapshots[
     },
     {
         'aum': 1830,
+        'average_capital': 234,
         'date': '2022-03-25',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1188,6 +1272,7 @@ snapshots[
     },
     {
         'aum': 1839,
+        'average_capital': 232,
         'date': '2022-03-26',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1202,6 +1287,7 @@ snapshots[
     },
     {
         'aum': 1850,
+        'average_capital': 230,
         'date': '2022-03-27',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1216,6 +1302,7 @@ snapshots[
     },
     {
         'aum': 1859,
+        'average_capital': 228,
         'date': '2022-03-28',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1230,6 +1317,7 @@ snapshots[
     },
     {
         'aum': 1870,
+        'average_capital': 226,
         'date': '2022-03-29',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1244,6 +1332,7 @@ snapshots[
     },
     {
         'aum': 1880,
+        'average_capital': 224,
         'date': '2022-03-30',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1258,6 +1347,7 @@ snapshots[
     },
     {
         'aum': 1890,
+        'average_capital': 222,
         'date': '2022-03-31',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1272,6 +1362,7 @@ snapshots[
     },
     {
         'aum': 1900,
+        'average_capital': 220,
         'date': '2022-04-01',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1286,6 +1377,7 @@ snapshots[
     },
     {
         'aum': 1910,
+        'average_capital': 218,
         'date': '2022-04-02',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1300,6 +1392,7 @@ snapshots[
     },
     {
         'aum': 1920,
+        'average_capital': 216,
         'date': '2022-04-03',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1314,6 +1407,7 @@ snapshots[
     },
     {
         'aum': 1930,
+        'average_capital': 214,
         'date': '2022-04-04',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1328,6 +1422,7 @@ snapshots[
     },
     {
         'aum': 1940,
+        'average_capital': 212,
         'date': '2022-04-05',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1342,6 +1437,7 @@ snapshots[
     },
     {
         'aum': 1950,
+        'average_capital': 210,
         'date': '2022-04-06',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1356,6 +1452,7 @@ snapshots[
     },
     {
         'aum': 1960,
+        'average_capital': 208,
         'date': '2022-04-07',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1370,6 +1467,7 @@ snapshots[
     },
     {
         'aum': 1970,
+        'average_capital': 206,
         'date': '2022-04-08',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1384,6 +1482,7 @@ snapshots[
     },
     {
         'aum': 1980,
+        'average_capital': 204,
         'date': '2022-04-09',
         'market_index_return': None,
         'market_index_return_of_period': None,
@@ -1398,6 +1497,7 @@ snapshots[
     },
     {
         'aum': 1990,
+        'average_capital': 202,
         'date': '2022-04-10',
         'market_index_return': None,
         'market_index_return_of_period': None,

@@ -57,6 +57,7 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             'monthly_gain',
             'annual_gain',
             'value_of_receivables',
+            'average_capital',
         )
         model = PortfolioStatistics
 

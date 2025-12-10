@@ -33,6 +33,7 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
             'total_nav',
             'twrr_of_period',
             'mwrr_of_period',
+            'average_capital',
         )
 
     def get_market_index_return(self, obj):

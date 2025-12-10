@@ -16,6 +16,7 @@ snapshots[
 ] = [
     {
         'aum': 1090,
+        'average_capital': 382,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-10',
@@ -46,6 +47,7 @@ snapshots[
     },
     {
         'aum': 1100,
+        'average_capital': 380,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-11',
@@ -76,6 +78,7 @@ snapshots[
     },
     {
         'aum': 1110,
+        'average_capital': 378,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-12',
@@ -106,6 +109,7 @@ snapshots[
     },
     {
         'aum': 1120,
+        'average_capital': 376,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-13',
@@ -136,6 +140,7 @@ snapshots[
     },
     {
         'aum': 1130,
+        'average_capital': 374,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-14',
@@ -166,6 +171,7 @@ snapshots[
     },
     {
         'aum': 1140,
+        'average_capital': 372,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-15',
@@ -196,6 +202,7 @@ snapshots[
     },
     {
         'aum': 1150,
+        'average_capital': 370,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-16',
@@ -226,6 +233,7 @@ snapshots[
     },
     {
         'aum': 1160,
+        'average_capital': 368,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-17',
@@ -256,6 +264,7 @@ snapshots[
     },
     {
         'aum': 1170,
+        'average_capital': 366,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-18',
@@ -286,6 +295,7 @@ snapshots[
     },
     {
         'aum': 1180,
+        'average_capital': 364,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-19',
@@ -316,6 +326,7 @@ snapshots[
     },
     {
         'aum': 1190,
+        'average_capital': 362,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-20',
@@ -346,6 +357,7 @@ snapshots[
     },
     {
         'aum': 1200,
+        'average_capital': 360,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-21',
@@ -376,6 +388,7 @@ snapshots[
     },
     {
         'aum': 1210,
+        'average_capital': 358,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-22',
@@ -406,6 +419,7 @@ snapshots[
     },
     {
         'aum': 1220,
+        'average_capital': 356,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-23',
@@ -436,6 +450,7 @@ snapshots[
     },
     {
         'aum': 1230,
+        'average_capital': 354,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-24',
@@ -466,6 +481,7 @@ snapshots[
     },
     {
         'aum': 1240,
+        'average_capital': 352,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-25',
@@ -496,6 +512,7 @@ snapshots[
     },
     {
         'aum': 1250,
+        'average_capital': 350,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-26',
@@ -526,6 +543,7 @@ snapshots[
     },
     {
         'aum': 1260,
+        'average_capital': 348,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-27',
@@ -556,6 +574,7 @@ snapshots[
     },
     {
         'aum': 1270,
+        'average_capital': 346,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-28',
@@ -586,6 +605,7 @@ snapshots[
     },
     {
         'aum': 1280,
+        'average_capital': 344,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-29',
@@ -616,6 +636,7 @@ snapshots[
     },
     {
         'aum': 1290,
+        'average_capital': 342,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-30',
@@ -646,6 +667,7 @@ snapshots[
     },
     {
         'aum': 1300,
+        'average_capital': 340,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-31',
@@ -676,6 +698,7 @@ snapshots[
     },
     {
         'aum': 1310,
+        'average_capital': 338,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-01',
@@ -706,6 +729,7 @@ snapshots[
     },
     {
         'aum': 1320,
+        'average_capital': 336,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-02',
@@ -736,6 +760,7 @@ snapshots[
     },
     {
         'aum': 1330,
+        'average_capital': 334,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-03',
@@ -766,6 +791,7 @@ snapshots[
     },
     {
         'aum': 1340,
+        'average_capital': 332,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-04',
@@ -796,6 +822,7 @@ snapshots[
     },
     {
         'aum': 1350,
+        'average_capital': 330,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-05',
@@ -826,6 +853,7 @@ snapshots[
     },
     {
         'aum': 1359,
+        'average_capital': 328,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-06',
@@ -856,6 +884,7 @@ snapshots[
     },
     {
         'aum': 1370,
+        'average_capital': 326,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-07',
@@ -886,6 +915,7 @@ snapshots[
     },
     {
         'aum': 1380,
+        'average_capital': 324,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-08',
@@ -916,6 +946,7 @@ snapshots[
     },
     {
         'aum': 1390,
+        'average_capital': 322,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-09',
@@ -946,6 +977,7 @@ snapshots[
     },
     {
         'aum': 1400,
+        'average_capital': 320,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-10',
@@ -976,6 +1008,7 @@ snapshots[
     },
     {
         'aum': 1410,
+        'average_capital': 318,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-11',
@@ -1006,6 +1039,7 @@ snapshots[
     },
     {
         'aum': 1420,
+        'average_capital': 316,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-12',
@@ -1036,6 +1070,7 @@ snapshots[
     },
     {
         'aum': 1430,
+        'average_capital': 314,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-13',
@@ -1066,6 +1101,7 @@ snapshots[
     },
     {
         'aum': 1440,
+        'average_capital': 312,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-14',
@@ -1096,6 +1132,7 @@ snapshots[
     },
     {
         'aum': 1450,
+        'average_capital': 310,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-15',
@@ -1126,6 +1163,7 @@ snapshots[
     },
     {
         'aum': 1460,
+        'average_capital': 308,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-16',
@@ -1156,6 +1194,7 @@ snapshots[
     },
     {
         'aum': 1470,
+        'average_capital': 306,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-17',
@@ -1186,6 +1225,7 @@ snapshots[
     },
     {
         'aum': 1480,
+        'average_capital': 304,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-18',
@@ -1216,6 +1256,7 @@ snapshots[
     },
     {
         'aum': 1490,
+        'average_capital': 302,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-19',
@@ -1246,6 +1287,7 @@ snapshots[
     },
     {
         'aum': 1500,
+        'average_capital': 300,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-20',
@@ -1276,6 +1318,7 @@ snapshots[
     },
     {
         'aum': 1510,
+        'average_capital': 298,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-21',
@@ -1306,6 +1349,7 @@ snapshots[
     },
     {
         'aum': 1520,
+        'average_capital': 296,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-22',
@@ -1336,6 +1380,7 @@ snapshots[
     },
     {
         'aum': 1530,
+        'average_capital': 294,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-23',
@@ -1366,6 +1411,7 @@ snapshots[
     },
     {
         'aum': 1540,
+        'average_capital': 292,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-24',
@@ -1396,6 +1442,7 @@ snapshots[
     },
     {
         'aum': 1550,
+        'average_capital': 290,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-25',
@@ -1426,6 +1473,7 @@ snapshots[
     },
     {
         'aum': 1560,
+        'average_capital': 288,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-26',
@@ -1456,6 +1504,7 @@ snapshots[
     },
     {
         'aum': 1570,
+        'average_capital': 286,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-27',
@@ -1486,6 +1535,7 @@ snapshots[
     },
     {
         'aum': 1580,
+        'average_capital': 284,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-28',
@@ -1516,6 +1566,7 @@ snapshots[
     },
     {
         'aum': 1589,
+        'average_capital': 282,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-01',
@@ -1546,6 +1597,7 @@ snapshots[
     },
     {
         'aum': 1600,
+        'average_capital': 280,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-02',
@@ -1576,6 +1628,7 @@ snapshots[
     },
     {
         'aum': 1609,
+        'average_capital': 278,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-03',
@@ -1606,6 +1659,7 @@ snapshots[
     },
     {
         'aum': 1620,
+        'average_capital': 276,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-04',
@@ -1636,6 +1690,7 @@ snapshots[
     },
     {
         'aum': 1630,
+        'average_capital': 274,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-05',
@@ -1666,6 +1721,7 @@ snapshots[
     },
     {
         'aum': 1640,
+        'average_capital': 272,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-06',
@@ -1696,6 +1752,7 @@ snapshots[
     },
     {
         'aum': 1650,
+        'average_capital': 270,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-07',
@@ -1726,6 +1783,7 @@ snapshots[
     },
     {
         'aum': 1660,
+        'average_capital': 268,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-08',
@@ -1756,6 +1814,7 @@ snapshots[
     },
     {
         'aum': 1670,
+        'average_capital': 266,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-09',
@@ -1786,6 +1845,7 @@ snapshots[
     },
     {
         'aum': 1680,
+        'average_capital': 264,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-10',
@@ -1816,6 +1876,7 @@ snapshots[
     },
     {
         'aum': 1690,
+        'average_capital': 262,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-11',
@@ -1846,6 +1907,7 @@ snapshots[
     },
     {
         'aum': 1700,
+        'average_capital': 260,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-12',
@@ -1876,6 +1938,7 @@ snapshots[
     },
     {
         'aum': 1710,
+        'average_capital': 258,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-13',
@@ -1906,6 +1969,7 @@ snapshots[
     },
     {
         'aum': 1720,
+        'average_capital': 256,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-14',
@@ -1936,6 +2000,7 @@ snapshots[
     },
     {
         'aum': 1730,
+        'average_capital': 254,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-15',
@@ -1966,6 +2031,7 @@ snapshots[
     },
     {
         'aum': 1740,
+        'average_capital': 252,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-16',
@@ -1996,6 +2062,7 @@ snapshots[
     },
     {
         'aum': 1750,
+        'average_capital': 250,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-17',
@@ -2026,6 +2093,7 @@ snapshots[
     },
     {
         'aum': 1760,
+        'average_capital': 248,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-18',
@@ -2056,6 +2124,7 @@ snapshots[
     },
     {
         'aum': 1770,
+        'average_capital': 246,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-19',
@@ -2086,6 +2155,7 @@ snapshots[
     },
     {
         'aum': 1780,
+        'average_capital': 244,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-20',
@@ -2116,6 +2186,7 @@ snapshots[
     },
     {
         'aum': 1790,
+        'average_capital': 242,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-21',
@@ -2146,6 +2217,7 @@ snapshots[
     },
     {
         'aum': 1800,
+        'average_capital': 240,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-22',
@@ -2176,6 +2248,7 @@ snapshots[
     },
     {
         'aum': 1810,
+        'average_capital': 238,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-23',
@@ -2206,6 +2279,7 @@ snapshots[
     },
     {
         'aum': 1820,
+        'average_capital': 236,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-24',
@@ -2236,6 +2310,7 @@ snapshots[
     },
     {
         'aum': 1830,
+        'average_capital': 234,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-25',
@@ -2266,6 +2341,7 @@ snapshots[
     },
     {
         'aum': 1839,
+        'average_capital': 232,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-26',
@@ -2296,6 +2372,7 @@ snapshots[
     },
     {
         'aum': 1850,
+        'average_capital': 230,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-27',
@@ -2326,6 +2403,7 @@ snapshots[
     },
     {
         'aum': 1859,
+        'average_capital': 228,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-28',
@@ -2356,6 +2434,7 @@ snapshots[
     },
     {
         'aum': 1870,
+        'average_capital': 226,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-29',
@@ -2386,6 +2465,7 @@ snapshots[
     },
     {
         'aum': 1880,
+        'average_capital': 224,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-30',
@@ -2416,6 +2496,7 @@ snapshots[
     },
     {
         'aum': 1890,
+        'average_capital': 222,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-31',
@@ -2446,6 +2527,7 @@ snapshots[
     },
     {
         'aum': 1900,
+        'average_capital': 220,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-01',
@@ -2476,6 +2558,7 @@ snapshots[
     },
     {
         'aum': 1910,
+        'average_capital': 218,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-02',
@@ -2506,6 +2589,7 @@ snapshots[
     },
     {
         'aum': 1920,
+        'average_capital': 216,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-03',
@@ -2536,6 +2620,7 @@ snapshots[
     },
     {
         'aum': 1930,
+        'average_capital': 214,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-04',
@@ -2566,6 +2651,7 @@ snapshots[
     },
     {
         'aum': 1940,
+        'average_capital': 212,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-05',
@@ -2596,6 +2682,7 @@ snapshots[
     },
     {
         'aum': 1950,
+        'average_capital': 210,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-06',
@@ -2626,6 +2713,7 @@ snapshots[
     },
     {
         'aum': 1960,
+        'average_capital': 208,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-07',
@@ -2656,6 +2744,7 @@ snapshots[
     },
     {
         'aum': 1970,
+        'average_capital': 206,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-08',
@@ -2686,6 +2775,7 @@ snapshots[
     },
     {
         'aum': 1980,
+        'average_capital': 204,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-09',
@@ -2716,6 +2806,7 @@ snapshots[
     },
     {
         'aum': 1990,
+        'average_capital': 202,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-10',
@@ -2751,6 +2842,7 @@ snapshots[
 ] = [
     {
         'aum': 1090,
+        'average_capital': 382,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-10',
@@ -2781,6 +2873,7 @@ snapshots[
     },
     {
         'aum': 1100,
+        'average_capital': 380,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-11',
@@ -2811,6 +2904,7 @@ snapshots[
     },
     {
         'aum': 1110,
+        'average_capital': 378,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-12',
@@ -2846,6 +2940,7 @@ snapshots[
 ] = [
     {
         'aum': 1000,
+        'average_capital': 400,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-01',
@@ -2876,6 +2971,7 @@ snapshots[
     },
     {
         'aum': 1010,
+        'average_capital': 398,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-02',
@@ -2906,6 +3002,7 @@ snapshots[
     },
     {
         'aum': 1020,
+        'average_capital': 396,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-03',
@@ -2936,6 +3033,7 @@ snapshots[
     },
     {
         'aum': 1030,
+        'average_capital': 394,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-04',
@@ -2966,6 +3064,7 @@ snapshots[
     },
     {
         'aum': 1040,
+        'average_capital': 392,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-05',
@@ -2996,6 +3095,7 @@ snapshots[
     },
     {
         'aum': 1050,
+        'average_capital': 390,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-06',
@@ -3026,6 +3126,7 @@ snapshots[
     },
     {
         'aum': 1060,
+        'average_capital': 388,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-07',
@@ -3056,6 +3157,7 @@ snapshots[
     },
     {
         'aum': 1070,
+        'average_capital': 386,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-08',
@@ -3086,6 +3188,7 @@ snapshots[
     },
     {
         'aum': 1080,
+        'average_capital': 384,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-09',
@@ -3116,6 +3219,7 @@ snapshots[
     },
     {
         'aum': 1090,
+        'average_capital': 382,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-10',
@@ -3146,6 +3250,7 @@ snapshots[
     },
     {
         'aum': 1100,
+        'average_capital': 380,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-11',
@@ -3176,6 +3281,7 @@ snapshots[
     },
     {
         'aum': 1110,
+        'average_capital': 378,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-12',
@@ -3206,6 +3312,7 @@ snapshots[
     },
     {
         'aum': 1120,
+        'average_capital': 376,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-13',
@@ -3236,6 +3343,7 @@ snapshots[
     },
     {
         'aum': 1130,
+        'average_capital': 374,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-14',
@@ -3266,6 +3374,7 @@ snapshots[
     },
     {
         'aum': 1140,
+        'average_capital': 372,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-15',
@@ -3296,6 +3405,7 @@ snapshots[
     },
     {
         'aum': 1150,
+        'average_capital': 370,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-16',
@@ -3326,6 +3436,7 @@ snapshots[
     },
     {
         'aum': 1160,
+        'average_capital': 368,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-17',
@@ -3356,6 +3467,7 @@ snapshots[
     },
     {
         'aum': 1170,
+        'average_capital': 366,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-18',
@@ -3386,6 +3498,7 @@ snapshots[
     },
     {
         'aum': 1180,
+        'average_capital': 364,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-19',
@@ -3416,6 +3529,7 @@ snapshots[
     },
     {
         'aum': 1190,
+        'average_capital': 362,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-20',
@@ -3446,6 +3560,7 @@ snapshots[
     },
     {
         'aum': 1200,
+        'average_capital': 360,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-21',
@@ -3476,6 +3591,7 @@ snapshots[
     },
     {
         'aum': 1210,
+        'average_capital': 358,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-22',
@@ -3506,6 +3622,7 @@ snapshots[
     },
     {
         'aum': 1220,
+        'average_capital': 356,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-23',
@@ -3536,6 +3653,7 @@ snapshots[
     },
     {
         'aum': 1230,
+        'average_capital': 354,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-24',
@@ -3566,6 +3684,7 @@ snapshots[
     },
     {
         'aum': 1240,
+        'average_capital': 352,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-25',
@@ -3596,6 +3715,7 @@ snapshots[
     },
     {
         'aum': 1250,
+        'average_capital': 350,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-26',
@@ -3626,6 +3746,7 @@ snapshots[
     },
     {
         'aum': 1260,
+        'average_capital': 348,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-27',
@@ -3656,6 +3777,7 @@ snapshots[
     },
     {
         'aum': 1270,
+        'average_capital': 346,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-28',
@@ -3686,6 +3808,7 @@ snapshots[
     },
     {
         'aum': 1280,
+        'average_capital': 344,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-29',
@@ -3716,6 +3839,7 @@ snapshots[
     },
     {
         'aum': 1290,
+        'average_capital': 342,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-30',
@@ -3746,6 +3870,7 @@ snapshots[
     },
     {
         'aum': 1300,
+        'average_capital': 340,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-01-31',
@@ -3776,6 +3901,7 @@ snapshots[
     },
     {
         'aum': 1310,
+        'average_capital': 338,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-01',
@@ -3806,6 +3932,7 @@ snapshots[
     },
     {
         'aum': 1320,
+        'average_capital': 336,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-02',
@@ -3836,6 +3963,7 @@ snapshots[
     },
     {
         'aum': 1330,
+        'average_capital': 334,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-03',
@@ -3866,6 +3994,7 @@ snapshots[
     },
     {
         'aum': 1340,
+        'average_capital': 332,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-04',
@@ -3896,6 +4025,7 @@ snapshots[
     },
     {
         'aum': 1350,
+        'average_capital': 330,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-05',
@@ -3926,6 +4056,7 @@ snapshots[
     },
     {
         'aum': 1359,
+        'average_capital': 328,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-06',
@@ -3956,6 +4087,7 @@ snapshots[
     },
     {
         'aum': 1370,
+        'average_capital': 326,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-07',
@@ -3986,6 +4118,7 @@ snapshots[
     },
     {
         'aum': 1380,
+        'average_capital': 324,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-08',
@@ -4016,6 +4149,7 @@ snapshots[
     },
     {
         'aum': 1390,
+        'average_capital': 322,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-09',
@@ -4046,6 +4180,7 @@ snapshots[
     },
     {
         'aum': 1400,
+        'average_capital': 320,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-10',
@@ -4076,6 +4211,7 @@ snapshots[
     },
     {
         'aum': 1410,
+        'average_capital': 318,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-11',
@@ -4106,6 +4242,7 @@ snapshots[
     },
     {
         'aum': 1420,
+        'average_capital': 316,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-12',
@@ -4136,6 +4273,7 @@ snapshots[
     },
     {
         'aum': 1430,
+        'average_capital': 314,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-13',
@@ -4166,6 +4304,7 @@ snapshots[
     },
     {
         'aum': 1440,
+        'average_capital': 312,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-14',
@@ -4196,6 +4335,7 @@ snapshots[
     },
     {
         'aum': 1450,
+        'average_capital': 310,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-15',
@@ -4226,6 +4366,7 @@ snapshots[
     },
     {
         'aum': 1460,
+        'average_capital': 308,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-16',
@@ -4256,6 +4397,7 @@ snapshots[
     },
     {
         'aum': 1470,
+        'average_capital': 306,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-17',
@@ -4286,6 +4428,7 @@ snapshots[
     },
     {
         'aum': 1480,
+        'average_capital': 304,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-18',
@@ -4316,6 +4459,7 @@ snapshots[
     },
     {
         'aum': 1490,
+        'average_capital': 302,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-19',
@@ -4346,6 +4490,7 @@ snapshots[
     },
     {
         'aum': 1500,
+        'average_capital': 300,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-20',
@@ -4376,6 +4521,7 @@ snapshots[
     },
     {
         'aum': 1510,
+        'average_capital': 298,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-21',
@@ -4406,6 +4552,7 @@ snapshots[
     },
     {
         'aum': 1520,
+        'average_capital': 296,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-22',
@@ -4436,6 +4583,7 @@ snapshots[
     },
     {
         'aum': 1530,
+        'average_capital': 294,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-23',
@@ -4466,6 +4614,7 @@ snapshots[
     },
     {
         'aum': 1540,
+        'average_capital': 292,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-24',
@@ -4496,6 +4645,7 @@ snapshots[
     },
     {
         'aum': 1550,
+        'average_capital': 290,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-25',
@@ -4526,6 +4676,7 @@ snapshots[
     },
     {
         'aum': 1560,
+        'average_capital': 288,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-26',
@@ -4556,6 +4707,7 @@ snapshots[
     },
     {
         'aum': 1570,
+        'average_capital': 286,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-27',
@@ -4586,6 +4738,7 @@ snapshots[
     },
     {
         'aum': 1580,
+        'average_capital': 284,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-02-28',
@@ -4616,6 +4769,7 @@ snapshots[
     },
     {
         'aum': 1589,
+        'average_capital': 282,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-01',
@@ -4646,6 +4800,7 @@ snapshots[
     },
     {
         'aum': 1600,
+        'average_capital': 280,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-02',
@@ -4676,6 +4831,7 @@ snapshots[
     },
     {
         'aum': 1609,
+        'average_capital': 278,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-03',
@@ -4706,6 +4862,7 @@ snapshots[
     },
     {
         'aum': 1620,
+        'average_capital': 276,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-04',
@@ -4736,6 +4893,7 @@ snapshots[
     },
     {
         'aum': 1630,
+        'average_capital': 274,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-05',
@@ -4766,6 +4924,7 @@ snapshots[
     },
     {
         'aum': 1640,
+        'average_capital': 272,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-06',
@@ -4796,6 +4955,7 @@ snapshots[
     },
     {
         'aum': 1650,
+        'average_capital': 270,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-07',
@@ -4826,6 +4986,7 @@ snapshots[
     },
     {
         'aum': 1660,
+        'average_capital': 268,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-08',
@@ -4856,6 +5017,7 @@ snapshots[
     },
     {
         'aum': 1670,
+        'average_capital': 266,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-09',
@@ -4886,6 +5048,7 @@ snapshots[
     },
     {
         'aum': 1680,
+        'average_capital': 264,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-10',
@@ -4916,6 +5079,7 @@ snapshots[
     },
     {
         'aum': 1690,
+        'average_capital': 262,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-11',
@@ -4946,6 +5110,7 @@ snapshots[
     },
     {
         'aum': 1700,
+        'average_capital': 260,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-12',
@@ -4976,6 +5141,7 @@ snapshots[
     },
     {
         'aum': 1710,
+        'average_capital': 258,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-13',
@@ -5006,6 +5172,7 @@ snapshots[
     },
     {
         'aum': 1720,
+        'average_capital': 256,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-14',
@@ -5036,6 +5203,7 @@ snapshots[
     },
     {
         'aum': 1730,
+        'average_capital': 254,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-15',
@@ -5066,6 +5234,7 @@ snapshots[
     },
     {
         'aum': 1740,
+        'average_capital': 252,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-16',
@@ -5096,6 +5265,7 @@ snapshots[
     },
     {
         'aum': 1750,
+        'average_capital': 250,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-17',
@@ -5126,6 +5296,7 @@ snapshots[
     },
     {
         'aum': 1760,
+        'average_capital': 248,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-18',
@@ -5156,6 +5327,7 @@ snapshots[
     },
     {
         'aum': 1770,
+        'average_capital': 246,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-19',
@@ -5186,6 +5358,7 @@ snapshots[
     },
     {
         'aum': 1780,
+        'average_capital': 244,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-20',
@@ -5216,6 +5389,7 @@ snapshots[
     },
     {
         'aum': 1790,
+        'average_capital': 242,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-21',
@@ -5246,6 +5420,7 @@ snapshots[
     },
     {
         'aum': 1800,
+        'average_capital': 240,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-22',
@@ -5276,6 +5451,7 @@ snapshots[
     },
     {
         'aum': 1810,
+        'average_capital': 238,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-23',
@@ -5306,6 +5482,7 @@ snapshots[
     },
     {
         'aum': 1820,
+        'average_capital': 236,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-24',
@@ -5336,6 +5513,7 @@ snapshots[
     },
     {
         'aum': 1830,
+        'average_capital': 234,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-25',
@@ -5366,6 +5544,7 @@ snapshots[
     },
     {
         'aum': 1839,
+        'average_capital': 232,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-26',
@@ -5396,6 +5575,7 @@ snapshots[
     },
     {
         'aum': 1850,
+        'average_capital': 230,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-27',
@@ -5426,6 +5606,7 @@ snapshots[
     },
     {
         'aum': 1859,
+        'average_capital': 228,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-28',
@@ -5456,6 +5637,7 @@ snapshots[
     },
     {
         'aum': 1870,
+        'average_capital': 226,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-29',
@@ -5486,6 +5668,7 @@ snapshots[
     },
     {
         'aum': 1880,
+        'average_capital': 224,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-30',
@@ -5516,6 +5699,7 @@ snapshots[
     },
     {
         'aum': 1890,
+        'average_capital': 222,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-03-31',
@@ -5546,6 +5730,7 @@ snapshots[
     },
     {
         'aum': 1900,
+        'average_capital': 220,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-01',
@@ -5576,6 +5761,7 @@ snapshots[
     },
     {
         'aum': 1910,
+        'average_capital': 218,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-02',
@@ -5606,6 +5792,7 @@ snapshots[
     },
     {
         'aum': 1920,
+        'average_capital': 216,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-03',
@@ -5636,6 +5823,7 @@ snapshots[
     },
     {
         'aum': 1930,
+        'average_capital': 214,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-04',
@@ -5666,6 +5854,7 @@ snapshots[
     },
     {
         'aum': 1940,
+        'average_capital': 212,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-05',
@@ -5696,6 +5885,7 @@ snapshots[
     },
     {
         'aum': 1950,
+        'average_capital': 210,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-06',
@@ -5726,6 +5916,7 @@ snapshots[
     },
     {
         'aum': 1960,
+        'average_capital': 208,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-07',
@@ -5756,6 +5947,7 @@ snapshots[
     },
     {
         'aum': 1970,
+        'average_capital': 206,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-08',
@@ -5786,6 +5978,7 @@ snapshots[
     },
     {
         'aum': 1980,
+        'average_capital': 204,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-09',
@@ -5816,6 +6009,7 @@ snapshots[
     },
     {
         'aum': 1990,
+        'average_capital': 202,
         'bahar_azadi_coin_return': None,
         'bahar_azadi_coin_return_of_period': None,
         'date': '2022-04-10',
