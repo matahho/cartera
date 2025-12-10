@@ -408,7 +408,9 @@ class TestPortfolioStatisticsAPI:
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
         )
-        assert response.json()['nav_minus_commission_per_unit'] == (10000 - 88) / 100
+        assert response.json()['nav_minus_commission_per_unit'] == int(
+            (10000 - 88) / 100
+        )
         snapshot.assert_match(response.content)
 
     @mock.patch(

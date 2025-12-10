@@ -48,11 +48,11 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
         return self._cached_commission_rate
 
     @property
-    def value_minus_commission(self):
+    def value_minus_commission(self) -> int:
         return self.value * (1 - self._get_sale_commission_rate())
 
     @property
-    def value(self):
+    def value(self) -> int:
         price = Price()
         return self.security_aggregation.total_volume * (
             price.get_price_of_security_for_a_date(
@@ -62,34 +62,34 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
         )
 
     @property
-    def break_even_price(self):
-        return self.cost_per_share / (1 - self._get_sale_commission_rate())
+    def break_even_price(self) -> int:
+        return round(self.cost_per_share / (1 - self._get_sale_commission_rate()))
 
     @property
-    def held_security_profit(self):
+    def held_security_profit(self) -> int:
         return self.value_minus_commission - self.cost
 
     @property
-    def profit_from_held_securities_percentage(self):
+    def profit_from_held_securities_percentage(self) -> float:
         return (self.held_security_profit / self.cost * 100) if self.cost != 0 else 0
 
     @property
-    def sold_value_minus_commission(self):
-        return self.sold_value * (1 - self._get_sale_commission_rate())
+    def sold_value_minus_commission(self) -> int:
+        return int(self.sold_value * (1 - self._get_sale_commission_rate()))
 
     @property
-    def profit_from_sold_securities(self):
+    def profit_from_sold_securities(self) -> int:
         return self.sold_value_minus_commission - (
             self.cost_per_share * self.sold_volume
         )
 
     @property
-    def total_profit(self):
+    def total_profit(self) -> int:
         return self.profit_from_sold_securities + self.held_security_profit
 
     @property
     def sold_value_minus_commission_since_start(self) -> int:
-        return self.sold_value_since_start * (1 - self._get_sale_commission_rate())
+        return int(self.sold_value_since_start * (1 - self._get_sale_commission_rate()))
 
     @property
     def profit_from_sold_securities_minus_commission_since_start(self) -> int:
@@ -128,7 +128,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
         )
 
     @property
-    def today_profit(self):
+    def today_profit(self) -> int:
         price = Price()
         yesterday_price = (
             price.get_yesterday_price_of_security_for_a_date(

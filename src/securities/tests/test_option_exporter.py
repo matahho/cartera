@@ -1,18 +1,21 @@
-from django.utils import timezone
+import datetime
+from io import BytesIO
+from unittest import mock
+
 import pytest
+import pytz
 from django.db.models import Q
-from securities.option_exporter import OptionExcelExporter
+from django.utils import timezone
+from openpyxl.reader.excel import load_workbook
+from rest_framework import status
+from rest_framework.renderers import JSONRenderer
+from rest_framework.reverse import reverse
+
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.models import SecurityChange
 from securities.models.security import SecurityTypeChoices
-import datetime
-from io import BytesIO
-from unittest import mock
-import pytz
-from openpyxl.reader.excel import load_workbook
-from rest_framework import status
-from rest_framework.reverse import reverse
+from securities.option_exporter import OptionExcelExporter
 
 
 class TestOptionExcelExporter:
@@ -61,11 +64,12 @@ class TestOptionExcelExporter:
             total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
             queryset=option_analyzers,
         )
-
-        snapshot.assert_match(list(exporter.get_data()))
+        data = exporter.get_data()
+        rendered_response = JSONRenderer().render(data)
+        snapshot.assert_match(rendered_response)
 
     @pytest.mark.django_db()
-    def test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoExcel_emptyExcelEportedCorrectly(
+    def test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoExcel_emptyExcelExportedCorrectly(
         self, single_portfolio, snapshot
     ):
         option_filter = Q(

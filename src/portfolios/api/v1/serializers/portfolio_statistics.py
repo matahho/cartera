@@ -17,6 +17,17 @@ from securities.models import (
 class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMixin):
     nav_per_unit = serializers.SerializerMethodField()
     nav_minus_commission_per_unit = serializers.SerializerMethodField()
+    aum = serializers.IntegerField()
+    aum_minus_commission = serializers.IntegerField()
+    total_nav = serializers.IntegerField()
+    total_nav_minus_commission = serializers.IntegerField()
+    value_of_securities = serializers.IntegerField()
+    value_of_securities_minus_commission = serializers.IntegerField()
+    gain = serializers.IntegerField()
+    daily_gain = serializers.IntegerField()
+    monthly_gain = serializers.IntegerField()
+    annual_gain = serializers.IntegerField()
+    value_of_receivables = serializers.IntegerField()
 
     class Meta:
         fields = (
@@ -87,11 +98,11 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             for security in securities
         ]
 
-    def get_nav_per_unit(self, obj: PortfolioStatistics) -> float:
-        return obj.total_nav / obj.units if obj.units else obj.INITIAL_NAV_PER_UNIT
+    def get_nav_per_unit(self, obj: PortfolioStatistics) -> int:
+        return int(obj.total_nav / obj.units if obj.units else obj.INITIAL_NAV_PER_UNIT)
 
-    def get_nav_minus_commission_per_unit(self, obj: PortfolioStatistics) -> float:
-        return (
+    def get_nav_minus_commission_per_unit(self, obj: PortfolioStatistics) -> int:
+        return int(
             obj.total_nav_minus_commission / obj.units
             if obj.units
             else obj.INITIAL_NAV_PER_UNIT
@@ -99,7 +110,7 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
 
 
 class PortfolioAUMSummarySerializer(serializers.Serializer):
-    aum = serializers.ReadOnlyField()
+    aum = serializers.IntegerField(read_only=True)
     aum_changes = serializers.SerializerMethodField()
     aum_changes_percentage = serializers.SerializerMethodField()
     free_usd_aum = serializers.SerializerMethodField()
@@ -118,7 +129,7 @@ class PortfolioAUMSummarySerializer(serializers.Serializer):
         self.prev_date_nima_usd = self.context['prev_date_nima_usd']
 
     def get_aum_changes(self, obj):
-        return self._calculate_changes(obj.aum, self.prev_date_aum)
+        return int(self._calculate_changes(obj.aum, self.prev_date_aum))
 
     def get_aum_changes_percentage(self, obj):
         return self._calculate_changes_percentage(obj.aum, self.prev_date_aum)
@@ -174,6 +185,10 @@ class PortfolioAUMSummarySerializer(serializers.Serializer):
 
 
 class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):
+    aum = serializers.IntegerField()
+    total_nav = serializers.IntegerField()
+    total_nav_minus_commission = serializers.IntegerField()
+
     class Meta:
         model = PortfolioStatistics
         fields = (

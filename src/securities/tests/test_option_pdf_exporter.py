@@ -1,6 +1,8 @@
 from django.utils import timezone
 import pytest
 from django.db.models import Q
+from rest_framework.renderers import JSONRenderer
+
 from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
@@ -62,11 +64,12 @@ class TestOptionPDFExporter:
             total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
             serialized_data=serializer.data,
         )
-
-        snapshot.assert_match(list(exporter._data))
+        data = exporter._data
+        rendered_response = JSONRenderer().render(data)
+        snapshot.assert_match(rendered_response)
 
     @pytest.mark.django_db()
-    def test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoPDF_emptyPDFEportedCorrectly(
+    def test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoPDF_emptyPDFExportedCorrectly(
         self, single_portfolio, snapshot
     ):
         option_filter = Q(

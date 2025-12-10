@@ -23,6 +23,8 @@ snapshots[
     'twrr',
     'total_nav',
     'total_nav_minus_commission',
+    'value_of_securities',
+    'value_of_securities_minus_commission',
     'gain',
     'daily_gain',
     'monthly_gain',
