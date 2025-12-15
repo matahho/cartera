@@ -157,6 +157,7 @@ class PortfolioPerformanceAnalyzer:
         )
         self.nav_calculator.calculate_all()
         self.portfolio_start_datetime = None
+        self.average_capital = None
         self.twrr = None
         self.mwrr = None
         self.daily_twrr = None

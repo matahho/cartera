@@ -145,7 +145,6 @@ class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
         try:
             return security.fund_detail.fund_type
         except FundDetail.DoesNotExist:
-            logger.exception(f'Fund Detail for security {security} not found')
             return FundTypeChoices.MUTUAL_FUND
 
     def _get_commodity_asset_type(self, security, market):
