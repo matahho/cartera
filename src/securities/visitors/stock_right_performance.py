@@ -1,8 +1,9 @@
-import datetime
+from decimal import Decimal
 
 from actions.capital_raise.models import CapitalRaise
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.visitors.base_visitor import BaseVisitor
+from securities.models import Security
 
 
 class StockRightPerformanceActionVisitor(BaseVisitor):
@@ -42,24 +43,26 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
             analyzer = PortfolioSecurityAnalyzer(
                 security=capital_raise.security,
                 portfolio=self.filter_kwargs['portfolio'],
-                # We want to analyze the security and find it's cost right before applying this action
-                target_datetime=capital_raise.datetime
-                - datetime.timedelta(microseconds=1),
+                target_datetime=capital_raise.datetime,
             )
         else:
             analyzer = PortfolioManagerSecurityAnalyzer(
                 security=capital_raise.security,
                 portfolio_manager=self.filter_kwargs['portfolio__portfolio_manager'],
-                # We want to analyze the security and find it's cost right before applying this action
-                target_datetime=capital_raise.datetime
-                - datetime.timedelta(microseconds=1),
+                target_datetime=capital_raise.datetime,
             )
 
         analyzer.calculate_all()
         if analyzer.cost:
             outsider_rate = capital_raise.get_external_capital_raise_rate()
-            self.cost += int(int(analyzer.cost) * (outsider_rate / (1 + outsider_rate)))
-            self.cost = int(self.cost)
+            total_rate = Decimal(
+                str(capital_raise.get_internal_capital_raise_rate())
+            ) + Decimal(str(outsider_rate))
+            self.cost += int(int(analyzer.cost) * (outsider_rate / (1 + total_rate)))
+            self.cost -= (
+                Security.SECURITY_NOMINAL_PRICE
+                * capital_raise.get_dynamic_issued_stocks_right_volume()
+            )
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission
