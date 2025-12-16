@@ -54,11 +54,17 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
 
         analyzer.calculate_all()
         if analyzer.cost:
-            outsider_rate = capital_raise.get_external_capital_raise_rate()
+            external_rate = capital_raise.get_external_capital_raise_rate()
             total_rate = Decimal(
                 str(capital_raise.get_internal_capital_raise_rate())
-            ) + Decimal(str(outsider_rate))
-            self.cost += int(int(analyzer.cost) * (outsider_rate / (1 + total_rate)))
+            ) + Decimal(str(external_rate))
+            stock_right_to_total_rate = external_rate / (1 + total_rate)
+            stock_right_cost = (
+                analyzer.cost
+                * stock_right_to_total_rate
+                / (1 - stock_right_to_total_rate)
+            )
+            self.cost += int(stock_right_cost)
             self.cost -= (
                 Security.SECURITY_NOMINAL_PRICE
                 * capital_raise.get_dynamic_issued_stocks_right_volume()
