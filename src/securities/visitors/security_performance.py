@@ -1,4 +1,5 @@
 import datetime
+from decimal import Decimal
 
 from actions.capital_raise.models import CapitalRaise
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
@@ -31,8 +32,14 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
         pass
 
     def visit_capital_raise(self, capital_raise: CapitalRaise):
-        self.volume *= 1 + capital_raise.get_internal_capital_raise_rate()
+        internal_rate = capital_raise.get_internal_capital_raise_rate()
+        external_rate = capital_raise.get_external_capital_raise_rate()
+        total_rate = Decimal(internal_rate) + Decimal(external_rate)
+        self.volume *= 1 + internal_rate
         self.volume = int(self.volume)
+        dec_cost = Decimal(self.cost)
+        dec_cost *= 1 - (external_rate / (1 + total_rate))
+        self.cost = int(dec_cost)
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission
