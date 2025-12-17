@@ -38,13 +38,13 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
         )
         self.volume *= 1 + internal_rate
         self.volume = int(self.volume)
-        new_volume = self.volume + issued_stock_rights_volume
+        temp_volume = self.volume + issued_stock_rights_volume
         self.cost = (
             (self.cost + (Security.SECURITY_NOMINAL_PRICE * issued_stock_rights_volume))
             / (self.volume + issued_stock_rights_volume)
-            if new_volume
+            if temp_volume
             else 0
-        )
+        ) * self.volume
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission
