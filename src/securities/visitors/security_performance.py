@@ -41,7 +41,7 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
         temp_volume = self.volume + issued_stock_rights_volume
         self.cost = (
             (self.cost + (Security.SECURITY_NOMINAL_PRICE * issued_stock_rights_volume))
-            / (self.volume + issued_stock_rights_volume)
+            / temp_volume
             if temp_volume
             else 0
         ) * self.volume

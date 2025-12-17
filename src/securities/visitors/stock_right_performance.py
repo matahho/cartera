@@ -66,7 +66,7 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
         analyzer_after.calculate_all()
         analyzer_before.calculate_all()
         if analyzer_after.cost and analyzer_before.cost:
-            self.cost = analyzer_before.cost - analyzer_after.cost
+            self.cost += analyzer_before.cost - analyzer_after.cost
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission
