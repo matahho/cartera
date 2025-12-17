@@ -1,7 +1,8 @@
+import datetime
+
 from actions.capital_raise.models import CapitalRaise
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.visitors.base_visitor import BaseVisitor
-from securities.models import Security
 
 
 class StockRightPerformanceActionVisitor(BaseVisitor):
@@ -38,24 +39,34 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
         )
 
         if 'portfolio' in self.filter_kwargs:
-            analyzer = PortfolioSecurityAnalyzer(
+            analyzer_before = PortfolioSecurityAnalyzer(
+                security=capital_raise.security,
+                portfolio=self.filter_kwargs['portfolio'],
+                target_datetime=capital_raise.datetime
+                - datetime.timedelta(microseconds=1),
+            )
+            analyzer_after = PortfolioSecurityAnalyzer(
                 security=capital_raise.security,
                 portfolio=self.filter_kwargs['portfolio'],
                 target_datetime=capital_raise.datetime,
             )
         else:
-            analyzer = PortfolioManagerSecurityAnalyzer(
+            analyzer_after = PortfolioManagerSecurityAnalyzer(
                 security=capital_raise.security,
                 portfolio_manager=self.filter_kwargs['portfolio__portfolio_manager'],
                 target_datetime=capital_raise.datetime,
             )
-
-        analyzer.calculate_all()
-        if analyzer.cost:
-            self.cost -= (
-                capital_raise.get_dynamic_issued_stocks_right_volume()
-                * Security.SECURITY_NOMINAL_PRICE
+            analyzer_before = PortfolioManagerSecurityAnalyzer(
+                security=capital_raise.security,
+                portfolio_manager=self.filter_kwargs['portfolio__portfolio_manager'],
+                target_datetime=capital_raise.datetime
+                - datetime.timedelta(microseconds=1),
             )
+
+        analyzer_after.calculate_all()
+        analyzer_before.calculate_all()
+        if analyzer_after.cost and analyzer_before.cost:
+            self.cost = analyzer_before.cost - analyzer_after.cost
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission
