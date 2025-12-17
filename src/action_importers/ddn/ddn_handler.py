@@ -1,6 +1,11 @@
 import logging
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
+from action_importers.ddn.appliers.capital_raise_applier import CapitalRaiseApplier
+from action_importers.ddn.appliers.capital_raise_registration_applier import (
+    CapitalRaiseRegistrationApplier,
+)
+from action_importers.ddn.appliers.dps_applier import DPSApplier
 from action_importers.ddn.appliers.underwrite_applier import UnderwriteConversionApplier
 from action_importers.ddn.ddn_excel_importer import DDNExcelImporter
 from action_importers.exceptions import (
@@ -11,10 +16,6 @@ from action_importers.ddn.models import DDNImportRequest, ImportStatusChoices
 from actions.models import BaseAction, ActorChoice
 from actions.underwrites.models import UnderwriteConversion
 from notifications.models import PortfolioNotification
-from actions.reapply_meetings import (
-    reapply_capital_raise_and_capital_raise_registration_meetings,
-    reapply_dps_meetings,
-)
 
 logger = logging.getLogger('django')
 
@@ -96,22 +97,29 @@ class DDNHandler:
             )
 
             if self.ddn_import_request.apply_capital_raise:
-                reapply_capital_raise_and_capital_raise_registration_meetings(
+                CapitalRaiseApplier(
                     portfolio=self.ddn_import_request.portfolio,
                     securities=securities_affected_by_meetings,
                     start_date=start_date,
                     tracing_number=self.ddn_import_request.uuid,
                     actor=ActorChoice.DDN_IMPORTER,
-                )
+                ).apply()
+                CapitalRaiseRegistrationApplier(
+                    portfolio=self.ddn_import_request.portfolio,
+                    securities=securities_affected_by_meetings,
+                    start_date=start_date,
+                    tracing_number=self.ddn_import_request.uuid,
+                    actor=ActorChoice.DDN_IMPORTER,
+                ).apply()
 
             if self.ddn_import_request.apply_dps:
-                reapply_dps_meetings(
+                DPSApplier(
                     portfolio=self.ddn_import_request.portfolio,
                     securities=securities_affected_by_meetings,
                     start_date=start_date,
                     tracing_number=self.ddn_import_request.uuid,
                     actor=ActorChoice.DDN_IMPORTER,
-                )
+                ).apply()
 
         return created_trades
 
