@@ -3,7 +3,6 @@ from decimal import Decimal
 from actions.capital_raise.models import CapitalRaise
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.visitors.base_visitor import BaseVisitor
-from securities.models import Security
 
 
 class StockRightPerformanceActionVisitor(BaseVisitor):
@@ -65,10 +64,6 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
                 / (1 - stock_right_to_total_rate)
             )
             self.cost += int(stock_right_cost)
-            self.cost -= (
-                Security.SECURITY_NOMINAL_PRICE
-                * capital_raise.get_dynamic_issued_stocks_right_volume()
-            )
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission

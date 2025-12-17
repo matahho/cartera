@@ -230,10 +230,7 @@ class TestSecurityAnalyzer:
         )
 
         analyzer.calculate_all()
-        # assert int(analyzer.cost) == pytest.approx(
-        #     int(((20000 / 2) + (100 * 200 * 1 / 3)) * (13 / 15) * (10 / 13)), abs=1
-        # )
-        assert int(analyzer.cost) == -23333
+        assert int(analyzer.cost) == 10000
         assert analyzer.volume == 200 - 100 + 50 - 20 - 30
         assert analyzer.sold_value == 10_000
         assert analyzer.sold_volume == 100
