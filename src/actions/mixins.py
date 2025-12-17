@@ -47,7 +47,7 @@ class DestroyActionWithMeetingSideEffectModelMixin(DestroyModelMixin):
             instance.delete()
             reapply_meetings(
                 portfolio=instance.portfolio,
-                securities=[instance.get_affected_security()],
+                security=instance.get_affected_security(),
                 actor=ActorChoice.ANOTHER_ACTION_SIDE_EFFECT,
                 tracing_number=instance.uuid,
                 start_date=instance.datetime.date(),
