@@ -1,7 +1,7 @@
 import uuid
 
 from django.apps import apps as django_apps
-from django.contrib.postgres.indexes import HashIndex
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models, transaction
 from django.db.models import Q
 from django.db.models.signals import post_delete
@@ -249,7 +249,7 @@ class BaseAction(TimeStampedModel):
             ),
         ]
         ordering = ['datetime']
-        indexes = (HashIndex(fields=['portfolio']),)
+        indexes = (BTreeIndex(fields=['portfolio', 'datetime']),)
 
 
 @receiver(post_delete, sender=BaseAction)

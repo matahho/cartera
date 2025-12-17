@@ -1,4 +1,4 @@
-from django.contrib.postgres.indexes import HashIndex
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
@@ -28,4 +28,4 @@ class UnitsChange(TimeStampedModel):
     )
 
     class Meta:
-        indexes = (HashIndex(fields=['portfolio']),)
+        indexes = (BTreeIndex(fields=['portfolio', 'datetime']),)

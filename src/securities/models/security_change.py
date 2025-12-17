@@ -1,4 +1,4 @@
-from django.contrib.postgres.indexes import HashIndex
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models, transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
@@ -38,7 +38,7 @@ class SecurityChange(TimeStampedModel):
     )
 
     class Meta:
-        indexes = (HashIndex(fields=['portfolio']),)
+        indexes = (BTreeIndex(fields=['portfolio', 'datetime']),)
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
