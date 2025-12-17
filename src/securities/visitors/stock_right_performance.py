@@ -1,8 +1,7 @@
-from decimal import Decimal
-
 from actions.capital_raise.models import CapitalRaise
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.visitors.base_visitor import BaseVisitor
+from securities.models import Security
 
 
 class StockRightPerformanceActionVisitor(BaseVisitor):
@@ -53,17 +52,10 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
 
         analyzer.calculate_all()
         if analyzer.cost:
-            external_rate = capital_raise.get_external_capital_raise_rate()
-            total_rate = Decimal(
-                str(capital_raise.get_internal_capital_raise_rate())
-            ) + Decimal(str(external_rate))
-            stock_right_to_total_rate = external_rate / (1 + total_rate)
-            stock_right_cost = (
-                analyzer.cost
-                * stock_right_to_total_rate
-                / (1 - stock_right_to_total_rate)
+            self.cost -= (
+                capital_raise.get_dynamic_issued_stocks_right_volume()
+                * Security.SECURITY_NOMINAL_PRICE
             )
-            self.cost += int(stock_right_cost)
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission
