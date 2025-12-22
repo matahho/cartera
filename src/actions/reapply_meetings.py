@@ -12,6 +12,7 @@ from actions.mixins import (
 )
 from actions.models import ActorChoice
 from actions.models import BaseAction
+from typing import List
 
 
 def reapply_meetings_side_effect(action):
@@ -24,43 +25,79 @@ def reapply_meetings_side_effect(action):
     action: ActionModelWithMeetingSideEffectProtocol
     reapply_meetings(
         portfolio=action.portfolio,
-        security=action.get_affected_security(),
+        securities=[action.get_affected_security()],
         tracing_number=action.uuid,
         actor=ActorChoice.ANOTHER_ACTION_SIDE_EFFECT,
         start_date=action.datetime.date(),
     )
 
 
-def reapply_meetings(portfolio, security, tracing_number, actor, start_date):
+def reapply_meetings(portfolio, securities: List, tracing_number, actor, start_date):
+    reapply_capital_raise_and_capital_raise_registration_meetings(
+        portfolio=portfolio,
+        securities=securities,
+        start_date=start_date,
+        tracing_number=tracing_number,
+        actor=actor,
+    )
+    reapply_dps_meetings(
+        portfolio=portfolio,
+        securities=securities,
+        start_date=start_date,
+        tracing_number=tracing_number,
+        actor=actor,
+    )
+
+
+def reapply_capital_raise_and_capital_raise_registration_meetings(
+    portfolio,
+    securities,
+    start_date,
+    tracing_number,
+    actor=ActorChoice.DDN_IMPORTER,
+):
     appliers_kwargs = {
         'portfolio': portfolio,
-        'securities': [security],
+        'securities': securities,
         'tracing_number': tracing_number,
         'actor': actor,
         'start_date': start_date,
     }
 
-    ordered_appliers = [
-        CapitalRaiseApplier(**appliers_kwargs),
-        CapitalRaiseRegistrationApplier(**appliers_kwargs),
-        DPSApplier(**appliers_kwargs),
-    ]
-    DPS.objects.filter(
-        portfolio=portfolio,
-        datetime__gte=start_date,
-        security=security,
-    ).delete()
     CapitalRaise.objects.filter(
         portfolio=portfolio,
         datetime__gte=start_date,
-        security=security,
+        security__in=securities,
     ).delete()
-
     CapitalRaiseRegistration.objects.filter(
         portfolio=portfolio,
         datetime__gte=start_date,
-        security=security,
+        security__in=securities,
     ).delete()
 
-    for meeting_applier in ordered_appliers:
-        meeting_applier.apply()
+    CapitalRaiseApplier(**appliers_kwargs).apply()
+    CapitalRaiseRegistrationApplier(**appliers_kwargs).apply()
+
+
+def reapply_dps_meetings(
+    portfolio,
+    securities,
+    start_date,
+    tracing_number,
+    actor=ActorChoice.DDN_IMPORTER,
+):
+    appliers_kwargs = {
+        'portfolio': portfolio,
+        'securities': securities,
+        'tracing_number': tracing_number,
+        'actor': actor,
+        'start_date': start_date,
+    }
+
+    DPS.objects.filter(
+        portfolio=portfolio,
+        datetime__gte=start_date,
+        security__in=securities,
+    ).delete()
+
+    DPSApplier(**appliers_kwargs).apply()
