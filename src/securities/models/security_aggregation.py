@@ -101,6 +101,7 @@ class SecurityAggregation(TimeStampedModel):
     ):
         qs = (
             SecurityChange.objects.filter(portfolio=portfolio, datetime__lte=datetime)
+            .exclude(security__security_type__in=OPTION_TYPES)
             .values('security_id')
             .annotate(
                 tradable_volume=Sum('volume_change', filter=Q(is_tradable=True)),
