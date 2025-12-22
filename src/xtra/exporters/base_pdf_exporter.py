@@ -1,3 +1,4 @@
+import io
 from abc import ABC, abstractmethod
 from django.template.loader import render_to_string
 from playwright.sync_api import sync_playwright
@@ -12,9 +13,6 @@ class BasePDFExporter(ABC):
 
     @abstractmethod
     def get_context(self) -> dict:
-        raise NotImplementedError
-
-    def get_title(self) -> str:
         raise NotImplementedError
 
     def _render_html_template_as_str(self):
@@ -38,7 +36,8 @@ class BasePDFExporter(ABC):
             'print_background': True,
         }
 
-    def generate_pdf(self) -> bytes:
+    def generate_pdf(self) -> io.BytesIO:
+        output = io.BytesIO()
         html_content = self._render_html_template_as_str()
         with sync_playwright() as sync_playwright_obj:
             browser = sync_playwright_obj.chromium.launch(headless=True)
@@ -47,5 +46,8 @@ class BasePDFExporter(ABC):
             page.wait_for_timeout(self.js_delay_ms)
             pdf_options = self._get_pdf_options()
             pdf_content = page.pdf(**pdf_options)
+            output.write(pdf_content)
+            output.seek(0)
             browser.close()
-        return pdf_content
+
+        return output

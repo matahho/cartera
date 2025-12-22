@@ -6,7 +6,11 @@ import pytz
 from openpyxl.reader.excel import load_workbook
 from rest_framework import status
 from rest_framework.reverse import reverse
-from portfolios.exporters.performance_exporter import PerformanceExcelExporter
+
+from portfolios.api.v1.serializers.portfolio_performance import (
+    PortfolioPerformanceWithAllMarketIndicesSerializer,
+)
+from portfolios.exporters.performance_excel_exporter import PerformanceExcelExporter
 from portfolios.models import PortfolioStatistics
 
 
@@ -15,21 +19,21 @@ class TestPerformanceExcelExporter:
     def test_portfolioWithStatisticsDataExists_tryToExportThemIntoExcel_exportedCorrectly(
         self, portfolio_with_a_lot_of_statistics_data, single_portfolio, snapshot
     ):
-        exporter = PerformanceExcelExporter(
-            queryset=PortfolioStatistics.objects.filter(portfolio=single_portfolio),
-        )
-
-        snapshot.assert_match(list(exporter.get_data()))
+        qs = PortfolioStatistics.objects.filter(portfolio=single_portfolio)
+        serializer = PortfolioPerformanceWithAllMarketIndicesSerializer(qs, many=True)
+        exporter = PerformanceExcelExporter(serialized_data=serializer.data, title='')
+        formatted_data = exporter.get_formatted_data()
+        snapshot.assert_match(formatted_data)
 
     @pytest.mark.django_db()
     def test_portfolioWithoutAnyStatistics_tryToExportThemIntoExcel_emptyExcelEportedCorrectly(
         self,
         single_portfolio,
     ):
-        exporter = PerformanceExcelExporter(
-            queryset=PortfolioStatistics.objects.filter(portfolio=single_portfolio),
-        )
-        assert exporter.get_data() == []
+        qs = PortfolioStatistics.objects.filter(portfolio=single_portfolio)
+        serializer = PortfolioPerformanceWithAllMarketIndicesSerializer(qs, many=True)
+        exporter = PerformanceExcelExporter(serialized_data=serializer.data, title='')
+        assert exporter.get_formatted_data() == []
 
 
 class TestPerformanceExcelExporterAPI:
@@ -59,7 +63,7 @@ class TestPerformanceExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-from-1369-07-18-to-1409-09-19.xlsx"'
+            == 'attachment; filename="Performance-Report-from-1369-07-18-to-1409-09-19.xlsx"'
         )
         self.assert_excel_row_number(response, 100 + 2)
 
@@ -127,7 +131,7 @@ class TestPerformanceExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export.xlsx"'
+            == 'attachment; filename="Performance-Report-to-1402-07-09.xlsx"'
         )
         self.assert_excel_row_number(response, 100 + 2)
 
@@ -160,7 +164,7 @@ class TestPerformanceExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-from-1388-10-11.xlsx"'
+            == 'attachment; filename="Performance-Report-from-1388-10-11-to-1402-08-10.xlsx"'
         )
 
     @pytest.mark.django_db()
@@ -188,5 +192,5 @@ class TestPerformanceExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-to-1388-10-11.xlsx"'
+            == 'attachment; filename="Performance-Report-to-1388-10-11.xlsx"'
         )

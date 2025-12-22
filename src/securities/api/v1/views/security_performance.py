@@ -1,25 +1,17 @@
 from datetime import datetime
-
 from django.conf import settings
 from django.db.models import Sum
 from django.forms import NullBooleanField
-from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.decorators import action
 from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
-
-from accounts.auth import EnigmaAPIKeyAuthentication
-from accounts.permissions import IPPermission
 from actions.buys.models import Buy
 from actions.security_deposits.models import SecurityDeposit
-from core.utils.jalali import jalali_date
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
-from portfolios.models import Portfolio
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.analyzer.repository.mongo import (
@@ -28,19 +20,22 @@ from securities.analyzer.repository.mongo import (
 from securities.api.v1.serializers import (
     SecuritySerializer,
 )
-from securities.api.v1.serializers.security import (
-    SecuritySummarySerializer,
-    PortfolioSummarySerializer,
-)
-from securities.exporters.security_exporter import SecurityExcelExporter
 from securities.exporters.security_pdf_exporter import SecurityPDFExporter
 from securities.models import (
     SecurityAggregation,
     SecurityWithTradeMarket,
 )
+from securities.exporters.security_excel_exporter import SecurityExcelExporter
 from securities.performance_utils import get_security_performance_for_a_datetime
-from xtra.base_exporter import BaseExcelExporter
-from xtra.base_pdf_exporter import BasePDFExporter
+from securities.api.v1.serializers.security import (
+    SecuritySummarySerializer,
+    PortfolioSummarySerializer,
+)
+from accounts.permissions import IPPermission
+from accounts.auth import EnigmaAPIKeyAuthentication
+from portfolios.models import Portfolio
+from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_noop
 
 
 class SecurityViewSet(
@@ -56,8 +51,7 @@ class SecurityViewSet(
     )
     excel_exporter = SecurityExcelExporter
     pdf_exporter = SecurityPDFExporter
-    exported_file_name_prefix = 'Security-Report'
-    exported_pdf_title = _('Detailed-Security-Report')
+    report_base_name = gettext_noop('Stock Portfolio Report')
     lookup_field = 'security__enigma_id'
     target_date_kwarg = 'target_date'
     include_sold_securities_kwarg = 'include_sold'
@@ -228,41 +222,24 @@ class SecurityViewSet(
             return get_timezone_adjusted_max_datetime_of_a_date(target_date_str)
         return timezone.now()
 
-    def get_excel_exporter(self, filtered_qs) -> BaseExcelExporter:
+    def get_exporter_extra_kwargs(self) -> dict:
         analyzer = PortfolioPerformanceAnalyzer(
             self.request.portfolio, target_date=self._get_target_datetime()
         )
-        return self.excel_exporter(
-            queryset=filtered_qs,
-            value_of_securities_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
-            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
-            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
-            target_date=self._get_target_datetime(),
-        )
+        return {
+            'value_of_securities_minus_commission': analyzer.nav_calculator.value_of_stocks_minus_commission,
+            'aum_minus_commission': analyzer.nav_calculator.aum_minus_commission,
+            'total_nav_minus_commission': analyzer.nav_calculator.total_nav_minus_commission,
+        }
 
-    def get_pdf_exporter(self, serialized_data) -> BasePDFExporter:
-        analyzer = PortfolioPerformanceAnalyzer(
-            self.request.portfolio, target_date=self._get_target_datetime()
+    def get_report_metadata(self) -> dict:
+        meta = super().get_report_metadata()
+        meta.update(
+            {
+                'at_date': self._get_target_datetime().date(),
+            }
         )
-        return self.pdf_exporter(
-            serialized_data=serialized_data,
-            value_of_securities_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
-            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
-            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
-            title=self.get_pdf_title(),
-        )
-
-    def get_file_name(self) -> str:
-        return '{prefix}-{target_date}'.format(
-            prefix=self.exported_file_name_prefix,
-            target_date=jalali_date(self._get_date()),
-        )
-
-    def get_pdf_title(self):
-        return '{prefix}-{target_date}'.format(
-            prefix=self.exported_pdf_title,
-            target_date=jalali_date(self._get_date()).replace('-', '/'),
-        )
+        return meta
 
     @action(
         detail=False,

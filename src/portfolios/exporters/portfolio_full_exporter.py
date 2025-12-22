@@ -2,7 +2,7 @@ import io
 from openpyxl.workbook import Workbook
 from django.utils.translation import gettext as _
 from openpyxl.worksheet.worksheet import Worksheet
-from xtra.base_exporter import BaseExcelExporter
+from xtra.exporters.base_excel_exporter import BaseExcelExporter
 
 
 class PortfolioFullExcelExporter:
@@ -47,6 +47,6 @@ class PortfolioFullExcelExporter:
             worksheet.append([])
 
         for row in data:
-            worksheet.append(exporter._get_row_data_for_worksheet(row))
+            worksheet.append(exporter._get_formatted_row(row))
 
         exporter._setup_template(worksheet)

@@ -10,53 +10,54 @@
 
         @media print {
             @page {
-              size: A4 portrait;
-              margin: 10mm 0;
+                size: A4 portrait;
+                margin: 10mm 0;
             }
 
             html, body {
-              width: 210mm;
-              height: 297mm;
-              margin: 0 !important; 
-              padding: 0 !important;
-              {% comment %} overflow: hidden; {% endcomment %}
-              background: #fdfafa;;
-              -webkit-print-color-adjust: exact;
-              print-color-adjust: exact;
+                width: 210mm;
+                height: 297mm;
+                margin: 0 !important;
+                padding: 0 !important;
+            {% comment %} overflow: hidden; {% endcomment %} background: #fdfafa;;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
+
             body {
-              transform: none !important;
+                transform: none !important;
             }
+
             .container {
-              zoom: 0.7; /* careful with cross-browser support */
-              width: 100%;
-              max-height: 100%;
-              padding: 0;
+                zoom: 0.7; /* careful with cross-browser support */
+                width: 100%;
+                max-height: 100%;
+                padding: 0;
             }
-        
+
             .box,
             .important,
             .chart-container,
             .table-container,
             .header {
-              box-shadow: none !important;
-              page-break-inside: avoid;
+                box-shadow: none !important;
+                page-break-inside: avoid;
             }
-          
+
             /* Optional: shrink font sizes or padding for tight layouts */
             body, .box-value, .box-title, th, td {
-              font-size: 11px !important;
+                font-size: 11px !important;
             }
-          
+
             /* Prevent extra spacing */
             .summary-boxes,
             .charts-section {
-              gap: 10px !important;
-              margin: 10px 0 !important;
+                gap: 10px !important;
+                margin: 10px 0 !important;
             }
-          }
+        }
 
-          .table-container {
+        .table-container {
             padding: 0 20px !important;
         }
 
@@ -70,7 +71,7 @@
     <div class="header">
         <div>{{ title }}</div>
         <div class="logo">
-            <img src="{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40" >
+            <img src="{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40">
         </div>
     </div>
     <div class="table-header">{{ table_title }}</div>
@@ -84,13 +85,20 @@
         </thead>
         <tbody>
 
-            {% for row in data %}
+        {% for row in data %}
             <tr>
                 {% for cell in row %}
-                <td style="direction:ltr; text-align:right">{{ cell }}</td>
+                    <td style="direction:ltr; text-align:right">{{ cell }}</td>
                 {% endfor %}
             </tr>
-            {% endfor %}
+        {% endfor %}
+        {% if total_row %}
+            <tr class="total-row">
+                {% for cell in total_row %}
+                    <td style="direction:ltr; text-align:right">{{ cell }}</td>
+                {% endfor %}
+            </tr>
+        {% endif %}
 
         </tbody>
     </table>

@@ -25,7 +25,7 @@ class TestActionPDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-from-1369-07-18-to-1409-09-19.pdf"'
+            'filename="Portfolio-Actions-Report-from-1369-07-18-to-1409-09-19.pdf"'
         )
 
     @pytest.mark.django_db()
@@ -86,7 +86,7 @@ class TestActionPDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export.pdf"'
+            'filename="Portfolio-Actions-Report-to-1402-07-09.pdf"'
         )
 
     @pytest.mark.django_db()
@@ -106,12 +106,12 @@ class TestActionPDFExporterAPI:
                 'portfolios:actions:actions-pdf-export',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
-            + '?min_date=2010-1-1'
+            + '?min_date=2010-01-01'
         )
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-from-1388-10-11.pdf"'
+            'filename="Portfolio-Actions-Report-from-1388-10-11-to-1402-08-10.pdf"'
         )
 
     @pytest.mark.django_db()
@@ -131,12 +131,12 @@ class TestActionPDFExporterAPI:
                 'portfolios:actions:actions-pdf-export',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
-            + '?max_date=2010-1-1'
+            + '?max_date=2010-01-01'
         )
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-to-1388-10-11.pdf"'
+            'filename="Portfolio-Actions-Report-to-1388-10-11.pdf"'
         )
 
     @pytest.mark.django_db()

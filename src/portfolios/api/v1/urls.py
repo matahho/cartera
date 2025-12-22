@@ -1,8 +1,6 @@
 from django.urls import path, include
-
 from core.routers import NoPutRouter
 from portfolios.api.v1.views import PortfolioViewSet
-from portfolios.api.v1.views.full_export import PortfolioFullExcelExportAPIView
 from portfolios.api.v1.views.portfolio_statistics import (
     PortfolioStatisticsAPIView,
     PerformanceChartViewSet,
@@ -178,10 +176,5 @@ urlpatterns = [
     path(
         '<uuid:portfolio_uuid>/performance-chart/',
         include(performance_chart_router.urls),
-    ),
-    path(
-        '<uuid:portfolio_uuid>/full-excel-export/',
-        PortfolioFullExcelExportAPIView.as_view(),
-        name='full-excel-export',
     ),
 ]

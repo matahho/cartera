@@ -107,9 +107,12 @@ class TestSecurityExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Security-Report-1404-02-17.xlsx"'
+            == 'attachment; filename="Stock-Portfolio-Report-at-1404-02-17.xlsx"'
         )
-        self.assert_excel_row_number(response, 3 + 2)
+        # 1 row for totals
+        # 2 rows for headers
+        # 3 rows of data
+        self.assert_excel_row_number(response, 3 + 2 + 1)
 
     @pytest.mark.django_db()
     def test_userNotOwnerOfPortfolio_SecurityExportAPICalled_errorReturned(

@@ -29,6 +29,13 @@
                 {% endfor %}
             </tr>
             {% endfor %}
+            {% if total_row %}
+            <tr class="total-row">
+                {% for cell in total_row|slice:":11" %}
+                    <td style="direction:ltr; text-align:right">{{ cell }}</td>
+                {% endfor %}
+            </tr>
+            {% endif %}
         </tbody>
     </table>
 
@@ -58,6 +65,16 @@
             {% endfor %}
         </tr>
         {% endfor %}
+        {% if total_row %}
+        <tr class="total-row">
+            {% for cell in total_row|slice:":1" %}
+                <td style="direction:ltr; text-align:right">{{ cell }}</td>
+            {% endfor %}
+            {% for cell in total_row|slice:"11:" %}
+                <td style="direction:ltr; text-align:right">{{ cell }}</td>
+            {% endfor %}
+        </tr>
+        {% endif %}
     </tbody>
 </table>
 </div>

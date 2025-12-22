@@ -1,15 +1,11 @@
 import datetime
 
 from django.conf import settings
-from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import RetrieveAPIView
 from rest_framework.mixins import ListModelMixin
 from rest_framework.viewsets import GenericViewSet
-
-from core.settings.base import DATE_STR_FORMAT
-from core.utils.jalali import jalali_date
 from portfolios.api.v1.filters.portfolio import PortfolioPerformanceChartFilter
 from portfolios.api.v1.serializers.portfolio_performance import (
     PortfolioPerformanceWithAllMarketIndicesSerializer,
@@ -19,13 +15,16 @@ from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioAUMSummarySerializer,
 )
 from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
-from portfolios.exporters.performance_exporter import PerformanceExcelExporter
+from portfolios.exporters.performance_excel_exporter import PerformanceExcelExporter
 from portfolios.exporters.performance_pdf_exporter import PerformancePDFExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
-from xtra.coin_and_usd_cache_service import CoinAndUSDCacheService
 from xtra.view_mixins import MarketIndexChartAPIMixin
+from xtra.coin_and_usd_cache_service import CoinAndUSDCacheService
+from django.utils.translation import gettext_noop
+from dateutil import parser
+from django.utils import timezone
 
 
 class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
@@ -217,7 +216,7 @@ class PerformanceChartViewSet(
     filterset_class = PortfolioPerformanceChartFilter
     excel_exporter = PerformanceExcelExporter
     pdf_exporter = PerformancePDFExporter
-    exported_file_name_prefix = 'Performance-Export'
+    report_base_name = gettext_noop('Performance Report')
 
     def _get_baseline_performance(self):
         if hasattr(self, '_baseline_performance'):
@@ -306,19 +305,21 @@ class PerformanceChartViewSet(
     def _get_end_date_str(self):
         return self.request.query_params.get('end_date')
 
-    def get_file_name(self) -> str:
-        file_name = self.exported_file_name_prefix
-        min_date_str = self._get_start_date_str()
-        max_date_str = self._get_end_date_str()
-        if min_date_str:
-            min_date = jalali_date(
-                datetime.datetime.strptime(min_date_str, DATE_STR_FORMAT).date()
-            )
-            file_name += '-from-{min_date}'.format(min_date=min_date)
-        if max_date_str:
-            max_date = jalali_date(
-                datetime.datetime.strptime(max_date_str, DATE_STR_FORMAT).date()
-            )
-            file_name += '-to-{max_date}'.format(max_date=max_date)
+    def get_report_metadata(self) -> dict:
+        start_date_str = self._get_start_date_str()
+        start_date = parser.isoparse(start_date_str).date() if start_date_str else None
 
-        return file_name
+        end_date_str = self._get_end_date_str()
+        end_date = (
+            parser.isoparse(end_date_str).date()
+            if end_date_str
+            else timezone.now().date()
+        )
+        meta = super().get_report_metadata()
+        meta.update(
+            {
+                'from_date': start_date,
+                'to_date': end_date,
+            }
+        )
+        return meta
