@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.reverse import reverse
 
 from portfolios.api.v1.serializers.portfolio_performance import (
-    PortfolioPerformanceSerializer,
+    PortfolioPerformanceWithAllMarketIndicesSerializer,
 )
 from portfolios.exporters.performance_pdf_exporter import PerformancePDFExporter
 from portfolios.models import PortfolioStatistics
@@ -18,20 +18,26 @@ class TestPerformancePDFExporter:
         self, portfolio_with_a_lot_of_statistics_data, single_portfolio, snapshot
     ):
         filtered_qs = PortfolioStatistics.objects.filter(portfolio=single_portfolio)
-        serializer = PortfolioPerformanceSerializer(filtered_qs, many=True)
-        exporter = PerformancePDFExporter(serialized_data=serializer.data)
+        serializer = PortfolioPerformanceWithAllMarketIndicesSerializer(
+            filtered_qs, many=True
+        )
+        exporter = PerformancePDFExporter(serialized_data=serializer.data, title='')
 
-        snapshot.assert_match(list(exporter._data))
+        formatted_data = exporter.get_formatted_data()
+        snapshot.assert_match(formatted_data)
 
     @pytest.mark.django_db()
     def test_portfolioWithoutAnyStatistics_tryToExportThemIntoPDF_emptyPDFEportedCorrectly(
         self, single_portfolio, snapshot
     ):
         filtered_qs = PortfolioStatistics.objects.filter(portfolio=single_portfolio)
-        serializer = PortfolioPerformanceSerializer(filtered_qs, many=True)
-        exporter = PerformancePDFExporter(serialized_data=serializer.data)
+        serializer = PortfolioPerformanceWithAllMarketIndicesSerializer(
+            filtered_qs, many=True
+        )
+        exporter = PerformancePDFExporter(serialized_data=serializer.data, title='')
 
-        snapshot.assert_match(list(exporter._data))
+        formatted_data = exporter.get_formatted_data()
+        snapshot.assert_match(formatted_data)
 
 
 class TestPerformancePDFExporterAPI:
@@ -56,7 +62,7 @@ class TestPerformancePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-from-1369-07-18-to-1409-09-19.pdf"'
+            == 'attachment; filename="Performance-Report-from-1369-07-18-to-1409-09-19.pdf"'
         )
 
     @pytest.mark.django_db()
@@ -124,7 +130,7 @@ class TestPerformancePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export.pdf"'
+            == 'attachment; filename="Performance-Report-to-1402-07-09.pdf"'
         )
 
     @pytest.mark.django_db()
@@ -156,7 +162,7 @@ class TestPerformancePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-from-1388-10-11.pdf"'
+            == 'attachment; filename="Performance-Report-from-1388-10-11-to-1402-08-10.pdf"'
         )
 
     @pytest.mark.django_db()
@@ -184,5 +190,5 @@ class TestPerformancePDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Performance-Export-to-1388-10-11.pdf"'
+            == 'attachment; filename="Performance-Report-to-1388-10-11.pdf"'
         )

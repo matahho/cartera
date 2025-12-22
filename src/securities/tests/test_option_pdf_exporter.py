@@ -1,8 +1,6 @@
 from django.utils import timezone
 import pytest
 from django.db.models import Q
-from rest_framework.renderers import JSONRenderer
-
 from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
@@ -13,7 +11,7 @@ from unittest import mock
 import pytz
 from rest_framework import status
 from rest_framework.reverse import reverse
-from securities.option_pdf_exporter import OptionPDFExporter
+from securities.exporters.option_pdf_exporter import OptionPDFExporter
 
 
 class TestOptionPDFExporter:
@@ -63,13 +61,13 @@ class TestOptionPDFExporter:
             aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
             total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
             serialized_data=serializer.data,
+            title='',
         )
-        data = exporter._data
-        rendered_response = JSONRenderer().render(data)
-        snapshot.assert_match(rendered_response)
+        exporter.generate_pdf()
+        snapshot.assert_match(exporter.get_formatted_data())
 
     @pytest.mark.django_db()
-    def test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoPDF_emptyPDFExportedCorrectly(
+    def test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoPDF_emptyPDFEportedCorrectly(
         self, single_portfolio, snapshot
     ):
         option_filter = Q(
@@ -114,9 +112,10 @@ class TestOptionPDFExporter:
             aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
             total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
             serialized_data=serializer.data,
+            title='',
         )
 
-        snapshot.assert_match(list(exporter._data))
+        snapshot.assert_match(list(exporter.get_formatted_data()))
 
 
 class TestOptionPDFExporterAPI:
@@ -137,7 +136,7 @@ class TestOptionPDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Option-Export-to-1409-09-19.pdf"'
+            == 'attachment; filename="Option-Report-at-1409-09-19.pdf"'
         )
 
     @pytest.mark.django_db()
@@ -197,5 +196,5 @@ class TestOptionPDFExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Option-Export-to-1402-08-10.pdf"'
+            == 'attachment; filename="Option-Report-at-1402-08-10.pdf"'
         )

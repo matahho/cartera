@@ -1,21 +1,20 @@
-import datetime
-from io import BytesIO
-from unittest import mock
-
-import pytest
-import pytz
-from django.db.models import Q
 from django.utils import timezone
-from openpyxl.reader.excel import load_workbook
-from rest_framework import status
-from rest_framework.renderers import JSONRenderer
-from rest_framework.reverse import reverse
+import pytest
+from django.db.models import Q
 
+from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
+from securities.exporters.option_excel_exporter import OptionExcelExporter
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.models import SecurityChange
 from securities.models.security import SecurityTypeChoices
-from securities.option_exporter import OptionExcelExporter
+import datetime
+from io import BytesIO
+from unittest import mock
+import pytz
+from openpyxl.reader.excel import load_workbook
+from rest_framework import status
+from rest_framework.reverse import reverse
 
 
 class TestOptionExcelExporter:
@@ -57,19 +56,21 @@ class TestOptionExcelExporter:
         analyzer = PortfolioPerformanceAnalyzer(
             single_portfolio, target_date=target_date
         )
-
+        qs = option_analyzers
+        serializer = OptionAnalyzerSerializer(qs, many=True)
         exporter = OptionExcelExporter(
             value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
             aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
             total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
-            queryset=option_analyzers,
+            serialized_data=serializer.data,
+            title='',
         )
-        data = exporter.get_data()
-        rendered_response = JSONRenderer().render(data)
-        snapshot.assert_match(rendered_response)
+
+        formatted_data = exporter.get_formatted_data()
+        snapshot.assert_match(formatted_data)
 
     @pytest.mark.django_db()
-    def test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoExcel_emptyExcelExportedCorrectly(
+    def test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoExcel_emptyExcelEportedCorrectly(
         self, single_portfolio, snapshot
     ):
         option_filter = Q(
@@ -107,14 +108,17 @@ class TestOptionExcelExporter:
             single_portfolio, target_date=target_date
         )
 
+        qs = option_analyzers
+        serializer = OptionAnalyzerSerializer(qs, many=True)
         exporter = OptionExcelExporter(
             value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
             aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
             total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
-            queryset=option_analyzers,
+            serialized_data=serializer.data,
+            title='',
         )
 
-        snapshot.assert_match(list(exporter.get_data()))
+        assert exporter.get_formatted_data() == []
 
 
 class TestOptionExcelExporterAPI:
@@ -140,9 +144,9 @@ class TestOptionExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Option-Export-to-1409-09-19.xlsx"'
+            == 'attachment; filename="Option-Report-at-1409-09-19.xlsx"'
         )
-        self.assert_excel_row_number(response, 1 + 2)
+        self.assert_excel_row_number(response, 1 + 2 + 1)
 
     @pytest.mark.django_db()
     def test_userNotOwnerOfPortfolio_optionExportAPICalled_errorReturned(
@@ -201,7 +205,7 @@ class TestOptionExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Option-Export-to-1402-08-10.xlsx"'
+            == 'attachment; filename="Option-Report-at-1402-08-10.xlsx"'
         )
 
-        self.assert_excel_row_number(response, 1 + 2)
+        self.assert_excel_row_number(response, 1 + 2 + 1)

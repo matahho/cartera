@@ -1,5 +1,8 @@
+from actions.api.v1.serializers.general_action_serializers import (
+    GeneralPortfolioActionSerializer,
+)
 from actions.models import BaseAction
-from actions.action_exporter import ActionExcelExporter
+from actions.exporters.action_excel_exporter import ActionExcelExporter
 from django.db.models import Sum, FloatField
 from django.db.models.functions import Coalesce
 from django.db.models import Value
@@ -21,18 +24,14 @@ class TestActionExcelExporter:
                 )
             )
         ).order_by('-datetime', '-created')
-        exporter = ActionExcelExporter(
-            queryset=queryset,
-        )
-        exporter.generate_excel()
-        data = exporter.get_data()
-        cleaned_data = []
-        for item in data:
-            for key, value in item.items():
-                if key != 'id' and key != 'details':
-                    cleaned_data.append({key: value})
 
-        snapshot.assert_match(cleaned_data)
+        serializer = GeneralPortfolioActionSerializer(queryset, many=True)
+
+        exporter = ActionExcelExporter(
+            serialized_data=serializer.data, title='Some Title'
+        )
+        formatted_data = exporter.get_formatted_data()
+        snapshot.assert_match(formatted_data)
 
     @pytest.mark.django_db()
     def test_portfolioWithoutAnyActions_tryToExportActionsIntoExcel_emptyExcelEportedCorrectly(
@@ -47,12 +46,12 @@ class TestActionExcelExporter:
                     Value(0, output_field=FloatField()),
                 )
             )
-        )
+        ).order_by('-datetime', '-created')
+
+        serializer = GeneralPortfolioActionSerializer(queryset, many=True)
+
         exporter = ActionExcelExporter(
-            queryset=queryset,
+            serialized_data=serializer.data, title='Some Title'
         )
-        exporter.generate_excel()
-        data = exporter.get_data()
-        for i, item in enumerate(data):
-            item.pop('id')
-        snapshot.assert_match(list(data))
+        formatted_data = exporter.get_formatted_data()
+        assert formatted_data == []

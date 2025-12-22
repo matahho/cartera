@@ -9,10 +9,26 @@ snapshots = Snapshot()
 
 snapshots[
     'TestOptionPDFExporter.test_portfolioWithOptionsExists_tryToExportThemIntoPDF_exportedCorrectly 1'
-] = b'[{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck","option_type":"put","volume":-330,"cost":0,"cost_per_share":-0.0,"value":-330000,"position":"short","strike_price":900,"expiration_date":"2024-01-01","underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}}]'
+] = [
+    [
+        'طunluck',
+        'putin-stock',
+        'Put',
+        '-330',
+        '0',
+        '-330,000',
+        '0.00%',
+        '0.00%',
+        '0.00%',
+        '-',
+        '0',
+        '900',
+        '1402-10-11',
+    ]
+]
 
 snapshots[
-    'TestOptionPDFExporter.test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoPDF_emptyPDFExportedCorrectly 1'
+    'TestOptionPDFExporter.test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoPDF_emptyPDFEportedCorrectly 1'
 ] = []
 
 snapshots[

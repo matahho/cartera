@@ -1,39 +1,16 @@
 import io
 from string import ascii_uppercase as auc
-from django.db.models import QuerySet
 from openpyxl.styles import Font
 from openpyxl.styles.alignment import Alignment
 from openpyxl.styles.fills import PatternFill
 from openpyxl.worksheet.worksheet import Worksheet
 from openpyxl.workbook import Workbook
+from xtra.exporters.base_exporter import BaseExporter
 
 
-class BaseExcelExporter:
-    serializer_class = None
-    title = None
-    headers = None
-
-    def __init__(self, queryset: QuerySet):
-        self.queryset = queryset
-
-    def get_queryset(self):
-        return self.queryset
-
-    def get_serializer(self, *args, **kwargs):
-        assert self.serializer_class is not None
-        return self.serializer_class(*args, **kwargs)
-
-    def get_data(self):
-        queryset = self.get_queryset()
-        serializer = self.get_serializer(queryset, many=True)
-        return serializer.data
-
-    def _get_row_data_for_worksheet(self, data):
-        raise NotImplementedError
-
+class BaseExcelExporter(BaseExporter):
     def generate_excel(self):
         offset = 2
-        data = self.get_data()
 
         output = io.BytesIO()
         workbook = Workbook()
@@ -44,21 +21,29 @@ class BaseExcelExporter:
         for _ in range(offset):
             worksheet.append([])
 
-        for row in data:
-            worksheet.append(self._get_row_data_for_worksheet(row))
+        data_row_count = 0
+        for formatted_row in self.get_formatted_data():
+            worksheet.append(formatted_row)
+            data_row_count += 1
+
+        summary_row_index = offset + data_row_count + 1
+        if summary_row := self.get_total_row():
+            worksheet.append(summary_row)
+            self._style_total_row(worksheet, summary_row_index)
+
         self._setup_template(worksheet)
 
         workbook.save(output)
         output.seek(0)
         return output
 
-    def get_title(self):
-        assert self.title is not None
-        return self.title
-
-    def get_headers(self):
-        assert self.headers is not None
-        return self.headers
+    def _style_total_row(self, worksheet: Worksheet, row_index: int):
+        green_fill = PatternFill(
+            start_color='6FA1FF', end_color='6FA1FF', fill_type='solid'
+        )
+        for col in range(1, worksheet.max_column + 1):
+            cell = worksheet.cell(row=row_index, column=col)
+            cell.fill = green_fill
 
     def _setup_title(self, worksheet: Worksheet):
         worksheet.merge_cells(

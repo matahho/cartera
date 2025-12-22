@@ -1,5 +1,5 @@
 from django.utils.translation import gettext_lazy as _
-from xtra.base_pdf_exporter import BasePDFExporter
+from xtra.exporters.base_pdf_exporter import BasePDFExporter
 from securities.models.security import SecurityTypeChoices
 
 
