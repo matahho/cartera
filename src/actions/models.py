@@ -20,9 +20,17 @@ from portfolios.statistics_management import (
 from securities.models import Security
 
 
-class BaseActionManager(models.Manager):
+class BaseActionQuerySet(models.QuerySet):
+    def prefetch_subclasses(self):
+        related_subclasses = [
+            rel.get_accessor_name()
+            for rel in self.model._meta.related_objects
+            if rel.one_to_one and issubclass(rel.related_model, self.model)
+        ]
+        return self.prefetch_related(*related_subclasses)
+
     def create(self, *args, **kwargs):
-        raise NotImplementedError
+        raise NotImplementedError('Use create_manual or create_with_explicit_actor')
 
     def create_with_explicit_actor(self, actor, *args, **kwargs):
         obj = self.model(**kwargs)
@@ -131,7 +139,7 @@ class BaseAction(TimeStampedModel):
         _('Tracing Number'), max_length=50, null=True, blank=True, default=None
     )
 
-    objects: models.Manager = BaseActionManager()
+    objects: models.Manager = BaseActionQuerySet.as_manager()
 
     def set_actor(self, actor):
         self._actor = actor
