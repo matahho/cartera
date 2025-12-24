@@ -54,7 +54,7 @@ class CapitalRaise(BaseAction):
         self._issue_bonus_shares()
 
     def _issue_stock_rights(self):
-        issued_stock_right_count = self.get_dynamic_issued_stocks_right_volume()
+        issued_stock_right_count = self.get_issued_stocks_right_volume()
         if issued_stock_right_count > 0:
             SecurityChange.objects.create(
                 security=self.stock_right_security,
@@ -65,7 +65,7 @@ class CapitalRaise(BaseAction):
             )
 
     def _issue_bonus_shares(self):
-        issued_bonus_share_volume = self.get_dynamic_issued_bonus_share_volume()
+        issued_bonus_share_volume = self.get_issued_bonus_share_volume()
         if issued_bonus_share_volume > 0:
             SecurityChange.objects.create(
                 security=self.security,
@@ -110,31 +110,22 @@ class CapitalRaise(BaseAction):
             )
         )
 
-    def get_dynamic_issued_stocks_right_volume(self):
+    def get_issued_stocks_right_volume(self):
         return math.floor(
             self.owned_shares_count_before_raise
             * self.get_external_capital_raise_rate()
         )
 
-    def get_dynamic_issued_bonus_share_volume(self):
+    def get_issued_bonus_share_volume(self):
         return math.floor(
             self.owned_shares_count_before_raise
             * self.get_internal_capital_raise_rate()
         )
 
-    def get_dynamic_owned_shares_count_before_raise(self):
-        return SecurityAggregation.get_total_shares_count_of_a_security(
-            security=self.security,
-            filter_kwargs={
-                'portfolio': self.portfolio,
-                'datetime__lt': self.datetime,
-            },
-        )
-
     def notify_user_of_event_publisher_created_action(self):
         if (
-            self.get_dynamic_issued_stocks_right_volume() == 0
-            and self.get_dynamic_issued_bonus_share_volume() == 0
+            self.get_issued_stocks_right_volume() == 0
+            and self.get_issued_bonus_share_volume() == 0
         ):
             content = _(
                 'Capital raise of security {name} but in this capital raise no bonus'
@@ -142,20 +133,18 @@ class CapitalRaise(BaseAction):
             ).format(name=str(self.security))
         stock_right_description = (
             _('{volume} number of {name} as stock right security').format(
-                volume='{:,}'.format(
-                    int(self.get_dynamic_issued_stocks_right_volume())
-                ),
+                volume='{:,}'.format(int(self.get_issued_stocks_right_volume())),
                 name=str(self.stock_right_security),
             )
-            if self.get_dynamic_issued_stocks_right_volume() > 0
+            if self.get_issued_stocks_right_volume() > 0
             else ''
         )
         bonus_share_description = (
             _('{volume} number of {name} as bonus shares').format(
-                volume='{:,}'.format(int(self.get_dynamic_issued_bonus_share_volume())),
+                volume='{:,}'.format(int(self.get_issued_bonus_share_volume())),
                 name=str(self.security),
             )
-            if self.get_dynamic_issued_bonus_share_volume() > 0
+            if self.get_issued_bonus_share_volume() > 0
             else ''
         )
         description = []

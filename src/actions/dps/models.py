@@ -10,7 +10,6 @@ from actions.mixins import ReceivableCausalActionMixin
 from actions.models import BaseAction, ActionTypeChoice
 from notifications.models import PortfolioNotification
 from receivables.models import Receivable, ReceivableTypeChoice
-from securities.models import SecurityAggregation
 
 
 class DPS(BaseAction, ReceivableCausalActionMixin):
@@ -61,12 +60,6 @@ class DPS(BaseAction, ReceivableCausalActionMixin):
 
     def __str__(self):
         return f'DPS of security {self.security} for portfolio {self.portfolio}'
-
-    def get_dynamic_share_count(self):
-        return SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
-            self.security,
-            {'datetime__lt': self.datetime, 'portfolio_id': self.portfolio_id},
-        )
 
     def clean(self):
         if type(self.datetime) is str:

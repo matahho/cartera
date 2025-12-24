@@ -30,7 +30,7 @@ class StockRightPerformanceActionVisitor(BaseVisitor):
         pass
 
     def visit_capital_raise(self, capital_raise: CapitalRaise):
-        self.volume += capital_raise.get_dynamic_issued_stocks_right_volume()
+        self.volume += capital_raise.get_issued_stocks_right_volume()
         self.volume = int(self.volume)
 
         from securities.analyzer.concrete_analyzers import (

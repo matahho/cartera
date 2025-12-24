@@ -33,9 +33,7 @@ class SecurityPerformanceActionVisitor(BaseVisitor):
 
     def visit_capital_raise(self, capital_raise: CapitalRaise):
         internal_rate = capital_raise.get_internal_capital_raise_rate()
-        issued_stock_rights_volume = (
-            capital_raise.get_dynamic_issued_stocks_right_volume()
-        )
+        issued_stock_rights_volume = capital_raise.get_issued_stocks_right_volume()
         self.volume *= 1 + internal_rate
         self.volume = int(self.volume)
         temp_volume = self.volume + issued_stock_rights_volume
