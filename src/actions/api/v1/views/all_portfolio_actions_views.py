@@ -49,33 +49,6 @@ class AllPortfolioActionsViewSet(
             )
         )
 
-    def _aggregate_sales_queryset(self, actions_queryset):
-        aggregated_sales = super()._aggregate_sales_queryset(actions_queryset)
-        return aggregated_sales.annotate(
-            balance_change=Coalesce(
-                Sum('balance_changes__change_amount'),
-                Value(0, output_field=FloatField()),
-            )
-        )
-
-    def _aggregate_buys_queryset(self, actions_queryset):
-        aggregated_buys = super()._aggregate_buys_queryset(actions_queryset)
-        return aggregated_buys.annotate(
-            balance_change=Coalesce(
-                Sum('balance_changes__change_amount'),
-                Value(0, output_field=FloatField()),
-            )
-        )
-
-    def _aggregate_non_trade_queryset(self, actions_queryset):
-        non_trade_actions = super()._aggregate_non_trade_queryset(actions_queryset)
-        return non_trade_actions.annotate(
-            balance_change=Coalesce(
-                Sum('balance_changes__change_amount'),
-                Value(0, output_field=FloatField()),
-            )
-        )
-
     def get_report_metadata(self):
         min_date_str = self.request.query_params.get('min_date')
         min_date = parser.isoparse(min_date_str).date() if min_date_str else None
