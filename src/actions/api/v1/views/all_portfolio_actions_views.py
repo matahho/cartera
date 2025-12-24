@@ -28,6 +28,20 @@ class AllPortfolioActionsViewSet(
     queryset = (
         BaseAction.objects.all()
         .prefetch_subclasses_and_their_security_relations()
+        .prefetch_related(
+            'checkoutandwithdrawal',
+            'checkoutanddeposit',
+            'checkoutandwithdrawal__receivable__causal_action',
+            'checkoutanddeposit__receivable__causal_action',
+            'checkoutandwithdrawal__receivable__security',
+            'checkoutanddeposit__receivable__security',
+            'checkoutandwithdrawal__receivable__causal_action__dps',
+            'checkoutanddeposit__receivable__causal_action__dps',
+            'checkoutandwithdrawal__receivable__causal_action__receivabletransfer',
+            'checkoutanddeposit__receivable__causal_action__receivabletransfer',
+            'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
+            'checkoutanddeposit__receivable__causal_action__stockrightdismissal',
+        )
         .order_by('-datetime', '-created')
     )
     serializer_class = GeneralPortfolioActionSerializer

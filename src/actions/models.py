@@ -27,6 +27,7 @@ class BaseActionQuerySet(models.QuerySet):
             for rel in self.model._meta.related_objects
             if rel.one_to_one and issubclass(rel.related_model, self.model)
         ]
+        print(related_subclasses)
         return self.prefetch_related(*related_subclasses)
 
     def prefetch_subclasses_and_their_security_relations(self):
