@@ -13,6 +13,8 @@ class GeneralPortfolioManagerActionSerializer(serializers.ModelSerializer):
     portfolio = PortfolioMinimalSerializer(read_only=True)
     details = serializers.SerializerMethodField()
     description = serializers.SerializerMethodField()
+    remaining_balance = serializers.SerializerMethodField()
+    balance_change = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = BaseAction
@@ -23,6 +25,8 @@ class GeneralPortfolioManagerActionSerializer(serializers.ModelSerializer):
             'details',
             'description',
             'portfolio',
+            'balance_change',
+            'remaining_balance',
         ]
 
     def get_details(self, obj: BaseAction) -> dict:
@@ -36,3 +40,6 @@ class GeneralPortfolioManagerActionSerializer(serializers.ModelSerializer):
     def get_description(self, obj) -> str:
         visitor = DescriptionActionVisitor()
         return obj.accept(visitor)
+
+    def get_remaining_balance(self, obj) -> int:
+        return None  # Populated outside

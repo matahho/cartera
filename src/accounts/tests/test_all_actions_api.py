@@ -21,7 +21,6 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + '?descending=false'
         )
         expected_number_of_actions = len(BaseAction.__subclasses__())
         assert response.json()['count'] == expected_number_of_actions
@@ -38,7 +37,7 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + '?action_type=withdrawal&descending=false',
+            + '?action_type=withdrawal',
         )
         assert len(response.json()['results']) == 1
         snapshot.assert_match(response.json())
@@ -54,7 +53,7 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + '?action_type=bullshit&descending=false',
+            + '?action_type=bullshit',
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         snapshot.assert_match(response.content)
@@ -73,7 +72,7 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + f'?security_id={determined_security.enigma_id}&descending=false',
+            + f'?security_id={determined_security.enigma_id}',
         )
 
         assert len(response.json()['results']) == 13
@@ -84,7 +83,7 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + f'?security_id={fund_security.enigma_id}&descending=false',
+            + f'?security_id={fund_security.enigma_id}',
         )
         assert len(response_for_fund.json()['results']) == 1
         snapshot.assert_match(response_for_fund.content)
@@ -110,7 +109,7 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + f'?security_id={industry_one_security.enigma_id}&descending=false',
+            + f'?security_id={industry_one_security.enigma_id}',
         )
         assert len(response.json()['results']) == 5
         snapshot.assert_match(response.content)
@@ -123,7 +122,6 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + '?descending=false'
         )
         expected_number_of_actions = len(BaseAction.__subclasses__())
         assert len(response.json()['results']) == expected_number_of_actions
@@ -133,7 +131,7 @@ class TestAllPortfolioManagerActionsAPI:
                 reverse(
                     'accounts:actions-list',
                 )
-                + f'?action_type={action_type[0]}&descending=false',
+                + f'?action_type={action_type[0]}',
             )
             assert len(response.json()['results']) == 1
 
@@ -145,7 +143,6 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + '?descending=false'
         )
         expected_number_of_actions = len(BaseAction.__subclasses__())
         assert len(response.json()['results']) == expected_number_of_actions
@@ -161,7 +158,7 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + f'?{q_param}&descending=false'
+            + f'?{q_param}'
         )
 
         assert len(response.json()['results']) == len(ActionTypeChoice.choices) - 1
@@ -177,7 +174,7 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + f'?security_type={SecurityTypeChoices.FUND}&descending=false',
+            + f'?security_type={SecurityTypeChoices.FUND}',
         )
 
         assert len(response.json()['results']) == 1
@@ -192,7 +189,6 @@ class TestAllPortfolioManagerActionsAPI:
             reverse(
                 'accounts:actions-list',
             )
-            + '?descending=true'
         )
         snapshot.assert_match(response.content)
 

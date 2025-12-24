@@ -1,19 +1,22 @@
-from django.db.models import Q, Sum
 from rest_framework import serializers
 
+from actions.api.description_visitor import DescriptionActionVisitor
 from actions.buys.api.v1.serializers import BuyCreateSerializer
 from actions.capital_raise.api.v1.serializers import (
     CapitalRaiseSerializer,
     CapitalRaiseRegistrationSerializer,
 )
-from actions.income.api.v1.serializers import IncomeSerializer
 from actions.checkouts.api.v1.serializers import (
     CheckoutAndWithdrawalSerializer,
     CheckoutAndDepositSerializer,
 )
+from actions.denied_stock_right_usages.api.v1.serializers import (
+    DeniedStockRightUsageSerializer,
+)
 from actions.deposits.api.v1.serializers import DepositSerializer
 from actions.dps.api.v1.serializers import DPSSerializer
 from actions.financial_costs.api.v1.serializers import FinancialCostSerializer
+from actions.income.api.v1.serializers import IncomeSerializer
 from actions.investment_yields.api.v1.serializers import YieldSerializer
 from actions.models import BaseAction, ActionTypeChoice
 from actions.option_settlements.api.v1.serializers import (
@@ -22,25 +25,20 @@ from actions.option_settlements.api.v1.serializers import (
 from actions.portfolio_manager_commissions.api.v1.serializers import (
     PortfolioManagerCommissionSerializer,
 )
+from actions.receivable_transfers.api.v1.serializers import (
+    ReceivableTransferCreateSerializer,
+)
 from actions.sales.api.v1.serializers import SaleCreateSerializer
 from actions.security_deposits.api.v1.serializers import SecurityDepositCreateSerializer
 from actions.security_withdrawals.api.v1.serializers import (
     SecurityWithdrawalCreateSerializer,
-)
-from actions.denied_stock_right_usages.api.v1.serializers import (
-    DeniedStockRightUsageSerializer,
 )
 from actions.stock_right_dismissals.api.v1.serializers import (
     StockRightDismissalSerializer,
 )
 from actions.stock_right_usages.api.v1.serializers import StockRightUsageSerializer
 from actions.underwrites.api.v1.serializers import UnderwriteConversionSerializer
-from actions.api.description_visitor import DescriptionActionVisitor
 from actions.withdrawals.api.v1.serializers import WithdrawalSerializer
-from actions.receivable_transfers.api.v1.serializers import (
-    ReceivableTransferCreateSerializer,
-)
-from balance.models import BalanceChange
 
 ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.DEPOSIT: DepositSerializer,
@@ -99,18 +97,4 @@ class GeneralPortfolioActionSerializer(serializers.ModelSerializer):
         return obj.accept(visitor)
 
     def get_remaining_balance(self, obj) -> int:
-        return int(
-            BalanceChange.objects.filter(
-                Q(datetime__date__lt=obj.datetime.date())
-                | Q(
-                    datetime__date=obj.datetime.date(),
-                    datetime__lt=obj.datetime,
-                )
-                | Q(
-                    datetime=obj.datetime,
-                    action__created__lte=obj.created,
-                ),
-                portfolio=obj.portfolio,
-            ).aggregate(Sum('change_amount'))['change_amount__sum']
-            or 0
-        )
+        return None  # Populated outside

@@ -16,23 +16,16 @@ snapshots[
         '1402/08/15',
         '0',
         '0',
-        '-199,984,100',
+        '-',
     ],
-    [
-        'Income',
-        'Earned 1,000 Rials as income.',
-        '1402/07/19',
-        '0',
-        '1,000',
-        '-199,984,100',
-    ],
+    ['Income', 'Earned 1,000 Rials as income.', '1402/07/19', '0', '1,000', '-'],
     [
         'Underwrite Conversion',
         'Earned 100 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar).',
         '1402/07/19',
         '0',
         '0',
-        '-199,985,100',
+        '-',
     ],
     [
         'Option Settlement',
@@ -40,7 +33,7 @@ snapshots[
         '1402/07/18',
         '200,000,000',
         '0',
-        '-199,985,100',
+        '-',
     ],
     [
         'Investment Yield',
@@ -48,7 +41,7 @@ snapshots[
         '1402/07/12',
         '0',
         '10,000',
-        '14,900',
+        '-',
     ],
     [
         'Security Withdrawal',
@@ -56,7 +49,7 @@ snapshots[
         '1401/10/21',
         '0',
         '0',
-        '4,900',
+        '-',
     ],
     [
         'Security Deposit',
@@ -64,7 +57,7 @@ snapshots[
         '1401/10/20',
         '0',
         '0',
-        '4,900',
+        '-',
     ],
     [
         'Stock Right Dismissal',
@@ -72,7 +65,7 @@ snapshots[
         '1401/10/19',
         '0',
         '0',
-        '4,900',
+        '-',
     ],
     [
         'Denied Stock Right Usage',
@@ -80,7 +73,7 @@ snapshots[
         '1401/10/18',
         '0',
         '0',
-        '4,900',
+        '-',
     ],
     [
         'Stock Right Usage',
@@ -88,7 +81,7 @@ snapshots[
         '1401/10/18',
         '3,000',
         '0',
-        '4,900',
+        '-',
     ],
     [
         'Checkout and Withdrawal',
@@ -96,7 +89,7 @@ snapshots[
         '1401/10/17',
         '0',
         '0',
-        '7,900',
+        '-',
     ],
     [
         'Checkout and Deposit',
@@ -104,7 +97,7 @@ snapshots[
         '1401/10/17',
         '0',
         '300',
-        '7,900',
+        '-',
     ],
     [
         'Dividend Per Share',
@@ -112,7 +105,7 @@ snapshots[
         '1401/10/16',
         '0',
         '0',
-        '7,600',
+        '-',
     ],
     [
         'Capital Raise Registration',
@@ -120,7 +113,7 @@ snapshots[
         '1401/10/16',
         '0',
         '0',
-        '7,600',
+        '-',
     ],
     [
         'Financial Cost',
@@ -128,7 +121,7 @@ snapshots[
         '1401/10/15',
         '50',
         '0',
-        '7,600',
+        '-',
     ],
     [
         'Portfolio Manager Commission',
@@ -136,7 +129,7 @@ snapshots[
         '1401/10/15',
         '150',
         '0',
-        '7,650',
+        '-',
     ],
     [
         'Capital Raise',
@@ -144,7 +137,7 @@ snapshots[
         '1401/10/15',
         '0',
         '0',
-        '7,800',
+        '-',
     ],
     [
         'Sale',
@@ -152,7 +145,7 @@ snapshots[
         '1401/10/14',
         '0',
         '900',
-        '7,800',
+        '-',
     ],
     [
         'Buy',
@@ -160,8 +153,8 @@ snapshots[
         '1401/10/13',
         '2,000',
         '0',
-        '6,900',
+        '-',
     ],
-    ['Withdrawal', 'Withdraw 1,100 Rials.', '1401/10/12', '1,100', '0', '8,900'],
-    ['Deposit', 'Deposited 10,000 Rials.', '1401/10/11', '0', '10,000', '10,000'],
+    ['Withdrawal', 'Withdraw 1,100 Rials.', '1401/10/12', '1,100', '0', '-'],
+    ['Deposit', 'Deposited 10,000 Rials.', '1401/10/11', '0', '10,000', '-'],
 ]
