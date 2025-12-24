@@ -29,6 +29,22 @@ class BaseActionQuerySet(models.QuerySet):
         ]
         return self.prefetch_related(*related_subclasses)
 
+    def prefetch_subclasses_and_their_security_relations(self):
+        lookups = []
+
+        for rel in self.model._meta.related_objects:
+            if rel.one_to_one and issubclass(rel.related_model, self.model):
+                accessor = rel.get_accessor_name()
+                lookups.append(accessor)
+
+                subclass_model = rel.related_model
+                for field in subclass_model._meta.fields:
+                    if field.is_relation and field.many_to_one:
+                        if field.related_model.__name__ == 'Security':
+                            lookups.append(f'{accessor}__{field.name}')
+
+        return self.prefetch_related(*lookups)
+
     def create(self, *args, **kwargs):
         raise NotImplementedError('Use create_manual or create_with_explicit_actor')
 

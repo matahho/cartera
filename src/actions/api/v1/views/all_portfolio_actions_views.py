@@ -26,7 +26,9 @@ class AllPortfolioActionsViewSet(
     GenericViewSet,
 ):
     queryset = (
-        BaseAction.objects.all().prefetch_subclasses().order_by('-datetime', '-created')
+        BaseAction.objects.all()
+        .prefetch_subclasses_and_their_security_relations()
+        .order_by('-datetime', '-created')
     )
     serializer_class = GeneralPortfolioActionSerializer
     pagination_class = CarteraPageNumberPagination
