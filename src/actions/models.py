@@ -43,7 +43,20 @@ class BaseActionQuerySet(models.QuerySet):
                         if field.related_model.__name__ == 'Security':
                             lookups.append(f'{accessor}__{field.name}')
 
-        return self.prefetch_related(*lookups)
+        return self.prefetch_related(*lookups).prefetch_related(
+            'checkoutandwithdrawal',
+            'checkoutanddeposit',
+            'checkoutandwithdrawal__receivable__causal_action',
+            'checkoutanddeposit__receivable__causal_action',
+            'checkoutandwithdrawal__receivable__security',
+            'checkoutanddeposit__receivable__security',
+            'checkoutandwithdrawal__receivable__causal_action__dps',
+            'checkoutanddeposit__receivable__causal_action__dps',
+            'checkoutandwithdrawal__receivable__causal_action__receivabletransfer',
+            'checkoutanddeposit__receivable__causal_action__receivabletransfer',
+            'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
+            'checkoutanddeposit__receivable__causal_action__stockrightdismissal',
+        )
 
     def create(self, *args, **kwargs):
         raise NotImplementedError('Use create_manual or create_with_explicit_actor')

@@ -21,12 +21,13 @@ from actions.buys.models import Buy
 from actions.models import TradeTypeChoices, BaseAction
 from actions.sales.models import Sale
 from balance.models import BalanceChange
+from securities.models import Security
 
 
 class AggregatedTradeListModelMixin:
     aggregate_trades_kwargs = 'aggregate_trades'
 
-    def get_aggregated_trades_queryset(self, actions_queryset):
+    def get_aggregated_trades_dicts(self, actions_queryset):
         qs = actions_queryset.filter(sale__isnull=False)
         # Explicit annotations are needed in order to be able to have the same order of columns to be able to use union
         aggregated_sales = (
@@ -131,16 +132,24 @@ class AggregatedTradeListModelMixin:
             .order_by('-annotated_datetime', '-annotated_created')
         )
 
-    def _create_action_objects_from_dict(self, actions_queryset):
-        trades = []
+    def _create_action_objects_from_dict(self, actions_dicts):
+        trades_dict = []
         other_actions_dict = []
-        for item in actions_queryset:
-            if item['annotated_action_type'] not in [
+        for action in actions_dicts:
+            if action['annotated_action_type'] in [
                 TradeTypeChoices.BUY,
                 TradeTypeChoices.SALE,
             ]:
-                other_actions_dict.append(item)
-                continue
+                trades_dict.append(action)
+            else:
+                other_actions_dict.append(action)
+
+        trades_security_ids = set([trade['security'] for trade in trades_dict])
+        securities_dict = Security.objects.filter(pk__in=trades_security_ids).in_bulk(
+            field_name='id'
+        )
+        trades = []
+        for item in trades_dict:
             base_action = BaseAction(
                 action_type=item['annotated_action_type'],
                 datetime=item['annotated_datetime'],
@@ -148,13 +157,12 @@ class AggregatedTradeListModelMixin:
                 portfolio_id=item['annotated_portfolio'],
             )
 
-            base_action.balance_change = (
-                item['balance_change'] if 'balance_change' in item.keys() else None
-            )
+            base_action.balance_change = item.get('balance_change')
 
             if item['annotated_action_type'] == TradeTypeChoices.BUY:
                 base_action.buy = Buy(
                     security_id=item['security'],
+                    security=securities_dict[item['security']],
                     datetime=item['annotated_datetime'],
                     volume=item['volume'],
                     total_value=item['total_value'],
@@ -163,10 +171,10 @@ class AggregatedTradeListModelMixin:
                     created=item['annotated_created'],
                     portfolio_id=item['annotated_portfolio'],
                 )
-                trades.append(base_action)
             if item['annotated_action_type'] == TradeTypeChoices.SALE:
                 base_action.sale = Sale(
                     security_id=item['security'],
+                    security=securities_dict[item['security']],
                     datetime=item['annotated_datetime'],
                     volume=item['volume'],
                     total_value=item['total_value'],
@@ -175,7 +183,9 @@ class AggregatedTradeListModelMixin:
                     created=item['annotated_created'],
                     portfolio_id=item['annotated_portfolio'],
                 )
-                trades.append(base_action)
+
+            trades.append(base_action)
+
         other_actions = (
             BaseAction.objects.prefetch_subclasses_and_their_security_relations()
             .filter(uuid__in=[item['annotated_uuid'] for item in other_actions_dict])
@@ -229,7 +239,7 @@ class AggregatedTradeListModelMixin:
     def list(self, request, *args, **kwargs):
         if self._is_aggregated_trades():
             queryset = self.filter_queryset(self.get_queryset())
-            aggregated_queryset = self.get_aggregated_trades_queryset(queryset)
+            aggregated_queryset = self.get_aggregated_trades_dicts(queryset)
             return self.all_portfolio_actions_with_aggregated_trades(
                 aggregated_queryset
             )
