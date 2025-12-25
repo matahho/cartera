@@ -25,11 +25,7 @@ class AllPortfolioActionsViewSet(
     PortfolioExporterViewMixin,
     GenericViewSet,
 ):
-    queryset = (
-        BaseAction.objects.all()
-        .prefetch_subclasses_and_their_security_relations()
-        .order_by('-datetime', '-created')
-    )
+    queryset = BaseAction.objects.all()
     serializer_class = GeneralPortfolioActionSerializer
     pagination_class = CarteraPageNumberPagination
     filter_backends = [DjangoFilterBackend]

@@ -1,10 +1,8 @@
-import operator
-from functools import reduce
-
 from django.db.models import (
-    OuterRef,
-    Subquery,
     Max,
+    CharField,
+    IntegerField,
+    FloatField,
 )
 from django.db.models import (
     Q,
@@ -14,13 +12,13 @@ from django.db.models import (
     PositiveBigIntegerField,
     ExpressionWrapper,
 )
-from django.db.models.functions import Greatest, Coalesce
+from django.db.models.functions import Greatest, Coalesce, Cast
 from django.forms import NullBooleanField
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.response import Response
 
 from actions.buys.models import Buy
-from actions.models import ActionTypeChoice
+from actions.models import TradeTypeChoices, BaseAction
 from actions.sales.models import Sale
 from balance.models import BalanceChange
 
@@ -28,96 +26,171 @@ from balance.models import BalanceChange
 class AggregatedTradeListModelMixin:
     aggregate_trades_kwargs = 'aggregate_trades'
 
-    def _aggregate_trade_data(self, trade_model_class, leaders):
-        if not leaders:
-            return {}
-
-        filters = [
-            Q(
-                portfolio_id=obj.portfolio_id,
-                datetime=obj.datetime,
-                security_id=obj.security_id_annotated,
+    def get_aggregated_trades_queryset(self, actions_queryset):
+        qs = actions_queryset.filter(sale__isnull=False)
+        # Explicit annotations are needed in order to be able to have the same order of columns to be able to use union
+        aggregated_sales = (
+            qs.annotate(
+                security=F('sale__security'),
+                annotated_datetime=F('datetime'),
+                annotated_portfolio=F('portfolio'),
             )
-            for obj in leaders
-        ]
-        query_filter = reduce(operator.or_, filters)
-
-        from django.db.models import FloatField
-
-        trades = (
-            trade_model_class.objects.filter(query_filter)
-            .values('portfolio_id', 'datetime', 'security_id')
+            .values(
+                'security',
+                'annotated_datetime',
+                'annotated_portfolio',
+            )
             .annotate(
-                agg_volume=Sum('volume'),
-                agg_total_value=Sum('total_value'),
-                agg_price=ExpressionWrapper(
-                    Sum(F('inoperative_price') * F('volume'))
-                    / Greatest(Sum('volume'), Value(1)),
+                volume=Sum('sale__volume'),
+                total_value=Sum('sale__total_value'),
+                inoperative_price=ExpressionWrapper(
+                    Sum(F('sale__inoperative_price') * F('sale__volume'))
+                    / Greatest(Sum('sale__volume'), Value(1)),
                     output_field=PositiveBigIntegerField(),
                 ),
-                agg_balance_change=Coalesce(
+                annotated_action_type=Value(
+                    TradeTypeChoices.SALE, output_field=CharField()
+                ),
+                annotated_uuid=Cast(Value('0'), output_field=CharField()),
+                annotated_created=Max('created'),
+            )
+            .order_by()
+            .annotate(
+                balance_change=Coalesce(
                     Sum('balance_changes__change_amount'),
                     Value(0, output_field=FloatField()),
                 ),
             )
         )
 
-        return {
-            (item['portfolio_id'], item['datetime'], item['security_id']): item
-            for item in trades
-        }
+        qs = actions_queryset.filter(buy__isnull=False)
 
-    def get_aggregated_trades_queryset(self, actions_queryset):
-        trade_types = [ActionTypeChoice.BUY, ActionTypeChoice.SALE]
-        qs = actions_queryset.annotate(
-            security_id_annotated=Coalesce('buy__security', 'sale__security')
-        )
-        leader_subquery = (
-            qs.filter(
-                action_type__in=trade_types,
-                datetime=OuterRef('datetime'),
-                portfolio=OuterRef('portfolio'),
-                action_type=OuterRef('action_type'),
-                security_id_annotated=OuterRef('security_id_annotated'),
+        aggregated_buys = (
+            qs.annotate(
+                security=F('buy__security'),
+                annotated_datetime=F('datetime'),
+                annotated_portfolio=F('buy__portfolio'),
+            )
+            .values(
+                'security',
+                'annotated_datetime',
+                'annotated_portfolio',
+            )
+            .annotate(
+                volume=Sum('buy__volume'),
+                total_value=Sum('buy__total_value'),
+                inoperative_price=ExpressionWrapper(
+                    Sum(F('buy__inoperative_price') * F('buy__volume'))
+                    / Greatest(Sum('buy__volume'), Value(1)),
+                    output_field=PositiveBigIntegerField(),
+                ),
+                annotated_action_type=Value(
+                    TradeTypeChoices.BUY, output_field=CharField()
+                ),
+                annotated_uuid=Cast(Value('0'), output_field=CharField()),
+                annotated_created=Max('created'),
             )
             .order_by()
-            .values('datetime', 'portfolio', 'action_type', 'security_id_annotated')
-            .annotate(leader_pk=Max('pk'))
-            .values('leader_pk')
+            .annotate(
+                balance_change=Coalesce(
+                    Sum('balance_changes__change_amount'),
+                    Value(0, output_field=FloatField()),
+                ),
+            )
         )
-        return qs.filter(
-            ~Q(action_type__in=trade_types) | Q(pk__in=Subquery(leader_subquery))
-        ).order_by('-datetime', '-created')
 
-    def enrich_action_list(self, action_list):
-        buy_leaders = [x for x in action_list if x.action_type == ActionTypeChoice.BUY]
-        sale_leaders = [
-            x for x in action_list if x.action_type == ActionTypeChoice.SALE
-        ]
+        qs = actions_queryset.exclude(
+            action_type__in=[TradeTypeChoices.BUY, TradeTypeChoices.SALE]
+        )
+        non_trade_actions = (
+            qs.annotate(
+                security=Value('0', output_field=CharField()),
+                annotated_datetime=F('datetime'),
+                annotated_portfolio=F('portfolio'),
+                volume=Value('0', output_field=IntegerField()),
+                total_value=Value('0', output_field=IntegerField()),
+                inoperative_price=Value('0', output_field=IntegerField()),
+                annotated_action_type=F('action_type'),
+                annotated_uuid=Cast(F('uuid'), output_field=CharField()),
+                annotated_created=F('created'),
+            ).values(
+                'security',
+                'annotated_datetime',
+                'annotated_portfolio',
+                'volume',
+                'total_value',
+                'inoperative_price',
+                'annotated_action_type',
+                'annotated_uuid',
+                'annotated_created',
+            )
+        ).annotate(balance_change=Value(0, output_field=FloatField()))
+        return (
+            aggregated_buys.union(aggregated_sales)
+            .union(non_trade_actions)
+            .order_by('-annotated_datetime', '-annotated_created')
+        )
 
-        buy_stats_map = self._aggregate_trade_data(Buy, buy_leaders)
-        sale_stats_map = self._aggregate_trade_data(Sale, sale_leaders)
+    def _create_action_objects_from_dict(self, actions_queryset):
+        trades = []
+        other_actions_dict = []
+        for item in actions_queryset:
+            if item['annotated_action_type'] not in [
+                TradeTypeChoices.BUY,
+                TradeTypeChoices.SALE,
+            ]:
+                other_actions_dict.append(item)
+                continue
+            base_action = BaseAction(
+                action_type=item['annotated_action_type'],
+                datetime=item['annotated_datetime'],
+                created=item['annotated_created'],
+                portfolio_id=item['annotated_portfolio'],
+            )
 
-        for action in action_list:
-            if action.action_type == ActionTypeChoice.BUY:
-                aggregated_buy = buy_stats_map.get(
-                    (action.portfolio_id, action.datetime, action.security_id_annotated)
+            base_action.balance_change = (
+                item['balance_change'] if 'balance_change' in item.keys() else None
+            )
+
+            if item['annotated_action_type'] == TradeTypeChoices.BUY:
+                base_action.buy = Buy(
+                    security_id=item['security'],
+                    datetime=item['annotated_datetime'],
+                    volume=item['volume'],
+                    total_value=item['total_value'],
+                    inoperative_price=item['inoperative_price'],
+                    action_type=TradeTypeChoices.BUY,
+                    created=item['annotated_created'],
+                    portfolio_id=item['annotated_portfolio'],
                 )
-                action.buy.volume = aggregated_buy['agg_volume']
-                action.buy.total_value = aggregated_buy['agg_total_value']
-                action.buy.inoperative_price = aggregated_buy['agg_price']
-                action.balance_change = aggregated_buy['agg_balance_change']
-
-            if action.action_type == ActionTypeChoice.SALE:
-                aggregated_sale = sale_stats_map.get(
-                    (action.portfolio_id, action.datetime, action.security_id_annotated)
+                trades.append(base_action)
+            if item['annotated_action_type'] == TradeTypeChoices.SALE:
+                base_action.sale = Sale(
+                    security_id=item['security'],
+                    datetime=item['annotated_datetime'],
+                    volume=item['volume'],
+                    total_value=item['total_value'],
+                    inoperative_price=item['inoperative_price'],
+                    action_type=TradeTypeChoices.SALE,
+                    created=item['annotated_created'],
+                    portfolio_id=item['annotated_portfolio'],
                 )
-                action.sale.volume = aggregated_sale['agg_volume']
-                action.sale.total_value = aggregated_sale['agg_total_value']
-                action.sale.inoperative_price = aggregated_sale['agg_price']
-                action.balance_change = aggregated_sale['agg_balance_change']
-
-        return action_list
+                trades.append(base_action)
+        other_actions = (
+            BaseAction.objects.prefetch_subclasses_and_their_security_relations()
+            .filter(uuid__in=[item['annotated_uuid'] for item in other_actions_dict])
+            .annotate(
+                balance_change=Coalesce(
+                    Sum('balance_changes__change_amount'),
+                    Value(0, output_field=FloatField()),
+                ),
+            )
+        )
+        actions = list(other_actions) + trades
+        actions = sorted(
+            actions, key=lambda action: (action.datetime, action.created), reverse=True
+        )
+        return actions
 
     def _is_aggregated_trades(self):
         return (
@@ -130,13 +203,13 @@ class AggregatedTradeListModelMixin:
     def all_portfolio_actions_with_aggregated_trades(self, queryset):
         page = self.paginate_queryset(queryset)
         if page is not None:
-            page = self.enrich_action_list(page)
+            page = self._create_action_objects_from_dict(page)
             serializer = self.get_serializer(page, many=True)
             data = serializer.data
             data = self.populate_remaining_balance(data, page[0] if page else None)
             return self.get_paginated_response(data)
 
-        data = self.enrich_action_list(queryset)
+        data = self._create_action_objects_from_dict(queryset)
         serializer = self.get_serializer(data, many=True)
         data = serializer.data
         data = self.populate_remaining_balance(data, queryset[0] if queryset else None)
