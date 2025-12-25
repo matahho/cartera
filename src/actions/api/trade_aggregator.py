@@ -209,10 +209,10 @@ class AggregatedTradeListModelMixin:
             data = self.populate_remaining_balance(data, page[0] if page else None)
             return self.get_paginated_response(data)
 
-        data = self._create_action_objects_from_dict(queryset)
-        serializer = self.get_serializer(data, many=True)
+        objs = self._create_action_objects_from_dict(queryset)
+        serializer = self.get_serializer(objs, many=True)
         data = serializer.data
-        data = self.populate_remaining_balance(data, queryset[0] if queryset else None)
+        data = self.populate_remaining_balance(data, objs[0] if objs else None)
         return Response(data)
 
     @extend_schema(
