@@ -43,7 +43,7 @@ class ReceivableDataExportMixin:
             Column(
                 name='checkout_date',
                 verbose_name=gettext('Checkout Date'),
-                getter=lambda row: str(row['checkout_datetime'] or '-'),
+                getter=lambda row: safe_jalali_date(str(row['checkout_datetime'])),
             ),
             Column(
                 name='is_checked_out',

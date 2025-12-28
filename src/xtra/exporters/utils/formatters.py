@@ -13,6 +13,12 @@ def calculate_safe_percent(
     return round((numerator / denominator) * 100, round_decimals)
 
 
+def as_percent(number: int | float | Decimal, round_decimals=2):
+    if isinstance(number, (int, float, Decimal)):
+        return round(number * 100, round_decimals)
+    return '-'
+
+
 def format_percent(number: int | float | Decimal, round_decimals: int = 2) -> str:
     if not isinstance(number, (int, float, Decimal)):
         if round_decimals > 0:
