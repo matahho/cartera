@@ -1,6 +1,10 @@
 import datetime
 from rest_framework.response import Response
 from dataclasses import fields
+
+from accounts.models import PortfolioManagerStatistics
+from actions.models import BaseAction, ActionTypeChoice
+from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from xtra.coin_and_usd_return_service import (
     CoinAndUSDReturnService,
     CoinAndUSDReturnData,
@@ -11,11 +15,11 @@ from xtra.market_indices_return_service import (
 )
 
 
-# WARNING: This mixin mutates serializer.data after serialization.
-# It is kept only for backward compatibility / quick delivery.
-# Long-term plan: move all enrichment into context + serializer (EI-3584)
 class MarketIndexChartAPIMixin:
     def _get_baseline_date(self):
+        raise NotImplementedError
+
+    def _get_baseline_performance(self):
         raise NotImplementedError
 
     def _update_coin_usd_and_market_indices_in_serialized_data_instance(
@@ -60,6 +64,9 @@ class MarketIndexChartAPIMixin:
         first_performance = unfiltered_queryset.first()
         baseline_date = self._get_baseline_date()
         self.qs_list = list(queryset)
+        self._populate_average_capital_of_period_with_side_effect(
+            self.qs_list,
+        )
         serializer = self.get_serializer(self.qs_list, many=True)
         serialized_data = serializer.data
         if serialized_data:
@@ -113,3 +120,49 @@ class MarketIndexChartAPIMixin:
                     ),
                 )
         return Response(serialized_data)
+
+    def _populate_average_capital_of_period_with_side_effect(self, qs):
+        if not qs:
+            return
+        if isinstance(qs[0], PortfolioManagerStatistics):
+            return
+        baseline_performance = self._get_baseline_performance()
+        initial_nav = baseline_performance.total_nav_minus_commission
+        min_datetime = get_timezone_adjusted_max_datetime_of_a_date(
+            baseline_performance.date
+        )
+        cash_flow_actions = list(
+            BaseAction.objects.filter(
+                portfolio=baseline_performance.portfolio,
+                datetime__gt=min_datetime,
+                action_type__in=[
+                    ActionTypeChoice.WITHDRAWAL,
+                    ActionTypeChoice.DEPOSIT,
+                    ActionTypeChoice.SECURITY_WITHDRAWAL,
+                    ActionTypeChoice.SECURITY_DEPOSIT,
+                    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
+                ],
+            ).select_related(
+                'withdrawal',
+                'deposit',
+                'securitywithdrawal',
+                'securitywithdrawal__security',
+                'securitydeposit',
+                'securitydeposit__security',
+                'checkoutandwithdrawal',
+                'checkoutandwithdrawal__receivable',
+            )
+        )
+        all_cash_flow_actions = list(cash_flow_actions)
+        start_date = qs[0].date
+        for item in qs:
+            target_dt = get_timezone_adjusted_max_datetime_of_a_date(item.date)
+            weighted_total_capital = initial_nav
+            total_days = (target_dt.date() - start_date).days + 1
+            for action in all_cash_flow_actions:
+                if action.datetime <= target_dt:
+                    weighted_total_capital += (
+                        action.get_subclass_related_instance().get_net_cash_flow()
+                        * ((target_dt.date() - action.datetime.date()).days + 1)
+                    )
+            item.average_capital_of_period = round(weighted_total_capital / total_days)

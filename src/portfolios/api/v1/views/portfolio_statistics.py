@@ -222,12 +222,12 @@ class PerformanceChartViewSet(
         if hasattr(self, '_baseline_performance'):
             return self._baseline_performance
         baseline_date = self._get_baseline_date()
-        self._get_baseline_performance = PortfolioStatistics.objects.filter(
+        self._baseline_performance = PortfolioStatistics.objects.filter(
             portfolio=self.request.portfolio, date=baseline_date
         ).first() or PortfolioStatistics.get_dummy_object(
             self.request.portfolio, baseline_date
         )
-        return self._get_baseline_performance
+        return self._baseline_performance
 
     def _get_baseline_date(self):
         if hasattr(self, '_baseline_date'):
@@ -261,7 +261,8 @@ class PerformanceChartViewSet(
                 if first_performance
                 else timezone.now().date() - datetime.timedelta(days=1)
             )
-        return baseline_date
+        self._baseline_date = baseline_date
+        return self._baseline_date
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
