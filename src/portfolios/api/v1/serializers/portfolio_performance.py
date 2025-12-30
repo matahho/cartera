@@ -1,7 +1,9 @@
-import logging
 import datetime
+import logging
 from typing import Union
+
 from rest_framework import serializers
+
 from portfolios.models import PortfolioStatistics
 from xtra.coin_and_usd_cache_service import CoinAndUSDData
 
@@ -89,6 +91,7 @@ class PortfolioPerformanceWithAllMarketIndicesSerializer(
     nima_usd_return_of_period = serializers.SerializerMethodField()
     free_usd_aum = serializers.SerializerMethodField()
     nima_usd_aum = serializers.SerializerMethodField()
+    average_capital_of_period = serializers.SerializerMethodField()
 
     class Meta:
         model = PortfolioStatistics
@@ -111,7 +114,11 @@ class PortfolioPerformanceWithAllMarketIndicesSerializer(
             'nima_usd_return_of_period',
             'free_usd_aum',
             'nima_usd_aum',
+            'average_capital_of_period',
         )
+
+    def get_average_capital_of_period(self, obj) -> int:
+        return getattr(obj, 'average_capital_of_period', None)
 
     def get_market_overall_index_return(self, obj):
         # should be filled outside serializer
