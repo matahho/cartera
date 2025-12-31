@@ -185,18 +185,20 @@ class MarketIndexChartAPIMixin:
 
     def _populate_mwrr_of_period_with_side_effect(self, qs, all_cash_flow_actions):
         baseline_performance = self._get_baseline_performance()
-        min_datetime = get_timezone_adjusted_max_datetime_of_a_date(
-            baseline_performance.date
-        )
+        cashflow_index = 0
+        net_cash_flow = 0
         for item in qs:
             max_datetime = get_timezone_adjusted_max_datetime_of_a_date(item.date)
-            net_cash_flow = sum(
-                [
-                    c_flow.get_subclass_related_instance().get_net_cash_flow()
-                    for c_flow in all_cash_flow_actions
-                    if min_datetime < c_flow.datetime <= max_datetime
-                ]
-            )
+            while (
+                cashflow_index < len(all_cash_flow_actions)
+                and all_cash_flow_actions[cashflow_index].datetime <= max_datetime
+            ):
+                net_cash_flow += (
+                    all_cash_flow_actions[cashflow_index]
+                    .get_subclass_related_instance()
+                    .get_net_cash_flow()
+                )
+                cashflow_index += 1
             item.mwrr_of_period = (
                 (
                     item.total_nav_minus_commission
