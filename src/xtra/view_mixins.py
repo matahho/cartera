@@ -153,10 +153,10 @@ class MarketIndexChartAPIMixin:
                 'checkoutandwithdrawal__receivable',
             )
             .prefetch_related(
-                'checkoutandwithdrawal__receivable__casual_action',
-                'checkoutandwithdrawal__receivable__casual_action__dps',
-                'checkoutandwithdrawal__receivable__casual_action__stockrightdismissal',
-                'checkoutandwithdrawal__receivable__casual_action__receivabletransfer',
+                'checkoutandwithdrawal__receivable__causal_action',
+                'checkoutandwithdrawal__receivable__causal_action__dps',
+                'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
+                'checkoutandwithdrawal__receivable__causal_action__receivabletransfer',
             )
         )
         all_cash_flow_actions = list(cash_flow_actions)
