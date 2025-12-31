@@ -142,6 +142,7 @@ class MarketIndexChartAPIMixin:
                     ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
                 ],
             )
+            .order_by('datetime')
             .select_related(
                 'withdrawal',
                 'deposit',
@@ -160,13 +161,21 @@ class MarketIndexChartAPIMixin:
             )
         )
         all_cash_flow_actions = list(cash_flow_actions)
+        cash_flow_tuples = []
+        for action in all_cash_flow_actions:
+            cash_flow_tuples.append(
+                (
+                    action.datetime,
+                    action.get_subclass_related_instance().get_net_cash_flow(),
+                )
+            )
         self._populate_average_capital_of_period_with_side_effect(
-            qs_list, all_cash_flow_actions
+            qs_list, cash_flow_tuples
         )
-        self._populate_mwrr_of_period_with_side_effect(qs_list, all_cash_flow_actions)
+        self._populate_mwrr_of_period_with_side_effect(qs_list, cash_flow_tuples)
 
     def _populate_average_capital_of_period_with_side_effect(
-        self, qs, all_cash_flow_actions
+        self, qs, cash_flow_tuples
     ):
         baseline_performance = self._get_baseline_performance()
         initial_nav = baseline_performance.total_nav_minus_commission
@@ -175,29 +184,24 @@ class MarketIndexChartAPIMixin:
             target_dt = get_timezone_adjusted_max_datetime_of_a_date(item.date)
             weighted_total_capital = initial_nav
             total_days = (target_dt.date() - start_date).days + 1
-            for action in all_cash_flow_actions:
-                if action.datetime <= target_dt:
-                    weighted_total_capital += (
-                        action.get_subclass_related_instance().get_net_cash_flow()
-                        * ((target_dt.date() - action.datetime.date()).days + 1)
+            for tpl in cash_flow_tuples:
+                if tpl[0] <= target_dt:
+                    weighted_total_capital += tpl[1] * (
+                        (target_dt.date() - tpl[0].date()).days + 1
                     )
             item.average_capital_of_period = round(weighted_total_capital / total_days)
 
-    def _populate_mwrr_of_period_with_side_effect(self, qs, all_cash_flow_actions):
+    def _populate_mwrr_of_period_with_side_effect(self, qs, cash_flow_tuples):
         baseline_performance = self._get_baseline_performance()
         cashflow_index = 0
         net_cash_flow = 0
         for item in qs:
             max_datetime = get_timezone_adjusted_max_datetime_of_a_date(item.date)
             while (
-                cashflow_index < len(all_cash_flow_actions)
-                and all_cash_flow_actions[cashflow_index].datetime <= max_datetime
+                cashflow_index < len(cash_flow_tuples)
+                and cash_flow_tuples[cashflow_index][0] <= max_datetime
             ):
-                net_cash_flow += (
-                    all_cash_flow_actions[cashflow_index]
-                    .get_subclass_related_instance()
-                    .get_net_cash_flow()
-                )
+                net_cash_flow += cash_flow_tuples[cashflow_index][1]
                 cashflow_index += 1
             item.mwrr_of_period = (
                 (
