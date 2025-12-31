@@ -293,7 +293,6 @@ class PerformanceChartViewSet(
 
             context.update(
                 {
-                    'start_mwrr': (baseline_performance.mwrr or 0),
                     'start_twrr': (baseline_performance.twrr or 0),
                     'coin_and_usd_data': coin_and_usd_data,
                 }

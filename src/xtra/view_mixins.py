@@ -1,6 +1,7 @@
 import datetime
-from rest_framework.response import Response
 from dataclasses import fields
+
+from rest_framework.response import Response
 
 from accounts.models import PortfolioManagerStatistics
 from actions.models import BaseAction, ActionTypeChoice
@@ -64,9 +65,7 @@ class MarketIndexChartAPIMixin:
         first_performance = unfiltered_queryset.first()
         baseline_date = self._get_baseline_date()
         self.qs_list = list(queryset)
-        self._populate_average_capital_of_period_with_side_effect(
-            self.qs_list,
-        )
+        self._populate_ptd_variables_with_side_effects(self.qs_list)
         serializer = self.get_serializer(self.qs_list, many=True)
         serialized_data = serializer.data
         if serialized_data:
@@ -121,13 +120,13 @@ class MarketIndexChartAPIMixin:
                 )
         return Response(serialized_data)
 
-    def _populate_average_capital_of_period_with_side_effect(self, qs):
-        if not qs:
+    def _populate_ptd_variables_with_side_effects(self, qs_list):
+        if not qs_list:
             return
-        if isinstance(qs[0], PortfolioManagerStatistics):
+        if isinstance(qs_list[0], PortfolioManagerStatistics):
             return
+
         baseline_performance = self._get_baseline_performance()
-        initial_nav = baseline_performance.total_nav_minus_commission
         min_datetime = get_timezone_adjusted_max_datetime_of_a_date(
             baseline_performance.date
         )
@@ -154,6 +153,16 @@ class MarketIndexChartAPIMixin:
             )
         )
         all_cash_flow_actions = list(cash_flow_actions)
+        self._populate_average_capital_of_period_with_side_effect(
+            qs_list, all_cash_flow_actions
+        )
+        self._populate_mwrr_of_period_with_side_effect(qs_list, all_cash_flow_actions)
+
+    def _populate_average_capital_of_period_with_side_effect(
+        self, qs, all_cash_flow_actions
+    ):
+        baseline_performance = self._get_baseline_performance()
+        initial_nav = baseline_performance.total_nav_minus_commission
         start_date = qs[0].date
         for item in qs:
             target_dt = get_timezone_adjusted_max_datetime_of_a_date(item.date)
@@ -166,3 +175,28 @@ class MarketIndexChartAPIMixin:
                         * ((target_dt.date() - action.datetime.date()).days + 1)
                     )
             item.average_capital_of_period = round(weighted_total_capital / total_days)
+
+    def _populate_mwrr_of_period_with_side_effect(self, qs, all_cash_flow_actions):
+        baseline_performance = self._get_baseline_performance()
+        min_datetime = get_timezone_adjusted_max_datetime_of_a_date(
+            baseline_performance.date
+        )
+        for item in qs:
+            max_datetime = get_timezone_adjusted_max_datetime_of_a_date(item.date)
+            net_cash_flow = sum(
+                [
+                    c_flow.get_subclass_related_instance().get_net_cash_flow()
+                    for c_flow in all_cash_flow_actions
+                    if min_datetime < c_flow.datetime <= max_datetime
+                ]
+            )
+            item.mwrr_of_period = (
+                (
+                    item.total_nav_minus_commission
+                    - baseline_performance.total_nav_minus_commission
+                    - net_cash_flow
+                )
+                / item.average_capital_of_period
+                if item.average_capital_of_period != 0
+                else 0
+            )

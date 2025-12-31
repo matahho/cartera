@@ -47,10 +47,7 @@ class PortfolioPerformanceSerializer(serializers.ModelSerializer):
         return None
 
     def get_mwrr_of_period(self, obj) -> Union[float, None]:
-        if obj.mwrr is None:
-            return None
-        mwrr = obj.mwrr - self.context.get('start_mwrr', 0)
-        return mwrr
+        return getattr(obj, 'mwrr_of_period', None)
 
     def get_twrr_of_period(self, obj) -> Union[float, None]:
         if obj.twrr is None:
