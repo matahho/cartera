@@ -141,7 +141,8 @@ class MarketIndexChartAPIMixin:
                     ActionTypeChoice.SECURITY_DEPOSIT,
                     ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
                 ],
-            ).select_related(
+            )
+            .select_related(
                 'withdrawal',
                 'deposit',
                 'securitywithdrawal',
@@ -150,6 +151,12 @@ class MarketIndexChartAPIMixin:
                 'securitydeposit__security',
                 'checkoutandwithdrawal',
                 'checkoutandwithdrawal__receivable',
+            )
+            .prefetch_related(
+                'checkoutandwithdrawal__receivable__casual_action',
+                'checkoutandwithdrawal__receivable__casual_action__dps',
+                'checkoutandwithdrawal__receivable__casual_action__stockrightdismissal',
+                'checkoutandwithdrawal__receivable__casual_action__receivabletransfer',
             )
         )
         all_cash_flow_actions = list(cash_flow_actions)
