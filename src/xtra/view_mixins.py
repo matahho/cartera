@@ -169,45 +169,49 @@ class MarketIndexChartAPIMixin:
                     action.get_subclass_related_instance().get_net_cash_flow(),
                 )
             )
-        self._populate_average_capital_of_period_with_side_effect(
+        self._populate_average_capital_and_mwrr_of_period_with_side_effect(
             qs_list, cash_flow_tuples
         )
-        self._populate_mwrr_of_period_with_side_effect(qs_list, cash_flow_tuples)
 
-    def _populate_average_capital_of_period_with_side_effect(
+    def _populate_average_capital_and_mwrr_of_period_with_side_effect(
         self, qs, cash_flow_tuples
     ):
         baseline_performance = self._get_baseline_performance()
         initial_nav = baseline_performance.total_nav_minus_commission
         start_date = qs[0].date
+
+        current_s = 0  # Cumulative sum of net cash flows (S)
+        current_t = 0  # Sum of (net_cash_flow * k), where k = days from start_date to cash_flow date (T)
+        cf_idx = 0  # Pointer for cash_flow_tuples
+
         for item in qs:
             target_dt = get_timezone_adjusted_max_datetime_of_a_date(item.date)
-            weighted_total_capital = initial_nav
             total_days = (target_dt.date() - start_date).days + 1
-            for tpl in cash_flow_tuples:
-                if tpl[0] <= target_dt:
-                    weighted_total_capital += tpl[1] * (
-                        (target_dt.date() - tpl[0].date()).days + 1
-                    )
-            item.average_capital_of_period = round(weighted_total_capital / total_days)
 
-    def _populate_mwrr_of_period_with_side_effect(self, qs, cash_flow_tuples):
-        baseline_performance = self._get_baseline_performance()
-        cashflow_index = 0
-        net_cash_flow = 0
-        for item in qs:
-            max_datetime = get_timezone_adjusted_max_datetime_of_a_date(item.date)
+            # Include all cash flows <= target_dt
             while (
-                cashflow_index < len(cash_flow_tuples)
-                and cash_flow_tuples[cashflow_index][0] <= max_datetime
+                cf_idx < len(cash_flow_tuples)
+                and cash_flow_tuples[cf_idx][0] <= target_dt
             ):
-                net_cash_flow += cash_flow_tuples[cashflow_index][1]
-                cashflow_index += 1
-            item.mwrr_of_period = (
+                cf_date = cash_flow_tuples[cf_idx][0].date()
+                k = (
+                    cf_date - start_date
+                ).days  # Days from start to this cash flow (0 if same day)
+                amount = cash_flow_tuples[cf_idx][1]
+                current_s += amount
+                current_t += amount * k
+                cf_idx += 1
+
+            # weighted_total_capital = total_days * (initial_nav + current_s) - current_t
+            item.average_capital_of_period = (
+                initial_nav + current_s - round(current_t / total_days)
+            )
+            item.net_cash_flow_of_period = current_s
+            item.mwrr_of_period = item.mwrr_of_period = (
                 (
                     item.total_nav_minus_commission
                     - baseline_performance.total_nav_minus_commission
-                    - net_cash_flow
+                    - item.net_cash_flow_of_period
                 )
                 / item.average_capital_of_period
                 if item.average_capital_of_period != 0
