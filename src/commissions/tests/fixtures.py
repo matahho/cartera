@@ -26,6 +26,8 @@ def commissions():
             IT_management_cap=80_000_000,
             bourse_supervision_rate='0.00024',
             bourse_supervision_cap=100_000_000,
+            rayan_rate=0,
+            rayan_cap=0,
             tax_rate=0,
         ),
         TradeCommission.objects.create(
@@ -43,6 +45,8 @@ def commissions():
             IT_management_cap=80_000_000,
             bourse_supervision_rate='0.00024',
             bourse_supervision_cap=100_000_000,
+            rayan_rate=0,
+            rayan_cap=0,
             tax_rate=0,
         ),
         TradeCommission.objects.create(
@@ -60,6 +64,8 @@ def commissions():
             IT_management_cap=120_000_000,
             bourse_supervision_rate='0.00024',
             bourse_supervision_cap=100_000_000,
+            rayan_rate=0,
+            rayan_cap=0,
             tax_rate='0.005',
         ),
         TradeCommission.objects.create(
@@ -77,6 +83,8 @@ def commissions():
             IT_management_cap=120_000_000,
             bourse_supervision_rate='0.00024',
             bourse_supervision_cap=100_000_000,
+            rayan_rate=0,
+            rayan_cap=0,
             tax_rate='0.005',
         ),
         TradeCommission.objects.create(
@@ -94,6 +102,8 @@ def commissions():
             IT_management_cap=80_000_000,
             bourse_supervision_rate='0.00035',
             bourse_supervision_cap=100_000_000,
+            rayan_rate=0,
+            rayan_cap=0,
             tax_rate=0,
         ),
         TradeCommission.objects.create(
@@ -111,6 +121,8 @@ def commissions():
             IT_management_cap=120_000_000,
             bourse_supervision_rate='0.00024',
             bourse_supervision_cap=100_000_000,
+            rayan_rate=0,
+            rayan_cap=0,
             tax_rate='0.005',
         ),
     ]
@@ -134,6 +146,8 @@ def tweaked_fara_bourse_sales_rate_commissions():
             IT_management_cap=120_000_000,
             bourse_supervision_rate='0.00024',
             bourse_supervision_cap=100_000_000,
+            rayan_rate=0,
+            rayan_cap=0,
             tax_rate='0.005',
         ),
         TradeCommission.objects.create(
@@ -151,6 +165,8 @@ def tweaked_fara_bourse_sales_rate_commissions():
             IT_management_cap=120_000_000,
             bourse_supervision_rate='0.00024',
             bourse_supervision_cap=100_000_000,
+            rayan_rate=0,
+            rayan_cap=0,
             tax_rate='0.005',
         ),
         TradeCommission.objects.create(
@@ -168,6 +184,8 @@ def tweaked_fara_bourse_sales_rate_commissions():
             IT_management_cap=120_000_000,
             bourse_supervision_rate='0.00024',
             bourse_supervision_cap=100_000_000,
+            rayan_rate=0,
+            rayan_cap=0,
             tax_rate='0.5',  # Tweaked here
         ),
         TradeCommission.objects.create(
@@ -185,6 +203,8 @@ def tweaked_fara_bourse_sales_rate_commissions():
             IT_management_cap=120_000_000,
             bourse_supervision_rate='0.00024',
             bourse_supervision_cap=100_000_000,
+            rayan_rate=0,
+            rayan_cap=0,
             tax_rate='0.5',  # Tweaked here
         ),
     ]
