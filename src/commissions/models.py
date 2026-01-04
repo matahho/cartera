@@ -37,6 +37,7 @@ class TradeCommission(TimeStampedModel):
         'central_depository',
         'IT_management',
         'bourse_supervision',
+        'rayan',
     ]
     trade_type = models.CharField(
         _('Trade Type'),
@@ -96,6 +97,14 @@ class TradeCommission(TimeStampedModel):
     )
     bourse_supervision_cap = models.BigIntegerField(
         _('Bourse Supervision Commission Cap'),
+        help_text=_(
+            'You can use comma for ease of use, commas are ignored while saving'
+        ),
+    )
+
+    rayan_rate = models.DecimalField(_('Rayan Rate'), max_digits=12, decimal_places=10)
+    rayan_cap = models.BigIntegerField(
+        _('Rayan Cap'),
         help_text=_(
             'You can use comma for ease of use, commas are ignored while saving'
         ),
