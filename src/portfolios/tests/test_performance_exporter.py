@@ -21,7 +21,9 @@ class TestPerformanceExcelExporter:
     ):
         qs = PortfolioStatistics.objects.filter(portfolio=single_portfolio)
         serializer = PortfolioPerformanceWithAllMarketIndicesSerializer(qs, many=True)
-        exporter = PerformanceExcelExporter(serialized_data=serializer.data, title='')
+        exporter = PerformanceExcelExporter(
+            serialized_data=serializer.data, title='', return_rate_formula='twrr'
+        )
         formatted_data = exporter.get_formatted_data()
         snapshot.assert_match(formatted_data)
 
@@ -32,7 +34,9 @@ class TestPerformanceExcelExporter:
     ):
         qs = PortfolioStatistics.objects.filter(portfolio=single_portfolio)
         serializer = PortfolioPerformanceWithAllMarketIndicesSerializer(qs, many=True)
-        exporter = PerformanceExcelExporter(serialized_data=serializer.data, title='')
+        exporter = PerformanceExcelExporter(
+            serialized_data=serializer.data, title='', return_rate_formula='twrr'
+        )
         assert exporter.get_formatted_data() == []
 
 

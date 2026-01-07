@@ -30,28 +30,22 @@ class PerformanceDataExportMixin:
                 getter=lambda row: row['average_capital'],
             ),
             Column(
-                name='twrr',
-                verbose_name=gettext('TWRR'),
+                name='portfolio_return',
+                verbose_name=gettext('Portfolio Return ({formula})').format(
+                    formula=self.return_rate_formula.upper()
+                ),
                 formatter=format_percent,
-                getter=lambda row: as_percent(row['twrr']),
+                getter=lambda row: as_percent(row[self.return_rate_formula]),
             ),
             Column(
-                name='twrr_of_period',
-                verbose_name=gettext('TWRR Of Period'),
+                name='portfolio_return_of_period',
+                verbose_name=gettext('Portfolio Return Of Period ({formula})').format(
+                    formula=self.return_rate_formula.upper()
+                ),
                 formatter=format_percent,
-                getter=lambda row: as_percent(row['twrr_of_period']),
-            ),
-            Column(
-                name='mwrr',
-                verbose_name=gettext('MWRR'),
-                formatter=format_percent,
-                getter=lambda row: as_percent(row['mwrr']),
-            ),
-            Column(
-                name='mwrr_of_period',
-                verbose_name=gettext('MWRR Of Period'),
-                formatter=format_percent,
-                getter=lambda row: as_percent(row['mwrr_of_period']),
+                getter=lambda row: as_percent(
+                    row[f'{self.return_rate_formula}_of_period']
+                ),
             ),
             Column(
                 name='market_overall_index_return',
@@ -91,19 +85,19 @@ class PerformanceDataExportMixin:
             ),
             Column(
                 name='free_usd_return',
-                verbose_name=gettext('Free USD Return'),
+                verbose_name=gettext('Free USD'),
                 formatter=format_percent,
                 getter=lambda row: as_percent(row['free_usd_return']),
             ),
             Column(
                 name='nima_usd_return',
-                verbose_name=gettext('Nima USD Return'),
+                verbose_name=gettext('Nima USD'),
                 formatter=format_percent,
                 getter=lambda row: as_percent(row['nima_usd_return']),
             ),
             Column(
                 name='bahar_azadi_coin_return',
-                verbose_name=gettext('Bahar Azadi Coin Return'),
+                verbose_name=gettext('Bahar Azadi Coin'),
                 formatter=format_percent,
                 getter=lambda row: as_percent(row['bahar_azadi_coin_return']),
             ),

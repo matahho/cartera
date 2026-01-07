@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-12-17 15:23+0330\n"
+"POT-Creation-Date: 2026-01-06 13:23+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -190,7 +190,7 @@ msgstr "واریز {amount} ریال به نقد کارگزاری"
 msgid "Withdraw {amount} Rials."
 msgstr "برداشت {amount} ریال از نقد کارگزاری"
 
-#: actions/api/description_visitor.py:66 actions/capital_raise/models.py:140
+#: actions/api/description_visitor.py:66 actions/capital_raise/models.py:131
 #, python-brace-format
 msgid ""
 "Capital raise of security {name} but in this capital raise no bonus share or "
@@ -199,21 +199,21 @@ msgstr ""
 "عدم تخصیص سهم جایزه یا حق تقدم {name} به دلیل نداشتن حداقل تعداد سهم مورد "
 "نیاز برای شرکت در افزایش سرمایه"
 
-#: actions/api/description_visitor.py:70 actions/capital_raise/models.py:144
+#: actions/api/description_visitor.py:70 actions/capital_raise/models.py:135
 #, python-brace-format
 msgid "{volume} number of {name} as stock right security"
 msgstr "{volume} عدد حق تقدم سهم {name}"
 
-#: actions/api/description_visitor.py:80 actions/capital_raise/models.py:154
+#: actions/api/description_visitor.py:80 actions/capital_raise/models.py:143
 #, python-brace-format
 msgid "{volume} number of {name} as bonus shares"
 msgstr "{volume} عدد سهم {name} به عنوان سهام جایزه"
 
-#: actions/api/description_visitor.py:94 actions/capital_raise/models.py:166
+#: actions/api/description_visitor.py:94 actions/capital_raise/models.py:155
 msgid "Earned "
 msgstr "تخصیص "
 
-#: actions/api/description_visitor.py:94 actions/capital_raise/models.py:166
+#: actions/api/description_visitor.py:94 actions/capital_raise/models.py:155
 msgid " and "
 msgstr " و "
 
@@ -232,7 +232,7 @@ msgstr "برداشت {amount} ریال به عنوان کارمزد مدیر س�
 msgid "Withdraw {amount} Rials from portfolio as financial cost."
 msgstr "برداشت {amount} ریال به عنوان هزینه‌ی مالی"
 
-#: actions/api/description_visitor.py:117 actions/dps/models.py:45
+#: actions/api/description_visitor.py:117 actions/dps/models.py:44
 #, python-brace-format
 msgid ""
 "Earned {total} Rials from dividend profit of {name} security for holding "
@@ -295,7 +295,7 @@ msgid ""
 "{total_value} out of portfolio"
 msgstr "برداشت {volume} عدد سهم {security} از سبد، به ارزش {total_value} ریال"
 
-#: actions/api/description_visitor.py:202 actions/capital_raise/models.py:285
+#: actions/api/description_visitor.py:202 actions/capital_raise/models.py:274
 #, python-brace-format
 msgid ""
 "Total volume of {share_count} made tradable by registration of capital raise "
@@ -422,7 +422,7 @@ msgstr ""
 msgid "Revaluation"
 msgstr ""
 
-#: actions/capital_raise/models.py:40 actions/capital_raise/models.py:224
+#: actions/capital_raise/models.py:40 actions/capital_raise/models.py:213
 #: actions/option_settlements/models.py:35
 #: actions/security_deposits/models.py:25
 #: actions/security_withdrawals/models.py:25
@@ -440,7 +440,7 @@ msgstr ""
 msgid "Stock Right Security"
 msgstr ""
 
-#: actions/capital_raise/models.py:227
+#: actions/capital_raise/models.py:216
 msgid "Registered Shares Count"
 msgstr ""
 
@@ -491,7 +491,7 @@ msgid "Remaining Balance"
 msgstr "مانده"
 
 #: actions/exporters/action_pdf_exporter.py:9
-#: portfolios/exporters/portfolio_full_exporter.py:21
+#: portfolios/exporters/portfolio_full_excel_exporter.py:21
 msgid "Actions"
 msgstr "رویدادها"
 
@@ -505,91 +505,91 @@ msgstr "مبلغ"
 msgid "Income Description"
 msgstr ""
 
-#: actions/models.py:44
+#: actions/models.py:81
 msgid "Deposit"
 msgstr "واریز نقدی"
 
-#: actions/models.py:45
+#: actions/models.py:82
 msgid "Withdrawal"
 msgstr "برداشت نقدی"
 
-#: actions/models.py:46
+#: actions/models.py:83
 msgid "Buy"
 msgstr "خرید"
 
-#: actions/models.py:47
+#: actions/models.py:84
 msgid "Sale"
 msgstr "فروش"
 
-#: actions/models.py:48
+#: actions/models.py:85
 msgid "Capital Raise"
 msgstr "افزایش سرمایه"
 
-#: actions/models.py:49
+#: actions/models.py:86
 msgid "Portfolio Manager Commission"
 msgstr "سایر هزینه ها"
 
-#: actions/models.py:50
+#: actions/models.py:87
 msgid "Financial Cost"
 msgstr "هزینه های مالی"
 
-#: actions/models.py:51
+#: actions/models.py:88
 msgid "Dividend Per Share"
 msgstr "سود تقسیمی سهام"
 
-#: actions/models.py:52
+#: actions/models.py:89
 msgid "Checkout and Deposit"
 msgstr "وصول و واریز مطالبه"
 
-#: actions/models.py:53
+#: actions/models.py:90
 msgid "Checkout and Withdrawal"
 msgstr "وصول و برداشت مطالبه"
 
-#: actions/models.py:54
+#: actions/models.py:91
 msgid "Denied Stock Right Usage"
 msgstr "استفاده از حق تقدم سلب شده"
 
-#: actions/models.py:55
+#: actions/models.py:92
 msgid "Stock Right Usage"
 msgstr "استفاده از حق تقدم"
 
-#: actions/models.py:56
+#: actions/models.py:93
 msgid "Stock Right Dismissal"
 msgstr "استفاده نکردن از حق تقدم"
 
-#: actions/models.py:57
+#: actions/models.py:94
 msgid "Security Deposit"
 msgstr "آورده دارایی"
 
-#: actions/models.py:58
+#: actions/models.py:95
 msgid "Security Withdrawal"
 msgstr "برداشت دارایی"
 
-#: actions/models.py:60
+#: actions/models.py:97
 msgid "Capital Raise Registration"
 msgstr "ثبت افزایش سرمایه"
 
-#: actions/models.py:62
+#: actions/models.py:99
 msgid "Investment Yield"
 msgstr "سود سرمایه گذاری"
 
-#: actions/models.py:63
+#: actions/models.py:100
 msgid "Option Settlement"
 msgstr "تسویه اختیار"
 
-#: actions/models.py:64
+#: actions/models.py:101
 msgid "Underwrite Conversion"
 msgstr "تبدیل پذیره نویسی"
 
-#: actions/models.py:65
+#: actions/models.py:102
 msgid "Income"
 msgstr "سایر درآمدها"
 
-#: actions/models.py:66 receivables/models.py:13
+#: actions/models.py:103 receivables/models.py:13
 msgid "Receivable Transfer"
 msgstr "حساب‌های دریافتنی"
 
-#: actions/models.py:120 balance/models.py:12
+#: actions/models.py:157 balance/models.py:12
 #: portfolios/models/portfolio_statistics.py:13
 #: portfolios/models/preferences.py:16 receivables/models.py:29
 #: securities/models/security_aggregation.py:13
@@ -597,11 +597,11 @@ msgstr "حساب‌های دریافتنی"
 msgid "Portfolio"
 msgstr "سبد"
 
-#: actions/models.py:125
+#: actions/models.py:162
 msgid "Actor"
 msgstr ""
 
-#: actions/models.py:131
+#: actions/models.py:168
 msgid "Tracing Number"
 msgstr ""
 
@@ -615,7 +615,7 @@ msgid "Underlying Asset"
 msgstr ""
 
 #: actions/option_settlements/models.py:43
-#: securities/exporters/option_data_export_mixin.py:86
+#: securities/exporters/option_data_export_mixin.py:92
 msgid "Strike Price"
 msgstr "قیمت اعمال"
 
@@ -703,80 +703,88 @@ msgstr ""
 msgid "Datetime"
 msgstr "تاریخ"
 
-#: commissions/models.py:13
+#: commissions/models.py:14
 msgid "None Gold Coin Commodity"
 msgstr "گواهی سپرده کالایی"
 
-#: commissions/models.py:14
+#: commissions/models.py:15
 msgid "Gold Coin Commodity"
 msgstr "گواهی سپرده کالایی سکه طلا"
 
-#: commissions/models.py:18
+#: commissions/models.py:19
 msgid "Normal Energy Commodity"
 msgstr "اوراق گواهی انرژی سلف"
 
-#: commissions/models.py:19
+#: commissions/models.py:20
 msgid "Capacity Energy Commodity"
 msgstr "اوراق گواهی انرژی ظرفیت"
 
-#: commissions/models.py:22
+#: commissions/models.py:23
 msgid "Underwrite"
 msgstr "پذیره نویسی"
 
-#: commissions/models.py:42
+#: commissions/models.py:43
 msgid "Trade Type"
 msgstr ""
 
-#: commissions/models.py:46
+#: commissions/models.py:47
 msgid "Trade Market"
 msgstr ""
 
-#: commissions/models.py:47
+#: commissions/models.py:48
 msgid "Start Exercise Date"
 msgstr ""
 
-#: commissions/models.py:49
+#: commissions/models.py:50
 msgid "Asset Type"
 msgstr ""
 
-#: commissions/models.py:55
+#: commissions/models.py:56
 msgid "Brokers Rate"
 msgstr ""
 
-#: commissions/models.py:58
+#: commissions/models.py:59
 msgid "Brokers Commission Cap"
 msgstr ""
 
-#: commissions/models.py:60 commissions/models.py:70 commissions/models.py:80
-#: commissions/models.py:90 commissions/models.py:100
+#: commissions/models.py:61 commissions/models.py:71 commissions/models.py:81
+#: commissions/models.py:91 commissions/models.py:101 commissions/models.py:109
 msgid "You can use comma for ease of use, commas are ignored while saving"
 msgstr ""
 
-#: commissions/models.py:75
+#: commissions/models.py:76
 msgid "Central Depository Rate"
 msgstr ""
 
-#: commissions/models.py:78
+#: commissions/models.py:79
 msgid "Central Depository Commission Cap"
 msgstr ""
 
-#: commissions/models.py:85
+#: commissions/models.py:86
 msgid "IT Management Rate"
 msgstr ""
 
-#: commissions/models.py:88
+#: commissions/models.py:89
 msgid "IT Management Commission Cap"
 msgstr ""
 
-#: commissions/models.py:95
+#: commissions/models.py:96
 msgid "Bourse Supervision Rate"
 msgstr ""
 
-#: commissions/models.py:98
+#: commissions/models.py:99
 msgid "Bourse Supervision Commission Cap"
 msgstr ""
 
-#: commissions/models.py:104
+#: commissions/models.py:105
+msgid "Rayan Rate"
+msgstr ""
+
+#: commissions/models.py:107
+msgid "Rayan Cap"
+msgstr ""
+
+#: commissions/models.py:113
 msgid "Tax Rate"
 msgstr ""
 
@@ -785,7 +793,7 @@ msgstr ""
 msgid "Portfolio with this name already exists."
 msgstr "سبدی با این نام موجود است"
 
-#: portfolios/api/v1/views/export_mixins.py:75
+#: portfolios/api/v1/views/export_mixins.py:76
 #, python-brace-format
 msgid " portfolio {portfolio_name}"
 msgstr " برای سبد {portfolio_name}"
@@ -795,12 +803,12 @@ msgstr " برای سبد {portfolio_name}"
 msgid " from date {date}"
 msgstr " از تاریخ {date}"
 
-#: portfolios/api/v1/views/export_mixins.py:85
+#: portfolios/api/v1/views/export_mixins.py:84
 #, python-brace-format
 msgid " to date {date}"
 msgstr " تا تاریخ {date}"
 
-#: portfolios/api/v1/views/export_mixins.py:89
+#: portfolios/api/v1/views/export_mixins.py:88
 #, python-brace-format
 msgid " at date {date}"
 msgstr " در تاریخ {date}"
@@ -813,81 +821,85 @@ msgstr ""
 msgid "end_date query param is required"
 msgstr ""
 
-#: portfolios/api/v1/views/portfolio_statistics.py:218
+#: portfolios/api/v1/views/portfolio_statistics.py:221
 msgid "Performance Report"
 msgstr "گزارش بازدهی پرتفو"
 
-#: portfolios/exporters/performance_data_export_mixin.py:16
+#: portfolios/exporters/performance_data_export_mixin.py:17
 #: portfolios/models/portfolio_statistics.py:18
 #: receivables/exporters/receivable_data_export_mixin.py:17
 #: securities/models/market_change_log.py:22
 msgid "Date"
 msgstr "تاریخ"
 
-#: portfolios/exporters/performance_data_export_mixin.py:21
+#: portfolios/exporters/performance_data_export_mixin.py:22
 msgid "AUM"
 msgstr "دارایی تحت مدیریت"
 
-#: portfolios/exporters/performance_data_export_mixin.py:27
-#: portfolios/exporters/statistics_data_export_mixin.py:61
-msgid "TWRR"
-msgstr "بازده از ابتدا (TWRR)"
+#: portfolios/exporters/performance_data_export_mixin.py:28
+#: portfolios/models/portfolio_statistics.py:58
+msgid "Average Capital"
+msgstr "متوسط سرمایه"
 
-#: portfolios/exporters/performance_data_export_mixin.py:33
-msgid "TWRR Of Period"
-msgstr "بازدهی طول دوره (TWRR)"
+#: portfolios/exporters/performance_data_export_mixin.py:34
+#, python-brace-format
+msgid "Portfolio Return ({formula})"
+msgstr "بازده از ابتدا ({formula})"
 
-#: portfolios/exporters/performance_data_export_mixin.py:39
-#: portfolios/exporters/statistics_data_export_mixin.py:67
-msgid "MWRR"
-msgstr "بازده از ابتدا (MWRR)"
+#: portfolios/exporters/performance_data_export_mixin.py:40
+#, python-brace-format
+msgid "Portfolio Return Of Period ({formula})"
+msgstr "بازدهی طی دوره ({formula})"
 
-#: portfolios/exporters/performance_data_export_mixin.py:45
-msgid "MWRR Of Period"
-msgstr "بازدهی طی دوره (MWRR)"
-
-#: portfolios/exporters/performance_data_export_mixin.py:51
+#: portfolios/exporters/performance_data_export_mixin.py:46
 msgid "Market Overall Index Return"
 msgstr "شاخص کل"
 
-#: portfolios/exporters/performance_data_export_mixin.py:57
-msgid "Market Equal Weighted Index Return"
-msgstr "شاخص هم‌وزن"
-
-#: portfolios/exporters/performance_data_export_mixin.py:63
-msgid "Market Free Float Indicator Return"
-msgstr "شاخص سهامدارن خرد"
-
-#: portfolios/exporters/performance_data_export_mixin.py:69
-msgid "Market No Duplicate Indicator Return"
-msgstr "شاخص بدون چندبار شماری"
-
-#: portfolios/exporters/performance_data_export_mixin.py:75
+#: portfolios/exporters/performance_data_export_mixin.py:52
 msgid "Market Enigma Indicator Return"
 msgstr "شاخص انیگما"
 
-#: portfolios/exporters/performance_data_export_mixin.py:81
-#: portfolios/models/portfolio_statistics.py:58
-msgid "Average Capital"
-msgstr "میانگین سرمایه"
+#: portfolios/exporters/performance_data_export_mixin.py:58
+msgid "Market Equal Weighted Index Return"
+msgstr "شاخص هم‌وزن"
+
+#: portfolios/exporters/performance_data_export_mixin.py:66
+msgid "Market Free Float Indicator Return"
+msgstr "شاخص سهامدارن خرد"
+
+#: portfolios/exporters/performance_data_export_mixin.py:74
+msgid "Market No Duplicate Indicator Return"
+msgstr "شاخص بدون چندبار شماری"
+
+#: portfolios/exporters/performance_data_export_mixin.py:82
+msgid "Free USD"
+msgstr "دلار آزاد"
+
+#: portfolios/exporters/performance_data_export_mixin.py:88
+msgid "Nima USD"
+msgstr "دلار نیمایی"
+
+#: portfolios/exporters/performance_data_export_mixin.py:94
+msgid "Bahar Azadi Coin"
+msgstr "سکه تمام بهار آزادی"
 
 #: portfolios/exporters/performance_pdf_exporter.py:13
 msgid "Performances Table"
 msgstr "جدول بازدهی"
 
-#: portfolios/exporters/portfolio_full_exporter.py:18
+#: portfolios/exporters/portfolio_full_excel_exporter.py:18
 msgid "Statistics"
 msgstr ""
 
-#: portfolios/exporters/portfolio_full_exporter.py:19
+#: portfolios/exporters/portfolio_full_excel_exporter.py:19
 msgid "Options"
 msgstr "اختیار معامله"
 
-#: portfolios/exporters/portfolio_full_exporter.py:20
+#: portfolios/exporters/portfolio_full_excel_exporter.py:20
 msgid "Performances"
 msgstr "بازدهی"
 
-#: portfolios/exporters/portfolio_full_exporter.py:22
+#: portfolios/exporters/portfolio_full_excel_exporter.py:22
 msgid "Receivables"
 msgstr ""
 
@@ -922,6 +934,14 @@ msgstr "دارایی تحت مدیریت"
 #: portfolios/exporters/statistics_data_export_mixin.py:55
 msgid "Total Nav Minus Commission"
 msgstr "خالص ارزش داریی"
+
+#: portfolios/exporters/statistics_data_export_mixin.py:61
+msgid "TWRR"
+msgstr "بازده از ابتدا (TWRR)"
+
+#: portfolios/exporters/statistics_data_export_mixin.py:67
+msgid "MWRR"
+msgstr "بازده از ابتدا (MWRR)"
 
 #: portfolios/exporters/statistics_data_export_mixin.py:79
 #: portfolios/models/portfolio_statistics.py:51
@@ -1052,7 +1072,7 @@ msgstr "تعیین وضعیت شده"
 msgid "Yes"
 msgstr "بله"
 
-#: receivables/exporters/receivable_data_export_mixin.py:51
+#: receivables/exporters/receivable_data_export_mixin.py:53
 msgid "No"
 msgstr "خیر"
 
@@ -1090,7 +1110,7 @@ msgid "Name"
 msgstr "نام"
 
 #: securities/exporters/option_data_export_mixin.py:39
-#: securities/exporters/security_data_export_mixin.py:75
+#: securities/exporters/security_data_export_mixin.py:81
 msgid "Cost"
 msgstr "بهای تمام شده"
 
@@ -1103,27 +1123,27 @@ msgstr "ارزش روز"
 msgid "Percent of Portfolio"
 msgstr "درصد از پرتفو"
 
-#: securities/exporters/option_data_export_mixin.py:60
+#: securities/exporters/option_data_export_mixin.py:62
 #: securities/exporters/security_data_export_mixin.py:55
 msgid "Percent of Total Assets"
 msgstr "درصد از کل دارایی"
 
-#: securities/exporters/option_data_export_mixin.py:67
-#: securities/exporters/security_data_export_mixin.py:62
+#: securities/exporters/option_data_export_mixin.py:71
+#: securities/exporters/security_data_export_mixin.py:65
 msgid "Percent of Net Assets"
 msgstr "درصد از خالص دارایی"
 
-#: securities/exporters/option_data_export_mixin.py:74
+#: securities/exporters/option_data_export_mixin.py:80
 #: securities/exporters/security_data_export_mixin.py:32
 msgid "Close Price"
 msgstr "قیمت پایانی"
 
-#: securities/exporters/option_data_export_mixin.py:80
-#: securities/exporters/security_data_export_mixin.py:82
+#: securities/exporters/option_data_export_mixin.py:86
+#: securities/exporters/security_data_export_mixin.py:88
 msgid "Cost Per Share"
 msgstr "بهای تمام‌شده‌ی هر سهم"
 
-#: securities/exporters/option_data_export_mixin.py:92
+#: securities/exporters/option_data_export_mixin.py:98
 msgid "Expiration Date"
 msgstr "تاریخ سررسید"
 
@@ -1139,39 +1159,39 @@ msgstr "تعداد سهم"
 msgid "Value Minus Commission"
 msgstr "ارزش روز"
 
-#: securities/exporters/security_data_export_mixin.py:69
+#: securities/exporters/security_data_export_mixin.py:75
 msgid "Break Even Price"
 msgstr "قیمت سر به سر"
 
-#: securities/exporters/security_data_export_mixin.py:88
+#: securities/exporters/security_data_export_mixin.py:94
 msgid "Held Security Profit"
 msgstr "سود و زیان حاصل از مانده دارایی"
 
-#: securities/exporters/security_data_export_mixin.py:95
+#: securities/exporters/security_data_export_mixin.py:101
 msgid "Profit From Held Securities Percentage"
 msgstr "درصد سود حاصل از مانده دارایی"
 
-#: securities/exporters/security_data_export_mixin.py:101
+#: securities/exporters/security_data_export_mixin.py:109
 msgid "Average Sold Price Since Start"
 msgstr "میانگین قیمت فروش‌رفته"
 
-#: securities/exporters/security_data_export_mixin.py:107
+#: securities/exporters/security_data_export_mixin.py:115
 msgid "Sold Volume Since Start"
 msgstr "تعداد فروش‌رفته"
 
-#: securities/exporters/security_data_export_mixin.py:113
+#: securities/exporters/security_data_export_mixin.py:122
 msgid "Profit From Sold Securities Minus Commission Since Start"
 msgstr "سود و زیان حاصل از فروش‌رفته"
 
-#: securities/exporters/security_data_export_mixin.py:120
+#: securities/exporters/security_data_export_mixin.py:132
 msgid "Sold Value Minus Commission Since Start"
 msgstr "خالص ارزش فروش‌رفته"
 
-#: securities/exporters/security_data_export_mixin.py:127
+#: securities/exporters/security_data_export_mixin.py:141
 msgid "Today Profit"
 msgstr "سود و زیان امروز"
 
-#: securities/exporters/security_data_export_mixin.py:134
+#: securities/exporters/security_data_export_mixin.py:148
 msgid "Total Profit Since Start"
 msgstr "سود و زیان کل"
 

@@ -21,7 +21,9 @@ class TestPerformancePDFExporter:
         serializer = PortfolioPerformanceWithAllMarketIndicesSerializer(
             filtered_qs, many=True
         )
-        exporter = PerformancePDFExporter(serialized_data=serializer.data, title='')
+        exporter = PerformancePDFExporter(
+            serialized_data=serializer.data, title='', return_rate_formula='mwrr'
+        )
 
         formatted_data = exporter.get_formatted_data()
         snapshot.assert_match(formatted_data)
@@ -34,7 +36,9 @@ class TestPerformancePDFExporter:
         serializer = PortfolioPerformanceWithAllMarketIndicesSerializer(
             filtered_qs, many=True
         )
-        exporter = PerformancePDFExporter(serialized_data=serializer.data, title='')
+        exporter = PerformancePDFExporter(
+            serialized_data=serializer.data, title='', return_rate_formula='mwrr'
+        )
 
         formatted_data = exporter.get_formatted_data()
         snapshot.assert_match(formatted_data)

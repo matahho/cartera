@@ -19,6 +19,7 @@ from portfolios.exporters.performance_excel_exporter import PerformanceExcelExpo
 from portfolios.exporters.performance_pdf_exporter import PerformancePDFExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
+from portfolios.preferences_utils import get_portfolio_preferences
 from portfolios.view_mixins import BasePortfolioViewMixin
 from xtra.view_mixins import MarketIndexChartAPIMixin
 from xtra.coin_and_usd_cache_service import CoinAndUSDCacheService
@@ -323,3 +324,10 @@ class PerformanceChartViewSet(
             }
         )
         return meta
+
+    def get_exporter_extra_kwargs(self) -> dict:
+        cur_portfolio_preferences = get_portfolio_preferences(
+            self.request.portfolio, timezone.now().date()
+        )
+        return_rate_formula = str(cur_portfolio_preferences.return_rate_formula)
+        return {'return_rate_formula': return_rate_formula}
