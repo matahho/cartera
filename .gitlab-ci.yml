@@ -1,4 +1,5 @@
-image: mcr.microsoft.com/playwright/python:v1.52.0-jammy
+#image: mcr.microsoft.com/playwright/python:v1.52.0-jammy
+image: registry.ops.enigmainvesting.ir/cartera/cartera-core:1ca03b77-4015
 
 stages:
   - check-mr-not-being-behind
