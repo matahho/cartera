@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/playwright/python:v1.52.0-jammy
+FROM registry.ops.enigmainvesting.ir/cartera-core-dev/boursetech/cartera-core/cartera-develop:496df3a7
 
 WORKDIR /app
 
