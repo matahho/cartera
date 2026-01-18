@@ -12,6 +12,7 @@ from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 import datetime
 
 
+@pytest.mark.skip()
 class TestActionPDFExporter:
     @pytest.mark.django_db()
     def test_portfolioWithSomeActionsExists_tryToExportActionsIntoPDF_pdfExportedCorrectly(

@@ -1,0 +1,257 @@
+import datetime
+
+import pytest
+
+from actions.buys.models import Buy
+from actions.option_settlements.models import OptionSettlement
+from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
+from securities.models.option_details import OptionTypeChoices
+from securities.visitors import (
+    OptionPerformanceActionVisitor,
+)
+
+
+class TestOptionPerformanceVisitor:
+    @pytest.mark.django_db()
+    def test_multipleActionExistsForOption_visitAllActions_correcttlyCalculated(
+        self, single_portfolio, call_security_1100
+    ):
+        visitor = OptionPerformanceActionVisitor({'portfolio': single_portfolio})
+        underlying_asset = call_security_1100.option_detail.underlying_asset
+        actions = [
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                inoperative_price=23_088,
+                volume=1_000,
+                total_value=1_000 * 23_088,
+                datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+            ),
+            SecurityWithdrawal.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                withdrawal_price=23_000,
+                withdrawal_volume=500,
+                datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
+                redemption_nav_per_unit=1,
+            ),
+            OptionSettlement.objects.create_manual(
+                security=call_security_1100,
+                underlying_asset=underlying_asset,
+                strike_price=1000,
+                contract_size=1000,
+                underlying_asset_price=1200,
+                dismissed_volume=0,
+                cash_settlement_volume=0,
+                physical_settlement_volume=500,
+                option_type=OptionTypeChoices.CALL,
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 6, 12, 0, 0),
+            ),
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                inoperative_price=20_000,
+                volume=1_000,
+                total_value=1_000 * 20_000,
+                datetime=datetime.datetime(2023, 1, 7, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.cost == 1_000 * 20_000
+        assert visitor.sold_volume == 0
+        assert visitor.sold_value == 0
+        assert visitor.sold_value_since_first_action == 23_000 * 500
+        assert visitor.sold_volume_since_first_action == 500
+        assert visitor.total_spent_since_first_action == 1_000 * (20_000 + 23_088)
+
+    @pytest.mark.django_db()
+    def test_multipleActionExistsForOption_visitAllActions_correcttlyCalculated2(
+        self, single_portfolio, put_security_900
+    ):
+        visitor = OptionPerformanceActionVisitor({'portfolio': single_portfolio})
+        underlying_asset = put_security_900.option_detail.underlying_asset
+        actions = [
+            SecurityDeposit.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                deposit_price=23_088,
+                deposit_volume=1_000,
+                total_paid_amount=1_000 * 15_000,
+                datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+                issuance_nav_per_unit=1,
+            ),
+            Sale.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                volume=100,
+                inoperative_price=20_088,
+                total_value=1_00 * 20_000,
+                datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
+            ),
+            SecurityDeposit.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                deposit_volume=100,
+                deposit_price=21_000,
+                total_paid_amount=100 * 10_000,
+                issuance_nav_per_unit=1,
+                datetime=datetime.datetime(2023, 1, 6, 12, 0, 0),
+            ),
+            OptionSettlement.objects.create_manual(
+                security=put_security_900,
+                underlying_asset=underlying_asset,
+                strike_price=1000,
+                contract_size=1000,
+                underlying_asset_price=1200,
+                dismissed_volume=0,
+                cash_settlement_volume=500,
+                physical_settlement_volume=500,
+                option_type=OptionTypeChoices.PUT,
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 7, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.cost == 0
+        assert visitor.sold_volume == 0
+        assert visitor.sold_value == 0
+        assert visitor.sold_value_since_first_action == 100 * 20_000
+        assert visitor.sold_volume_since_first_action == 100
+        assert visitor.total_spent_since_first_action == 1000 * (1_000 + 15_000)
+
+    @pytest.mark.django_db()
+    def test_multipleActionExistsForOption_visitAllActions_correcttlyCalculated3(
+        self, single_portfolio, call_security_1100
+    ):
+        visitor = OptionPerformanceActionVisitor({'portfolio': single_portfolio})
+        underlying_asset = call_security_1100.option_detail.underlying_asset
+        actions = [
+            Sale.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                inoperative_price=23_088,
+                volume=1_000,
+                total_value=1_000 * 23_088,
+                datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+            ),
+            SecurityDeposit.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                deposit_price=23_000,
+                deposit_volume=500,
+                total_paid_amount=100 * 10_000,
+                datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
+                issuance_nav_per_unit=1,
+            ),
+            OptionSettlement.objects.create_manual(
+                security=call_security_1100,
+                underlying_asset=underlying_asset,
+                strike_price=1000,
+                contract_size=1000,
+                underlying_asset_price=1200,
+                dismissed_volume=0,
+                cash_settlement_volume=0,
+                physical_settlement_volume=500,
+                option_type=OptionTypeChoices.CALL,
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 6, 12, 0, 0),
+            ),
+            Sale.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                inoperative_price=20_000,
+                volume=1_000,
+                total_value=1_000 * 20_000,
+                datetime=datetime.datetime(2023, 1, 7, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.cost == 1_000 * 20_000 * -1
+        assert visitor.sold_volume == 0
+        assert visitor.sold_value == 0
+        assert visitor.sold_value_since_first_action == (1_000 * 23_088) + (
+            1_000 * 20_000
+        )
+        assert visitor.sold_volume_since_first_action == 2000
+        assert visitor.total_spent_since_first_action == 100 * 10_000
+
+    @pytest.mark.django_db()
+    def test_multipleActionExistsForOptionThatChangePositionSide_visitAllActions_correcttlyCalculated(
+        self, single_portfolio, call_security_1100
+    ):
+        visitor = OptionPerformanceActionVisitor({'portfolio': single_portfolio})
+        actions = [
+            SecurityDeposit.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                deposit_price=23_000,
+                deposit_volume=500,
+                total_paid_amount=100 * 10_000,
+                datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
+                issuance_nav_per_unit=1,
+            ),
+            Sale.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                inoperative_price=20_000,
+                volume=1_000,
+                total_value=1_000 * 20_000,
+                datetime=datetime.datetime(2023, 1, 7, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.cost == 1_000 * 20_000 * -1 * 0.5
+        assert visitor.sold_volume == 500
+        assert visitor.sold_value == 1_000 * 20_000 * 0.5
+        assert visitor.sold_value_since_first_action == 1_000 * 20_000
+        assert visitor.sold_volume_since_first_action == 1_000
+        assert visitor.total_spent_since_first_action == 100 * 10_000
+
+    @pytest.mark.django_db()
+    def test_multipleActionExistsForOptionThatChangePositionSide_visitAllActions_correcttlyCalculated2(
+        self, single_portfolio, put_security_900
+    ):
+        visitor = OptionPerformanceActionVisitor({'portfolio': single_portfolio})
+        actions = [
+            Sale.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                inoperative_price=20_000,
+                volume=1_000,
+                total_value=1_000 * 20_000,
+                datetime=datetime.datetime(2023, 1, 7, 12, 0, 0),
+            ),
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                inoperative_price=20_000,
+                volume=3_000,
+                total_value=3_000 * 30_000,
+                datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.cost == 3_000 * 30_000 * 2 / 3
+        assert visitor.sold_volume == 0
+        assert visitor.sold_value == 0
+        assert visitor.sold_value_since_first_action == 1_000 * 20_000
+        assert visitor.sold_volume_since_first_action == 1_000
+        assert visitor.total_spent_since_first_action == 3_000 * 30_000

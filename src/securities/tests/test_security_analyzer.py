@@ -144,8 +144,8 @@ class TestSecurityAnalyzer:
             security=put_security_900,
             portfolio=single_portfolio,
         )
-
-        assert analyzer._get_strategy_class(put_security_900) is OptionStrategy
+        analyzer.calculate_all()
+        assert isinstance(analyzer._security_performance_strategy, OptionStrategy)
 
     @pytest.mark.django_db()
     def test_optionSecurityExists_optionSecurityGotPassedToSecurityAnalyzer_performanceVisitorRetreivedCorrectly(
@@ -191,11 +191,8 @@ class TestSecurityAnalyzer:
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
         )
-
-        assert (
-            analyzer._get_strategy_class(stock_right_security_with_original_security)
-            is StockRightStrategy
-        )
+        analyzer.calculate_all()
+        assert isinstance(analyzer._security_performance_strategy, StockRightStrategy)
 
     @pytest.mark.django_db()
     def test_stockRightSecurityExists_stockRightSecurityPassedToSecurityAnalyzer_performanceVisitorRetreivedCorrectly(

@@ -1,4 +1,5 @@
 import logging
+from functools import cached_property
 
 from django.db.models import Sum
 
@@ -53,13 +54,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @property
     def value(self) -> int:
-        price = Price()
-        return self.security_aggregation.total_volume * (
-            price.get_price_of_security_for_a_date(
-                self.security_aggregation.security.enigma_id, self.datetime.date()
-            )
-            or Security.SECURITY_NOMINAL_PRICE
-        )
+        return self.security_aggregation.total_volume * (self.close_price)
 
     @property
     def break_even_price(self) -> int:
@@ -129,18 +124,30 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @property
     def today_profit(self) -> int:
+        return (
+            self.value - (self.security_aggregation.total_volume * self.yesterday_price)
+        ) * (1 - self._get_sale_commission_rate())
+
+    @cached_property
+    def close_price(self):
         price = Price()
-        yesterday_price = (
+        return (
+            price.get_price_of_security_for_a_date(
+                self.security_aggregation.security.enigma_id, self.datetime.date()
+            )
+            or Security.SECURITY_NOMINAL_PRICE
+        )
+
+    @cached_property
+    def yesterday_price(self):
+        price = Price()
+        return (
             price.get_yesterday_price_of_security_for_a_date(
                 self.security_aggregation.security.enigma_id,
                 self.datetime.date(),
             )
             or Security.SECURITY_NOMINAL_PRICE
         )
-
-        return (
-            self.value - (self.security_aggregation.total_volume * yesterday_price)
-        ) * (1 - self._get_sale_commission_rate())
 
     class Meta:
         proxy = True

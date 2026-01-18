@@ -9,7 +9,7 @@ from actions.stock_right_usages.models import StockRightUsage
 from actions.denied_stock_right_usages.models import DeniedStockRightUsage
 
 from securities.analyzer.strategies.option_strategy import OptionStrategy
-from securities.analyzer.strategies.security_strategy import SecurityStrategy
+from securities.analyzer.strategies.security_strategy import StockStrategy
 from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
 from securities.models.option_details import OptionTypeChoices
 
@@ -50,7 +50,7 @@ class TestSecurityStrategy:
             uuid='5b2ce62c-8431-4f28-be44-a8174fbf2d18',
         ),
 
-        security_strategy = SecurityStrategy(
+        security_strategy = StockStrategy(
             security=determined_security,
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio': single_portfolio},
@@ -67,7 +67,7 @@ class TestSecurityStrategy:
     def test_noActionExist_getQuerysetFromSecurityStrategyCalled_noActionGotReturned(
         self, determined_security, single_portfolio
     ):
-        security_strategy = SecurityStrategy(
+        security_strategy = StockStrategy(
             security=determined_security,
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio': single_portfolio},
@@ -81,7 +81,7 @@ class TestSecurityStrategy:
     def test_someActionsExists_noLastOpenedPositionDateProvided_noActionGotReturned(
         self, all_actions, single_portfolio, determined_security
     ):
-        security_strategy = SecurityStrategy(
+        security_strategy = StockStrategy(
             security=determined_security,
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio': single_portfolio},

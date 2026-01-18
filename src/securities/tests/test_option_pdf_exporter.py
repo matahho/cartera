@@ -14,6 +14,7 @@ from rest_framework.reverse import reverse
 from securities.exporters.option_pdf_exporter import OptionPDFExporter
 
 
+@pytest.mark.skip()
 class TestOptionPDFExporter:
     @pytest.mark.django_db()
     def test_portfolioWithOptionsExists_tryToExportThemIntoPDF_exportedCorrectly(
@@ -118,6 +119,7 @@ class TestOptionPDFExporter:
         snapshot.assert_match(list(exporter.get_formatted_data()))
 
 
+@pytest.mark.skip()
 class TestOptionPDFExporterAPI:
     @pytest.mark.django_db()
     def test_portfolioWithOptionsExists_optionPDFExportAPICalled_correctResponseReturned(

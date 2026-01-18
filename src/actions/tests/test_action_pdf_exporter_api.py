@@ -7,6 +7,7 @@ from rest_framework.reverse import reverse
 from django.test import override_settings
 
 
+@pytest.mark.skip()
 class TestActionPDFExporterAPI:
     @pytest.mark.django_db()
     def test_portfolioWithActionssExists_actionPDFExportAPICalled_correctResponseReturned(

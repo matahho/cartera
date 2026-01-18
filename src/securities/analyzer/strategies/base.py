@@ -1,6 +1,10 @@
 from itertools import chain
 from operator import attrgetter
+
+from django.db.models import Sum
+
 from actions.buys.models import Buy
+from actions.models import ActionTypeChoice
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
@@ -28,18 +32,57 @@ class BaseSecurityPerformanceStrategy:
         raise NotImplementedError
 
     def get_queryset_from_db(self, start_datetime):
-        buy_queryset = Buy.objects.filter(
-            datetime__gte=start_datetime,
-            security=self.security,
-            datetime__lte=self.target_datetime,
-            **self.filter_kwargs
+        buy_data = (
+            Buy.objects.filter(
+                datetime__gte=start_datetime,
+                security=self.security,
+                datetime__lte=self.target_datetime,
+                **self.filter_kwargs
+            )
+            .values('datetime')
+            .annotate(
+                total_value=Sum('total_value'),
+                volume=Sum('volume'),
+            )
         )
-        sale_queryset = Sale.objects.filter(
-            datetime__gte=start_datetime,
-            security=self.security,
-            datetime__lte=self.target_datetime,
-            **self.filter_kwargs
+        buys = []
+        for item in buy_data:
+            buys.append(
+                Buy(
+                    action_type=ActionTypeChoice.BUY,
+                    datetime=item['datetime'],
+                    total_value=item['total_value'],
+                    volume=item['volume'],
+                    portfolio=None,
+                    security=self.security,
+                )
+            )
+
+        sale_data = (
+            Sale.objects.filter(
+                datetime__gte=start_datetime,
+                security=self.security,
+                datetime__lte=self.target_datetime,
+                **self.filter_kwargs
+            )
+            .values('datetime')
+            .annotate(
+                total_value=Sum('total_value'),
+                volume=Sum('volume'),
+            )
         )
+        sales = []
+        for item in sale_data:
+            sales.append(
+                Sale(
+                    action_type=ActionTypeChoice.SALE,
+                    datetime=item['datetime'],
+                    total_value=item['total_value'],
+                    volume=item['volume'],
+                    portfolio=None,
+                    security=self.security,
+                )
+            )
         security_deposit_queryset = SecurityDeposit.objects.filter(
             datetime__gte=start_datetime,
             security=self.security,
@@ -54,8 +97,8 @@ class BaseSecurityPerformanceStrategy:
         )
         actions = sorted(
             chain(
-                buy_queryset,
-                sale_queryset,
+                buys,
+                sales,
                 security_deposit_queryset,
                 security_withdrawal_queryset,
             ),

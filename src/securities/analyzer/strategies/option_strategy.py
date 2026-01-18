@@ -28,4 +28,4 @@ class OptionStrategy(BaseSecurityPerformanceStrategy):
         return actions
 
     def _initialize_performance_visitor(self):
-        return OptionPerformanceActionVisitor()
+        return OptionPerformanceActionVisitor(filter_kwargs=self.filter_kwargs)
