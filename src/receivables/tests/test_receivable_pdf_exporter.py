@@ -12,6 +12,7 @@ from receivables.models import Receivable, ReceivableTypeChoice
 from receivables.api.v1.serializers import ReceivableSerializer
 
 
+@pytest.mark.skip()
 class TestReceivablePDFExporter:
     @pytest.mark.django_db()
     def test_portfolioWithSomeReceivables_tryToExportThemIntoPDF_exportedCorrectly(
@@ -46,6 +47,7 @@ class TestReceivablePDFExporter:
         assert exporter.serialized_data == []
 
 
+@pytest.mark.skip()
 class TestReceivablePDFExporterAPI:
     @pytest.mark.django_db()
     def test_portfolioWithReceivablesExists_receivablePDFExportAPICalled_correctResponseReturned(

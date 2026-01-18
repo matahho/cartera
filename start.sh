@@ -1,6 +1,6 @@
 #!/bin/bash
 
-cd /app/src
+cd /app2/src
 
 if [[ $# -eq 0 ]]; then
     echo "Usage: start.sh [PROCESS_TYPE](server/beat/worker)"
@@ -29,11 +29,11 @@ elif [[ "$PROCESS_TYPE" = "portfolio_worker" ]]; then
 elif [[ "$PROCESS_TYPE" = "accounts_worker" ]]; then
     python manage.py compilemessages && celery -A core worker -Q accounts --loglevel INFO --events
 elif [ "$PROCESS_TYPE" = "dps_consumer" ]; then
-    python /app/src/manage.py consume_dps
+    python /app2/src/manage.py consume_dps
 elif [ "$PROCESS_TYPE" = "capital_raise_consumer" ]; then
-    python /app/src/manage.py consume_capital_raise
+    python /app2/src/manage.py consume_capital_raise
 elif [ "$PROCESS_TYPE" = "capital_raise_registration_consumer" ]; then
-    python /app/src/manage.py consume_capital_raise_registrations
+    python /app2/src/manage.py consume_capital_raise_registrations
 fi
 
 

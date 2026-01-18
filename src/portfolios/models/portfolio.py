@@ -50,11 +50,11 @@ class Portfolio(TimeStampedModel):
     def get_min_rehydration_datetime(self, target_datetime):
         latest_action = (
             BaseAction.objects.filter(portfolio=self, datetime__lte=target_datetime)
-            .order_by('-created')
+            .order_by('-modified')
             .first()
         )
         if latest_action:
-            min_rehydration_datetime = latest_action.created
+            min_rehydration_datetime = latest_action.modified
         else:
             min_rehydration_datetime = datetime.datetime(
                 1, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')

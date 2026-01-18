@@ -5,10 +5,10 @@ from actions.option_settlements.models import OptionSettlement
 from actions.stock_right_usages.models import StockRightUsage
 from actions.underwrites.models import UnderwriteConversion
 from securities.analyzer.strategies.base import BaseSecurityPerformanceStrategy
-from securities.visitors import SecurityPerformanceActionVisitor
+from securities.visitors import StockPerformanceActionVisitor
 
 
-class SecurityStrategy(BaseSecurityPerformanceStrategy):
+class StockStrategy(BaseSecurityPerformanceStrategy):
     def get_queryset_from_db(self, start_datetime):
         if not start_datetime:
             return []
@@ -51,4 +51,4 @@ class SecurityStrategy(BaseSecurityPerformanceStrategy):
         return actions
 
     def _initialize_performance_visitor(self):
-        return SecurityPerformanceActionVisitor(filter_kwargs=self.filter_kwargs)
+        return StockPerformanceActionVisitor(filter_kwargs=self.filter_kwargs)

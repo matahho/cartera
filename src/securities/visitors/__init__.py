@@ -1,2 +1,3 @@
-from .security_performance import SecurityPerformanceActionVisitor
+from .security_performance import StockPerformanceActionVisitor
 from .option_performance import OptionPerformanceActionVisitor
+from .stock_right_performance import StockRightPerformanceActionVisitor

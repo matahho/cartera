@@ -1,21 +1,11 @@
-from actions.capital_raise.models import CapitalRaise
 from actions.sales.models import Sale
-from securities.analyzer.strategies.option_strategy import OptionStrategy
-from securities.analyzer.strategies.security_strategy import SecurityStrategy
-from securities.analyzer.strategies.stock_right_strategy import StockRightStrategy
+from securities.analyzer.strategies.mapping import get_performance_strategy_class
 from securities.models import Security, SecurityChange
 from securities.models.security import SecurityTypeChoices
 from securities.price_v2 import Price
-from securities.utils import get_original_security_of_a_stock_right
 
 
 class BaseSecurityAnalyzer:
-    STRATEGY_MAP = {
-        SecurityTypeChoices.STOCK_RIGHT: StockRightStrategy,
-        SecurityTypeChoices.OPTION: OptionStrategy,
-        SecurityTypeChoices.INSURER_OPTION: OptionStrategy,
-        'default': SecurityStrategy,
-    }
     repository_class = None
 
     def __init__(
@@ -111,13 +101,8 @@ class BaseSecurityAnalyzer:
 
         last_buy_security_changes = list()
         owned_shares_count = self.snapshot.volume
-        capital_raises = CapitalRaise.objects.filter(
-            security=self.security,
-            datetime__lte=self.target_datetime,
-            **self._get_filter_kwargs_after_latest_snapshot(),
-        ).select_related('security')
         security_changes = list(
-            sorted([*self.security_changes, *capital_raises], key=lambda x: x.datetime)
+            sorted([*self.security_changes], key=lambda x: x.datetime)
         )
         for security_change in security_changes:
             if (
@@ -129,15 +114,10 @@ class BaseSecurityAnalyzer:
                 )
             ):
                 continue
-            if isinstance(security_change, CapitalRaise):
-                owned_shares_count *= (
-                    1 + security_change.get_internal_capital_raise_rate()
-                )
-                owned_shares_count = int(owned_shares_count)
-            else:
-                owned_shares_count += security_change.volume_change
-                owned_shares_count = int(owned_shares_count)
-                last_buy_security_changes.append(security_change)
+
+            owned_shares_count += security_change.volume_change
+            owned_shares_count = int(owned_shares_count)
+            last_buy_security_changes.append(security_change)
             if owned_shares_count == 0:
                 self._new_open_position_after_snapshot = True
                 last_buy_security_changes.clear()
@@ -155,16 +135,8 @@ class BaseSecurityAnalyzer:
     def _get_stock_right_last_opened_position_on_security_datetime(self):
         last_buy_security_changes = list()
         owned_shares_count = self.snapshot.volume
-        original_security = get_original_security_of_a_stock_right(
-            security=self.security
-        )
-        capital_raises = CapitalRaise.objects.filter(
-            security=original_security,
-            datetime__lte=self.target_datetime,
-            **self._get_filter_kwargs_after_latest_snapshot(),
-        )
         security_changes = list(
-            sorted([*self.security_changes, *capital_raises], key=lambda x: x.datetime)
+            sorted([*self.security_changes], key=lambda x: x.datetime)
         )
         for security_change in security_changes:
             if security_change.datetime > self.target_datetime or (
@@ -174,17 +146,11 @@ class BaseSecurityAnalyzer:
                 )
             ):
                 continue
-            if isinstance(security_change, CapitalRaise):
-                owned_shares_count *= (
-                    1 + security_change.get_external_capital_raise_rate()
-                )
-                owned_shares_count = int(owned_shares_count)
-                last_buy_security_changes.append(security_change)
-            else:
-                if security_change.security_id != self.security.id:
-                    continue
-                owned_shares_count += security_change.volume_change
-                last_buy_security_changes.append(security_change)
+
+            if security_change.security_id != self.security.id:
+                continue
+            owned_shares_count += security_change.volume_change
+            last_buy_security_changes.append(security_change)
             if owned_shares_count == 0:
                 self._new_open_position_after_snapshot = True
                 last_buy_security_changes.clear()
@@ -209,9 +175,6 @@ class BaseSecurityAnalyzer:
             )
             or Security.SECURITY_NOMINAL_PRICE
         )
-
-    def _get_strategy_class(self, security):
-        return self.STRATEGY_MAP.get(security.security_type, SecurityStrategy)
 
     def _calculate_sold_value_and_volume_since_last_snapshot(self):
         sales = Sale.objects.filter(
@@ -254,7 +217,7 @@ class BaseSecurityAnalyzer:
                     if self._base_actions_qs
                     else None
                 )
-            self._security_performance_strategy = self._get_strategy_class(
+            self._security_performance_strategy = get_performance_strategy_class(
                 self.security
             )(
                 filter_kwargs=self._get_filter_kwargs_after_latest_snapshot(),
