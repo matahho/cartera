@@ -26,11 +26,10 @@ class PortfolioManagerSecurityAdapter:
                 security_aggregation__portfolio__portfolio_manager=self.portfolio_manager,
             ).select_related('security_aggregation')
             for item in performances:
-                item.set_security_with_trade_market(
-                    SecurityWithTradeMarket.objects.get(
-                        id=item.security_aggregation.security_id
-                    )
+                security_with_trade_market = SecurityWithTradeMarket.objects.get(
+                    id=item.security_aggregation.security_id
                 )
+                item.set_security_with_trade_market(security_with_trade_market)
                 item.set_datetime(timezone.now())
             return performances
         security_changes = SecurityChange.objects.filter(

@@ -3,6 +3,8 @@ from unittest import mock
 
 import pytest
 import pytz
+from dateutil.rrule import DAILY, rrule
+from django.conf import settings
 
 from actions.buys.models import Buy
 from securities.analyzer.strategies.security_strategy import StockStrategy
@@ -11,12 +13,27 @@ from securities.trends.volume_trend import SecurityVolumeTrend
 
 
 class TestSecurityVolumeTrend:
-    @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
+    @mock.patch(
+        'securities.price_v2.Price.get_close_price_of_a_security_for_a_range_date',
+        lambda obj, sec_id, s_date, e_date: {
+            date_time.date().strftime(settings.DATE_STR_FORMAT): (
+                1_000 + (date_time.day * 100)
+            )
+            for date_time in rrule(DAILY, dtstart=s_date, until=e_date)
+        },
+    )
+    @mock.patch(
+        'securities.price_v2.Price.get_yesterday_price_of_a_security_for_a_range_date',
+        lambda obj, sec_id, s_date, e_date: {
+            date_time.date().strftime(settings.DATE_STR_FORMAT): 1_000
+            + ((date_time.day - 1) * 100)
+            for date_time in rrule(DAILY, dtstart=s_date, until=e_date)
+        },
+    )
     @pytest.mark.django_db()
     def test_multipleBuyActionExists_getVolumeTrend_allOK(
-        self, mocked_price, single_portfolio, determined_security
+        self, single_portfolio, determined_security
     ):
-        mocked_price.side_effect = lambda sec_id, date: 1_000 + (date.day * 100)
         datetime_obj = datetime.datetime(2026, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
         end_datetime = datetime_obj + datetime.timedelta(days=10)
 

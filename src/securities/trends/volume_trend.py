@@ -1,11 +1,13 @@
 import datetime
 
 import pytz
+from django.conf import settings
 
-from securities.models import SecurityChange, SecurityAggregation
+from securities.models import SecurityChange, SecurityAggregation, Security
 from securities.models.security_performance_with_datetime import (
     SecurityPerformanceWithDateTime,
 )
+from securities.price_v2 import Price
 
 
 class SecurityVolumeTrend:
@@ -64,6 +66,19 @@ class SecurityVolumeTrend:
 
         visitor = self.performance_strategy.get_performance_visitor()
 
+        price = Price()
+        close_price_dict = price.get_close_price_of_a_security_for_a_range_date(
+            self.security_with_trade_market.enigma_id,
+            self.start_datetime.date(),
+            self.end_datetime.date(),
+        )
+
+        yesterday_price_dict = price.get_yesterday_price_of_a_security_for_a_range_date(
+            self.security_with_trade_market.enigma_id,
+            self.start_datetime.date(),
+            self.end_datetime.date(),
+        )
+
         for action in actions_before_first_day:
             action.accept(visitor)
 
@@ -86,7 +101,20 @@ class SecurityVolumeTrend:
                 sold_volume_since_start=visitor.sold_volume_since_first_action,
                 security_aggregation=aggregation,
             )
-            performance.set_datetime(action.datetime)
+            date = action.datetime.date()
+            close_price = (
+                close_price_dict.get(date.strftime(settings.DATE_STR_FORMAT))
+                or Security.SECURITY_NOMINAL_PRICE
+            )
+            yesterday_price = (
+                yesterday_price_dict.get(date.strftime(settings.DATE_STR_FORMAT))
+                or Security.SECURITY_NOMINAL_PRICE
+            )
+            performance.set_datetime(
+                action.datetime,
+                close_price=int(close_price),
+                yesterday_price=int(yesterday_price),
+            )
             performance.set_security_with_trade_market(self.security_with_trade_market)
             performance.set_total_spent(visitor.total_spent_since_first_action)
             trend.append(

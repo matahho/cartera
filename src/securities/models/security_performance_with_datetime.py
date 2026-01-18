@@ -1,5 +1,4 @@
 import logging
-from functools import cached_property
 
 from django.db.models import Sum
 
@@ -19,8 +18,21 @@ logger = logging.getLogger('django')
 
 
 class SecurityPerformanceWithDateTime(SecurityPerformance):
-    def set_datetime(self, datetime):
+    def set_datetime(self, datetime, close_price=None, yesterday_price=None):
+        price = Price()
         self.datetime = datetime
+        self.close_price = close_price or (
+            price.get_price_of_security_for_a_date(
+                self.security_aggregation.security.enigma_id, datetime.date()
+            )
+            or Security.SECURITY_NOMINAL_PRICE
+        )
+        self.yesterday_price = yesterday_price or (
+            price.get_yesterday_price_of_security_for_a_date(
+                self.security_aggregation.security.enigma_id, datetime.date()
+            )
+            or Security.SECURITY_NOMINAL_PRICE
+        )
 
     def set_security_with_trade_market(self, security_with_trade_market):
         self.security_with_trade_market = security_with_trade_market
@@ -127,27 +139,6 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
         return (
             self.value - (self.security_aggregation.total_volume * self.yesterday_price)
         ) * (1 - self._get_sale_commission_rate())
-
-    @cached_property
-    def close_price(self):
-        price = Price()
-        return (
-            price.get_price_of_security_for_a_date(
-                self.security_aggregation.security.enigma_id, self.datetime.date()
-            )
-            or Security.SECURITY_NOMINAL_PRICE
-        )
-
-    @cached_property
-    def yesterday_price(self):
-        price = Price()
-        return (
-            price.get_yesterday_price_of_security_for_a_date(
-                self.security_aggregation.security.enigma_id,
-                self.datetime.date(),
-            )
-            or Security.SECURITY_NOMINAL_PRICE
-        )
 
     class Meta:
         proxy = True
