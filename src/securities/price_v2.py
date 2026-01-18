@@ -2,6 +2,7 @@ import datetime
 import logging
 from functools import lru_cache
 
+from dateutil.rrule import rrule, DAILY
 from django.conf import settings
 from django.utils import timezone
 
@@ -22,6 +23,38 @@ class Price(metaclass=SingletonMetaClass):
         if price:
             return int(price)
         return None
+
+    def get_close_price_of_a_security_for_a_range_date(
+        self, security_enigma_id, start_date, end_date
+    ):
+        pipeline = price_redis_db.pipeline()
+        date_str_list = []
+        for date_time in rrule(DAILY, dtstart=start_date, until=end_date):
+            date_str = date_time.date().strftime(settings.DATE_STR_FORMAT)
+            date_str_list.append(date_str)
+            pipeline.hget(date_str, security_enigma_id.encode())
+        price_list = pipeline.execute()
+        price_dict = {}
+        for i in range(len(date_str_list)):
+            price_dict[date_str_list[i]] = price_list[i]
+        return price_dict
+
+    def get_yesterday_price_of_a_security_for_a_range_date(
+        self, security_enigma_id, start_date, end_date
+    ):
+        pipeline = price_redis_db.pipeline()
+        date_str_list = []
+        for date_time in rrule(DAILY, dtstart=start_date, until=end_date):
+            date = date_time.date()
+            date_str = date.strftime(settings.DATE_STR_FORMAT)
+            date_str_list.append(date_str)
+            key = self._get_yesterday_price_cache_key_of_a_date(date)
+            pipeline.hget(key, security_enigma_id.encode())
+        price_list = pipeline.execute()
+        price_dict = {}
+        for i in range(len(date_str_list)):
+            price_dict[date_str_list[i]] = price_list[i]
+        return price_dict
 
     @lru_cache(maxsize=365)
     def _get_all_prices_of_a_date(self, date):

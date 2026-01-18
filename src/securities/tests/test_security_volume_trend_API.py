@@ -1,33 +1,43 @@
+import datetime
 from unittest import mock
 
 import pytest
 import pytz
+from dateutil.rrule import DAILY, rrule
+from django.conf import settings
 from rest_framework import status
 from rest_framework.reverse import reverse
 
 from actions.buys.models import Buy
 from actions.sales.models import Sale
 
-import datetime
-
 
 class TestSecurityVolumeTrendAPI:
-    @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
-    @mock.patch('securities.price_v2.Price.get_yesterday_price_of_security_for_a_date')
+    @mock.patch(
+        'securities.price_v2.Price.get_close_price_of_a_security_for_a_range_date',
+        lambda obj, sec_id, s_date, e_date: {
+            date_time.date().strftime(settings.DATE_STR_FORMAT): (
+                1_000 + (date_time.day * 100)
+            )
+            for date_time in rrule(DAILY, dtstart=s_date, until=e_date)
+        },
+    )
+    @mock.patch(
+        'securities.price_v2.Price.get_yesterday_price_of_a_security_for_a_range_date',
+        lambda obj, sec_id, s_date, e_date: {
+            date_time.date().strftime(settings.DATE_STR_FORMAT): 1_000
+            + ((date_time.day - 1) * 100)
+            for date_time in rrule(DAILY, dtstart=s_date, until=e_date)
+        },
+    )
     @pytest.mark.django_db()
     def test_oneBuyExists_callVolumeTrendAPI_allOK(
         self,
-        mocked_yesterday_price,
-        mocked_price,
         single_portfolio,
         fixed_datetime_buy,
         api_client_with_auth_header,
         snapshot,
     ):
-        mocked_price.side_effect = lambda sec_id, date: 1_000 + (date.day * 100)
-        mocked_yesterday_price.side_effect = lambda sec_id, date: 1_000 + (
-            (date.day - 1) * 100
-        )
         start_date = '2026-01-01'
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
@@ -46,23 +56,32 @@ class TestSecurityVolumeTrendAPI:
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK
 
-    @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
-    @mock.patch('securities.price_v2.Price.get_yesterday_price_of_security_for_a_date')
+    @mock.patch(
+        'securities.price_v2.Price.get_close_price_of_a_security_for_a_range_date',
+        lambda obj, sec_id, s_date, e_date: {
+            date_time.date().strftime(settings.DATE_STR_FORMAT): (
+                1_000 + (date_time.day * 100)
+            )
+            for date_time in rrule(DAILY, dtstart=s_date, until=e_date)
+        },
+    )
+    @mock.patch(
+        'securities.price_v2.Price.get_yesterday_price_of_a_security_for_a_range_date',
+        lambda obj, sec_id, s_date, e_date: {
+            date_time.date().strftime(settings.DATE_STR_FORMAT): 1_000
+            + ((date_time.day - 1) * 100)
+            for date_time in rrule(DAILY, dtstart=s_date, until=e_date)
+        },
+    )
     @pytest.mark.django_db()
     def test_buysAndSaleExists_callVolumeTrendAPI_allOK(
         self,
-        mocked_yesterday_price,
-        mocked_price,
         single_portfolio,
         determined_security,
         fixed_datetime_buy,
         api_client_with_auth_header,
         snapshot,
     ):
-        mocked_price.side_effect = lambda sec_id, date: 1_000 + (date.day * 100)
-        mocked_yesterday_price.side_effect = lambda sec_id, date: 1_000 + (
-            (date.day - 1) * 100
-        )
         Sale.objects.create_manual(
             datetime=datetime.datetime(2026, 1, 5, 12, 0, 0, tzinfo=pytz.utc),
             volume=50,
@@ -97,23 +116,32 @@ class TestSecurityVolumeTrendAPI:
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_200_OK
 
-    @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
-    @mock.patch('securities.price_v2.Price.get_yesterday_price_of_security_for_a_date')
+    @mock.patch(
+        'securities.price_v2.Price.get_close_price_of_a_security_for_a_range_date',
+        lambda obj, sec_id, s_date, e_date: {
+            date_time.date().strftime(settings.DATE_STR_FORMAT): (
+                1_000 + (date_time.day * 100)
+            )
+            for date_time in rrule(DAILY, dtstart=s_date, until=e_date)
+        },
+    )
+    @mock.patch(
+        'securities.price_v2.Price.get_yesterday_price_of_a_security_for_a_range_date',
+        lambda obj, sec_id, s_date, e_date: {
+            date_time.date().strftime(settings.DATE_STR_FORMAT): 1_000
+            + ((date_time.day - 1) * 100)
+            for date_time in rrule(DAILY, dtstart=s_date, until=e_date)
+        },
+    )
     @pytest.mark.django_db()
     def test_multipleBuyAndSaleExists_callVolumeTrendAPI_tradesAreAggregatedByDatetime(
         self,
-        mocked_yesterday_price,
-        mocked_price,
         single_portfolio,
         determined_security,
         fixed_datetime_buy,
         api_client_with_auth_header,
         snapshot,
     ):
-        mocked_price.side_effect = lambda sec_id, date: 1_000 + (date.day * 100)
-        mocked_yesterday_price.side_effect = lambda sec_id, date: 1_000 + (
-            (date.day - 1) * 100
-        )
         for i in range(10):
             Sale.objects.create_manual(
                 datetime=datetime.datetime(2026, 1, 5, 12, 0, 0, tzinfo=pytz.utc),
@@ -151,23 +179,32 @@ class TestSecurityVolumeTrendAPI:
         assert len(response.json()) == 3
         assert response.status_code == status.HTTP_200_OK
 
-    @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
-    @mock.patch('securities.price_v2.Price.get_yesterday_price_of_security_for_a_date')
+    @mock.patch(
+        'securities.price_v2.Price.get_close_price_of_a_security_for_a_range_date',
+        lambda obj, sec_id, s_date, e_date: {
+            date_time.date().strftime(settings.DATE_STR_FORMAT): (
+                1_000 + (date_time.day * 100)
+            )
+            for date_time in rrule(DAILY, dtstart=s_date, until=e_date)
+        },
+    )
+    @mock.patch(
+        'securities.price_v2.Price.get_yesterday_price_of_a_security_for_a_range_date',
+        lambda obj, sec_id, s_date, e_date: {
+            date_time.date().strftime(settings.DATE_STR_FORMAT): 1_000
+            + ((date_time.day - 1) * 100)
+            for date_time in rrule(DAILY, dtstart=s_date, until=e_date)
+        },
+    )
     @pytest.mark.django_db()
     def test_allActionsExists_callVolumeTrendAPI_allOK(
         self,
-        mocked_yesterday_price,
-        mocked_price,
         single_portfolio,
         determined_security,
         all_actions,
         api_client_with_auth_header,
         snapshot,
     ):
-        mocked_price.side_effect = lambda sec_id, date: 1_000 + (date.day * 100)
-        mocked_yesterday_price.side_effect = lambda sec_id, date: 1_000 + (
-            (date.day - 1) * 100
-        )
         start_date = '2023-01-06'
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
