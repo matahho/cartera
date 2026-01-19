@@ -47,11 +47,9 @@ class Portfolio(TimeStampedModel):
         verbose_name=_('Users'),
     )
 
-    def get_min_rehydration_datetime(self, target_datetime):
+    def get_min_rehydration_datetime(self):
         latest_action = (
-            BaseAction.objects.filter(portfolio=self, datetime__lte=target_datetime)
-            .order_by('-modified')
-            .first()
+            BaseAction.objects.filter(portfolio=self).order_by('-modified').first()
         )
         if latest_action:
             min_rehydration_datetime = latest_action.modified

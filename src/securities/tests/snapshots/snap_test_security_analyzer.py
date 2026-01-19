@@ -28,7 +28,7 @@ snapshots[
     {
         'cost': 4000.0,
         'lastOpenedPositionDatetime': '2024-10-01T10:10:10+00:00',
-        'rehydratedAt': '2024-10-15T10:10:10+00:00',
+        'rehydratedAt': '2024-10-09T10:10:10+00:00',
         'securityEnigmaId': '9089',
         'soldValue': 10000,
         'soldValueSinceStart': 10000,
@@ -40,7 +40,7 @@ snapshots[
     {
         'cost': 24000.0,
         'lastOpenedPositionDatetime': '2024-10-01T10:10:10+00:00',
-        'rehydratedAt': '2024-10-15T10:10:10+00:00',
+        'rehydratedAt': '2024-10-14T10:10:10+00:00',
         'securityEnigmaId': '9089',
         'soldValue': 10000,
         'soldValueSinceStart': 10000,

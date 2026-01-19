@@ -286,7 +286,10 @@ class BaseAction(TimeStampedModel):
             ),
         ]
         ordering = ['datetime']
-        indexes = (BTreeIndex(fields=['portfolio', 'datetime']),)
+        indexes = (
+            BTreeIndex(fields=['portfolio', 'datetime']),
+            BTreeIndex(fields=['modified']),
+        )
 
 
 @receiver(post_delete, sender=BaseAction)

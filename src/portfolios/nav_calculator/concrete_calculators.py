@@ -23,9 +23,7 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
         repo = PortfolioSecurityAnalyzerMongoRepository()
         self._all_portfolio_security_snapshots = repo.get_all_snapshots_of_a_portfolio(
             max_datetime=self.target_datetime,
-            min_rehydration_datetime=self.portfolio.get_min_rehydration_datetime(
-                self.target_datetime
-            ),
+            min_rehydration_datetime=self.portfolio.get_min_rehydration_datetime(),
             portfolio=self.portfolio,
         )
 
