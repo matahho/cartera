@@ -1,4 +1,5 @@
 import datetime
+import logging
 import uuid
 import zoneinfo
 
@@ -9,6 +10,8 @@ from model_utils.models import TimeStampedModel
 
 from accounts.models import User
 from actions.models import BaseAction
+
+logger = logging.getLogger('django')
 
 
 class PortfolioStatusChoice(models.TextChoices):
@@ -63,6 +66,7 @@ class Portfolio(TimeStampedModel):
             min_rehydration_datetime = max(
                 [min_rehydration_datetime, last_deletion_time]
             )
+        logger.info(f'Min Rehydration datetime: {min_rehydration_datetime.isoformat()}')
         return min_rehydration_datetime
 
     def __str__(self):
