@@ -8,13 +8,20 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
+from securities.analyzer.repository.mongo import (
+    PortfolioSecurityAnalyzerMongoRepository,
+)
 from securities.exporters.option_excel_exporter import OptionExcelExporter
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.exporters.option_pdf_exporter import OptionPDFExporter
+from securities.options_query_utils import get_option_related_actions_of_a_portfolio
 from securities.price_v2 import Price
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
-from securities.models import SecurityChange
+from securities.models import (
+    SecurityAggregation,
+    SecurityWithTradeMarket,
+)
 from securities.models.security import SecurityTypeChoices
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from django.utils.translation import gettext_noop
@@ -95,30 +102,52 @@ class PortfolioOptionsViewSet(
 
     def get_queryset(self):
         target_datetime = self.get_target_datetime()
-        security_changes = (
-            SecurityChange.objects.filter(
-                self.option_filter,
-                datetime__lte=target_datetime,
+        owned_stocks_dict = (
+            SecurityAggregation.get_volume_of_options_of_a_portfolio_for_a_datetime(
+                datetime=target_datetime,
                 portfolio=self.request.portfolio,
+                include_sold=False,
             )
-            .distinct('security')
-            .select_related('security')
-            .prefetch_related('security__option_detail')
         )
 
-        owned_options = [change.security for change in security_changes]
+        owned_options_security_objs = SecurityWithTradeMarket.objects.filter(
+            id__in=owned_stocks_dict.keys()
+        )
 
+        snapshot_dict = self._get_snapshots(target_datetime)
+        actions = get_option_related_actions_of_a_portfolio(
+            portfolio=self.request.portfolio,
+            option_security_with_trade_market=owned_options_security_objs,
+            target_datetime=target_datetime,
+        )
+        action_map = dict()
+        for item in actions:
+            if item.security.id in action_map:
+                action_map[item.security.id].append(item)
+            else:
+                action_map[item.security.id] = [item]
         option_analyzers = [
             PortfolioSecurityAnalyzer(
                 target_datetime=target_datetime,
-                security=security,
+                security=option_with_trade_market,
                 portfolio=self.request.portfolio,
+                snapshot=snapshot_dict.get(option_with_trade_market.enigma_id),
+                base_actions_qs=action_map[option_with_trade_market.id],
             )
-            for security in owned_options
+            for option_with_trade_market in owned_options_security_objs
         ]
         for analyzer in option_analyzers:
             analyzer.calculate_all()
         return option_analyzers
+
+    def _get_snapshots(self, target_datetime):
+        snapshots_dict = PortfolioSecurityAnalyzerMongoRepository().get_all_latest_snapshots_of_a_portfolio(
+            max_datetime=target_datetime,
+            min_rehydration_datetime=self.request.portfolio.get_min_rehydration_datetime(),
+            portfolio=self.request.portfolio,
+        )
+
+        return snapshots_dict
 
     def get_serializer_context(self):
         target_date = timezone.now().date()

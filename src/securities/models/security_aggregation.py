@@ -116,3 +116,26 @@ class SecurityAggregation(TimeStampedModel):
             for item in qs
             if include_sold or item['tradable_volume'] or item['non_tradable_volume']
         }
+
+    @staticmethod
+    def get_volume_of_options_of_a_portfolio_for_a_datetime(
+        portfolio, datetime, include_sold
+    ):
+        qs = (
+            SecurityChange.objects.filter(
+                portfolio=portfolio,
+                datetime__lte=datetime,
+                security__security_type__in=OPTION_TYPES,
+            )
+            .values('security_id')
+            .annotate(
+                volume=Sum('volume_change', filter=Q(is_tradable=True)),
+            )
+        )
+        return {
+            item['security_id']: {
+                'volume': item['volume'] or 0,
+            }
+            for item in qs
+            if include_sold or item['volume']
+        }

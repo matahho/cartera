@@ -9,7 +9,7 @@ snapshots = Snapshot()
 
 snapshots[
     'TestOptionPerformanceAPI.test_portfolioNetZeroOptionExists_listPortfolioPerformance_emptyResponseReturned 1'
-] = b'[{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","option_type":"call","volume":0,"cost":0,"cost_per_share":0,"value":0,"position":"long","strike_price":1100,"expiration_date":"2024-01-01","underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"close_price":2000}]'
+] = b'[]'
 
 snapshots[
     'TestOptionPerformanceAPI.test_portfolioOwningMultipleOptions_optionListAPICalled_allOK 1'
