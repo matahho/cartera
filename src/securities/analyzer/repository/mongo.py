@@ -3,7 +3,6 @@ import logging
 
 import pymongo
 from django.conf import settings
-from django.utils import timezone
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.analyzer.repository.base import IPortfolioSecurityAnalyzerRepository
@@ -70,6 +69,9 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
 
     def _convert_security_analyzer_to_json(self, security_analyzer):
         last_open_position_datetime = security_analyzer.last_opened_position_datetime
+        rehydrated_at = (
+            security_analyzer.portfolio.get_min_rehydration_datetime().isoformat()
+        )
         if last_open_position_datetime:
             last_open_position_datetime = last_open_position_datetime.isoformat()
         return {
@@ -82,7 +84,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
             'lastOpenedPositionDatetime': last_open_position_datetime,
             'targetDate': security_analyzer.target_datetime.date().isoformat(),
             'securityEnigmaId': security_analyzer.security.enigma_id,
-            'rehydratedAt': timezone.now().isoformat(),
+            'rehydratedAt': rehydrated_at,
             'portfolioId': security_analyzer.portfolio.id,
         }
 

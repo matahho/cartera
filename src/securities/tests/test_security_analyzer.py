@@ -342,6 +342,12 @@ class TestSecurityAnalyzer:
             2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
         ),
     )
+    @mock.patch(
+        'model_utils.fields.AutoLastModifiedField.pre_save',
+        lambda self, obj, add: datetime.datetime(
+            2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+        ),
+    )
     @pytest.mark.django_db()
     def test_securityExists_securityAnalyzerCalledWithoutPreviousSnapshot_snapshotSavedCorrectly(
         self, put_security_900, single_portfolio, determined_security, snapshot

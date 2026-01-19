@@ -169,9 +169,7 @@ class SecurityViewSet(
     def _get_snapshots(self, target_datetime):
         snapshots_dict = PortfolioSecurityAnalyzerMongoRepository().get_all_latest_snapshots_of_a_portfolio(
             max_datetime=target_datetime,
-            min_rehydration_datetime=self.request.portfolio.get_min_rehydration_datetime(
-                target_datetime
-            ),
+            min_rehydration_datetime=self.request.portfolio.get_min_rehydration_datetime(),
             portfolio=self.request.portfolio,
         )
 
