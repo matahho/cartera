@@ -10,6 +10,7 @@ from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
+from securities.exceptions import InvalidActionTypeForTargetSecurity
 from securities.models import Security
 
 
@@ -85,3 +86,16 @@ def get_option_related_actions_of_a_portfolio(
     for item in actions:
         item.security = security_map[item.security_id]
     return actions
+
+
+def get_option_security_of_action(action):
+    action_option_variable_map = {
+        ActionTypeChoice.BUY: 'security',
+        ActionTypeChoice.SALE: 'security',
+        ActionTypeChoice.SECURITY_DEPOSIT: 'security',
+        ActionTypeChoice.SECURITY_WITHDRAWAL: 'security',
+        ActionTypeChoice.OPTION_SETTLEMENT: 'security',
+    }
+    if action.action_type not in action_option_variable_map:
+        raise InvalidActionTypeForTargetSecurity
+    return getattr(action, action_option_variable_map[action.action_type])

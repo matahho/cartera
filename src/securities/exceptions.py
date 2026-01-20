@@ -15,6 +15,10 @@ class InvalidFundTypeError(Exception):
     pass
 
 
+class InvalidActionTypeForTargetSecurity(Exception):
+    pass
+
+
 class CommissionDoesNotExists(Exception):
     def __init__(self, commission_combination):
         super().__init__()
