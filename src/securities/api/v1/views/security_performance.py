@@ -268,7 +268,7 @@ class SecurityViewSet(
         stock_right_actions = get_stock_right_related_actions_of_a_portfolio(
             portfolio=self.request.portfolio,
             stock_right_security_with_trade_market=[
-                sec.id
+                sec
                 for sec in stock_rights
                 if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
             ],
