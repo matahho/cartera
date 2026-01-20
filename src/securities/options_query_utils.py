@@ -84,11 +84,17 @@ def get_option_related_actions_of_a_portfolio(
         key=attrgetter('datetime'),
     )
     for item in actions:
-        item.security = security_map[item.security_id]
+        attr = get_option_security_attr_of_action(item)
+        setattr(item, attr, security_map[getattr(item, f'{attr}_id')])
     return actions
 
 
 def get_option_security_of_action(action):
+    attr = get_option_security_attr_of_action(action)
+    return getattr(action, attr)
+
+
+def get_option_security_attr_of_action(action):
     action_option_variable_map = {
         ActionTypeChoice.BUY: 'security',
         ActionTypeChoice.SALE: 'security',
@@ -98,4 +104,4 @@ def get_option_security_of_action(action):
     }
     if action.action_type not in action_option_variable_map:
         raise InvalidActionTypeForTargetSecurity
-    return getattr(action, action_option_variable_map[action.action_type])
+    return action_option_variable_map[action.action_type]
