@@ -20,12 +20,14 @@ from securities.analyzer.repository.mongo import (
 from securities.api.v1.serializers import (
     SecuritySerializer,
 )
+from securities.exceptions import InvalidActionTypeForTargetSecurity
 from securities.exporters.security_pdf_exporter import SecurityPDFExporter
 from securities.models import (
     SecurityAggregation,
     SecurityWithTradeMarket,
 )
 from securities.exporters.security_excel_exporter import SecurityExcelExporter
+from securities.models.security import SecurityTypeChoices
 from securities.performance_utils import get_security_performance_for_a_datetime
 from securities.api.v1.serializers.security import (
     SecuritySummarySerializer,
@@ -36,6 +38,18 @@ from accounts.auth import EnigmaAPIKeyAuthentication
 from portfolios.models import Portfolio
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_noop
+
+from securities.stock_query_utils import (
+    get_stock_related_actions_of_a_portfolio,
+    get_stock_security_of_action,
+)
+from securities.stock_right_query_utils import (
+    get_stock_right_related_actions_of_a_portfolio,
+    get_stock_right_security_of_action,
+)
+import logging
+
+logger = logging.getLogger('django')
 
 
 class SecurityViewSet(
@@ -117,34 +131,54 @@ class SecurityViewSet(
             include_sold=self._include_sold(),
         )
 
-        owned_stocks_security_objs = SecurityWithTradeMarket.objects.filter(
+        owned_security_list = SecurityWithTradeMarket.objects.filter(
             id__in=owned_stocks_dict.keys()
         ).prefetch_related('underwrite_detail', 'fund_detail')
 
-        owned_stocks_security_objs = {
-            item.enigma_id: item for item in owned_stocks_security_objs
-        }
+        owned_security_objs = {item.enigma_id: item for item in owned_security_list}
         total_spent = self._get_total_spent(
-            security_ids=[
-                security.id for security in owned_stocks_security_objs.values()
-            ],
+            security_ids=[security.id for security in owned_security_objs.values()],
             target_datetime=target_datetime,
         )
         snapshot_dict = self._get_snapshots(target_datetime)
-        security_performances = [
-            get_security_performance_for_a_datetime(
-                self.request.portfolio,
-                security,
-                target_datetime,
-                snapshot=snapshot_dict.get(enigma_id),
-                total_spent=total_spent.get(security.id, 0),
-                tradable_volume=owned_stocks_dict[security.id]['tradable_volume'],
-                non_tradable_volume=owned_stocks_dict[security.id][
-                    'non_tradable_volume'
-                ],
+        stock_action_map = self._get_stock_action_map(
+            [
+                sec
+                for sec in owned_security_list
+                if sec.security_type != SecurityTypeChoices.STOCK_RIGHT
+            ],
+            target_datetime,
+        )
+
+        stock_right_action_map = self._get_stock_right_action_map(
+            [
+                sec
+                for sec in owned_security_list
+                if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
+            ],
+            target_datetime,
+        )
+
+        security_performances = []
+        for enigma_id, security in owned_security_objs.items():
+            if security.security_type == SecurityTypeChoices.STOCK_RIGHT:
+                actions_qs = stock_right_action_map.get(security.id)
+            else:
+                actions_qs = stock_action_map.get(security.id)
+            security_performances.append(
+                get_security_performance_for_a_datetime(
+                    self.request.portfolio,
+                    security,
+                    target_datetime,
+                    snapshot=snapshot_dict.get(enigma_id),
+                    total_spent=total_spent.get(security.id, 0),
+                    tradable_volume=owned_stocks_dict[security.id]['tradable_volume'],
+                    non_tradable_volume=owned_stocks_dict[security.id][
+                        'non_tradable_volume'
+                    ],
+                    base_actions_qs=actions_qs,
+                )
             )
-            for enigma_id, security in owned_stocks_security_objs.items()
-        ]
 
         aggregations = [
             security_performance.security_aggregation
@@ -205,6 +239,54 @@ class SecurityViewSet(
                 data.get(item['security_id'], 0) + item['total_spent']
             )
         return data
+
+    def _get_stock_action_map(self, stocks, target_datetime):
+        stock_actions = get_stock_related_actions_of_a_portfolio(
+            portfolio=self.request.portfolio,
+            stock_security_with_trade_market=[
+                sec
+                for sec in stocks
+                if sec.security_type != SecurityTypeChoices.STOCK_RIGHT
+            ],
+            target_datetime=target_datetime,
+        )
+
+        stock_action_map = dict()
+        for item in stock_actions:
+            try:
+                sec = get_stock_security_of_action(item)
+            except InvalidActionTypeForTargetSecurity:
+                logger.warning("Invalid action for stock '%s'", item)
+                continue
+            if sec.id in stock_action_map:
+                stock_action_map[sec.id].append(item)
+            else:
+                stock_action_map[sec.id] = [item]
+        return stock_action_map
+
+    def _get_stock_right_action_map(self, stock_rights, target_datetime):
+        stock_right_actions = get_stock_right_related_actions_of_a_portfolio(
+            portfolio=self.request.portfolio,
+            stock_right_security_with_trade_market=[
+                sec.id
+                for sec in stock_rights
+                if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
+            ],
+            target_datetime=target_datetime,
+        )
+
+        stock_right_action_map = dict()
+        for item in stock_right_actions:
+            try:
+                sec = get_stock_right_security_of_action(item)
+            except InvalidActionTypeForTargetSecurity:
+                logger.warning(f'Invalid action for stock right {item}')
+                continue
+            if sec.id in stock_right_action_map:
+                stock_right_action_map[sec.id].append(item)
+            else:
+                stock_right_action_map[sec.id] = [item]
+        return stock_right_action_map
 
     def get_target_date_str(self):
         if (

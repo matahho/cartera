@@ -1,30 +1,39 @@
 import datetime
+import logging
+
 from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
+
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
+from portfolios.view_mixins import BasePortfolioViewMixin
+from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.analyzer.repository.mongo import (
     PortfolioSecurityAnalyzerMongoRepository,
 )
-from securities.exporters.option_excel_exporter import OptionExcelExporter
-from portfolios.view_mixins import BasePortfolioViewMixin
-from securities.exporters.option_pdf_exporter import OptionPDFExporter
-from securities.options_query_utils import get_option_related_actions_of_a_portfolio
-from securities.price_v2 import Price
-from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
+from securities.exceptions import InvalidActionTypeForTargetSecurity
+from securities.exporters.option_excel_exporter import OptionExcelExporter
+from securities.exporters.option_pdf_exporter import OptionPDFExporter
 from securities.models import (
     SecurityAggregation,
     SecurityWithTradeMarket,
 )
 from securities.models.security import SecurityTypeChoices
-from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
-from django.utils.translation import gettext_noop
+from securities.options_query_utils import (
+    get_option_related_actions_of_a_portfolio,
+    get_option_security_of_action,
+)
+from securities.price_v2 import Price
+
+logger = logging.getLogger('django')
 
 
 class PortfolioOptionsViewSet(
@@ -122,10 +131,15 @@ class PortfolioOptionsViewSet(
         )
         action_map = dict()
         for item in actions:
-            if item.security.id in action_map:
-                action_map[item.security.id].append(item)
+            try:
+                sec = get_option_security_of_action(item)
+            except InvalidActionTypeForTargetSecurity:
+                logger.warning(f'Invalid Action Type for option {item}')
+                continue
+            if sec.id in action_map:
+                action_map[sec.id].append(item)
             else:
-                action_map[item.security.id] = [item]
+                action_map[sec.id] = [item]
         option_analyzers = [
             PortfolioSecurityAnalyzer(
                 target_datetime=target_datetime,
