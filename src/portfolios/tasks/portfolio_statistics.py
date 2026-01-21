@@ -2,6 +2,7 @@ import datetime
 import logging
 
 from django.conf import settings
+from django.db.models import Prefetch
 from django.utils import timezone
 
 from actions.models import BaseAction, ActionTypeChoice
@@ -13,7 +14,7 @@ from portfolios.functions import get_portfolio_derivative_actions
 from portfolios.models import PortfolioStatistics, Portfolio
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from receivables.models import Receivable
-from securities.models import SecurityChange
+from securities.models import SecurityChange, SecurityMarketChangeLog
 from units.models import UnitsChange
 
 logger = logging.getLogger('django')
@@ -137,15 +138,39 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
                 ActionTypeChoice.SECURITY_DEPOSIT,
                 ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
             ],
-        ).select_related(
+        )
+        .select_related(
             'withdrawal',
             'deposit',
             'securitywithdrawal',
             'securitywithdrawal__security',
+            'securitywithdrawal__security__fund_detail',
+            'securitywithdrawal__security__underwrite_detail',
             'securitydeposit',
             'securitydeposit__security',
+            'securitydeposit__security__fund_detail',
+            'securitydeposit__security__underwrite_detail',
             'checkoutandwithdrawal',
             'checkoutandwithdrawal__receivable',
+            'checkoutandwithdrawal__receivable__causal_action',
+            'checkoutandwithdrawal__receivable__causal_action__dps',
+            'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
+        )
+        .prefetch_related(
+            Prefetch(
+                'securitydeposit__security__market_change_logs',
+                queryset=SecurityMarketChangeLog.objects.order_by(
+                    'security_id', '-date'
+                ),
+                to_attr='trade_markets',
+            ),
+            Prefetch(
+                'securitywithdrawal__security__market_change_logs',
+                queryset=SecurityMarketChangeLog.objects.order_by(
+                    'security_id', '-date'
+                ),
+                to_attr='trade_markets',
+            ),
         )
     )
     all_cash_flow_actions = list(cash_flow_actions)

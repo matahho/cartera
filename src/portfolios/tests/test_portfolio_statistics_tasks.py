@@ -6,6 +6,8 @@ from django.utils import timezone
 from django.utils.timezone import make_aware
 
 from actions.deposits.models import Deposit
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from portfolios.models import PortfolioStatistics
 from portfolios.tasks import (
@@ -144,10 +146,19 @@ class TestPortfolioStatisticsTasks:
     @pytest.mark.django_db()
     @mock.patch('portfolios.tasks.portfolio_statistics.timezone.now')
     def test_portfolioWithMultipleCashFlowActionsExists_statisticsCalculated_averageCapitalCalculatedCorrectly(
-        self, mocked_timezone, single_portfolio, snapshot
+        self, mocked_timezone, single_portfolio, snapshot, securities
     ):
         mocked_timezone.return_value = make_aware(
             datetime.datetime(2023, 1, 12, 12, 0, 0)
+        )
+        SecurityDeposit.objects.create_manual(
+            portfolio=single_portfolio,
+            deposit_volume=2000,
+            deposit_price=2000,
+            total_paid_amount=2000 * 2000,
+            issuance_nav_per_unit=100,
+            security=securities[0],
+            datetime=make_aware(datetime.datetime(2023, 1, 1, 11, 0, 0)),
         )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -163,6 +174,14 @@ class TestPortfolioStatisticsTasks:
             issued_units=1_000_000,
             uuid='892dccda-12a5-4e8e-8b16-a3d64a9bf2db',
         ),
+        SecurityWithdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            withdrawal_volume=100,
+            withdrawal_price=2000,
+            redemption_nav_per_unit=100,
+            security=securities[0],
+            datetime=make_aware(datetime.datetime(2023, 1, 5, 11, 0, 0)),
+        )
         Withdrawal.objects.create_manual(
             portfolio=single_portfolio,
             datetime=make_aware(datetime.datetime(2023, 1, 6, 12, 0, 0)),
