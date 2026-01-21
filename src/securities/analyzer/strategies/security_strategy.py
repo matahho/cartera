@@ -5,6 +5,8 @@ from actions.option_settlements.models import OptionSettlement
 from actions.stock_right_usages.models import StockRightUsage
 from actions.underwrites.models import UnderwriteConversion
 from securities.analyzer.strategies.base import BaseSecurityPerformanceStrategy
+from securities.exceptions import InvalidActionTypeForTargetSecurity
+from securities.stock_query_utils import get_stock_security_of_action
 from securities.visitors import StockPerformanceActionVisitor
 
 
@@ -52,3 +54,9 @@ class StockStrategy(BaseSecurityPerformanceStrategy):
 
     def _initialize_performance_visitor(self):
         return StockPerformanceActionVisitor(filter_kwargs=self.filter_kwargs)
+
+    def _get_security_attr_from_action(self, action):
+        try:
+            return get_stock_security_of_action(action)
+        except InvalidActionTypeForTargetSecurity:
+            return None

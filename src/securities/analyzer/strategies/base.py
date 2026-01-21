@@ -37,7 +37,7 @@ class BaseSecurityPerformanceStrategy:
                 datetime__gte=start_datetime,
                 security=self.security,
                 datetime__lte=self.target_datetime,
-                **self.filter_kwargs
+                **self.filter_kwargs,
             )
             .values('datetime')
             .annotate(
@@ -63,7 +63,7 @@ class BaseSecurityPerformanceStrategy:
                 datetime__gte=start_datetime,
                 security=self.security,
                 datetime__lte=self.target_datetime,
-                **self.filter_kwargs
+                **self.filter_kwargs,
             )
             .values('datetime')
             .annotate(
@@ -87,13 +87,13 @@ class BaseSecurityPerformanceStrategy:
             datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
-            **self.filter_kwargs
+            **self.filter_kwargs,
         )
         security_withdrawal_queryset = SecurityWithdrawal.objects.filter(
             datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
-            **self.filter_kwargs
+            **self.filter_kwargs,
         )
         actions = sorted(
             chain(
@@ -109,12 +109,19 @@ class BaseSecurityPerformanceStrategy:
     def _get_queryset_from_cached_qs(self, start_datetime):
         actions = []
         for action in self.actions:
+            security_attr = self._get_security_attr_from_action(action)
+            if not security_attr:
+                continue
+            action_security_id = getattr(action, f'{security_attr}_id')
             if (
                 not start_datetime or action.datetime >= start_datetime
-            ) and action.security_id == self.security.id:
+            ) and action_security_id == self.security.id:
                 actions.append(action)
         actions = sorted(
             actions,
             key=attrgetter('datetime'),
         )
         return actions
+
+    def _get_security_attr_from_action(self, action) -> str:
+        raise NotImplementedError
