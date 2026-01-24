@@ -14,6 +14,7 @@ class BaseSecurityAnalyzer:
         self,
         target_datetime,
         security,
+        sales=None,
         snapshot=None,
         security_changes=None,
         base_actions_qs=None,
@@ -33,6 +34,7 @@ class BaseSecurityAnalyzer:
             )
         self._new_open_position_after_snapshot = False
         self.security_changes = security_changes
+        self.sales = sales
         self.cost = None
         self.sold_value = None
         self.sold_volume = None
@@ -65,6 +67,7 @@ class BaseSecurityAnalyzer:
             )
             return
         self._prepare_security_changes()
+        self._prepare_sales()
         self._prepare_performance_strategy()
         (
             sold_value_since_last_snapshot,
@@ -193,15 +196,14 @@ class BaseSecurityAnalyzer:
         )
 
     def _calculate_sold_value_and_volume_since_last_snapshot(self):
-        sales = Sale.objects.filter(
-            id__in=[
-                security_change.action_id for security_change in self.security_changes
-            ],
-            **self._get_filter_kwargs_after_latest_snapshot(),
-        )
         sold_value = 0
         sold_volume = 0
-        for sale in sales:
+        for sale in self.sales:
+            if (
+                sale.security_id != self.security.id
+                or sale.datetime > self.target_datetime
+            ):
+                continue
             sold_value += sale.total_value
             sold_volume += sale.volume
         return sold_value, sold_volume
@@ -213,6 +215,14 @@ class BaseSecurityAnalyzer:
     def _prepare_security_changes(self):
         if not self.security_changes:
             self.security_changes = SecurityChange.objects.filter(
+                security=self.security,
+                datetime__lte=self.target_datetime,
+                **self._get_filter_kwargs_after_latest_snapshot(),
+            ).order_by('datetime')
+
+    def _prepare_sales(self):
+        if not self.sales:
+            self.sales = Sale.objects.filter(
                 security=self.security,
                 datetime__lte=self.target_datetime,
                 **self._get_filter_kwargs_after_latest_snapshot(),

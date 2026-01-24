@@ -48,6 +48,7 @@ class BaseNAVCalculator:
         derivatives_actions,
         cash_flow_actions,
         target_datetime=timezone.now(),
+        security_sales_dict=None,
         all_owned_securities_dict=None,
     ):
         self.filter_of_changes = self._create_filter_of_changes()
@@ -74,6 +75,7 @@ class BaseNAVCalculator:
         )
         self._derivatives_security_changes = list(derivative_changes)
         self._derivative_actions = derivatives_actions
+        self.security_sales_dict = security_sales_dict
 
     def _initialize_owned_securities_dict(self):
         owned_securities_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(

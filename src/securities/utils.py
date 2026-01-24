@@ -1,5 +1,6 @@
 import requests
 from django.conf import settings
+from django.db.models import Sum, Max
 from requests import HTTPError
 
 from securities.exceptions import (
@@ -79,3 +80,53 @@ def get_all_price_history_a_security_from_core(security):
 
 def is_underwrite_security(security) -> bool:
     return UnderwriteDetails.objects.filter(security=security).exists()
+
+
+def get_security_sales_dict_of_a_portfolio(
+    portfolio, target_datetime, security_ids=None
+):
+    from actions.sales.models import Sale
+
+    filters = {
+        'portfolio': portfolio,
+        'datetime__lte': target_datetime,
+    }
+    if security_ids:
+        filters['security_ids'] = security_ids
+    sale_data = (
+        Sale.objects.filter(
+            **filters,
+        )
+        .values('datetime', 'security_id')
+        .annotate(
+            total_value=Sum('total_value'),
+            volume=Sum('volume'),
+            modified=Max('modified'),
+        )
+    )
+    from securities.models import SecurityWithTradeMarket
+
+    security_dict = SecurityWithTradeMarket.objects.filter(
+        id__in=[item['security_id'] for item in sale_data]
+    ).in_bulk(field_name='id')
+
+    security_sales_dict = {}
+    for item in sale_data:
+        sec_id = item['security_id']
+        if sec_id not in security_sales_dict:
+            security_sales_dict[sec_id] = []
+
+        from actions.models import ActionTypeChoice
+
+        security_sales_dict[sec_id].append(
+            Sale(
+                action_type=ActionTypeChoice.SALE,
+                datetime=item['datetime'],
+                modified=item['modified'],
+                total_value=item['total_value'],
+                volume=item['volume'],
+                portfolio=portfolio,
+                security=security_dict[sec_id],
+            )
+        )
+    return security_sales_dict
