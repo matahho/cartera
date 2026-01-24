@@ -9,6 +9,7 @@ from securities.analyzer.concrete_analyzers import (
 from securities.analyzer.repository.mongo import (
     PortfolioSecurityAnalyzerMongoRepository,
 )
+from securities.utils import get_security_sales_dict_of_a_portfolio
 
 
 class PortfolioNAVCalculator(BaseNAVCalculator):
@@ -37,6 +38,7 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
         owned_derivatives = self._get_owned_securities_for_a_datetime(
             datetime, self._derivatives_security_changes
         ).values()
+        sales_dict = self._get_sales_dict([item.security for item in owned_derivatives])
         for owned_derivative in owned_derivatives:
             analyzer = PortfolioSecurityAnalyzer(
                 security=owned_derivative.security,
@@ -48,6 +50,7 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
                     datetime.date().isoformat(), {}
                 ).get(owned_derivative.security.enigma_id),
                 snapshots_rehydrated_at=self._min_rehydration_datetime,
+                sales=sales_dict.get(owned_derivative.security.id),
             )
             analyzer.calculate_all()
             total_value += analyzer.cost
@@ -68,6 +71,15 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
             )
             for receivable in target_receivables
         )
+
+    def _get_sales_dict(self, securities):
+        if self.security_sales_dict is None:
+            self.security_sales_dict = get_security_sales_dict_of_a_portfolio(
+                portfolio=self.portfolio,
+                target_datetime=self.target_datetime,
+                security_ids=[item.id for item in securities],
+            )
+        return self.security_sales_dict
 
 
 class PortfolioManagerNAVCalculator(BaseNAVCalculator):

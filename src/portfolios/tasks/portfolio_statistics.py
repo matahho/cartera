@@ -90,6 +90,7 @@ def update_all_portfolio_statistics():
 )
 def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
     from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
+    from securities.utils import get_security_sales_dict_of_a_portfolio
 
     portfolio = Portfolio.objects.get(id=portfolio_id)
     first_action = (
@@ -113,6 +114,10 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
     derivative_actions_all = get_portfolio_derivative_actions(portfolio)
     all_receivables = Receivable.objects.filter(portfolio=portfolio).select_related(
         'checkout_and_deposit', 'checkout_and_withdrawal'
+    )
+    sales_dict = get_security_sales_dict_of_a_portfolio(
+        portfolio=portfolio,
+        target_datetime=timezone.now(),
     )
     all_derivatives_security_changes = list(
         SecurityChange.objects.filter(
@@ -225,6 +230,7 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
             balance_changes=balance_changes_for_day,
             unit_changes=unit_changes_for_day,
             cash_flow_actions=cash_flow_actions_for_day,
+            security_sales_dict=sales_dict,
         )
         PortfolioStatistics.objects.update_or_create(
             portfolio=analyzer.portfolio,

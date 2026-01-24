@@ -31,6 +31,7 @@ from securities.models import (
     SecurityAggregation,
 )
 from securities.models.security import OPTION_TYPES
+from securities.utils import get_security_sales_dict_of_a_portfolio
 from units.models import UnitsChange
 
 
@@ -48,6 +49,7 @@ class PortfolioPerformanceAnalyzer:
         balance_changes=None,
         unit_changes=None,
         cash_flow_actions=None,
+        security_sales_dict=None,
     ):
         self.portfolio = portfolio
         self.target_datetime = (
@@ -141,6 +143,9 @@ class PortfolioPerformanceAnalyzer:
         unit_changes = unit_changes or UnitsChange.objects.filter(
             portfolio=self.portfolio
         )
+        self.security_sales_dict = security_sales_dict
+        if self.security_sales_dict is None:
+            self._prepare_security_sales_dict()
         self.nav_calculator = PortfolioNAVCalculator(
             portfolio=self.portfolio,
             receivables=receivables,
@@ -151,6 +156,7 @@ class PortfolioPerformanceAnalyzer:
             target_datetime=self.target_datetime,
             cash_flow_actions=self._cash_flows,
             derivatives_actions=derivative_actions,
+            security_sales_dict=self.security_sales_dict,
             all_owned_securities_dict={
                 sec.enigma_id: sec for sec in self.owned_securities
             },
@@ -548,3 +554,10 @@ class PortfolioPerformanceAnalyzer:
                     * ((self.target_datetime - cash_flow.datetime).days + 1)
                 )
         return round(weighted_total_capital / total_days)
+
+    def _prepare_security_sales_dict(self):
+        if self.security_sales_dict is None:
+            self.security_sales_dict = get_security_sales_dict_of_a_portfolio(
+                portfolio=self.portfolio,
+                target_datetime=self.target_datetime,
+            )
