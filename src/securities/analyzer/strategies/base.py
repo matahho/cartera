@@ -1,7 +1,7 @@
 from itertools import chain
 from operator import attrgetter
 
-from django.db.models import Sum
+from django.db.models import Sum, Max
 
 from actions.buys.models import Buy
 from actions.models import ActionTypeChoice
@@ -43,6 +43,7 @@ class BaseSecurityPerformanceStrategy:
             .annotate(
                 total_value=Sum('total_value'),
                 volume=Sum('volume'),
+                modified=Max('modified'),
             )
         )
         buys = []
@@ -51,6 +52,7 @@ class BaseSecurityPerformanceStrategy:
                 Buy(
                     action_type=ActionTypeChoice.BUY,
                     datetime=item['datetime'],
+                    modified=item['modified'],
                     total_value=item['total_value'],
                     volume=item['volume'],
                     portfolio=None,
@@ -69,6 +71,7 @@ class BaseSecurityPerformanceStrategy:
             .annotate(
                 total_value=Sum('total_value'),
                 volume=Sum('volume'),
+                modified=Max('modified'),
             )
         )
         sales = []
@@ -77,6 +80,7 @@ class BaseSecurityPerformanceStrategy:
                 Sale(
                     action_type=ActionTypeChoice.SALE,
                     datetime=item['datetime'],
+                    modified=item['modified'],
                     total_value=item['total_value'],
                     volume=item['volume'],
                     portfolio=None,

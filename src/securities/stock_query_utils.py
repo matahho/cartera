@@ -107,7 +107,7 @@ def get_stock_related_actions_of_a_portfolio(
     )
     for item in actions:
         attr = get_stock_attr_security_of_action(item)
-        setattr(item, 'attr', security_map[getattr(item, f'{attr}_id')])
+        setattr(item, attr, security_map[getattr(item, f'{attr}_id')])
     return actions
 
 

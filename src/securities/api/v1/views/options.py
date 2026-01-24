@@ -123,7 +123,10 @@ class PortfolioOptionsViewSet(
             id__in=owned_stocks_dict.keys()
         )
 
-        snapshot_dict = self._get_snapshots(target_datetime)
+        (
+            snapshot_dict,
+            min_rehydration_datetime,
+        ) = self._get_snapshots_and_min_rehydration_datetime(target_datetime)
         actions = get_option_related_actions_of_a_portfolio(
             portfolio=self.request.portfolio,
             option_security_with_trade_market=owned_options_security_objs,
@@ -147,6 +150,7 @@ class PortfolioOptionsViewSet(
                 portfolio=self.request.portfolio,
                 snapshot=snapshot_dict.get(option_with_trade_market.enigma_id),
                 base_actions_qs=action_map[option_with_trade_market.id],
+                snapshots_rehydrated_at=min_rehydration_datetime,
             )
             for option_with_trade_market in owned_options_security_objs
         ]
@@ -154,14 +158,15 @@ class PortfolioOptionsViewSet(
             analyzer.calculate_all()
         return option_analyzers
 
-    def _get_snapshots(self, target_datetime):
+    def _get_snapshots_and_min_rehydration_datetime(self, target_datetime):
+        min_rehydration_datetime = self.request.portfolio.get_min_rehydration_datetime()
         snapshots_dict = PortfolioSecurityAnalyzerMongoRepository().get_all_latest_snapshots_of_a_portfolio(
             max_datetime=target_datetime,
-            min_rehydration_datetime=self.request.portfolio.get_min_rehydration_datetime(),
+            min_rehydration_datetime=min_rehydration_datetime,
             portfolio=self.request.portfolio,
         )
 
-        return snapshots_dict
+        return snapshots_dict, min_rehydration_datetime
 
     def get_serializer_context(self):
         target_date = timezone.now().date()

@@ -1,3 +1,5 @@
+import datetime
+
 from actions.sales.models import Sale
 from securities.analyzer.strategies.mapping import get_performance_strategy_class
 from securities.models import Security, SecurityChange
@@ -15,6 +17,7 @@ class BaseSecurityAnalyzer:
         snapshot=None,
         security_changes=None,
         base_actions_qs=None,
+        snapshots_rehydrated_at=None,
     ):
         self._base_actions_qs = base_actions_qs and list(base_actions_qs)
         self._security_performance_strategy = None
@@ -22,12 +25,18 @@ class BaseSecurityAnalyzer:
         self.security = security
         self.filter_kwargs = self._create_filter_kwargs()
         self.snapshot: BaseSecurityAnalyzer | None = snapshot
+        self.snapshots_rehydrated_at = snapshots_rehydrated_at
+        if self.snapshot is not None and self.snapshot is None:
+            raise ValueError(
+                'Cannot instantiate Security analyzer with snapshots without providing snapshots_rehydrated_at'
+            )
         self._new_open_position_after_snapshot = False
         self.security_changes = security_changes
         self.cost = None
         self.sold_value = None
         self.sold_volume = None
         self.volume = None
+        self._rehydrated_at = None
         self.last_opened_position_datetime = None
         (
             self.sold_value_since_start,
@@ -80,7 +89,12 @@ class BaseSecurityAnalyzer:
             self._security_performance_strategy.get_performance_visitor()
         )
 
+        self._rehydrated_at = self.snapshots_rehydrated_at or datetime.datetime(
+            1970, 1, 1, 12, 0, 0, tzinfo=datetime.timezone.utc
+        )
         for action in actions:
+            if action.modified > self._rehydrated_at:
+                self._rehydrated_at = action.modified
             action.accept(security_performance_visitor)
 
         self.cost = security_performance_visitor.cost
@@ -235,4 +249,13 @@ class BaseSecurityAnalyzer:
         return self.filter_kwargs
 
     def _create_filter_kwargs(self):
+        raise NotImplementedError
+
+    def get_rehydrated_at(self):
+        if self._rehydrated_at:
+            return self._rehydrated_at
+        else:
+            return self._get_rehydration_from_analyze_source()
+
+    def _get_rehydration_from_analyze_source(self):
         raise NotImplementedError

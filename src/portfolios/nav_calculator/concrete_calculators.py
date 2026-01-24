@@ -21,9 +21,10 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
         )
         super().__init__(*args, **kwargs)
         repo = PortfolioSecurityAnalyzerMongoRepository()
+        self._min_rehydration_datetime = self.portfolio.get_min_rehydration_datetime()
         self._all_portfolio_security_snapshots = repo.get_all_snapshots_of_a_portfolio(
             max_datetime=self.target_datetime,
-            min_rehydration_datetime=self.portfolio.get_min_rehydration_datetime(),
+            min_rehydration_datetime=self._min_rehydration_datetime,
             portfolio=self.portfolio,
         )
 
@@ -46,6 +47,7 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
                 snapshot=self._all_portfolio_security_snapshots.get(
                     datetime.date().isoformat(), {}
                 ).get(owned_derivative.security.enigma_id),
+                snapshots_rehydrated_at=self._min_rehydration_datetime,
             )
             analyzer.calculate_all()
             total_value += analyzer.cost
