@@ -49,6 +49,8 @@ from securities.stock_right_query_utils import (
 )
 import logging
 
+from securities.utils import get_security_sales_dict_of_a_portfolio
+
 logger = logging.getLogger('django')
 
 
@@ -163,6 +165,11 @@ class SecurityViewSet(
         )
 
         security_performances = []
+        sales_dict = get_security_sales_dict_of_a_portfolio(
+            portfolio=self.request.portfolio,
+            target_datetime=target_datetime,
+            security_ids=[security.id for security in owned_security_objs.values()],
+        )
         for enigma_id, security in owned_security_objs.items():
             if security.security_type == SecurityTypeChoices.STOCK_RIGHT:
                 actions_qs = stock_right_action_map.get(security.id)
@@ -181,6 +188,7 @@ class SecurityViewSet(
                         'non_tradable_volume'
                     ],
                     base_actions_qs=actions_qs,
+                    sales=sales_dict.get(security.id),
                 )
             )
 

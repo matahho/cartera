@@ -92,7 +92,7 @@ def get_security_sales_dict_of_a_portfolio(
         'datetime__lte': target_datetime,
     }
     if security_ids:
-        filters['security_ids'] = security_ids
+        filters['security_id__in'] = security_ids
     sale_data = (
         Sale.objects.filter(
             **filters,
