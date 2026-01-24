@@ -50,7 +50,7 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
                     datetime.date().isoformat(), {}
                 ).get(owned_derivative.security.enigma_id),
                 snapshots_rehydrated_at=self._min_rehydration_datetime,
-                sales=sales_dict.get(owned_derivative.security.id),
+                sales=sales_dict.get(owned_derivative.security.id, []),
             )
             analyzer.calculate_all()
             total_value += analyzer.cost

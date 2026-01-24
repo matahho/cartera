@@ -222,7 +222,7 @@ class BaseSecurityAnalyzer:
             ).order_by('datetime')
 
     def _prepare_sales(self):
-        if not self.sales:
+        if self.sales is None:
             self.sales = Sale.objects.filter(
                 security=self.security,
                 datetime__lte=self.target_datetime,
