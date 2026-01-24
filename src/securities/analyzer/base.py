@@ -202,6 +202,7 @@ class BaseSecurityAnalyzer:
             if (
                 sale.security_id != self.security.id
                 or sale.datetime > self.target_datetime
+                or (self.snapshot and sale.datetime == self.snapshot.target_datetime)
             ):
                 continue
             sold_value += sale.total_value
