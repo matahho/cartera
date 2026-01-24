@@ -72,6 +72,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         rehydrated_at = (
             security_analyzer.portfolio.get_min_rehydration_datetime().isoformat()
         )
+        logger.info(f'Rehydrated at: {rehydrated_at}')
         if last_open_position_datetime:
             last_open_position_datetime = last_open_position_datetime.isoformat()
         return {
