@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from accounts.models import PortfolioManagerStatistics
 from actions.models import BaseAction, ActionTypeChoice
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
-from securities.models import SecurityMarketChangeLog
+from securities.models import SecurityMarketChangeLog, SecurityWithTradeMarket
 from xtra.coin_and_usd_return_service import (
     CoinAndUSDReturnService,
     CoinAndUSDReturnData,
@@ -179,6 +179,14 @@ class MarketIndexChartAPIMixin:
             )
         )
         all_cash_flow_actions = list(cash_flow_actions)
+        for action in all_cash_flow_actions:
+            if action.action_type in [
+                ActionTypeChoice.SECURITY_WITHDRAWAL,
+                ActionTypeChoice.SECURITY_DEPOSIT,
+            ]:
+                action.get_subclass_related_instance().security.__class__ = (
+                    SecurityWithTradeMarket
+                )
         cash_flow_tuples = []
         for action in all_cash_flow_actions:
             cash_flow_tuples.append(
