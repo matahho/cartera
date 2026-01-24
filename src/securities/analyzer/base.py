@@ -18,6 +18,7 @@ class BaseSecurityAnalyzer:
         security_changes=None,
         base_actions_qs=None,
         snapshots_rehydrated_at=None,
+        update_snapshot=False,
     ):
         self._base_actions_qs = base_actions_qs and list(base_actions_qs)
         self._security_performance_strategy = None
@@ -37,6 +38,7 @@ class BaseSecurityAnalyzer:
         self.sold_volume = None
         self.volume = None
         self._rehydrated_at = None
+        self._update_snapshot = update_snapshot
         self.last_opened_position_datetime = None
         (
             self.sold_value_since_start,
@@ -106,7 +108,7 @@ class BaseSecurityAnalyzer:
             self.sold_volume += self.snapshot.sold_volume
             self.sold_value += self.snapshot.sold_value
             self.volume += self.snapshot.volume
-        if self.repository_class:
+        if self.repository_class and self._update_snapshot:
             self.repository_class().save(self)
 
     def _get_last_opened_position_on_security_datetime(self):
