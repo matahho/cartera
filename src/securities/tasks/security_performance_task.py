@@ -19,6 +19,7 @@ def update_security_performance_task(portfolio_id, security_id, aggregation_id):
         target_datetime=timezone.now(),
         security=aggregation.security,
         portfolio=aggregation.portfolio,
+        update_snapshot=True,
     )
     security_analyzer.calculate_all()
     security_performance, _ = SecurityPerformance.objects.update_or_create(

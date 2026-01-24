@@ -44,6 +44,7 @@ def get_security_performance_for_a_datetime(
         snapshot=snapshot,
         snapshots_rehydrated_at=snapshots_rehydrated_at,
         base_actions_qs=base_actions_qs,
+        update_snapshot=True,
     )
     analyzer.calculate_all()
     performance = SecurityPerformanceWithDateTime(

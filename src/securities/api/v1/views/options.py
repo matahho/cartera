@@ -151,6 +151,7 @@ class PortfolioOptionsViewSet(
                 snapshot=snapshot_dict.get(option_with_trade_market.enigma_id),
                 base_actions_qs=action_map[option_with_trade_market.id],
                 snapshots_rehydrated_at=min_rehydration_datetime,
+                update_snapshot=True,
             )
             for option_with_trade_market in owned_options_security_objs
         ]

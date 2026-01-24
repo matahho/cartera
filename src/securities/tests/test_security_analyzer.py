@@ -143,6 +143,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
         assert isinstance(analyzer._security_performance_strategy, OptionStrategy)
@@ -155,6 +156,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer._prepare_snapshot()
         analyzer._prepare_performance_strategy()
@@ -171,6 +173,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
 
         analyzer.calculate_all()
@@ -190,6 +193,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
         assert isinstance(analyzer._security_performance_strategy, StockRightStrategy)
@@ -205,6 +209,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer._prepare_snapshot()
         analyzer._prepare_performance_strategy()
@@ -224,6 +229,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
 
         analyzer.calculate_all()
@@ -262,6 +268,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
 
         right_analyzer.calculate_all()
@@ -270,6 +277,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=determined_security,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         stock_analyzer.calculate_all()
         assert int(right_analyzer.cost) == 2000
@@ -285,6 +293,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=determined_security,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         stock_analyzer.calculate_all()
 
@@ -302,6 +311,7 @@ class TestSecurityAnalyzer:
             security=determined_security,
             target_datetime=timezone.now(),
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
         assert analyzer.cost == 0
@@ -327,6 +337,7 @@ class TestSecurityAnalyzer:
             security=determined_security,
             target_datetime=timezone.now(),
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
 
@@ -391,6 +402,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
 
@@ -460,6 +472,7 @@ class TestSecurityAnalyzer:
             ),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
 
@@ -481,6 +494,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
 
