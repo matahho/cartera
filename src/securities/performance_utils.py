@@ -10,6 +10,7 @@ def get_security_performance_for_a_datetime(
     security_with_trade_market,
     datetime,
     snapshot=None,
+    snapshots_rehydrated_at=None,
     total_spent=None,
     tradable_volume=None,
     non_tradable_volume=None,
@@ -41,6 +42,7 @@ def get_security_performance_for_a_datetime(
         security=aggregation_for_a_date.security,
         portfolio=aggregation_for_a_date.portfolio,
         snapshot=snapshot,
+        snapshots_rehydrated_at=snapshots_rehydrated_at,
         base_actions_qs=base_actions_qs,
     )
     analyzer.calculate_all()

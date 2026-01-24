@@ -140,7 +140,10 @@ class SecurityViewSet(
             security_ids=[security.id for security in owned_security_objs.values()],
             target_datetime=target_datetime,
         )
-        snapshot_dict = self._get_snapshots(target_datetime)
+        (
+            snapshot_dict,
+            snapshots_rehydrated_at,
+        ) = self._get_snapshots_and_min_rehydration_datetime(target_datetime)
         stock_action_map = self._get_stock_action_map(
             [
                 sec
@@ -171,6 +174,7 @@ class SecurityViewSet(
                     security,
                     target_datetime,
                     snapshot=snapshot_dict.get(enigma_id),
+                    snapshots_rehydrated_at=snapshots_rehydrated_at,
                     total_spent=total_spent.get(security.id, 0),
                     tradable_volume=owned_stocks_dict[security.id]['tradable_volume'],
                     non_tradable_volume=owned_stocks_dict[security.id][
@@ -200,14 +204,15 @@ class SecurityViewSet(
         context.update({'datetime': self._get_datetime()})
         return context
 
-    def _get_snapshots(self, target_datetime):
+    def _get_snapshots_and_min_rehydration_datetime(self, target_datetime):
+        snapshots_rehydrated_at = self.request.portfolio.get_min_rehydration_datetime()
         snapshots_dict = PortfolioSecurityAnalyzerMongoRepository().get_all_latest_snapshots_of_a_portfolio(
             max_datetime=target_datetime,
-            min_rehydration_datetime=self.request.portfolio.get_min_rehydration_datetime(),
+            min_rehydration_datetime=snapshots_rehydrated_at,
             portfolio=self.request.portfolio,
         )
 
-        return snapshots_dict
+        return snapshots_dict, snapshots_rehydrated_at
 
     def _get_total_spent(self, security_ids, target_datetime):
         bought_value = (
