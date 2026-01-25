@@ -194,5 +194,4 @@ class DDNExcelImporter(BaseExcelImporter):
             for trade in trades:
                 trade.created = trade.modified = timezone.now()
                 trade.save()
-        self._update_securities_aggregation(security_cache=self.security_cache)
         return trades
