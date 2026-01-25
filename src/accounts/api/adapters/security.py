@@ -3,9 +3,6 @@ from functools import cached_property
 from django.utils import timezone
 
 from securities.models import SecurityChange, SecurityWithTradeMarket
-from securities.models.security_performance_with_datetime import (
-    SecurityPerformanceWithDateTime,
-)
 from securities.performance_utils import get_security_performance_for_a_datetime
 
 
@@ -14,35 +11,31 @@ class PortfolioManagerSecurityAdapter:
         self.security = security
         self.portfolio_manager = portfolio_manager
         self.target_datetime = target_datetime
+        if self.target_datetime is None:
+            self.target_datetime = timezone.now()
         self.performances = self._generate_performances(self.target_datetime)
         self.aggregated_performance = AggregatedPerformanceAdapter(
             self.performances, self.security
         )
 
     def _generate_performances(self, target_datetime):
-        if target_datetime is None:
-            performances = SecurityPerformanceWithDateTime.objects.filter(
-                security_aggregation__security=self.security,
-                security_aggregation__portfolio__portfolio_manager=self.portfolio_manager,
-            ).select_related('security_aggregation')
-            for item in performances:
-                security_with_trade_market = SecurityWithTradeMarket.objects.get(
-                    id=item.security_aggregation.security_id
-                )
-                item.set_security_with_trade_market(security_with_trade_market)
-                item.set_datetime(timezone.now())
-            return performances
         security_changes = SecurityChange.objects.filter(
             datetime__lte=target_datetime,
             portfolio__portfolio_manager=self.portfolio_manager,
             security=self.security,
         ).distinct('security', 'portfolio')
+        sec_map = (
+            SecurityWithTradeMarket.objects.filter(
+                id__in=[item.security_id for item in security_changes],
+            )
+            .select_related('underwrite_detail', 'fund_detail')
+            .in_bulk(field_name='id')
+        )
+
         return [
             get_security_performance_for_a_datetime(
                 portfolio=item.portfolio,
-                security_with_trade_market=SecurityWithTradeMarket.objects.get(
-                    id=item.security_id
-                ),
+                security_with_trade_market=sec_map[item.security_id],
                 datetime=target_datetime,
             )
             for item in security_changes

@@ -17,14 +17,6 @@ def api_client_with_api_key_header():
     return api_client
 
 
-@pytest.fixture(autouse=True)
-def mocked_security_change_on_commit():
-    with mock.patch(
-        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
-    ) as _fixture:
-        yield _fixture
-
-
 class TestPortfolioSummaryAPI:
     @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
     @pytest.mark.django_db

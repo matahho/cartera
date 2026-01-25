@@ -12,7 +12,6 @@ from core.utils.persian import str_permutations
 from securities.exceptions import CommissionDoesNotExists
 from securities.models import SecurityWithTradeMarket
 
-from securities.tasks.security_aggregation_tasks import update_security_aggregation_task
 from action_importers.exceptions import (
     ImporterRowErrorWrapper,
     ImporterTemplateError,
@@ -250,10 +249,3 @@ class BaseExcelImporter:
                         sheet.cell(row=1, column=col).value,
                     )
                 )
-
-    def _update_securities_aggregation(self, security_cache: _SecurityCache):
-        securities = security_cache.get_all_securities()
-        for security in securities:
-            update_security_aggregation_task.delay(
-                self.import_request.portfolio.id, security.id
-            )

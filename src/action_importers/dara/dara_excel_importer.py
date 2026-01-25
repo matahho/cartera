@@ -129,7 +129,6 @@ class DaraExcelImporter(BaseExcelImporter):
         with transaction.atomic():
             for security_deposit in security_deposits:
                 security_deposit.save()
-        self._update_securities_aggregation(security_cache=self.security_cache)
         return security_deposits
 
     def _should_skip_row(self, row: tuple[str]) -> bool:
