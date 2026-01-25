@@ -3,6 +3,7 @@ import logging
 from typing import Type, List, Set
 
 from django.db import transaction
+from django.utils import timezone
 from jdatetime import datetime as jdatetime
 
 from action_importers.excel_importer import BaseExcelImporter, _SecurityCache
@@ -191,6 +192,7 @@ class DDNExcelImporter(BaseExcelImporter):
         ]
         with transaction.atomic():
             for trade in trades:
+                trade.created = trade.modified = timezone.now()
                 trade.save()
         self._update_securities_aggregation(security_cache=self.security_cache)
         return trades
