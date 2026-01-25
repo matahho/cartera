@@ -120,7 +120,7 @@ class MarketIndexChartAPIMixin:
                         item_date, CoinAndUSDReturnData(date=item_date)
                     ),
                 )
-        return Response(serialized_data)
+        return Response(list(reversed(serialized_data)))
 
     def _populate_ptd_variables_with_side_effects(self, qs_list):
         if not qs_list:
