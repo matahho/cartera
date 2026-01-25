@@ -150,10 +150,17 @@ class MarketIndexChartAPIMixin:
                 'deposit',
                 'securitywithdrawal',
                 'securitywithdrawal__security',
+                'securitywithdrawal__security__fund_detail',
+                'securitywithdrawal__security__underwrite_detail',
                 'securitydeposit',
                 'securitydeposit__security',
+                'securitydeposit__security__fund_detail',
+                'securitydeposit__security__underwrite_detail',
                 'checkoutandwithdrawal',
                 'checkoutandwithdrawal__receivable',
+                'checkoutandwithdrawal__receivable__causal_action',
+                'checkoutandwithdrawal__receivable__causal_action__dps',
+                'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
             )
             .prefetch_related(
                 'checkoutandwithdrawal__receivable__causal_action',
