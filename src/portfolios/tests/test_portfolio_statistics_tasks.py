@@ -94,7 +94,7 @@ class TestPortfolioStatisticsTasks:
         'securities.price_v2.Price.get_price_of_security_for_a_date',
         lambda self, security, date: 100,
     )
-    @pytest.mark.django_db
+    @pytest.mark.django_db()
     def test_recalculate_portfolio_statistics_from_a_date_includes_future_data(
         self, portfolio_with_change_data, dummy_action, securities
     ):
@@ -111,12 +111,10 @@ class TestPortfolioStatisticsTasks:
         """
 
         portfolio = portfolio_with_change_data
-        target_date = datetime.date(2023, 1, 1)
+        target_date = timezone.now() - datetime.timedelta(days=10)
         target_date_str = target_date.strftime('%Y-%m-%d')
 
-        future_dt = timezone.make_aware(
-            datetime.datetime(2023, 1, 2, 13, 0, 0), timezone.get_current_timezone()
-        )
+        future_dt = target_date + datetime.timedelta(days=1)
         SecurityChange.objects.create(
             portfolio=portfolio,
             action=dummy_action,

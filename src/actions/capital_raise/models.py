@@ -3,20 +3,17 @@ import math
 from decimal import Decimal
 
 from django.conf import settings
-from django.db import models, transaction
+from django.db import models
 from django.db.models import Q
-from django.db.models.signals import post_delete
-from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
 from actions.capital_raise.exceptions import (
     CapitalRaiseAlreadyExistsError,
     CapitalRaiseRegistrationAlreadyExistsError,
 )
-from actions.models import BaseAction, ActionTypeChoice, ActorChoice
+from actions.models import BaseAction, ActionTypeChoice
 from notifications.models import PortfolioNotification
 from securities.models import SecurityAggregation, SecurityChange
-from securities.tasks import update_security_aggregation_task
 
 
 class CapitalRaise(BaseAction):
@@ -75,21 +72,6 @@ class CapitalRaise(BaseAction):
                 datetime=self.datetime,
                 action=self,
             )
-
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        if self.actor is not ActorChoice.DDN_IMPORTER:
-            transaction.on_commit(
-                lambda: update_security_aggregation_task.delay(
-                    self.portfolio.id, self.security.id
-                )
-            )
-            if self.stock_right_security:
-                transaction.on_commit(
-                    lambda: update_security_aggregation_task.delay(
-                        self.portfolio.id, self.stock_right_security.id
-                    )
-                )
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.CAPITAL_RAISE
@@ -248,15 +230,6 @@ class CapitalRaiseRegistration(BaseAction):
             portfolio=self.portfolio,
         )
 
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        if self.actor is not ActorChoice.DDN_IMPORTER:
-            transaction.on_commit(
-                lambda: update_security_aggregation_task.delay(
-                    self.portfolio.id, self.security.id
-                )
-            )
-
     def clean(self):
         if type(self.datetime) is str:
             date = datetime.datetime.strptime(
@@ -281,31 +254,3 @@ class CapitalRaiseRegistration(BaseAction):
             portfolio_id=self.portfolio.id,
             content=content,
         )
-
-
-@receiver(post_delete, sender=CapitalRaise)
-def update_security_aggregation_after_capital_raise_deletion(
-    sender, instance: CapitalRaise, **kwargs
-):
-    """
-    DISCLAIMER :(
-     Unfortunately we have to use this signal in order to update security aggregations if a security is deleted in
-     case of cascade deletion of an action.
-     delete() method is not called in that case, and we use this signal to apply the logic.
-     related issue ticket: https://code.djangoproject.com/ticket/12034
-    """
-    update_security_aggregation_task.delay(instance.portfolio.id, instance.security.id)
-
-
-@receiver(post_delete, sender=CapitalRaiseRegistration)
-def update_security_aggregation_after_capital_raise_registration_deletion(
-    sender, instance: CapitalRaiseRegistration, **kwargs
-):
-    """
-    DISCLAIMER :(
-     Unfortunately we have to use this signal in order to update security aggregations if a security is deleted in
-     case of cascade deletion of an action.
-     delete() method is not called in that case, and we use this signal to apply the logic.
-     related issue ticket: https://code.djangoproject.com/ticket/12034
-    """
-    update_security_aggregation_task.delay(instance.portfolio.id, instance.security.id)

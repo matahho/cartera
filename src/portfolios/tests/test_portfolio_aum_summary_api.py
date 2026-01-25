@@ -10,14 +10,6 @@ from xtra.coin_and_usd_cache_service import CoinAndUSDData
 
 
 @pytest.fixture(autouse=True)
-def mocked_security_change_on_commit():
-    with mock.patch(
-        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
-    ) as _fixture:
-        yield _fixture
-
-
-@pytest.fixture(autouse=True)
 def mocked_get_price_of_security_for_a_date():
     with mock.patch(
         'securities.price_v2.Price.get_price_of_security_for_a_date',

@@ -23,14 +23,6 @@ from actions.capital_raise.consumers.capital_raise import consume_capital_raises
 from confluent_kafka import KafkaException
 
 
-@pytest.fixture(autouse=True)
-def mocked_security_change_on_commit():
-    with mock.patch(
-        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
-    ) as _fixture:
-        yield _fixture
-
-
 class TestCapitalRaiseConsumers:
     def get_mocked_capital_raise_data(self, security, decision_date):
         return {

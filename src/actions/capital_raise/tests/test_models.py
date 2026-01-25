@@ -1,8 +1,8 @@
 import datetime
-from unittest import mock
 
 import pytest
 from django.db import IntegrityError
+from django.utils import timezone
 
 from actions.capital_raise.exceptions import (
     CapitalRaiseAlreadyExistsError,
@@ -26,14 +26,6 @@ def portfolio_with_security(single_portfolio, determined_security, dummy_action)
     return single_portfolio
 
 
-@pytest.fixture(autouse=True)
-def mocked_security_change_on_commit():
-    with mock.patch(
-        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
-    ) as _fixture:
-        yield _fixture
-
-
 class TestCapitalRaiseModel:
     @pytest.mark.django_db()
     def test_userOwnASecurity_sharePremiumCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
@@ -50,10 +42,11 @@ class TestCapitalRaiseModel:
             share_premium_amount=5_000_000_000,
             owned_shares_count_before_raise=500,
         )
-        security_aggregation = SecurityAggregation.objects.get(
-            portfolio=portfolio_with_security, security=determined_security
+        stock_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=determined_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        assert security_aggregation.total_volume == 750
+        assert stock_total == 750
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_accumulatedProfitCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
@@ -71,10 +64,11 @@ class TestCapitalRaiseModel:
             accumulated_profit_amount=5_000_000_000,
             owned_shares_count_before_raise=500,
         )
-        security_aggregation = SecurityAggregation.objects.get(
-            portfolio=portfolio_with_security, security=determined_security
+        stock_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=determined_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        assert security_aggregation.total_volume == 750
+        assert stock_total == 750
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_retainedEarningsCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
@@ -92,10 +86,12 @@ class TestCapitalRaiseModel:
             retained_earnings_amount=5_000_000_000,
             owned_shares_count_before_raise=500,
         )
-        security_aggregation = SecurityAggregation.objects.get(
-            portfolio=portfolio_with_security, security=determined_security
+        stock_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=determined_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        assert security_aggregation.total_volume == 750
+
+        assert stock_total == 750
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_revaluationCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
@@ -113,10 +109,12 @@ class TestCapitalRaiseModel:
             revaluation_amount=5_000_000_000,
             owned_shares_count_before_raise=500,
         )
-        security_aggregation = SecurityAggregation.objects.get(
-            portfolio=portfolio_with_security, security=determined_security
+        stock_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=determined_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        assert security_aggregation.total_volume == 750
+
+        assert stock_total == 750
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_outsiderEquityCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
@@ -136,15 +134,16 @@ class TestCapitalRaiseModel:
             stock_right_security=stock_right_security_with_original_security,
             owned_shares_count_before_raise=500,
         )
-        security_aggregation = SecurityAggregation.objects.get(
-            portfolio=portfolio_with_security, security=determined_security
+        stock_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=determined_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        stock_right_security_aggregation = SecurityAggregation.objects.get(
-            portfolio=portfolio_with_security,
+        stock_right_total = SecurityAggregation.get_total_shares_count_of_a_security(
             security=stock_right_security_with_original_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        assert security_aggregation.total_volume == 500
-        assert stock_right_security_aggregation.total_volume == 250
+        assert stock_total == 500
+        assert stock_right_total == 250
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_allPossibleCapitalRaiseAppliedToSecurity_portfolioUpdatedAccordingly(
@@ -168,15 +167,16 @@ class TestCapitalRaiseModel:
             stock_right_security=stock_right_security_with_original_security,
             owned_shares_count_before_raise=500,
         )
-        security_aggregation = SecurityAggregation.objects.get(
-            portfolio=portfolio_with_security, security=determined_security
+        stock_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=determined_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        stock_right_security_aggregation = SecurityAggregation.objects.get(
-            portfolio=portfolio_with_security,
+        stock_right_total = SecurityAggregation.get_total_shares_count_of_a_security(
             security=stock_right_security_with_original_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        assert security_aggregation.total_volume == 750
-        assert stock_right_security_aggregation.total_volume == 250
+        assert stock_total == 750
+        assert stock_right_total == 250
 
     @pytest.mark.django_db()
     def test_userDoesNotOwnASecurity_aCapitalRaiseAppliedToSecurity_capitalRaiseHasNoEffect(
@@ -193,9 +193,11 @@ class TestCapitalRaiseModel:
             share_premium_amount=5_000_000_000,
             owned_shares_count_before_raise=0,
         )
-        assert not SecurityAggregation.objects.filter(
-            portfolio=single_portfolio, security=determined_security
-        ).exists()
+        stock_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=determined_security,
+            filter_kwargs={'portfolio': single_portfolio},
+        )
+        assert stock_total == 0
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidCapitalBeforeRaiseCreated_errorReturned(
@@ -355,24 +357,30 @@ class TestCapitalRaiseModel:
             stock_right_security=stock_right_security_with_original_security,
             owned_shares_count_before_raise=500,
         )
-        security_aggregation = SecurityAggregation.objects.get(
-            portfolio=portfolio_with_security, security=determined_security
+        stock_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=determined_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        stock_right_security_aggregation = SecurityAggregation.objects.get(
-            portfolio=portfolio_with_security,
+        stock_right_total = SecurityAggregation.get_total_shares_count_of_a_security(
             security=stock_right_security_with_original_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        number_of_security_aggregation_before_deletion = (
-            SecurityAggregation.objects.count()
-        )
-        assert security_aggregation.total_volume == 750
-        assert stock_right_security_aggregation.total_volume == 250
+
+        assert stock_total == 750
+        assert stock_right_total == 250
+
         capital_raise.delete()
-        number_of_security_aggregation_after_deletion = (
-            SecurityAggregation.objects.count()
+
+        stock_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=determined_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
         )
-        assert number_of_security_aggregation_before_deletion == 2
-        assert number_of_security_aggregation_after_deletion == 1
+        stock_right_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=stock_right_security_with_original_security,
+            filter_kwargs={'portfolio': portfolio_with_security},
+        )
+        assert stock_total == 500
+        assert stock_right_total == 0
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_allPossibleCapitalRaiseAppliedToSecurityWithFractionShare_floorUsedToGiveBonusShare(
@@ -405,15 +413,15 @@ class TestCapitalRaiseModel:
             stock_right_security=stock_right_security_with_original_security,
             owned_shares_count_before_raise=1,
         )
-        security_aggregation = SecurityAggregation.objects.get(
-            portfolio=single_portfolio, security=determined_security
+        stock_total = SecurityAggregation.get_total_shares_count_of_a_security(
+            security=determined_security, filter_kwargs={'portfolio': single_portfolio}
         )
-        stock_right_security_aggregation = SecurityAggregation.objects.get(
-            portfolio=single_portfolio,
+        stock_right_total = SecurityAggregation.get_total_shares_count_of_a_security(
             security=stock_right_security_with_original_security,
+            filter_kwargs={'portfolio': single_portfolio},
         )
-        assert security_aggregation.total_volume == 2
-        assert stock_right_security_aggregation.total_volume == 1
+        assert stock_total == 2
+        assert stock_right_total == 1
 
     @pytest.mark.django_db()
     def test_capitalRaiseExists_createAnotherOneWithSameData_errorRaised(
@@ -452,18 +460,32 @@ class TestCapitalRaiseRegistrationModel:
             security=determined_security,
             action=dummy_action,
         )
-        agg = SecurityAggregation.objects.first()
-        assert agg.total_tradable_volume == 500
-        assert agg.total_non_tradable_volume == 500
+        (
+            tradable,
+            non_tradable,
+        ) = SecurityAggregation.get_tradable_and_non_tradable_of_a_security_for_portfolio_for_a_datetime(
+            portfolio_with_security,
+            security_id=determined_security.id,
+            datetime=timezone.now(),
+        )
+        assert tradable == 500
+        assert non_tradable == 500
         CapitalRaiseRegistration.objects.create_manual(
             portfolio=portfolio_with_security,
             security=determined_security,
             datetime=datetime.datetime(2023, 1, 3, 13, 00, 00),
             registered_bonus_shares_count=500,
         )
-        agg = SecurityAggregation.objects.first()
-        assert agg.total_tradable_volume == 1000
-        assert agg.total_non_tradable_volume == 0
+        (
+            tradable,
+            non_tradable,
+        ) = SecurityAggregation.get_tradable_and_non_tradable_of_a_security_for_portfolio_for_a_datetime(
+            portfolio_with_security,
+            security_id=determined_security.id,
+            datetime=timezone.now(),
+        )
+        assert tradable == 1000
+        assert non_tradable == 0
 
     @pytest.mark.django_db()
     def test_CRRegistrationExists_createAnotherOneWithSameData_errorRaised(
