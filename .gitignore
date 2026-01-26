@@ -165,3 +165,5 @@ staticfiles/
 *.cert
 
 media/
+
+*temp-*.py
