@@ -41,6 +41,7 @@ class BaseSecurityAnalyzer:
         self.volume = None
         self._rehydrated_at = None
         self._update_snapshot = update_snapshot
+        self._update_snapshot_date = False
         self.last_opened_position_datetime = None
         (
             self.sold_value_since_start,

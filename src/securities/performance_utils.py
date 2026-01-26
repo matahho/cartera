@@ -16,7 +16,7 @@ def get_security_performance_for_a_datetime(
     non_tradable_volume=None,
     base_actions_qs=None,
     sales=None,
-    update_snapshots=False,
+    update_snapshot=False,
 ):
     aggregation_for_a_date = SecurityAggregation(
         portfolio=portfolio,
@@ -46,7 +46,7 @@ def get_security_performance_for_a_datetime(
         snapshot=snapshot,
         snapshots_rehydrated_at=snapshots_rehydrated_at,
         base_actions_qs=base_actions_qs,
-        update_snapshot=update_snapshots,
+        update_snapshot=update_snapshot,
         sales=sales,
     )
     analyzer.calculate_all()
