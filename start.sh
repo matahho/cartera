@@ -1,6 +1,7 @@
 #!/bin/bash
 
 cd /app2/src
+rm -rf /app
 
 if [[ $# -eq 0 ]]; then
     echo "Usage: start.sh [PROCESS_TYPE](server/beat/worker)"
