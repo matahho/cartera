@@ -53,7 +53,10 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         return self._convert_document_analyzer_to_security_analyzer(result)
 
     def save(self, security_analyzer):
-        logger.exception('Snapshot save called')
+        e = Exception('Snapshot Saved')
+        logger.error(
+            e, exc_info=True, extra={'security_id': security_analyzer.security.id}
+        )
         self.collection.find_one_and_replace(
             filter={
                 '$and': [
