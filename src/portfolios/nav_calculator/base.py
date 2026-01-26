@@ -2,7 +2,7 @@ import logging
 from dataclasses import dataclass
 from functools import cache
 
-from django.db.models import F, BigIntegerField, Q
+from django.db.models import F, BigIntegerField, Q, Prefetch
 from django.db.models.functions import Cast
 from django.utils import timezone
 
@@ -17,7 +17,12 @@ from commissions.commission_calculator import (
     DEFAULT_COMMISSIONS,
 )
 from securities.exceptions import CommissionDoesNotExists
-from securities.models import Security, SecurityWithTradeMarket
+from securities.models import (
+    Security,
+    SecurityWithTradeMarket,
+    SecurityMarketChangeLog,
+    SecurityAggregation,
+)
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
 
@@ -43,6 +48,8 @@ class BaseNAVCalculator:
         derivatives_actions,
         cash_flow_actions,
         target_datetime=timezone.now(),
+        security_sales_dict=None,
+        all_owned_securities_dict=None,
     ):
         self.filter_of_changes = self._create_filter_of_changes()
         self.target_datetime = target_datetime
@@ -63,8 +70,23 @@ class BaseNAVCalculator:
         self._balance_changes = balance_changes
         self._unit_changes = list(unit_changes)
         self._stock_security_changes = stock_security_changes
+        self._all_owned_securities_map = (
+            all_owned_securities_dict or self._initialize_owned_securities_dict()
+        )
         self._derivatives_security_changes = list(derivative_changes)
         self._derivative_actions = derivatives_actions
+        self.security_sales_dict = security_sales_dict
+
+    def _initialize_owned_securities_dict(self):
+        owned_securities_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
+            datetime=self.target_datetime,
+            filter_kwargs=self.filter_of_changes,
+            include_sold=True,
+        )
+        owned_securities = SecurityWithTradeMarket.objects.filter(
+            enigma_id__in=owned_securities_dict.keys()
+        ).prefetch_related('underwrite_detail', 'fund_detail')
+        return {sec.enigma_id: sec for sec in owned_securities}
 
     def _get_units_for_a_datetime(self, datetime):
         return sum(
@@ -114,12 +136,12 @@ class BaseNAVCalculator:
         owned_stocks_dict = self._get_owned_securities_for_a_datetime(
             datetime, self._stock_security_changes
         )
-        security_with_trade = SecurityWithTradeMarket.objects.filter(
-            enigma_id__in=list(owned_stocks_dict.keys())
-        )
-        security_with_trade_market_map = {}
-        for security in security_with_trade:
-            security_with_trade_market_map[security.enigma_id] = security
+        owned_stocks_enigma_ids = list(owned_stocks_dict.keys())
+        security_with_trade_market_map = {
+            enigma_id: security_with_trade_market
+            for enigma_id, security_with_trade_market in self._all_owned_securities_map.items()
+            if enigma_id in owned_stocks_enigma_ids
+        }
         price = Price()
         total = 0
         for enigma_id, owned_security in owned_stocks_dict.items():
@@ -137,11 +159,13 @@ class BaseNAVCalculator:
                         date=datetime.date(),
                     )
                 )
-            except CommissionDoesNotExists as e:
-                logger.error(e, exc_info=True, extra={'combination': e.combination})
-                commission_rate = DEFAULT_COMMISSIONS[
-                    security_with_trade_market_map[enigma_id].security_type
-                ][ActionTypeChoice.SALE]
+            except CommissionDoesNotExists:
+                # logger.error(e, exc_info=True, extra={'combination': e.combination})
+
+                commission_rate = DEFAULT_COMMISSIONS.get(
+                    security_with_trade_market_map[enigma_id].security_type,
+                    DEFAULT_COMMISSIONS['default'],
+                )[ActionTypeChoice.SALE]
             total += value * (1 - commission_rate)
         return total
 
@@ -242,14 +266,31 @@ class BaseNAVCalculator:
             total=Cast('withdrawal_volume', output_field=BigIntegerField())
             * Cast('withdrawal_price', output_field=BigIntegerField())
         )
-        security_deposits = SecurityDeposit.objects.filter(
-            datetime__gt=start_datetime,
-            datetime__lte=self.target_datetime,
-            **self.filter_of_changes
-        ).annotate(
-            total=Cast('deposit_volume', output_field=BigIntegerField())
-            * Cast('deposit_price', output_field=BigIntegerField())
+        security_deposits = (
+            SecurityDeposit.objects.filter(
+                datetime__gt=start_datetime,
+                datetime__lte=self.target_datetime,
+                **self.filter_of_changes
+            )
+            .annotate(
+                total=Cast('deposit_volume', output_field=BigIntegerField())
+                * Cast('deposit_price', output_field=BigIntegerField())
+            )
+            .select_related('security')
+            .prefetch_related(
+                'security__fund_detail',
+                'security__underwrite_detail',
+                Prefetch(
+                    'security__market_change_logs',
+                    queryset=SecurityMarketChangeLog.objects.order_by(
+                        'security_id', '-date'
+                    ),
+                    to_attr='security__trade_markets',
+                ),
+            )
         )
+        for sec_depo in security_deposits:
+            sec_depo.security.__class__ = SecurityWithTradeMarket
         return sum(
             deposit.total for deposit in list(deposits) + list(security_deposits)
         ) - sum(

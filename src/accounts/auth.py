@@ -9,6 +9,10 @@ from rest_framework.request import Request
 from rest_framework_simplejwt.authentication import JWTAuthentication, AuthUser
 from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.tokens import Token
+from rest_framework.exceptions import AuthenticationFailed
+from django.utils.translation import gettext_lazy as _
+from rest_framework.authentication import BaseAuthentication
+from accounts.models.user import EnigmaUser
 
 
 class CarteraSessionAuthentication(SessionAuthentication):
@@ -67,7 +71,7 @@ class CarteraJWTAuth(JWTAuthentication):
 
 
 def get_authentication_from_core(token):
-    url = f'{settings.ENIGMA_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_INTERNAL_AUTH_PATH}/'
+    url = f'{settings.ENIGMA_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_INTERNAL_AUTH_PATH}'
     response = requests.get(
         url,
         headers={'Authorization': f'Bearer {settings.ENIGMA_API_KEY}'},
@@ -78,3 +82,21 @@ def get_authentication_from_core(token):
 
 class CoreAuthenticationAPIException(APIException):
     pass
+
+
+class EnigmaAPIKeyAuthentication(BaseAuthentication):
+    www_authenticate_realm = 'api'
+
+    def authenticate(self, request):
+        api_key = request.headers.get('X-API-KEY')
+        if not api_key:
+            raise AuthenticationFailed(_('Invalid API key'))
+
+        enigma_api_key = settings.ENIGMA_API_KEY_TO_FETCH_INFO_FROM_CARTERA
+        if api_key != enigma_api_key:
+            raise AuthenticationFailed(_('Invalid API key'))
+
+        return EnigmaUser(), api_key
+
+    def authenticate_header(self, request):
+        return 'API-Key'

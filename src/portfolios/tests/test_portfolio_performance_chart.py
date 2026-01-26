@@ -5,6 +5,7 @@ import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
 
+from actions.deposits.models import Deposit
 from core.redis import redis_db
 
 
@@ -17,8 +18,64 @@ class TestPortfolioPerformanceChart:
         self,
         snapshot,
         portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
+        performance_chart_url = reverse(
+            'portfolios:performance-list',
+            kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
+        )
+        response = api_client_with_auth_header.get(performance_chart_url)
+        response_json = response.json()
+        for item in response_json:
+            del item['market_index_return']
+            del item['market_index_return_of_period']
+        snapshot.assert_match(response_json)
+
+    @pytest.mark.django_db()
+    def test_portfolioWithStatisticsDataAndACashflow_callPortfolioPerformanceChartAPI_averageCapitalOfPeriodCalculated(
+        self,
+        snapshot,
+        portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
+        api_client_with_auth_header,
+    ):
+        Deposit.objects.create_manual(
+            portfolio=portfolio_with_a_lot_of_statistics_data,
+            datetime=datetime.datetime(2022, 1, 1, 7, 0, 0),
+            issued_units=100,
+            issuance_nav_per_unit=100,
+            uuid='f9178356-b180-49fe-b271-1a80275d5e36',
+        )
+        performance_chart_url = reverse(
+            'portfolios:performance-list',
+            kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
+        )
+        response = api_client_with_auth_header.get(performance_chart_url)
+        response_json = response.json()
+        for item in response_json:
+            del item['market_index_return']
+            del item['market_index_return_of_period']
+        snapshot.assert_match(response_json)
+
+    @pytest.mark.django_db()
+    def test_portfolioWithStatisticsDataAndACashflow_callPortfolioPerformanceChartAPI_averageCapitalOfPeriodCalculated2(
+        self,
+        snapshot,
+        portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
+        api_client_with_auth_header,
+    ):
+        Deposit.objects.create_manual(
+            portfolio=portfolio_with_a_lot_of_statistics_data,
+            datetime=datetime.datetime(2022, 1, 3, 7, 0, 0),
+            issued_units=100,
+            issuance_nav_per_unit=100,
+            uuid='f9178356-b180-49fe-b271-1a80275d5e36',
+        )
         performance_chart_url = reverse(
             'portfolios:performance-list',
             kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
@@ -62,6 +119,8 @@ class TestPortfolioPerformanceChart:
         self,
         snapshot,
         portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         performance_chart_url = (
@@ -83,6 +142,8 @@ class TestPortfolioPerformanceChart:
         self,
         snapshot,
         portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         performance_chart_url = (
@@ -105,6 +166,8 @@ class TestPortfolioPerformanceChart:
         self,
         mocked_time,
         portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         mocked_time.return_value = 1_723_378_825
@@ -124,10 +187,12 @@ class TestPortfolioPerformanceChart:
 
     @pytest.mark.django_db()
     @mock.patch('time.time')
-    def test_marketIndexRetrievedFromAPI_performanceAPICalledAgainAfterADay_TTLCacheCleared(
+    def test_marketIndexRetrievedFromAPI_performanceAPICalledAgainAfterADay_TTLCacheStillExists(
         self,
         mocked_time,
         portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
         api_client_with_auth_header,
     ):
         mocked_time.return_value = 1_723_378_825
@@ -145,4 +210,4 @@ class TestPortfolioPerformanceChart:
         mocked_time.return_value = 1_723_378_825 + (24 * 3600)
         response2 = api_client_with_auth_header.get(performance_chart_url)
 
-        assert response2.json() != response.json()
+        assert response2.json() == response.json()

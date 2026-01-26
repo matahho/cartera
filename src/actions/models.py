@@ -1,7 +1,7 @@
 import uuid
 
 from django.apps import apps as django_apps
-from django.contrib.postgres.indexes import HashIndex
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models, transaction
 from django.db.models import Q
 from django.db.models.signals import post_delete
@@ -20,9 +20,46 @@ from portfolios.statistics_management import (
 from securities.models import Security
 
 
-class BaseActionManager(models.Manager):
+class BaseActionQuerySet(models.QuerySet):
+    def prefetch_subclasses(self):
+        related_subclasses = [
+            rel.get_accessor_name()
+            for rel in self.model._meta.related_objects
+            if rel.one_to_one and issubclass(rel.related_model, self.model)
+        ]
+        return self.prefetch_related(*related_subclasses)
+
+    def prefetch_subclasses_and_their_security_relations(self):
+        lookups = []
+
+        for rel in self.model._meta.related_objects:
+            if rel.one_to_one and issubclass(rel.related_model, self.model):
+                accessor = rel.get_accessor_name()
+                lookups.append(accessor)
+
+                subclass_model = rel.related_model
+                for field in subclass_model._meta.fields:
+                    if field.is_relation and field.many_to_one:
+                        if field.related_model.__name__ == 'Security':
+                            lookups.append(f'{accessor}__{field.name}')
+
+        return self.prefetch_related(*lookups).prefetch_related(
+            'checkoutandwithdrawal',
+            'checkoutanddeposit',
+            'checkoutandwithdrawal__receivable__causal_action',
+            'checkoutanddeposit__receivable__causal_action',
+            'checkoutandwithdrawal__receivable__security',
+            'checkoutanddeposit__receivable__security',
+            'checkoutandwithdrawal__receivable__causal_action__dps',
+            'checkoutanddeposit__receivable__causal_action__dps',
+            'checkoutandwithdrawal__receivable__causal_action__receivabletransfer',
+            'checkoutanddeposit__receivable__causal_action__receivabletransfer',
+            'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
+            'checkoutanddeposit__receivable__causal_action__stockrightdismissal',
+        )
+
     def create(self, *args, **kwargs):
-        raise NotImplementedError
+        raise NotImplementedError('Use create_manual or create_with_explicit_actor')
 
     def create_with_explicit_actor(self, actor, *args, **kwargs):
         obj = self.model(**kwargs)
@@ -63,6 +100,7 @@ class ActionTypeChoice(models.TextChoices):
     OPTION_SETTLEMENT = 'option_settlement', _('Option Settlement')
     UNDERWRITE_CONVERSION = 'underwrite_conversion', _('Underwrite Conversion')
     INCOME = 'income', _('Income')
+    RECEIVABLE_TRANSFER = 'receivable_transfer', _('Receivable Transfer')
 
 
 class TradeTypeChoices(models.TextChoices):
@@ -91,6 +129,7 @@ ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.OPTION_SETTLEMENT: 'option_settlements.OptionSettlement',
     ActionTypeChoice.UNDERWRITE_CONVERSION: 'underwrites.UnderwriteConversion',
     ActionTypeChoice.INCOME: 'income.Income',
+    ActionTypeChoice.RECEIVABLE_TRANSFER: 'receivable_transfers.ReceivableTransfer',
 }
 
 
@@ -129,7 +168,7 @@ class BaseAction(TimeStampedModel):
         _('Tracing Number'), max_length=50, null=True, blank=True, default=None
     )
 
-    objects: models.Manager = BaseActionManager()
+    objects: models.Manager = BaseActionQuerySet.as_manager()
 
     def set_actor(self, actor):
         self._actor = actor
@@ -247,7 +286,10 @@ class BaseAction(TimeStampedModel):
             ),
         ]
         ordering = ['datetime']
-        indexes = (HashIndex(fields=['portfolio']),)
+        indexes = (
+            BTreeIndex(fields=['portfolio', 'datetime']),
+            BTreeIndex(fields=['modified']),
+        )
 
 
 @receiver(post_delete, sender=BaseAction)

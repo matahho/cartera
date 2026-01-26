@@ -12,7 +12,6 @@ from core.utils.persian import str_permutations
 from securities.exceptions import CommissionDoesNotExists
 from securities.models import SecurityWithTradeMarket
 
-from securities.tasks.security_aggregation_tasks import update_security_aggregation_task
 from action_importers.exceptions import (
     ImporterRowErrorWrapper,
     ImporterTemplateError,
@@ -26,6 +25,8 @@ logger = logging.getLogger('django')
 
 class _SecurityCache:
     FARABOURSE_SYMBOL_FIRST_CHAR = 'ذ'
+    BONUS_SHARE_SYMBOL_LAST_CHAR = 'ج'
+    FARABOURSE_ETF_SYMBOL_FIRST_CHARS = 'ذژ'
 
     def __init__(self, symbols: set[str], symbol_12chars: set[str]):
         self.preloaded_security_map = self._preload_relevant_securities(
@@ -53,6 +54,18 @@ class _SecurityCache:
                     for symbol in symbols_or_symbol_12chars
                 ]
             )
+            | Q(
+                symbol__in=[
+                    symbol.lstrip(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS)
+                    for symbol in symbols_or_symbol_12chars
+                ]
+            )
+            | Q(
+                symbol__in=[
+                    symbol.rstrip(self.BONUS_SHARE_SYMBOL_LAST_CHAR)
+                    for symbol in symbols_or_symbol_12chars
+                ]
+            )
         )
 
         securities_dict = {}
@@ -76,8 +89,8 @@ class _SecurityCache:
                 date,
                 trade_value=trade_value,
             )
-        except CommissionDoesNotExists as e:
-            logger.error(e)
+        except CommissionDoesNotExists:
+            # logger.error(e)
             commission_rate = DEFAULT_COMMISSIONS.get(
                 security_with_market.security_type, DEFAULT_COMMISSIONS['default']
             )
@@ -97,6 +110,14 @@ class _SecurityCache:
             if security:
                 return security
 
+            if possible_symbol.startswith(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS):
+                stripped_symbol = self._remove_alternative_etf_symbol_first_chars(
+                    possible_symbol
+                )
+                security = self.preloaded_security_map.get(stripped_symbol)
+                if security:
+                    return security
+
             if possible_symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
                 stripped_symbol = self._remove_farabourse_symbol_first_char(
                     possible_symbol
@@ -105,11 +126,27 @@ class _SecurityCache:
                 if security:
                     return security
 
+            if possible_symbol.endswith(self.BONUS_SHARE_SYMBOL_LAST_CHAR):
+                stripped_symbol = self._remove_bonus_symbol_last_char(possible_symbol)
+                security = self.preloaded_security_map.get(stripped_symbol)
+                if security:
+                    return security
+
         return None
+
+    def _remove_bonus_symbol_last_char(self, symbol):
+        if symbol.endswith(self.BONUS_SHARE_SYMBOL_LAST_CHAR):
+            return symbol.rstrip(self.BONUS_SHARE_SYMBOL_LAST_CHAR)
+        return symbol
 
     def _remove_farabourse_symbol_first_char(self, symbol):
         if symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
             return symbol.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
+        return symbol
+
+    def _remove_alternative_etf_symbol_first_chars(self, symbol):
+        if symbol.startswith(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS):
+            return symbol.lstrip(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS)
         return symbol
 
     def _replace_half_space_with(self, target_char: str, symbol: str):
@@ -212,10 +249,3 @@ class BaseExcelImporter:
                         sheet.cell(row=1, column=col).value,
                     )
                 )
-
-    def _update_securities_aggregation(self, security_cache: _SecurityCache):
-        securities = security_cache.get_all_securities()
-        for security in securities:
-            update_security_aggregation_task.delay(
-                self.import_request.portfolio.id, security.id
-            )

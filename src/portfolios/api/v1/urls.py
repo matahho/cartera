@@ -1,16 +1,16 @@
 from django.urls import path, include
-
 from core.routers import NoPutRouter
 from portfolios.api.v1.views import PortfolioViewSet
-from portfolios.api.v1.views.full_export import PortfolioFullExcelExportAPIView
 from portfolios.api.v1.views.portfolio_statistics import (
     PortfolioStatisticsAPIView,
     PerformanceChartViewSet,
+    PortfolioAUMSummaryAPIView,
 )
 from portfolios.api.v1.views.portfolio_with_statistics import (
     PortfolioWithStatisticsListAPIView,
 )
 from portfolios.api.v1.views.preferences import PortfolioPreferenceCreateRetrieveAPIView
+
 
 app_name = 'v1.portfolio'
 
@@ -37,6 +37,11 @@ urlpatterns = [
         '<uuid:portfolio_uuid>/statistics/',
         PortfolioStatisticsAPIView.as_view(),
         name='statistics',
+    ),
+    path(
+        '<uuid:portfolio_uuid>/aum-summary/',
+        PortfolioAUMSummaryAPIView.as_view(),
+        name='aum-summary',
     ),
     path(
         '<uuid:portfolio_uuid>/actions/',
@@ -75,6 +80,12 @@ urlpatterns = [
         include(
             'actions.portfolio_manager_commissions.api.v1.urls',
             namespace='portfolio-manager-commissions',
+        ),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/receivable-transfers/',
+        include(
+            'actions.receivable_transfers.api.v1.urls', namespace='receivable-transfers'
         ),
     ),
     path(
@@ -165,10 +176,5 @@ urlpatterns = [
     path(
         '<uuid:portfolio_uuid>/performance-chart/',
         include(performance_chart_router.urls),
-    ),
-    path(
-        '<uuid:portfolio_uuid>/full-excel-export/',
-        PortfolioFullExcelExportAPIView.as_view(),
-        name='full-excel-export',
     ),
 ]

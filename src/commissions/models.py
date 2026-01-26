@@ -7,6 +7,7 @@ from securities.exceptions import NegativeTradeValue
 from securities.models.fund_details import FundTypeChoices
 from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices
+import math
 
 
 class CommodityMarketCommodityChoices(models.TextChoices):
@@ -31,12 +32,12 @@ CommissionChoices = [
 
 
 class TradeCommission(TimeStampedModel):
-    commission_rate_fields = [
-        'brokers',
+    commission_rate_fields_except_broker = [
         'bourse_retail_trades',
         'central_depository',
         'IT_management',
         'bourse_supervision',
+        'rayan',
     ]
     trade_type = models.CharField(
         _('Trade Type'),
@@ -101,6 +102,14 @@ class TradeCommission(TimeStampedModel):
         ),
     )
 
+    rayan_rate = models.DecimalField(_('Rayan Rate'), max_digits=12, decimal_places=10)
+    rayan_cap = models.BigIntegerField(
+        _('Rayan Cap'),
+        help_text=_(
+            'You can use comma for ease of use, commas are ignored while saving'
+        ),
+    )
+
     tax_rate = models.DecimalField(_('Tax Rate'), max_digits=12, decimal_places=10)
 
     def get_total_commission_amount(self, trade_total_value):
@@ -108,19 +117,25 @@ class TradeCommission(TimeStampedModel):
         if trade_total_value < 0:
             raise NegativeTradeValue
 
-        for rate, cap in self._get_rate_and_caps():
-            total_commission += min(trade_total_value * rate, cap)
-
+        for rate, cap in self._get_rate_and_caps_except_broker():
+            total_commission += int(min(trade_total_value * rate, cap))
+        total_commission += min(
+            self.brokers_cap, math.ceil(self.brokers_rate * trade_total_value)
+        )
         total_commission += trade_total_value * self.tax_rate
         return int(total_commission)
 
     def get_total_rate(self):
-        return float(sum(rate for rate, _ in self._get_rate_and_caps()) + self.tax_rate)
+        total_except_broker = (
+            sum(rate for rate, _ in self._get_rate_and_caps_except_broker())
+            + self.tax_rate
+        )
+        return float(total_except_broker + self.brokers_rate)
 
-    def _get_rate_and_caps(self):
+    def _get_rate_and_caps_except_broker(self):
         return [
             (getattr(self, f'{item}_rate'), getattr(self, f'{item}_cap'))
-            for item in self.commission_rate_fields
+            for item in self.commission_rate_fields_except_broker
         ]
 
     def save(self, *args, **kwargs):

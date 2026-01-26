@@ -3,6 +3,8 @@ from operator import attrgetter
 
 from actions.option_settlements.models import OptionSettlement
 from securities.analyzer.strategies.base import BaseSecurityPerformanceStrategy
+from securities.exceptions import InvalidActionTypeForTargetSecurity
+from securities.options_query_utils import get_option_security_attr_of_action
 from securities.visitors import OptionPerformanceActionVisitor
 
 
@@ -28,4 +30,10 @@ class OptionStrategy(BaseSecurityPerformanceStrategy):
         return actions
 
     def _initialize_performance_visitor(self):
-        return OptionPerformanceActionVisitor()
+        return OptionPerformanceActionVisitor(filter_kwargs=self.filter_kwargs)
+
+    def _get_security_attr_from_action(self, action):
+        try:
+            return get_option_security_attr_of_action(action)
+        except InvalidActionTypeForTargetSecurity:
+            return None

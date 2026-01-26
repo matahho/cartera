@@ -1,6 +1,10 @@
+from django.urls import path
+
 from core.routers import NoPutRouter
 from securities.api.v1.views.options import PortfolioOptionsViewSet
 from securities.api.v1.views.security_performance import SecurityViewSet
+from securities.api.v1.views.value_trend import SecurityValueTrendAPIView
+from securities.api.v1.views.volume_trend import SecurityVolumeTrendAPIView
 
 app_name = 'v1.security_performance'
 
@@ -10,4 +14,15 @@ router.register('', SecurityViewSet, 'security')
 
 router.register('options', PortfolioOptionsViewSet, basename='options')
 
-urlpatterns = router.urls
+urlpatterns = [
+    path(
+        '<security_id>/value-trend/',
+        SecurityValueTrendAPIView.as_view(),
+        name='value-trend',
+    ),
+    path(
+        '<security_id>/volume-trend/',
+        SecurityVolumeTrendAPIView.as_view(),
+        name='volume-trend',
+    ),
+] + router.urls

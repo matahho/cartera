@@ -1,0 +1,431 @@
+{% load static %}
+
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+
+    <style>
+        @media print {
+            @page {
+              size: A4 portrait;
+              margin: 10mm 0;
+            }
+            html, body {
+              width: 210mm;
+              height: 297mm;
+              margin: 0 !important; 
+              padding: 0 !important;
+              {% comment %} overflow: hidden; {% endcomment %}
+              background: #fdfafa;;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            body {
+              transform: none !important;
+            }
+            .container {
+              zoom: 0.7; /* careful with cross-browser support */
+              width: 100%;
+              max-height: 100%;
+              padding: 0;
+            }
+
+            .box,
+            .important,
+            .chart-container,
+            .table-container,
+            .header {
+              box-shadow: none !important;
+              page-break-inside: avoid;
+            }
+            /* Optional: shrink font sizes or padding for tight layouts */
+            body, .box-value, .box-title, th, td {
+              font-size: 11px !important;
+            }
+            /* Prevent extra spacing */
+            .summary-boxes,
+            .charts-section {
+              gap: 10px !important;
+              margin: 10px 0 !important;
+            }
+          }
+          .table-container {
+            padding: 0 20px !important;
+        }
+
+    </style>
+    <link rel="stylesheet" href="{% static 'pdf_exports/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'pdf_exports/css/table/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div>{{ title }}</div>
+            <div class="logo">
+                <img src="{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40" >
+            </div>
+        </div>
+        <div class="important-parameter">
+            <div class="summary-boxes">
+                <div class="box important">
+                    <div class="box-title">سرمایه‌گذاری در اوراق بهادار</div>
+                    <div class="box-value primary">{{ data.value_of_securities_minus_commission }}</div>
+                </div>
+                <div class="box important">
+                    <div class="box-title">جاری کارگزاران</div>
+                    <div class="box-value primary">{{ data.broker_current_balance }}</div>
+                </div>
+
+                <div class="box important">
+                    <div class="box-title">حساب‌های دریافتنی</div>
+                    <div class="box-value primary">{{ data.value_of_receivables }}</div>
+                </div>
+                <div class="box important">
+                    {% comment %} other_debts is always 0 for now {% endcomment %}
+                    <div class="box-title">سایر بدهی‌ها</div>
+                    <div class="box-value primary"> 0 </div>
+                </div>
+
+                <div class="box important">
+                    <div class="box-title">نقد کارگزاری‌ها</div>
+                    <div class="box-value primary">{{ data.brokerage_cash }}</div>
+                </div>
+                <div class="box important">
+                    <div class="box-title">جمع بدهی‌ها</div>
+                    <div class="box-value primary">{{ data.total_debt }}</div>
+                </div>
+                <div class="box important">
+                    <div class="box-title">جمع دارایی‌ها</div>
+                    <div class="box-value primary">{{ data.value_of_securities_minus_commission }}</div>
+                </div>
+                <div class="box important">
+                    <div class="box-title">ارزش خالص دارایی</div>
+                    <div class="box-value primary">{{ data.total_nav_minus_commission }}</div>
+                </div>
+            </div>
+            <div class="summary-boxes">
+
+                <div class="box">
+                    <div class="box-title">بازده از ابتدا</div>
+                    {% if data.mwrr is None %}
+                    <div class="box-value primary">{{ data.formatted_mwrr }}</div>
+                    {% elif data.mwrr < 0 %}
+                    <div class="box-value negative">({{ data.formatted_mwrr }}%)</div>
+                    {% else %}
+                    <div class="box-value positive">{{ data.formatted_mwrr }}%</div>
+                    {% endif %}
+                </div>
+
+                <div class="box">
+                    <div class="box-title">سود و زیان از ابتدا</div>
+                    {% if data.gain is None %}
+                    <div class="box-value primary">{{ data.formatted_gain }}</div>
+                    {% elif data.gain < 0 %}
+                    <div class="box-value negative">({{ data.formatted_gain }})</div>
+                    {% else %}
+                    <div class="box-value positive">{{ data.formatted_gain }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="box">
+                    <div class="box-title">بازده یکسال گذشته</div>
+                    {% if data.annual_mwrr is None %}
+                    <div class="box-value primary">{{ data.formatted_annual_mwrr }}</div>
+                    {% elif data.annual_mwrr < 0 %}
+                    <div class="box-value negative">({{ data.formatted_annual_mwrr }}%)</div>
+                    {% else %}
+                    <div class="box-value positive">{{ data.formatted_annual_mwrr }}%</div>
+                    {% endif %}
+                </div>
+
+                <div class="box">
+                    <div class="box-title">سود و زیان یک سال گذشته</div>  
+                    {% if data.annual_gain is None %}
+                    <div class="box-value primary">{{ data.formatted_annual_gain }}</div>
+                    {% elif data.annual_gain < 0 %}
+                    <div class="box-value negative">({{ data.formatted_annual_gain }})</div>
+                    {% else %}
+                    <div class="box-value positive">{{ data.formatted_annual_gain }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="box">
+                    <div class="box-title">بازده یک ماه گذشته</div>
+                    {% if data.monthly_mwrr is None %}
+                    <div class="box-value primary">{{ data.formatted_monthly_mwrr }}</div>
+                    {% elif data.monthly_mwrr < 0 %}
+                    <div class="box-value negative">({{ data.formatted_monthly_mwrr }}%)</div>
+                    {% else %}
+                    <div class="box-value positive">{{ data.formatted_monthly_mwrr }}%</div>
+                    {% endif %}
+                </div>
+
+                <div class="box">
+                    <div class="box-title">سود و زیان یک ماه گذشته</div> 
+                    {% if data.monthly_gain is None %}
+                    <div class="box-value primary">{{ data.formatted_monthly_gain }}</div>
+                    {% elif data.monthly_gain < 0 %}
+                    <div class="box-value negative">({{ data.formatted_monthly_gain }})</div>
+                    {% else %}
+                    <div class="box-value positive">{{ data.formatted_monthly_gain }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="box">
+                    <div class="box-title">بازده روز</div>
+                    {% if data.daily_mwrr is None %}
+                    <div class="box-value primary">{{ data.formatted_daily_mwrr }}</div>
+                    {% elif data.daily_mwrr < 0 %}
+                    <div class="box-value negative">({{ data.formatted_daily_mwrr }}%)</div>
+                    {% else %}
+                    <div class="box-value positive">{{ data.formatted_daily_mwrr }}%</div>
+                    {% endif %}
+                </div>
+
+                <div class="box">
+                    <div class="box-title">سود و زیان روز</div> 
+                    {% if data.daily_gain is None %}
+                    <div class="box-value primary">{{ data.formatted_daily_gain }}</div>
+                    {% elif data.daily_gain < 0 %}
+                    <div class="box-value negative">({{ data.formatted_daily_gain }})</div>
+                    {% else %}
+                    <div class="box-value positive">{{ data.formatted_daily_gain }}</div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+    <div class="charts-section">
+
+        <div class="chart-container">
+            <div class="table-header">نمودار صنعت</div>
+            <canvas id="industryChart"></canvas>
+            <div class="chart-legend">
+                {% for industry in data.industry_distribution %}
+                    <div class="legend-item"><div class="legend-color"></div>{{ industry.industry_name }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">جدول صنعت</div>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>صنعت</th>
+                        <th>درصد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for industry in data.industry_distribution %}
+                    <tr>
+                        <td>{{ industry.industry_name }}</td>
+                        <td>{{ industry.percent }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="charts-section">
+
+        <div class="chart-container">
+            <div class="table-header">نمودار سهام</div>
+            <canvas id="stockChart"></canvas>
+            <div class="chart-legend">
+                {% for security in data.security_distribution %}
+                    <div class="legend-item"><div class="legend-color"></div>{{ security.name }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">جدول سهام</div>
+            <table class="custom-table">
+                <thead>
+                <tr>
+                    <th>سهام</th>
+                    <th>درصد</th>
+
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Repeat this <tr> for each row -->
+                    {% for security in data.security_distribution %}
+                    <tr>
+                        <td>{{ security.name }}</td>
+                        <td>{{ security.percent }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="charts-section">
+
+        <div class="chart-container">
+            <div class="table-header">نمودار نوع دارایی</div>
+            <canvas id="assetChart"></canvas>
+            <div class="chart-legend">
+                {% for security_type in data.security_type_distribution %}
+                    <div class="legend-item"><div class="legend-color"></div>{{ security_type.security_type }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">جدول نوع دارایی</div>
+            <table class="custom-table">
+                <thead>
+                <tr>
+                    <th>نوع دارایی</th>
+                    <th>درصد</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for security_type in data.security_type_distribution %}
+                    <tr>
+                        <td>{{ security_type.security_type }}</td>
+                        <td>{{ security_type.percent }}%</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script src="{% static 'pdf_exports/js/chart.js' %}"></script>
+    <script src="{% static 'pdf_exports/js/chartjs-plugin-datalabels.js' %}"></script>
+
+    <script>
+
+        // industry chart
+        const industryCtx = document.getElementById('industryChart').getContext('2d');
+
+        new Chart(industryCtx, {
+            type: 'pie',
+            data: {
+                datasets: [{
+                    data: [
+                    {% for industry in data.industry_distribution %}
+                        {{ industry.percent }}{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                    ],
+                    backgroundColor: ['#3E52B1', '#E57373', '#C62828', '#F44336', '#FD9C35', '#FEC42C'],
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: false,
+                plugins: {
+                    datalabels: {
+                        color: '#fff',
+                        formatter: (value, context) => {
+                            return context.chart.data.labels[context.dataIndex];
+                        },
+                        font: {
+                            weight: 'bold',
+                            size: 14
+                        }
+                    },
+                    legend: {
+                        display: false
+                    },
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+
+        // stock chart
+        const stockCtx = document.getElementById('stockChart').getContext('2d');
+
+        new Chart(stockCtx, {
+            type: 'pie',
+            data: {
+                datasets: [{
+                    data: [
+                    {% for security in data.security_distribution %}
+                        {{ security.percent }}{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                    ],
+                    backgroundColor: ['#3E52B1', '#E57373', '#C62828', '#F44336', '#FD9C35', '#FEC42C'],
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: false,
+                plugins: {
+                    datalabels: {
+                        color: '#fff',
+                        formatter: (value, context) => {
+                            return context.chart.data.labels[context.dataIndex];
+                        },
+                        font: {
+                            weight: 'bold',
+                            size: 14
+                        }
+                    },
+                    legend: {
+                        display: false
+                    },
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+        // asset chart
+        const assetCtx = document.getElementById('assetChart').getContext('2d');
+
+        new Chart(assetCtx, {
+            type: 'pie',
+            data: {
+                datasets: [{
+                    data: [
+                    {% for security_type in data.security_type_distribution %}
+                        {{ security_type.percent }}{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                    ],
+                    backgroundColor: ['#3E52B1', '#E57373', '#C62828', '#F44336', '#FD9C35', '#FEC42C'],
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: false,
+                plugins: {
+                    datalabels: {
+                        color: '#fff',
+                        formatter: (value, context) => {
+                            return context.chart.data.labels[context.dataIndex];
+                        },
+                        font: {
+                            weight: 'bold',
+                            size: 14
+                        }
+                    },
+                    legend: {
+                        display: false
+                    },
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    </script>
+
+</body>
+</html>

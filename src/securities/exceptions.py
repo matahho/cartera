@@ -1,4 +1,5 @@
 from django.utils.translation import gettext_lazy as _
+from rest_framework import status
 from rest_framework.exceptions import ValidationError
 
 
@@ -11,6 +12,10 @@ class InvalidSecurityTypeError(Exception):
 
 
 class InvalidFundTypeError(Exception):
+    pass
+
+
+class InvalidActionTypeForTargetSecurity(Exception):
     pass
 
 
@@ -32,6 +37,7 @@ class NotStockRightSecurityError(ValidationError):
 class InvalidSecurityIDError(ValidationError):
     default_detail = _('Security with given ID does not exists')
     default_code = 'security does not exists'
+    status_code = status.HTTP_404_NOT_FOUND
 
 
 class OriginalSecurityDoesNotExistsError(Exception):

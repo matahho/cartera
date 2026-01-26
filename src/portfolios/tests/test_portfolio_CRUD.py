@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.reverse import reverse
 from actions.deposits.models import Deposit
 from portfolios.models import Portfolio
-from portfolios.models.portfolio import PortfolioStatusChoice
+from portfolios.models.portfolio import PortfolioStatusChoice, PortfolioAccess
 
 
 class TestPortfolioAPI:
@@ -67,6 +67,7 @@ class TestPortfolioAPI:
     def test_patchPortfolio_updateWithName_shouldPass(
         self, api_client_with_auth_header, portfolios
     ):
+        PortfolioAccess.objects.all().update(has_edit_access=True)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
             f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
@@ -84,9 +85,51 @@ class TestPortfolioAPI:
             assert portfo['name'] == f'porfto{4 - i}'
 
     @pytest.mark.django_db()
+    def test_userWithNoEditPortfolioAccess_updateWithName_errorReturned(
+        self, api_client_with_auth_header, portfolios, snapshot
+    ):
+        PortfolioAccess.objects.all().update(has_edit_access=False)
+        portfolio_uuid = portfolios[0].uuid
+        response = api_client_with_auth_header.patch(
+            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            data={'name': 'updated_portfolio'},
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        snapshot.assert_match(response.content)
+
+        response = api_client_with_auth_header.get(reverse('portfolios:portfolio-list'))
+
+        assert response.status_code == 200
+        assert len(response.data) == 5
+        assert response.data[-1]['name'] == 'porfto0'
+        for i, portfo in enumerate(response.data[:-1]):
+            assert portfo['name'] == f'porfto{4 - i}'
+
+    @pytest.mark.django_db()
+    def test_userWithNoEditPortfolioAccess_deleteAPICalled_errorReturned(
+        self, api_client_with_auth_header, portfolios, snapshot
+    ):
+        PortfolioAccess.objects.all().update(has_edit_access=True)
+        PortfolioAccess.objects.all().update(has_edit_access=False)
+        portfolio_uuid = portfolios[0].uuid
+        response = api_client_with_auth_header.delete(
+            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            data={'name': 'updated_portfolio'},
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        snapshot.assert_match(response.content)
+        response = api_client_with_auth_header.get(reverse('portfolios:portfolio-list'))
+
+        assert response.status_code == 200
+        assert len(response.data) == 5
+
+    @pytest.mark.django_db()
     def test_patchPortfolio_updateWithBourseCode_bourseCodeUpdatedCorrectly(
         self, api_client_with_auth_header, portfolios
     ):
+        PortfolioAccess.objects.all().update(has_edit_access=True)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
             f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
@@ -107,6 +150,7 @@ class TestPortfolioAPI:
     def test_portfolioExists_updatePortfolioAPIWithNewStatusCalled_portfolioUpdatedCorrectly(
         self, api_client_with_auth_header, portfolios, snapshot
     ):
+        PortfolioAccess.objects.all().update(has_edit_access=True)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
             f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',

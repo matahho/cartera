@@ -1,6 +1,10 @@
 from itertools import chain
 from operator import attrgetter
+
+from django.db.models import Sum, Max
+
 from actions.buys.models import Buy
+from actions.models import ActionTypeChoice
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
@@ -28,34 +32,77 @@ class BaseSecurityPerformanceStrategy:
         raise NotImplementedError
 
     def get_queryset_from_db(self, start_datetime):
-        buy_queryset = Buy.objects.filter(
-            datetime__gte=start_datetime,
-            security=self.security,
-            datetime__lte=self.target_datetime,
-            **self.filter_kwargs
+        buy_data = (
+            Buy.objects.filter(
+                datetime__gte=start_datetime,
+                security=self.security,
+                datetime__lte=self.target_datetime,
+                **self.filter_kwargs,
+            )
+            .values('datetime')
+            .annotate(
+                total_value=Sum('total_value'),
+                volume=Sum('volume'),
+                modified=Max('modified'),
+            )
         )
-        sale_queryset = Sale.objects.filter(
-            datetime__gte=start_datetime,
-            security=self.security,
-            datetime__lte=self.target_datetime,
-            **self.filter_kwargs
+        buys = []
+        for item in buy_data:
+            buys.append(
+                Buy(
+                    action_type=ActionTypeChoice.BUY,
+                    datetime=item['datetime'],
+                    modified=item['modified'],
+                    total_value=item['total_value'],
+                    volume=item['volume'],
+                    portfolio=None,
+                    security=self.security,
+                )
+            )
+
+        sale_data = (
+            Sale.objects.filter(
+                datetime__gte=start_datetime,
+                security=self.security,
+                datetime__lte=self.target_datetime,
+                **self.filter_kwargs,
+            )
+            .values('datetime')
+            .annotate(
+                total_value=Sum('total_value'),
+                volume=Sum('volume'),
+                modified=Max('modified'),
+            )
         )
+        sales = []
+        for item in sale_data:
+            sales.append(
+                Sale(
+                    action_type=ActionTypeChoice.SALE,
+                    datetime=item['datetime'],
+                    modified=item['modified'],
+                    total_value=item['total_value'],
+                    volume=item['volume'],
+                    portfolio=None,
+                    security=self.security,
+                )
+            )
         security_deposit_queryset = SecurityDeposit.objects.filter(
             datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
-            **self.filter_kwargs
+            **self.filter_kwargs,
         )
         security_withdrawal_queryset = SecurityWithdrawal.objects.filter(
             datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
-            **self.filter_kwargs
+            **self.filter_kwargs,
         )
         actions = sorted(
             chain(
-                buy_queryset,
-                sale_queryset,
+                buys,
+                sales,
                 security_deposit_queryset,
                 security_withdrawal_queryset,
             ),
@@ -66,12 +113,19 @@ class BaseSecurityPerformanceStrategy:
     def _get_queryset_from_cached_qs(self, start_datetime):
         actions = []
         for action in self.actions:
+            security_attr = self._get_security_attr_from_action(action)
+            if not security_attr:
+                continue
+            action_security_id = getattr(action, f'{security_attr}_id')
             if (
                 not start_datetime or action.datetime >= start_datetime
-            ) and action.security_id == self.security.id:
+            ) and action_security_id == self.security.id:
                 actions.append(action)
         actions = sorted(
             actions,
             key=attrgetter('datetime'),
         )
         return actions
+
+    def _get_security_attr_from_action(self, action) -> str:
+        raise NotImplementedError

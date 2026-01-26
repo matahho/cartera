@@ -1,5 +1,6 @@
 from django.urls import path, include
 
+from actions.api.v1.views.action_type_list import ActionTypeListAPIView
 from actions.api.v1.views.bulk_deposit_views import BulkDepositCreateAPIView
 from actions.api.v1.views.all_portfolio_actions_views import (
     AllPortfolioActionsViewSet,
@@ -25,6 +26,11 @@ urlpatterns = [
         'bulk-deposit/',
         BulkDepositCreateAPIView.as_view(),
         name='bulk-deposit',
+    ),
+    path(
+        'action-types/',
+        ActionTypeListAPIView.as_view(),
+        name='action-types',
     ),
     path('', include(router.urls)),
 ]

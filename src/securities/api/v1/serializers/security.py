@@ -1,12 +1,18 @@
 from rest_framework import serializers
+
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.industry_cache import IndustryCache
-from securities.models import SecurityAggregation, Security
+from securities.models import (
+    SecurityAggregation,
+    Security,
+    SecurityWithTradeMarket,
+)
 from securities.models.security import SecurityTypeChoices
 from securities.models.security_performance_with_datetime import (
     SecurityPerformanceWithDateTime,
 )
+from securities.price_v2 import Price
 
 
 class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
@@ -99,6 +105,34 @@ class SecurityMinimalSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'symbol', 'security_type']
 
 
+class SecuritySummarySerializer(serializers.ModelSerializer):
+    id = serializers.CharField(source='security.enigma_id')
+    symbol = serializers.CharField(source='security.symbol')
+    volume = serializers.IntegerField(source='total_volume')
+    value = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SecurityAggregation
+        fields = ['id', 'symbol', 'volume', 'value']
+
+    def get_value(self, obj) -> float:
+        datetime = self.context.get('datetime')
+        performance = obj.security_performance
+        performance.__class__ = SecurityPerformanceWithDateTime
+        performance.set_security_with_trade_market(
+            SecurityWithTradeMarket.objects.prefetch_related(
+                'underwrite_detail',
+            ).get(id=performance.security_aggregation.security.id)
+        )
+        performance.set_datetime(datetime)
+        return performance.value
+
+
+class PortfolioSummarySerializer(serializers.Serializer):
+    aum = serializers.FloatField()
+    securities = SecuritySummarySerializer(many=True, read_only=True)
+
+
 class SecuritySerializer(serializers.ModelSerializer):
     id = serializers.CharField(source='security.enigma_id')
     name = serializers.CharField(source='security.name')
@@ -110,6 +144,8 @@ class SecuritySerializer(serializers.ModelSerializer):
     industry_code = serializers.CharField(source='security.industry_code')
     industry_name = serializers.SerializerMethodField()
     is_stock_right = serializers.SerializerMethodField()
+    close_price = serializers.SerializerMethodField()
+    yesterday_price = serializers.SerializerMethodField()
 
     class Meta:
         model = SecurityAggregation
@@ -125,6 +161,8 @@ class SecuritySerializer(serializers.ModelSerializer):
             'industry_name',
             'is_stock_right',
             'security_type',
+            'close_price',
+            'yesterday_price',
         ]
 
     def get_industry_name(self, obj) -> str:
@@ -136,5 +174,21 @@ class SecuritySerializer(serializers.ModelSerializer):
     def get_performance(self, obj) -> SecurityPerformanceSerializer:
         performance = obj.security_performance
         performance.__class__ = SecurityPerformanceWithDateTime
+        if not hasattr(performance, 'security_with_trade_market'):
+            performance.set_security_with_trade_market(
+                SecurityWithTradeMarket.objects.prefetch_related(
+                    'underwrite_detail',
+                ).get(id=performance.security_aggregation.security.id)
+            )
         performance.set_datetime(self.context['datetime'])
         return SecurityPerformanceSerializer(performance).data
+
+    def get_close_price(self, obj):
+        return Price().get_price_of_security_for_a_date(
+            obj.security.enigma_id, self.context['datetime'].date()
+        )
+
+    def get_yesterday_price(self, obj):
+        return Price().get_yesterday_price_of_security_for_a_date(
+            obj.security.enigma_id, self.context['datetime'].date()
+        )

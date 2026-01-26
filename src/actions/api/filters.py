@@ -18,6 +18,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from actions.underwrites.models import UnderwriteConversion
+from actions.receivable_transfers.models import ReceivableTransfer
 from securities.models.security import SecurityTypeChoices
 
 
@@ -37,6 +38,7 @@ class AllActionsFilter(filters.FilterSet):
         InvestmentYield,
         OptionSettlement,
         UnderwriteConversion,
+        ReceivableTransfer,
     }
     max_date = filters.DateFilter(method='filter_by_max_date')
     min_date = filters.DateFilter(method='filter_by_min_date')
@@ -47,7 +49,6 @@ class AllActionsFilter(filters.FilterSet):
     security_type = filters.MultipleChoiceFilter(
         method='filter_by_security_type', choices=SecurityTypeChoices.choices
     )
-    descending = filters.BooleanFilter(method='descending_order')
 
     class Meta:
         model = BaseAction
@@ -114,8 +115,3 @@ class AllActionsFilter(filters.FilterSet):
             )
 
         return qs.filter(id__in=action_ids)
-
-    def descending_order(self, qs, field_name, descending):
-        if not descending:
-            return qs.order_by('datetime', 'created')
-        return qs.order_by('-datetime', '-created')

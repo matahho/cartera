@@ -11,14 +11,6 @@ from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 
 
-@pytest.fixture(autouse=True)
-def mocked_security_change_on_commit():
-    with mock.patch(
-        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
-    ) as _fixture:
-        yield _fixture
-
-
 @pytest.fixture()
 def portfolio_with_owned_securities(securities, single_portfolio):
     SecurityDeposit.objects.create_manual(
@@ -95,7 +87,7 @@ class TestSecurityExcelExporterAPI:
 
     @pytest.mark.django_db()
     def test_portfolioWithSecuritiesExists_securityExportAPICalled_correctResponseReturned(
-        self, snapshot, api_client_with_auth_header, portfolio_with_owned_securities
+        self, api_client_with_auth_header, portfolio_with_owned_securities
     ):
         response = api_client_with_auth_header.get(
             reverse(
@@ -107,9 +99,12 @@ class TestSecurityExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition')
-            == 'attachment; filename="Detailed-Security-Report-(1404-02-17).xlsx"'
+            == 'attachment; filename="Stock-Portfolio-Report-at-1404-02-17.xlsx"'
         )
-        self.assert_excel_row_number(response, 3 + 2)
+        # 1 row for totals
+        # 2 rows for headers
+        # 3 rows of data
+        self.assert_excel_row_number(response, 3 + 2 + 1)
 
     @pytest.mark.django_db()
     def test_userNotOwnerOfPortfolio_SecurityExportAPICalled_errorReturned(

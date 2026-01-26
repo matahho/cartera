@@ -2,39 +2,30 @@
 # snapshottest: v1 - https://goo.gl/zC4yUc
 from __future__ import unicode_literals
 
-from snapshottest import GenericRepr, Snapshot
+from snapshottest import Snapshot
 
-from securities.models.option_details import OptionPositionChoices
 
 snapshots = Snapshot()
 
 snapshots[
     'TestOptionExcelExporter.test_portfolioWithOptionsExists_tryToExportThemIntoExcel_exportedCorrectly 1'
 ] = [
-    {
-        'cost': 0,
-        'cost_per_share': -0.0,
-        'expiration_date': GenericRepr('datetime.date(2024, 1, 1)'),
-        'id': '9089',
-        'name': 'putin-stock',
-        'option_type': 'put',
-        'position': OptionPositionChoices.Short,
-        'strike_price': 900,
-        'symbol': 'طunluck',
-        'underlying_asset': {
-            'id': 'an_id_is_here',
-            'name': 'foo',
-            'security_type': 'stock',
-            'symbol': 'bar',
-        },
-        'value': -330000,
-        'volume': -330,
-    }
+    [
+        'طunluck',
+        'putin-stock',
+        'Put',
+        '-330',
+        '0',
+        '-330,000',
+        '0.00%',
+        '0.00%',
+        '0.00%',
+        '-',
+        '0',
+        '900',
+        '1402-10-11',
+    ]
 ]
-
-snapshots[
-    'TestOptionExcelExporter.test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoExcel_emptyExcelEportedCorrectly 1'
-] = []
 
 snapshots[
     'TestOptionExcelExporterAPI.test_portfolioExists_optionExportAPICalledWithWrongUUID_errorReturned 1'

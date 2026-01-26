@@ -14,6 +14,9 @@ class PortfolioSecurityAnalyzer(BaseSecurityAnalyzer):
     def _create_filter_kwargs(self):
         return {'portfolio': self.portfolio}
 
+    def _get_rehydration_from_analyze_source(self):
+        return self.portfolio.get_min_rehydration_datetime()
+
     def _get_empty_snapshot(self):
         analyzer = PortfolioSecurityAnalyzer(
             security=self.security,
@@ -56,3 +59,6 @@ class PortfolioManagerSecurityAnalyzer(BaseSecurityAnalyzer):
         analyzer.volume = 0
         analyzer.last_opened_position_datetime = None
         return analyzer
+
+    def _get_rehydration_from_analyze_source(self):
+        return None

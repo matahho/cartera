@@ -1,5 +1,4 @@
 import datetime
-from unittest import mock
 
 import pytest
 from rest_framework.reverse import reverse
@@ -7,14 +6,6 @@ from rest_framework.reverse import reverse
 from actions.checkouts.models import CheckoutAndDeposit
 from actions.stock_right_dismissals.models import StockRightDismissal
 from receivables.models import Receivable
-
-
-@pytest.fixture(autouse=True)
-def mocked_security_change_on_commit():
-    with mock.patch(
-        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
-    ) as _fixture:
-        yield _fixture
 
 
 @pytest.fixture
@@ -53,7 +44,7 @@ class TestPortfolioMangerReceivableAPI:
         for item in response_json['results']:
             item.pop('id')
         snapshot.assert_match(response_json)
-        assert len(response.json()['results']) == 20
+        assert len(response.json()['results']) == 21
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithSomeCheckedOutReceivablesExists_receivablesListAPICalled_correctResponseReturned(

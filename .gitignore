@@ -163,3 +163,7 @@ dmypy.json
 staticfiles/
 *.local.*
 *.cert
+
+media/
+
+*temp-*.py

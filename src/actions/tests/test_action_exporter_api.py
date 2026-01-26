@@ -31,7 +31,7 @@ class TestActionExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-from-1369-07-18-to-1409-09-19.xlsx"'
+            'filename="Portfolio-Actions-Report-from-1369-07-18-to-1409-09-19.xlsx"'
         )
         self.assert_excel_row_number(response, len(all_actions) + 2 + 2)
 
@@ -104,7 +104,7 @@ class TestActionExcelExporterAPI:
             + '?min_date=1990-10-10&max_date=2030-12-10&security_type=stock'
         )
 
-        self.assert_excel_row_number(response, 24 + 2)
+        self.assert_excel_row_number(response, 25 + 2)
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')
@@ -128,9 +128,9 @@ class TestActionExcelExporterAPI:
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export.xlsx"'
+            'filename="Portfolio-Actions-Report-to-1402-07-09.xlsx"'
         )
-        self.assert_excel_row_number(response, 20 + 2)
+        self.assert_excel_row_number(response, 21 + 2)
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')
@@ -149,12 +149,12 @@ class TestActionExcelExporterAPI:
                 'portfolios:actions:actions-excel-export',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
-            + '?min_date=2010-1-1'
+            + '?min_date=2010-01-01'
         )
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-from-1388-10-11.xlsx"'
+            'filename="Portfolio-Actions-Report-from-1388-10-11-to-1402-08-10.xlsx"'
         )
 
     @pytest.mark.django_db()
@@ -174,10 +174,10 @@ class TestActionExcelExporterAPI:
                 'portfolios:actions:actions-excel-export',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
-            + '?max_date=2010-1-1'
+            + '?max_date=2010-01-01'
         )
         assert response.status_code == status.HTTP_200_OK
         assert (
             response.get('Content-Disposition') == 'attachment; '
-            'filename="Portfolio-actions-export-to-1388-10-11.xlsx"'
+            'filename="Portfolio-Actions-Report-to-1388-10-11.xlsx"'
         )

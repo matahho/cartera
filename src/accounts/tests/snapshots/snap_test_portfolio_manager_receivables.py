@@ -443,7 +443,7 @@ snapshots[
     'TestPortfolioMangerReceivableAPI.test_portfolioManagerWithReceivablesExists_receivablesListAPICalled_correctResponseReturned 1'
 ] = {
     'count': 21,
-    'next': 'http://testserver/api/v1/accounts/self/receivables/?page=2',
+    'next': None,
     'previous': None,
     'results': [
         {
@@ -826,8 +826,27 @@ snapshots[
             'share_count': 108,
             'type': 'dismissed_stock_right',
         },
+        {
+            'amount': 11881,
+            'amount_per_share': 109.0,
+            'checkout_datetime': None,
+            'datetime': '2023-10-10T12:01:30Z',
+            'is_checked_out': False,
+            'portfolio': {
+                'name': 'porfto',
+                'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
+            },
+            'security': {
+                'id': 'an_id_is_here',
+                'name': 'foo',
+                'security_type': 'stock',
+                'symbol': 'bar',
+            },
+            'share_count': 109,
+            'type': 'dismissed_stock_right',
+        },
     ],
-    'total_pages': 2,
+    'total_pages': 1,
 }
 
 snapshots[

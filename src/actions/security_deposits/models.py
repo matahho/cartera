@@ -65,9 +65,14 @@ class SecurityDeposit(
             )
             or self.deposit_price
         )
-        security_with_trade_market = SecurityWithTradeMarket.objects.get(
-            id=self.security.id
-        )
+        if not isinstance(self.security, SecurityWithTradeMarket):
+            security_with_trade_market = (
+                SecurityWithTradeMarket.objects.prefetch_related(
+                    'underwrite_detail', 'fund_detail'
+                ).get(id=self.security.id)
+            )
+        else:
+            security_with_trade_market = self.security
         try:
             commission_amount_with_sign = (
                 CommissionCalculatorWithCache().get_commission_amount_with_sign(
@@ -77,8 +82,8 @@ class SecurityDeposit(
                     trade_value=gross_value,
                 )
             )
-        except CommissionDoesNotExists as e:
-            logger.error(e, exc_info=True, extra={'combination': e.combination})
+        except CommissionDoesNotExists:
+            # logger.error(e, exc_info=True, extra={'combination': e.combination})
             commission_rate = DEFAULT_COMMISSIONS.get(
                 security_with_trade_market.security_type, DEFAULT_COMMISSIONS['default']
             )

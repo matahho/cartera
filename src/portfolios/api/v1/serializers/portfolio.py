@@ -90,3 +90,22 @@ class PortfolioWithStatisticsSerializer(PortfolioSerializer):
         }
         statistics = PortfolioStatistics(**live_data)
         return PortfolioStatisticsMinimalSerializer(instance=statistics).data
+
+
+class PortfolioAccessSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PortfolioAccess
+        fields = ['has_view_access', 'has_edit_access']
+
+
+class PortfolioWithAccessSerializer(PortfolioSerializer):
+    portfolio_access = serializers.SerializerMethodField()
+
+    class Meta(PortfolioSerializer.Meta):
+        model = Portfolio
+        fields = PortfolioSerializer.Meta.fields + ['portfolio_access']
+
+    def get_portfolio_access(self, obj):
+        if hasattr(obj, 'current_user_accesses') and obj.current_user_accesses:
+            return PortfolioAccessSerializer(obj.current_user_accesses[0]).data
+        return None

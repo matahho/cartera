@@ -6,19 +6,37 @@ from securities.models.security_performance_with_datetime import (
 
 
 def get_security_performance_for_a_datetime(
-    portfolio, security, datetime, total_volume=None, snapshot=None, total_spent=None
+    portfolio,
+    security_with_trade_market,
+    datetime,
+    snapshot=None,
+    snapshots_rehydrated_at=None,
+    total_spent=None,
+    tradable_volume=None,
+    non_tradable_volume=None,
+    base_actions_qs=None,
+    sales=None,
+    update_snapshot=False,
 ):
     aggregation_for_a_date = SecurityAggregation(
         portfolio=portfolio,
-        security=security,
+        security=security_with_trade_market,
         total_tradable_volume=(
-            total_volume
-            if total_volume is not None
-            else SecurityAggregation.get_total_shares_count_of_a_security(
-                security, {'datetime__lte': datetime, 'portfolio': portfolio}
+            tradable_volume
+            if tradable_volume is not None
+            else SecurityAggregation.get_total_tradable_shares_count_for_a_datetime(
+                security_with_trade_market,
+                {'datetime__lte': datetime, 'portfolio': portfolio},
             )
         ),
-        total_non_tradable_volume=0,
+        total_non_tradable_volume=(
+            non_tradable_volume
+            if non_tradable_volume is not None
+            else SecurityAggregation.get_total_non_tradable_shares_count_for_a_datetime(
+                security_with_trade_market,
+                {'datetime__lte': datetime, 'portfolio': portfolio},
+            )
+        ),
     )
 
     analyzer = PortfolioSecurityAnalyzer(
@@ -26,6 +44,10 @@ def get_security_performance_for_a_datetime(
         security=aggregation_for_a_date.security,
         portfolio=aggregation_for_a_date.portfolio,
         snapshot=snapshot,
+        snapshots_rehydrated_at=snapshots_rehydrated_at,
+        base_actions_qs=base_actions_qs,
+        update_snapshot=update_snapshot,
+        sales=sales,
     )
     analyzer.calculate_all()
     performance = SecurityPerformanceWithDateTime(
@@ -36,6 +58,7 @@ def get_security_performance_for_a_datetime(
         sold_volume_since_start=analyzer.sold_volume_since_start,
         security_aggregation=aggregation_for_a_date,
     )
+    performance.set_security_with_trade_market(security_with_trade_market)
     performance.set_datetime(datetime)
     if total_spent is not None:
         performance.set_total_spent(total_spent)

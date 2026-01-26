@@ -46,7 +46,7 @@ def fetch_fund_details_from_core():
     while has_next_page:
         url = (
             f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/'
-            f'{settings.ENIGMA_CORE_FUND_DETAILS_LIST_PATH}/?page={page}&page_size=500'
+            f'{settings.ENIGMA_CORE_FUND_DETAILS_LIST_PATH}?page={page}&page_size=500'
         )
         response = requests.get(
             url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}

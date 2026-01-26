@@ -30,6 +30,7 @@ api_v1_urlpatterns = [
 urlpatterns = [
     path('api/v1/', include(api_v1_urlpatterns)),
     path('admin/', admin.site.urls),
+    path('captcha/', include('captcha.urls')),
     path('market-admin/', market_admin_site.urls),
 ]
 
@@ -49,6 +50,11 @@ if settings.DEBUG:
         import debug_toolbar
 
         urlpatterns.append(path('__debug__/', include(debug_toolbar.urls)))
+
+        if hasattr(settings, 'MEDIA_ROOT') and hasattr(settings, 'MEDIA_URL'):
+            from django.conf.urls.static import static
+
+            urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
     except ModuleNotFoundError:
         pass

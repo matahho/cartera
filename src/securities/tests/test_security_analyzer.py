@@ -81,9 +81,9 @@ def stock_right_performance_actions(
 ):
     Buy.objects.create_manual(
         datetime=timezone.now(),
-        inoperative_price=100,
+        inoperative_price=5000,
         volume=200,
-        total_value=100 * 200,
+        total_value=5000 * 200,
         security=determined_security,
         portfolio=single_portfolio,
     )
@@ -109,22 +109,22 @@ def stock_right_performance_actions(
         datetime=timezone.now(),
         capital_before_raise=100_000,
         market_cap_before_raise=100_000,
-        outsiders_equity_amount=50_000,
-        share_premium_amount=50_000,
+        outsiders_equity_amount=100_000,
+        share_premium_amount=0,
         stock_right_security=stock_right_security_with_original_security,
-        owned_shares_count_before_raise=100,
+        owned_shares_count_before_raise=200,
     )
     StockRightUsage.objects.create_manual(
         portfolio=single_portfolio,
         stock_right_security=stock_right_security_with_original_security,
         original_security=determined_security,
-        used_volume=20,
+        used_volume=40,
         datetime=timezone.now(),
     )
     StockRightDismissal.objects.create_manual(
         portfolio=single_portfolio,
         stock_right_security=stock_right_security_with_original_security,
-        dismissed_volume=30,
+        dismissed_volume=60,
         datetime=timezone.now(),
         total_receivable_amount=200,
     )
@@ -143,9 +143,10 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
-
-        assert analyzer._get_strategy_class(put_security_900) is OptionStrategy
+        analyzer.calculate_all()
+        assert isinstance(analyzer._security_performance_strategy, OptionStrategy)
 
     @pytest.mark.django_db()
     def test_optionSecurityExists_optionSecurityGotPassedToSecurityAnalyzer_performanceVisitorRetreivedCorrectly(
@@ -155,6 +156,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer._prepare_snapshot()
         analyzer._prepare_performance_strategy()
@@ -171,6 +173,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
 
         analyzer.calculate_all()
@@ -190,12 +193,10 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
-
-        assert (
-            analyzer._get_strategy_class(stock_right_security_with_original_security)
-            is StockRightStrategy
-        )
+        analyzer.calculate_all()
+        assert isinstance(analyzer._security_performance_strategy, StockRightStrategy)
 
     @pytest.mark.django_db()
     def test_stockRightSecurityExists_stockRightSecurityPassedToSecurityAnalyzer_performanceVisitorRetreivedCorrectly(
@@ -208,6 +209,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer._prepare_snapshot()
         analyzer._prepare_performance_strategy()
@@ -227,15 +229,76 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
 
         analyzer.calculate_all()
-        assert int(analyzer.cost) == pytest.approx(
-            int(((20000 / 2) + (100 * 200 * 1 / 3)) * (13 / 15) * (10 / 13)), abs=1
-        )
-        assert analyzer.volume == 200 - 100 + 50 - 20 - 30
+        assert int(analyzer.cost) == int((2000 * 200 + 100 * 100) * 2 / 3)
+        assert analyzer.volume == 200 - 100 + 200 - 40 - 60
         assert analyzer.sold_value == 10_000
         assert analyzer.sold_volume == 100
+
+    @pytest.mark.django_db()
+    def test_someActionsExist_stockRightSecurityGotPassedToSecurityAnalyzer_stockRightStrategyCalculateAllCorrectly2(
+        self,
+        determined_security,
+        stock_right_security_with_original_security,
+        single_portfolio,
+    ):
+        Buy.objects.create_manual(
+            datetime=timezone.now(),
+            inoperative_price=5000,
+            volume=1,
+            total_value=5000,
+            security=determined_security,
+            portfolio=single_portfolio,
+        )
+        CapitalRaise.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            datetime=timezone.now(),
+            capital_before_raise=100_000,
+            market_cap_before_raise=100_000,
+            outsiders_equity_amount=100_000,
+            share_premium_amount=0,
+            stock_right_security=stock_right_security_with_original_security,
+            owned_shares_count_before_raise=1,
+        )
+        right_analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=stock_right_security_with_original_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+
+        right_analyzer.calculate_all()
+
+        stock_analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=determined_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+        stock_analyzer.calculate_all()
+        assert int(right_analyzer.cost) == 2000
+        assert int(stock_analyzer.cost) == 3000
+        StockRightUsage.objects.create_manual(
+            portfolio=single_portfolio,
+            stock_right_security=stock_right_security_with_original_security,
+            original_security=determined_security,
+            used_volume=1,
+            datetime=timezone.now(),
+        )
+        stock_analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=determined_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+        stock_analyzer.calculate_all()
+
+        assert stock_analyzer.cost == 6000
+        assert stock_analyzer.volume == 2
 
     @pytest.mark.django_db()
     def test_stockRightHasBeenBought_analazerCalledOnOriginalSecurity_purchaseCostIncludedInTheCostOfStockRightUsage(
@@ -248,6 +311,7 @@ class TestSecurityAnalyzer:
             security=determined_security,
             target_datetime=timezone.now(),
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
         assert analyzer.cost == 0
@@ -273,6 +337,7 @@ class TestSecurityAnalyzer:
             security=determined_security,
             target_datetime=timezone.now(),
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
 
@@ -285,6 +350,12 @@ class TestSecurityAnalyzer:
     @mock.patch(
         'django.utils.timezone.now',
         lambda: datetime.datetime(
+            2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+        ),
+    )
+    @mock.patch(
+        'model_utils.fields.AutoLastModifiedField.pre_save',
+        lambda self, obj, add: datetime.datetime(
             2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
         ),
     )
@@ -331,6 +402,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
 
@@ -400,6 +472,7 @@ class TestSecurityAnalyzer:
             ),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
 
@@ -421,6 +494,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             security=put_security_900,
             portfolio=single_portfolio,
+            update_snapshot=True,
         )
         analyzer.calculate_all()
 

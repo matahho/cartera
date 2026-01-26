@@ -57,7 +57,3 @@ class StockRightDismissalUpdateSerializer(ManualActionModelSerializer):
             'stock_right_security',
             'datetime',
         )
-
-    def validate_stock_right_security_id(self, value):
-        stock_right_security = validate_stock_right_security_id(value)
-        return stock_right_security.id

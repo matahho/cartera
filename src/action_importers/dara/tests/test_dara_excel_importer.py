@@ -8,10 +8,12 @@ from action_importers.exceptions import (
 )
 from action_importers.dara.models import ImportStatusChoices
 from actions.security_deposits.models import SecurityDeposit
+from securities.models.security import SecurityTypeChoices
 from units.models import UnitsChange
 from actions.models import BaseAction
 from notifications.models import PortfolioNotification
 from securities.models import Security
+from model_bakery import baker
 
 
 @mock.patch(
@@ -261,3 +263,61 @@ class TestDaraExcelImporter:
             ).volume_change
             == 1000 / 5
         )
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDaraimporter_queryOnSecurityCoverBonusShareSymbolCorrectly(
+        self, mocked_records, dara_import_request, ddn_securities
+    ):
+        baker.make(
+            'securities.Security',
+            symbol='شپنا',
+            symbol_12chars='IRO1PNES0001',
+            industry_code=1,
+            security_type=SecurityTypeChoices.STOCK,
+        )
+
+        the_security = Security.objects.get(symbol__exact='شپنا')
+        bonus_security_symbol = 'شپناج'
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': bonus_security_symbol,
+                'security_deposit_volume': 100,
+                'total_paid': 1000,
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 1
+        assert SecurityDeposit.objects.first().security == the_security
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDaraimporter_queryOnSecurityCoverAlternativeETFSymbolCorrectly(
+        self, mocked_records, dara_import_request, ddn_securities
+    ):
+        baker.make(
+            'securities.Security',
+            symbol='اطلس',
+            symbol_12chars='IRO1PNES0002',
+            industry_code=1,
+            security_type=SecurityTypeChoices.FUND,
+        )
+
+        the_security = Security.objects.get(symbol__exact='اطلس')
+        alternative_etf_symbol = 'ذژاطلس'
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': alternative_etf_symbol,
+                'security_deposit_volume': 50,
+                'total_paid': 500,
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 1
+        assert SecurityDeposit.objects.first().security == the_security

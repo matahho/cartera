@@ -9,8 +9,11 @@ from accounts.api.v1.views.statistics import (
     PortfolioManagerStatisticsAPIView,
     PortfolioManagerPerformanceChartListAPIView,
 )
+from portfolios.api.v1.views.portfolio_summary import UserPortfoliosListAPIView
+
 
 app_name = 'v1.accounts'
+
 
 urlpatterns = [
     path('check-auth/', CheckAuth.as_view(), name='check-auth'),
@@ -48,5 +51,10 @@ urlpatterns = [
         'self/notifications/',
         include('notifications.api.v1.urls', 'notifications'),
         name='notifications',
+    ),
+    path(
+        '<str:enigma_id>/portfolios/',
+        UserPortfoliosListAPIView.as_view(),
+        name='user-portfolios',
     ),
 ]

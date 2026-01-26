@@ -13,7 +13,7 @@ class CapitalRaiseSerializer(ManualActionModelSerializer):
     security = SecurityMinimalSerializer(read_only=True)
     stock_right_security = SecurityMinimalSerializer(read_only=True)
     owned_shares_count_before_raise = serializers.IntegerField(
-        read_only=True, source='get_dynamic_owned_shares_count_before_raise'
+        read_only=True,
     )
 
     class Meta:

@@ -1,3 +1,5 @@
+import logging
+
 from django.db.models import Sum
 
 from actions.buys.models import Buy
@@ -8,17 +10,32 @@ from commissions.commission_calculator import (
     DEFAULT_COMMISSIONS,
 )
 from securities.exceptions import CommissionDoesNotExists
-from securities.models import Security, SecurityWithTradeMarket
+from securities.models import Security
 from securities.models import SecurityPerformance
 from securities.price_v2 import Price
-import logging
 
 logger = logging.getLogger('django')
 
 
 class SecurityPerformanceWithDateTime(SecurityPerformance):
-    def set_datetime(self, datetime):
+    def set_datetime(self, datetime, close_price=None, yesterday_price=None):
+        price = Price()
         self.datetime = datetime
+        self.close_price = close_price or (
+            price.get_price_of_security_for_a_date(
+                self.security_aggregation.security.enigma_id, datetime.date()
+            )
+            or Security.SECURITY_NOMINAL_PRICE
+        )
+        self.yesterday_price = yesterday_price or (
+            price.get_yesterday_price_of_security_for_a_date(
+                self.security_aggregation.security.enigma_id, datetime.date()
+            )
+            or Security.SECURITY_NOMINAL_PRICE
+        )
+
+    def set_security_with_trade_market(self, security_with_trade_market):
+        self.security_with_trade_market = security_with_trade_market
 
     def set_total_spent(self, total_spent):
         self.total_spent = total_spent
@@ -30,63 +47,56 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
         try:
             self._cached_commission_rate = (
                 commission_calculator.get_commission_absolute_rate(
-                    security_with_trade_market=SecurityWithTradeMarket.objects.get(
-                        id=self.security_aggregation.security.id
-                    ),
+                    security_with_trade_market=self.security_with_trade_market,
                     action_type=ActionTypeChoice.SALE,
                     date=self.datetime.date(),
                 )
             )
-        except CommissionDoesNotExists as e:
-            logger.error(e, exc_info=True, extra={'combination': e.combination})
-            return DEFAULT_COMMISSIONS[
-                self.security_aggregation.security.security_type
-            ][ActionTypeChoice.SALE]
+        except CommissionDoesNotExists:
+            # logger.error(e, exc_info=True, extra={'combination': e.combination})
+            return DEFAULT_COMMISSIONS.get(
+                self.security_aggregation.security.security_type,
+                DEFAULT_COMMISSIONS['default'],
+            )[ActionTypeChoice.SALE]
         return self._cached_commission_rate
 
     @property
-    def value_minus_commission(self):
+    def value_minus_commission(self) -> int:
         return self.value * (1 - self._get_sale_commission_rate())
 
     @property
-    def value(self):
-        price = Price()
-        return self.security_aggregation.total_volume * (
-            price.get_price_of_security_for_a_date(
-                self.security_aggregation.security.enigma_id, self.datetime.date()
-            )
-            or Security.SECURITY_NOMINAL_PRICE
-        )
+    def value(self) -> int:
+        return self.security_aggregation.total_volume * (self.close_price)
 
     @property
-    def break_even_price(self):
-        return self.cost_per_share / (1 - self._get_sale_commission_rate())
+    def break_even_price(self) -> int:
+        return round(self.cost_per_share / (1 - self._get_sale_commission_rate()))
 
     @property
-    def held_security_profit(self):
+    def held_security_profit(self) -> int:
         return self.value_minus_commission - self.cost
 
     @property
-    def profit_from_held_securities_percentage(self):
+    def profit_from_held_securities_percentage(self) -> float:
         return (self.held_security_profit / self.cost * 100) if self.cost != 0 else 0
 
     @property
-    def sold_value_minus_commission(self):
-        return self.sold_value * (1 - self._get_sale_commission_rate())
+    def sold_value_minus_commission(self) -> int:
+        return int(self.sold_value * (1 - self._get_sale_commission_rate()))
 
     @property
-    def profit_from_sold_securities(self):
+    def profit_from_sold_securities(self) -> int:
         return self.sold_value_minus_commission - (
             self.cost_per_share * self.sold_volume
         )
 
     @property
-    def total_profit(self):
+    def total_profit(self) -> int:
         return self.profit_from_sold_securities + self.held_security_profit
 
     @property
     def sold_value_minus_commission_since_start(self) -> int:
-        return self.sold_value_since_start * (1 - self._get_sale_commission_rate())
+        return int(self.sold_value_since_start * (1 - self._get_sale_commission_rate()))
 
     @property
     def profit_from_sold_securities_minus_commission_since_start(self) -> int:
@@ -125,18 +135,9 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
         )
 
     @property
-    def today_profit(self):
-        price = Price()
-        yesterday_price = (
-            price.get_yesterday_price_of_security_for_a_date(
-                self.security_aggregation.security.enigma_id,
-                self.datetime.date(),
-            )
-            or Security.SECURITY_NOMINAL_PRICE
-        )
-
+    def today_profit(self) -> int:
         return (
-            self.value - (self.security_aggregation.total_volume * yesterday_price)
+            self.value - (self.security_aggregation.total_volume * self.yesterday_price)
         ) * (1 - self._get_sale_commission_rate())
 
     class Meta:

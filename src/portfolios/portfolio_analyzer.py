@@ -3,7 +3,8 @@ from functools import cache
 from itertools import chain
 from operator import attrgetter
 
-from django.db.models import Q
+from django.db.models import Q, Prefetch, Sum, Min
+from django.db.models.functions import TruncMinute
 from django.utils import timezone
 
 from actions.buys.models import Buy
@@ -23,8 +24,14 @@ from portfolios.cash_flow_interval import (
 )
 from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
 from receivables.models import Receivable
-from securities.models import SecurityChange
+from securities.models import (
+    SecurityChange,
+    SecurityMarketChangeLog,
+    SecurityWithTradeMarket,
+    SecurityAggregation,
+)
 from securities.models.security import OPTION_TYPES
+from securities.utils import get_security_sales_dict_of_a_portfolio
 from units.models import UnitsChange
 
 
@@ -42,6 +49,7 @@ class PortfolioPerformanceAnalyzer:
         balance_changes=None,
         unit_changes=None,
         cash_flow_actions=None,
+        security_sales_dict=None,
     ):
         self.portfolio = portfolio
         self.target_datetime = (
@@ -58,46 +66,86 @@ class PortfolioPerformanceAnalyzer:
                     ActionTypeChoice.SECURITY_DEPOSIT,
                     ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
                 ],
-            ).select_related(
+            )
+            .select_related(
                 'withdrawal',
                 'deposit',
                 'securitywithdrawal',
                 'securitywithdrawal__security',
+                'securitywithdrawal__security__fund_detail',
+                'securitywithdrawal__security__underwrite_detail',
                 'securitydeposit',
                 'securitydeposit__security',
+                'securitydeposit__security__fund_detail',
+                'securitydeposit__security__underwrite_detail',
                 'checkoutandwithdrawal',
                 'checkoutandwithdrawal__receivable',
+                'checkoutandwithdrawal__receivable__causal_action',
+                'checkoutandwithdrawal__receivable__causal_action__dps',
+                'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
+            )
+            .prefetch_related(
+                Prefetch(
+                    'securitydeposit__security__market_change_logs',
+                    queryset=SecurityMarketChangeLog.objects.order_by(
+                        'security_id', '-date'
+                    ),
+                    to_attr='trade_markets',
+                ),
+                Prefetch(
+                    'securitywithdrawal__security__market_change_logs',
+                    queryset=SecurityMarketChangeLog.objects.order_by(
+                        'security_id', '-date'
+                    ),
+                    to_attr='trade_markets',
+                ),
             )
         )
+        for action in self._cash_flows:
+            if action.action_type in [
+                ActionTypeChoice.SECURITY_WITHDRAWAL,
+                ActionTypeChoice.SECURITY_DEPOSIT,
+            ]:
+                action.get_subclass_related_instance().security.__class__ = (
+                    SecurityWithTradeMarket
+                )
         derivative_actions = derivative_actions or self._get_derivative_actions()
         receivables = receivables or Receivable.objects.filter(
             portfolio=self.portfolio, datetime__lte=self.target_datetime
-        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
-        derivatives_security_changes = derivatives_security_changes or (
-            SecurityChange.objects.filter(
-                self.OPTION_QUERY_FILTER,
-                portfolio=self.portfolio,
-                datetime__lte=self.target_datetime,
+        ).prefetch_related(
+            'checkout_and_deposit',
+            'checkout_and_withdrawal',
+            'causal_action',
+            'causal_action__dps',
+            'causal_action__stockrightdismissal',
+            'causal_action__receivabletransfer',
+        )
+        owned_securities_dict = (
+            SecurityAggregation.get_traded_securities_for_a_datetime(
+                datetime=self.target_datetime,
+                filter_kwargs={'portfolio': self.portfolio},
+                include_sold=True,
             )
-            .select_related('security')
-            .order_by('datetime')
         )
-        stock_security_changes = stock_security_changes or (
-            SecurityChange.objects.exclude(self.OPTION_QUERY_FILTER)
-            .filter(
-                portfolio=self.portfolio,
-                datetime__lte=self.target_datetime,
-            )
-            .select_related('security')
-            .order_by('datetime')
+        self.owned_securities = list(
+            SecurityWithTradeMarket.objects.filter(
+                enigma_id__in=owned_securities_dict.keys()
+            ).prefetch_related('underwrite_detail', 'fund_detail')
         )
-        balance_changes = (
-            balance_changes
-            or BalanceChange.objects.filter(portfolio=self.portfolio).order_by()
+        derivatives_security_changes = (
+            derivatives_security_changes
+            or self._initialize_derivative_security_changes()
         )
+        stock_security_changes = (
+            stock_security_changes or self._initialize_stocks_security_changes()
+        )
+        balance_changes = balance_changes or self._initialize_balance_changes()
         unit_changes = unit_changes or UnitsChange.objects.filter(
             portfolio=self.portfolio
         )
+        self.security_sales_dict = security_sales_dict
+        if self.security_sales_dict is None:
+            self._prepare_security_sales_dict()
         self.nav_calculator = PortfolioNAVCalculator(
             portfolio=self.portfolio,
             receivables=receivables,
@@ -108,9 +156,14 @@ class PortfolioPerformanceAnalyzer:
             target_datetime=self.target_datetime,
             cash_flow_actions=self._cash_flows,
             derivatives_actions=derivative_actions,
+            security_sales_dict=self.security_sales_dict,
+            all_owned_securities_dict={
+                sec.enigma_id: sec for sec in self.owned_securities
+            },
         )
         self.nav_calculator.calculate_all()
         self.portfolio_start_datetime = None
+        self.average_capital = None
         self.twrr = None
         self.mwrr = None
         self.daily_twrr = None
@@ -129,6 +182,7 @@ class PortfolioPerformanceAnalyzer:
         self.portfolio_start_datetime = self._get_portfolio_start_datetime()
         if self.target_datetime < self.portfolio_start_datetime:
             return
+        self.average_capital = self._calculate_average_capital()
         self.twrr = self._calculate_twrr()
         self.mwrr = self._calculate_mwrr()
         self.daily_twrr = self._calculate_daily_twrr()
@@ -162,6 +216,68 @@ class PortfolioPerformanceAnalyzer:
         if self.portfolio_start_datetime.date() > one_month_ago:
             return None
         return self._calculate_gain(one_month_ago)
+
+    def _initialize_derivative_security_changes(self):
+        aggregated_security_changes = list(
+            SecurityChange.objects.filter(
+                portfolio=self.portfolio, datetime__lte=self.target_datetime
+            )
+            .filter(self.OPTION_QUERY_FILTER)
+            .annotate(bucket=TruncMinute('datetime'))
+            .values('security', 'bucket')
+            .annotate(total=Sum('volume_change'), first_id=Min('id'))
+        )
+        security_dict = {sec.id: sec for sec in self.owned_securities}
+        return [
+            SecurityChange(
+                portfolio=self.portfolio,
+                datetime=item['bucket'],
+                volume_change=item['total'],
+                security=security_dict[item['security']],
+                is_tradable=True,
+            )
+            for item in aggregated_security_changes
+        ]
+
+    def _initialize_stocks_security_changes(self):
+        aggregated_security_changes = list(
+            SecurityChange.objects.filter(
+                portfolio=self.portfolio, datetime__lte=self.target_datetime
+            )
+            .exclude(self.OPTION_QUERY_FILTER)
+            .annotate(bucket=TruncMinute('datetime'))
+            .values('security', 'bucket')
+            .annotate(total=Sum('volume_change'), first_id=Min('id'))
+        )
+        security_dict = {sec.id: sec for sec in self.owned_securities}
+        return [
+            SecurityChange(
+                portfolio=self.portfolio,
+                datetime=item['bucket'],
+                volume_change=item['total'],
+                security=security_dict[item['security']],
+                is_tradable=True,
+            )
+            for item in aggregated_security_changes
+        ]
+
+    def _initialize_balance_changes(self):
+        aggregated_balance_changes = list(
+            BalanceChange.objects.filter(
+                portfolio=self.portfolio, datetime__lte=self.target_datetime
+            )
+            .annotate(bucket=TruncMinute('datetime'))
+            .values('bucket')
+            .annotate(total=Sum('change_amount'), first_id=Min('id'))
+        )
+        return [
+            BalanceChange(
+                portfolio=self.portfolio,
+                datetime=item['bucket'],
+                change_amount=item['total'],
+            )
+            for item in aggregated_balance_changes
+        ]
 
     def _calculate_daily_gain(self):
         yesterday = self.target_datetime.date() - datetime.timedelta(days=1)
@@ -425,3 +541,23 @@ class PortfolioPerformanceAnalyzer:
             key=attrgetter('datetime'),
         )
         return actions
+
+    def _calculate_average_capital(self):
+        total_days = (
+            self.target_datetime - self._get_portfolio_start_datetime()
+        ).days + 1
+        weighted_total_capital = 0
+        for cash_flow in self._cash_flows:
+            if cash_flow.datetime < self.target_datetime:
+                weighted_total_capital += (
+                    cash_flow.get_subclass_related_instance().get_net_cash_flow()
+                    * ((self.target_datetime - cash_flow.datetime).days + 1)
+                )
+        return round(weighted_total_capital / total_days)
+
+    def _prepare_security_sales_dict(self):
+        if self.security_sales_dict is None:
+            self.security_sales_dict = get_security_sales_dict_of_a_portfolio(
+                portfolio=self.portfolio,
+                target_datetime=self.target_datetime,
+            )

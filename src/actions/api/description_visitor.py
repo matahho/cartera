@@ -1,5 +1,4 @@
 from django.utils.translation import gettext_lazy as _
-
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
@@ -18,6 +17,7 @@ from actions.stock_right_usages.models import StockRightUsage
 from actions.underwrites.models import UnderwriteConversion
 from actions.visitors.base_visitor import BaseVisitor
 from actions.withdrawals.models import Withdrawal
+from actions.receivable_transfers.models import ReceivableTransfer
 
 
 class DescriptionActionVisitor(BaseVisitor):
@@ -59,8 +59,8 @@ class DescriptionActionVisitor(BaseVisitor):
 
     def visit_capital_raise(self, capital_raise: CapitalRaise):
         if (
-            capital_raise.get_dynamic_issued_stocks_right_volume() == 0
-            and capital_raise.get_dynamic_issued_bonus_share_volume() == 0
+            capital_raise.get_issued_stocks_right_volume() == 0
+            and capital_raise.get_issued_bonus_share_volume() == 0
         ):
             return _(
                 'Capital raise of security {name} but in this capital raise no bonus'
@@ -69,21 +69,21 @@ class DescriptionActionVisitor(BaseVisitor):
         stock_right_description = (
             _('{volume} number of {name} as stock right security').format(
                 volume='{:,}'.format(
-                    int(capital_raise.get_dynamic_issued_stocks_right_volume())
+                    int(capital_raise.get_issued_stocks_right_volume())
                 ),
                 name=str(capital_raise.stock_right_security),
             )
-            if capital_raise.get_dynamic_issued_stocks_right_volume() > 0
+            if capital_raise.get_issued_stocks_right_volume() > 0
             else ''
         )
         bonus_share_description = (
             _('{volume} number of {name} as bonus shares').format(
                 volume='{:,}'.format(
-                    int(capital_raise.get_dynamic_issued_bonus_share_volume())
+                    int(capital_raise.get_issued_bonus_share_volume())
                 ),
                 name=str(capital_raise.security),
             )
-            if capital_raise.get_dynamic_issued_bonus_share_volume() > 0
+            if capital_raise.get_issued_bonus_share_volume() > 0
             else ''
         )
         description = []
@@ -201,7 +201,9 @@ class DescriptionActionVisitor(BaseVisitor):
         return _(
             'Total volume of {share_count} made tradable by registration of capital raise of security {security}'
         ).format(
-            share_count=capital_raise_registration.registered_bonus_shares_count,
+            share_count='{:,}'.format(
+                int(capital_raise_registration.registered_bonus_shares_count)
+            ),
             security=str(capital_raise_registration.security),
         )
 
@@ -250,4 +252,14 @@ class DescriptionActionVisitor(BaseVisitor):
             else _('Earned {amount} Rials as income.').format(
                 amount='{:,}'.format(int(income.amount))
             )
+        )
+
+    def visit_receivable_transfer(self, receivable_transfer: ReceivableTransfer):
+        return _(
+            'Added receivable with total value of {total_amount} Rials and total volume of {total_volume} for the'
+            ' {security_name} security'
+        ).format(
+            total_amount='{:,}'.format(int(receivable_transfer.get_total_amount())),
+            security_name='{}'.format(receivable_transfer.security),
+            total_volume='{:,}'.format(receivable_transfer.total_receivable_volume),
         )

@@ -3,6 +3,7 @@ from .base import *  # noqa
 REST_FRAMEWORK.update(
     {
         'DEFAULT_AUTHENTICATION_CLASSES': ('accounts.auth.CarteraJWTLocalAuth',),
+        'PAGE_SIZE': 30,
     }
 )
 
@@ -41,6 +42,6 @@ LOGGING = {
 
 STATICFILES_LOCATION = 'static'
 
-
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
+DEBUG = False

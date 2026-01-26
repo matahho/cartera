@@ -1,0 +1,96 @@
+import datetime
+
+import pytest
+
+from actions.buys.models import Buy
+from actions.sales.models import Sale
+from actions.security_deposits.models import SecurityDeposit
+from actions.security_withdrawals.models import SecurityWithdrawal
+from securities.visitors import StockPerformanceActionVisitor
+
+
+class TestStockPerformanceVisitor:
+    @pytest.mark.django_db()
+    def test_multipleActionExists_visitAllActions_correcttlyCalculated(
+        self, single_portfolio, determined_security
+    ):
+        visitor = StockPerformanceActionVisitor({'portfolio': single_portfolio})
+        actions = [
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=determined_security,
+                inoperative_price=23_088,
+                volume=1_000,
+                total_value=1_000 * 23_088,
+                datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+            ),
+            SecurityWithdrawal.objects.create_manual(
+                portfolio=single_portfolio,
+                security=determined_security,
+                withdrawal_price=23_000,
+                withdrawal_volume=1000,
+                datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
+                redemption_nav_per_unit=1,
+            ),
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=determined_security,
+                inoperative_price=20_000,
+                volume=1_000,
+                total_value=1_000 * 20_000,
+                datetime=datetime.datetime(2023, 1, 6, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.cost == 1_000 * 20_000
+        assert visitor.sold_volume == 0
+        assert visitor.sold_value == 0
+        assert visitor.sold_value_since_first_action == 23_000 * 1_000
+        assert visitor.sold_volume_since_first_action == 1_000
+        assert visitor.total_spent_since_first_action == 1_000 * (20_000 + 23_088)
+
+    @pytest.mark.django_db()
+    def test_multipleActionExists_visitAllActions_correcttlyCalculated2(
+        self, single_portfolio, determined_security
+    ):
+        visitor = StockPerformanceActionVisitor({'portfolio': single_portfolio})
+        actions = [
+            SecurityDeposit.objects.create_manual(
+                portfolio=single_portfolio,
+                security=determined_security,
+                deposit_price=23_088,
+                deposit_volume=1_000,
+                total_paid_amount=1_000 * 15_000,
+                datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+                issuance_nav_per_unit=1,
+            ),
+            Sale.objects.create_manual(
+                portfolio=single_portfolio,
+                security=determined_security,
+                inoperative_price=23_000,
+                volume=1000,
+                total_value=22_950 * 1_000,
+                datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
+            ),
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=determined_security,
+                inoperative_price=20_000,
+                volume=1_000,
+                total_value=1_000 * 20_000,
+                datetime=datetime.datetime(2023, 1, 6, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.cost == 1_000 * 20_000
+        assert visitor.sold_volume == 0
+        assert visitor.sold_value == 0
+        assert visitor.sold_value_since_first_action == 22_950 * 1_000
+        assert visitor.sold_volume_since_first_action == 1_000
+        assert visitor.total_spent_since_first_action == 1_000 * (20_000 + 15_000)

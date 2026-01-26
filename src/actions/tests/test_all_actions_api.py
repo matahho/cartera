@@ -16,14 +16,17 @@ from securities.models.security import SecurityTypeChoices
 class TestAllActionsAPI:
     @pytest.mark.django_db()
     def test_portfolioWithAllActionsExists_listAPICalled_correctResponseReturned(
-        self, snapshot, single_portfolio, api_client_with_auth_header, all_actions
+        self,
+        snapshot,
+        single_portfolio,
+        api_client_with_auth_header,
+        all_actions,
     ):
         response = api_client_with_auth_header.get(
             reverse(
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'descending': 'false'},
         )
         expected_number_of_actions = len(BaseAction.__subclasses__())
         assert len(response.json()['results']) == expected_number_of_actions
@@ -38,7 +41,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'action_type': 'withdrawal', 'descending': 'false'},
+            data={'action_type': 'withdrawal'},
         )
         assert len(response.json()['results']) == 1
         snapshot.assert_match(response.json())
@@ -52,7 +55,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'action_type': 'bullshit', 'descending': 'false'},
+            data={'action_type': 'bullshit'},
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         snapshot.assert_match(response.content)
@@ -73,10 +76,10 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
-            + f'?security_id={determined_security.enigma_id}&descending=false',
+            + f'?security_id={determined_security.enigma_id}',
         )
 
-        assert len(response.json()['results']) == 12
+        assert len(response.json()['results']) == 13
         snapshot.assert_match(response.content)
 
         response_for_fund = api_client_with_auth_header.get(
@@ -84,7 +87,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
-            + f'?security_id={fund_security.enigma_id}&descending=false',
+            + f'?security_id={fund_security.enigma_id}',
         )
         assert len(response_for_fund.json()['results']) == 1
         snapshot.assert_match(response_for_fund.content)
@@ -94,7 +97,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
-            + f'?security_id={underwrite_security.enigma_id}&descending=false',
+            + f'?security_id={underwrite_security.enigma_id}',
         )
         assert len(response_for_underwrite.json()['results']) == 1
         snapshot.assert_match(response_for_underwrite.content)
@@ -113,7 +116,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
-            + f'?security_id={industry_one_security.enigma_id}&descending=false',
+            + f'?security_id={industry_one_security.enigma_id}',
         )
         assert len(response.json()['results']) == 5
         snapshot.assert_match(response.content)
@@ -127,7 +130,6 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'descending': 'false'},
         )
         expected_number_of_actions = len(BaseAction.__subclasses__())
         assert len(response.json()['results']) == expected_number_of_actions
@@ -138,7 +140,7 @@ class TestAllActionsAPI:
                     'portfolios:actions:actions-list',
                     kwargs={'portfolio_uuid': single_portfolio.uuid},
                 )
-                + f'?action_type={action_type[0]}&descending=false',
+                + f'?action_type={action_type[0]}',
             )
             assert len(response.json()['results']) == 1
 
@@ -151,7 +153,6 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'descending': 'false'},
         )
         expected_number_of_actions = len(BaseAction.__subclasses__())
         assert len(response.json()['results']) == expected_number_of_actions
@@ -162,7 +163,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
-            + f'?action_type={ActionTypeChoice.DPS}&action_type={ActionTypeChoice.BUY}&descending=false',
+            + f'?action_type={ActionTypeChoice.DPS}&action_type={ActionTypeChoice.BUY}',
         )
         snapshot.assert_match(response.content)
         assert len(response.json()['results']) == 2
@@ -190,7 +191,6 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'descending': 'false'},
         )
 
         snapshot.assert_match(response.content)
@@ -225,7 +225,7 @@ class TestAllActionsAPI:
                         'portfolios:actions:actions-list',
                         kwargs={'portfolio_uuid': single_portfolio.uuid},
                     )
-                    + f'?security_id={security.enigma_id}&descending=false'
+                    + f'?security_id={security.enigma_id}'
                 ).json()['results']
             ]
 
@@ -253,7 +253,7 @@ class TestAllActionsAPI:
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
             + f'?security_type={SecurityTypeChoices.FUND}&security_type='
-            f'{SecurityTypeChoices.OUT_OF_EXCHANGE_STOCK}&descending=false',
+            f'{SecurityTypeChoices.OUT_OF_EXCHANGE_STOCK}',
         )
 
         assert len(response.json()['results']) == 1
@@ -333,9 +333,9 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'descending': 'false', 'aggregate_trades': 'true'},
+            data={'aggregate_trades': 'true'},
         )
-        assert response.data['count'] == 23
+        assert response.data['count'] == 24
         response_json = response.json()
         for item in response_json['results']:
             item.pop('id')
@@ -370,7 +370,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'aggregate_trades': 'true', 'descending': 'false'},
+            data={'aggregate_trades': 'true'},
         )
         assert response.json()['results'][0].get('balance_change') == -30_000
         assert response.json()['results'][0].get('remaining_balance') == -30_000
@@ -404,7 +404,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'aggregate_trades': 'true', 'descending': 'false'},
+            data={'aggregate_trades': 'true'},
         )
 
         assert response.json()['results'][0].get('balance_change') == -65_000
@@ -432,7 +432,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'aggregate_trades': 'true', 'descending': 'false'},
+            data={'aggregate_trades': 'true'},
         )
 
         assert response.json()['results'][0].get('balance_change') == 50_000
@@ -473,7 +473,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'aggregate_trades': 'true', 'descending': 'false'},
+            data={'aggregate_trades': 'true'},
         )
         assert response.json()['results'][0].get('balance_change') == -60_000
         assert response.json()['results'][0].get('remaining_balance') == -60_000
@@ -504,7 +504,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'aggregate_trades': 'true', 'descending': 'false'},
+            data={'aggregate_trades': 'true'},
         )
 
         assert response.json()['results'][0].get('balance_change') == 90_000
@@ -528,7 +528,6 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'descending': 'true'},
         )
         snapshot.assert_match(response.content)
 
@@ -579,7 +578,7 @@ class TestAllActionsAPI:
                 'portfolios:actions:actions-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
-            data={'descending': 'false', 'aggregate_trades': 'true'},
+            data={'aggregate_trades': 'true'},
         )
         response_json = response.json()
         for item in response_json['results']:

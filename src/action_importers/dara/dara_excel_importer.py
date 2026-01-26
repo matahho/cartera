@@ -38,8 +38,7 @@ class _SecurityDepositRow:
 
         if not self.security:
             raise ImporterRowSecurityError(security_symbol)
-
-        if total_paid and total_paid >= 0:
+        if total_paid is not None and total_paid >= 0:
             self.total_paid = total_paid
         else:
             raise DaraInvalidTotalPaidError()
@@ -130,7 +129,6 @@ class DaraExcelImporter(BaseExcelImporter):
         with transaction.atomic():
             for security_deposit in security_deposits:
                 security_deposit.save()
-        self._update_securities_aggregation(security_cache=self.security_cache)
         return security_deposits
 
     def _should_skip_row(self, row: tuple[str]) -> bool:

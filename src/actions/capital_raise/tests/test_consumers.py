@@ -19,14 +19,8 @@ from actions.models import ActorChoice
 from notifications.models import PortfolioNotification
 from portfolios.models import Portfolio
 from securities.models import SecurityChange
-
-
-@pytest.fixture(autouse=True)
-def mocked_security_change_on_commit():
-    with mock.patch(
-        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
-    ) as _fixture:
-        yield _fixture
+from actions.capital_raise.consumers.capital_raise import consume_capital_raises
+from confluent_kafka import KafkaException
 
 
 class TestCapitalRaiseConsumers:
@@ -811,6 +805,19 @@ class TestCapitalRaiseConsumers:
 
             notif = PortfolioNotification.objects.filter(portfolio=item).first()
             snapshot.assert_match(notif.content)
+
+    @mock.patch('actions.capital_raise.consumers.capital_raise.CarteraKafkaConsumer')
+    @pytest.mark.django_db()
+    def test_thereIsKafkaException_tryToCreateCapitalRaiseConsumer_errorLogged(
+        self, cartera_kafka_consumer_mock, caplog
+    ):
+        cartera_kafka_consumer_mock.side_effect = KafkaException(
+            'A KafkaException for test'
+        )
+
+        consume_capital_raises()
+
+        assert 'Kafka connection failed while consuming capital raise' in caplog.text
 
 
 class TestCapitalRaiseRegistrationConsumer:

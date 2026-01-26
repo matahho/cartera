@@ -54,6 +54,9 @@ class PortfolioStatistics(TimeStampedModel):
     monthly_gain = models.FloatField(verbose_name=_('Monthly Gain'), null=True)
     annual_gain = models.FloatField(verbose_name=_('Annual Gain'), null=True)
     value_of_receivables = models.FloatField(_('Value of Receivables'))
+    average_capital = models.BigIntegerField(
+        verbose_name=_('Average Capital'), null=True
+    )
 
     @property
     def balance(self):
@@ -83,4 +86,32 @@ class PortfolioStatistics(TimeStampedModel):
                 fields=['portfolio', 'date'],
                 name='portfolio_per_date_unique_constraint',
             ),
+        )
+
+    @staticmethod
+    def get_dummy_object(portfolio, date):
+        return PortfolioStatistics(
+            portfolio=portfolio,
+            date=date,
+            units=0,
+            total_nav=0,
+            total_nav_minus_commission=0,
+            aum=0,
+            aum_minus_commission=0,
+            value_of_stocks=0,
+            value_of_derivatives=0,
+            twrr=0,
+            mwrr=0,
+            monthly_mwrr=0,
+            monthly_twrr=0,
+            annual_mwrr=0,
+            annual_twrr=0,
+            daily_twrr=0,
+            daily_mwrr=0,
+            gain=0,
+            daily_gain=0,
+            monthly_gain=0,
+            annual_gain=0,
+            value_of_receivables=0,
+            value_of_stocks_minus_commission=0,
         )

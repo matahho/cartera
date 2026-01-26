@@ -1,6 +1,5 @@
 import datetime
 import zoneinfo
-from unittest import mock
 
 import pytest
 from django.conf import settings
@@ -8,20 +7,12 @@ from django.core.exceptions import ObjectDoesNotExist
 
 from actions.buys.models import Buy
 from actions.dps.exceptions import DPSAlreadyExistsError
-from actions.dps.utils import create_dps_for_respective_portfolios
 from actions.dps.models import DPS
+from actions.dps.utils import create_dps_for_respective_portfolios
 from actions.models import ActorChoice
 from notifications.models import PortfolioNotification
 from portfolios.models import Portfolio
 from securities.models import SecurityChange
-
-
-@pytest.fixture(autouse=True)
-def mocked_security_change_on_commit():
-    with mock.patch(
-        'securities.models.security_change.transaction.on_commit', new=lambda fn: fn()
-    ) as _fixture:
-        yield _fixture
 
 
 class TestDividendConsumers:

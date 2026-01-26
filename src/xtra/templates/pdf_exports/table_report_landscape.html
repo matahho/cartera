@@ -18,7 +18,7 @@
               height: 210mm;
               margin: 0 !important; 
               padding: 0 !important;
-              overflow: hidden;
+              {% comment %} overflow: hidden; {% endcomment %}
               background: #fdfafa;;
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
@@ -58,22 +58,23 @@
           .table-container {
             padding: 0 !important;
         }
-        
+
     </style>
-    <link rel="stylesheet" href="{{ base_url }}{% static 'pdf_exports/css/table/style.css' %}">
+    <link rel="stylesheet" href="{% static 'pdf_exports/css/table/style.css' %}">
 
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap" rel="stylesheet">
 
 </head>
 <body>
+{% block body %}
 <div class="table-container">
     <div class="header">
         <div>{{ title }}</div>
         <div class="logo">
-            <img src="{{ base_url }}{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40" >
+            <img src="{% static 'pdf_exports/images/logo.svg' %}" width="170px" height="40" >
         </div>
     </div>
-    <div class="table-header">{{ title }}</div>
+    <div class="table-header">{{ table_title }}</div>
     <table class="custom-table">
         <thead>
         <tr>
@@ -87,13 +88,21 @@
             {% for row in data %}
             <tr>
                 {% for cell in row %}
-                <td>{{ cell }}</td>
+                <td style="direction:ltr; text-align:right">{{ cell }}</td>
                 {% endfor %}
             </tr>
             {% endfor %}
+            {% if total_row %}
+                <tr class="total-row">
+                    {% for cell in total_row %}
+                        <td style="direction:ltr; text-align:right">{{ cell }}</td>
+                    {% endfor %}
+                </tr>
+            {% endif %}
 
         </tbody>
     </table>
 </div>
+{% endblock %}
 </body>
 </html>
