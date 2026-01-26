@@ -189,6 +189,7 @@ class SecurityViewSet(
                     ],
                     base_actions_qs=actions_qs,
                     sales=sales_dict.get(security.id),
+                    update_snapshots=True,
                 )
             )
 
