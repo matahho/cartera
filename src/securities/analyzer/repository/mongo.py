@@ -6,6 +6,7 @@ from django.conf import settings
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.analyzer.repository.base import IPortfolioSecurityAnalyzerRepository
+from securities.exceptions import SnapshotSavedError
 
 logger = logging.getLogger('django')
 
@@ -53,10 +54,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         return self._convert_document_analyzer_to_security_analyzer(result)
 
     def save(self, security_analyzer):
-        e = Exception('Snapshot Saved')
-        logger.error(
-            e, exc_info=True, extra={'security_id': security_analyzer.security.id}
-        )
+        raise SnapshotSavedError()
         self.collection.find_one_and_replace(
             filter={
                 '$and': [

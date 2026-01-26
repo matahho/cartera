@@ -19,6 +19,10 @@ class InvalidActionTypeForTargetSecurity(Exception):
     pass
 
 
+class SnapshotSavedError(Exception):
+    pass
+
+
 class CommissionDoesNotExists(Exception):
     def __init__(self, commission_combination):
         super().__init__()
