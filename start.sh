@@ -1,7 +1,7 @@
 #!/bin/bash
 
 cd /app2/src
-export PYTHONPATH="/app2/src:${PYTHONPATH}"
+export PYTHONPATH="/app2/src"
 
 if [[ $# -eq 0 ]]; then
     echo "Usage: start.sh [PROCESS_TYPE](server/beat/worker)"
