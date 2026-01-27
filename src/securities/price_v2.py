@@ -52,8 +52,21 @@ class Price(metaclass=SingletonMetaClass):
             pipeline.hget(key, security_enigma_id.encode())
         price_list = pipeline.execute()
         price_dict = {}
+        close_prices_of_previous_day = (
+            self.get_close_price_of_a_security_for_a_range_date(
+                security_enigma_id,
+                start_date - datetime.timedelta(days=1),
+                end_date - datetime.timedelta(days=1),
+            )
+        )
         for i in range(len(date_str_list)):
-            price_dict[date_str_list[i]] = price_list[i]
+            yesterday_price = price_list[i]
+            if yesterday_price is None:
+                yesterday = datetime.date.fromisoformat(
+                    date_str_list[i]
+                ) - datetime.timedelta(days=1)
+                yesterday_price = close_prices_of_previous_day[yesterday.isoformat()]
+            price_dict[date_str_list[i]] = yesterday_price
         return price_dict
 
     @lru_cache(maxsize=365)
