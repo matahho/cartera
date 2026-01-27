@@ -1,6 +1,6 @@
 @font-face {
-    font-family: iransans;
-    src: url('fonts/IRANSansWeb.ttf');
+    font-family: IRANSans;
+    src: url('../../fonts/IRANSansWeb.ttf');
     font-weight: normal;
 }
 
@@ -12,7 +12,7 @@
 }
 
 body {
-    font-family: 'Vazirmatn', sans-serif; /* You can use Vazir or another Persian font */
+    font-family: 'IRANSans', sans-serif;
     background-color: #f9fafb;
     padding: 10px;
 }

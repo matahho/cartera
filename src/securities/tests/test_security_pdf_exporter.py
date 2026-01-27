@@ -73,7 +73,6 @@ def portfolio_with_owned_securities(securities, single_portfolio):
     return single_portfolio
 
 
-@pytest.mark.skip()
 @mock.patch(
     'securities.price_v2.Price.get_price_of_security_for_a_date',
     new=lambda self, x, y: 2000,
