@@ -8,7 +8,6 @@ from portfolios.api.v1.serializers.portfolio_statistics import (
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 
 
-@pytest.mark.skip()
 class TestStatisticsPDFExporter:
     @pytest.mark.django_db()
     def test_portfolioWithStatistics_tryToExportThemIntoPDF_exportedCorrectly(
