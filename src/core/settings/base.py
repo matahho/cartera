@@ -432,3 +432,7 @@ SNAPSHOTS_MONGO_DB_NAME = environ.get('SNAPSHOTS_MONGO_DB_NAME', 'cartera')
 MULTI_CAPTCHA_ADMIN = {
     'engine': 'simple-captcha',
 }
+
+CORS_EXPOSE_HEADERS = [
+    'X-Chart-Up-To-Date',
+]

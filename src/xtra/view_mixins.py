@@ -1,12 +1,13 @@
 import datetime
 from dataclasses import fields
 
+from django.db import models
 from django.db.models import Prefetch
 from rest_framework.response import Response
-
 from accounts.models import PortfolioManagerStatistics
 from actions.models import BaseAction, ActionTypeChoice
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
+from portfolios import statistics_management
 from securities.models import SecurityMarketChangeLog, SecurityWithTradeMarket
 from xtra.coin_and_usd_return_service import (
     CoinAndUSDReturnService,
@@ -16,6 +17,13 @@ from xtra.market_indices_return_service import (
     MarketIndicesReturnService,
     AllMarketIndicesReturnData,
 )
+from django.utils.translation import gettext_lazy as _
+
+
+class ChartStatusChoices(models.TextChoices):
+    UPDATED = ('updated', _('Updated'))
+    NOT_UPDATED = ('not_updated', _('Not Updated'))
+    NONE = ('none', _('None'))
 
 
 class MarketIndexChartAPIMixin:
@@ -62,14 +70,16 @@ class MarketIndexChartAPIMixin:
             )
 
     def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
         unfiltered_queryset = self.get_queryset()
+        filtered_queryset = self.filter_queryset(unfiltered_queryset)
         first_performance = unfiltered_queryset.first()
         baseline_date = self._get_baseline_date()
-        self.qs_list = list(queryset)
+        self.qs_list = list(filtered_queryset)
         self._populate_ptd_variables_with_side_effects(self.qs_list)
+        chart_status = self.get_chart_status(unfiltered_qs=unfiltered_queryset)
         serializer = self.get_serializer(self.qs_list, many=True)
         serialized_data = serializer.data
+
         if serialized_data:
             first_performance_date = first_performance.date - datetime.timedelta(days=1)
             end_date = self.qs_list[-1].date
@@ -120,7 +130,33 @@ class MarketIndexChartAPIMixin:
                         item_date, CoinAndUSDReturnData(date=item_date)
                     ),
                 )
-        return Response(list(reversed(serialized_data)))
+        response = Response(list(reversed(serialized_data)))
+        response['X-Chart-Up-To-Date'] = chart_status.lower()
+
+        for item in response.data:
+            item.pop('modified', None)
+        return response
+
+    def get_chart_status(self, unfiltered_qs):
+        for index in range(len(unfiltered_qs) - 1):
+            if unfiltered_qs[index].modified > unfiltered_qs[index + 1].modified:
+                return ChartStatusChoices.NOT_UPDATED
+            if unfiltered_qs[index].date != unfiltered_qs[
+                index + 1
+            ].date - datetime.timedelta(days=1):
+                return ChartStatusChoices.NOT_UPDATED
+
+        recalculation_tasks_count = (
+            statistics_management.get_portfolio_recalculation_dates_count(
+                self.request.portfolio.uuid
+            )
+        )
+        if recalculation_tasks_count != 0:
+            return ChartStatusChoices.NOT_UPDATED
+
+        if 'start_date' in self.request.query_params:
+            return ChartStatusChoices.NONE
+        return ChartStatusChoices.UPDATED
 
     def _populate_ptd_variables_with_side_effects(self, qs_list):
         if not qs_list:
