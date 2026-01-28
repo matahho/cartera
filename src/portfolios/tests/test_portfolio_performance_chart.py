@@ -1,12 +1,12 @@
 import datetime
 from unittest import mock
-
+from portfolios import statistics_management
 import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
-
 from actions.deposits.models import Deposit
 from core.redis import redis_db
+from portfolios.models import PortfolioStatistics
 
 
 class TestPortfolioPerformanceChart:
@@ -31,6 +31,8 @@ class TestPortfolioPerformanceChart:
         for item in response_json:
             del item['market_index_return']
             del item['market_index_return_of_period']
+
+        assert response.headers['X-Chart-Up-To-Date'] == 'updated'
         snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
@@ -136,6 +138,7 @@ class TestPortfolioPerformanceChart:
             del item['market_index_return']
             del item['market_index_return_of_period']
         snapshot.assert_match(response_json)
+        assert response.headers['X-Chart-Up-To-Date'] == 'none'
 
     @pytest.mark.django_db()
     def test_portfolioWithStatisticsData_callPortfolioPerformanceChartAPIWithStartAndEndDateFilter_correctDataReturned(
@@ -159,6 +162,7 @@ class TestPortfolioPerformanceChart:
             del item['market_index_return']
             del item['market_index_return_of_period']
         snapshot.assert_match(response_json)
+        assert response.headers['X-Chart-Up-To-Date'] == 'none'
 
     @pytest.mark.django_db()
     @mock.patch('time.time')
@@ -211,3 +215,83 @@ class TestPortfolioPerformanceChart:
         response2 = api_client_with_auth_header.get(performance_chart_url)
 
         assert response2.json() == response.json()
+
+    @pytest.mark.django_db()
+    def test_portfolioStatisticsIsUpdating_callPortfolioPerformanceChartAPI_isUpdatingReturned(
+        self,
+        snapshot,
+        portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
+        api_client_with_auth_header,
+    ):
+        first_statistics = (
+            PortfolioStatistics.objects.filter(
+                portfolio=portfolio_with_a_lot_of_statistics_data
+            )
+            .order_by('modified')
+            .first()
+        )
+        first_statistics.modified = datetime.datetime.now()
+        first_statistics.save()
+
+        performance_chart_url = reverse(
+            'portfolios:performance-list',
+            kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
+        )
+        response = api_client_with_auth_header.get(performance_chart_url)
+        response_json = response.json()
+        for item in response_json:
+            del item['market_index_return']
+            del item['market_index_return_of_period']
+
+        assert response.headers['X-Chart-Up-To-Date'] == 'not_updated'
+
+    @pytest.mark.django_db()
+    def test_portfolioStatisticsCalculationIsQueued_callPortfolioPerformanceChartAPI_isUpdatingReturned(
+        self,
+        snapshot,
+        portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
+        api_client_with_auth_header,
+    ):
+        statistics_management.add_date_to_portfolio_statistics_recalculation(
+            portfolio_uuid=portfolio_with_a_lot_of_statistics_data.uuid,
+            date=datetime.date.today(),
+        )
+
+        performance_chart_url = reverse(
+            'portfolios:performance-list',
+            kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
+        )
+        response = api_client_with_auth_header.get(performance_chart_url)
+        response_json = response.json()
+        for item in response_json:
+            del item['market_index_return']
+            del item['market_index_return_of_period']
+
+        assert response.headers['X-Chart-Up-To-Date'] == 'not_updated'
+
+    @pytest.mark.django_db()
+    def test_portfolioStatisticsIsNotCompletedInTheMiddleOfThePeriod_callPortfolioPerformanceChart_notUpdatedReturned(
+        self,
+        snapshot,
+        portfolio_with_a_lot_of_statistics_data,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
+        api_client_with_auth_header,
+    ):
+        PortfolioStatistics.objects.filter(date=datetime.date(2022, 1, 20)).delete()
+
+        performance_chart_url = reverse(
+            'portfolios:performance-list',
+            kwargs={'portfolio_uuid': portfolio_with_a_lot_of_statistics_data.uuid},
+        )
+        response = api_client_with_auth_header.get(performance_chart_url)
+        response_json = response.json()
+        for item in response_json:
+            del item['market_index_return']
+            del item['market_index_return_of_period']
+
+        assert response.headers['X-Chart-Up-To-Date'] == 'not_updated'

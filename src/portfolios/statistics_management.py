@@ -32,3 +32,8 @@ def get_and_flush_portfolio_recalculation_dates(portfolio_uuid):
         datetime.datetime.strptime(date, settings.DATE_STR_FORMAT).date()
         for date in date_strs
     ]
+
+
+def get_portfolio_recalculation_dates_count(portfolio_uuid):
+    portfolio_key = get_portfolio_statistics_recalculation_redis_key(portfolio_uuid)
+    return redis_db.llen(portfolio_key) or 0
