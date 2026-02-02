@@ -20,7 +20,7 @@ def consume_dividends():
     except (KafkaException, TimeoutError, URLError) as e:
         logger.error(f'Kafka connection failed while consuming DPS: {e}')
         return
-
+    logger.info('Consuming DPS')
     while True:
         msg = consumer.poll(1.0)
         if msg is None:
@@ -42,5 +42,3 @@ def consume_dividends():
             )
         except Exception as e:
             logger.error(e)
-
-    consumer.close()
