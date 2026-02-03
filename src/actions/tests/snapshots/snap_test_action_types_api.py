@@ -15,6 +15,7 @@ snapshots[
     'capital_raise_registration': 'Capital Raise Registration',
     'checkout_and_deposit': 'Checkout and Deposit',
     'checkout_and_withdrawal': 'Checkout and Withdrawal',
+    'cost_amendment': 'Cost Amendment',
     'denied_stock_right_usage': 'Denied Stock Right Usage',
     'deposit': 'Deposit',
     'dps': 'Dividend Per Share',

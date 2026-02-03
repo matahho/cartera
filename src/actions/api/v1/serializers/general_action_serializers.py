@@ -10,6 +10,9 @@ from actions.checkouts.api.v1.serializers import (
     CheckoutAndWithdrawalSerializer,
     CheckoutAndDepositSerializer,
 )
+from actions.cost_amendments.api.v1.serializers.serializer import (
+    CostAmendmentCreateSerializer,
+)
 from actions.denied_stock_right_usages.api.v1.serializers import (
     DeniedStockRightUsageSerializer,
 )
@@ -62,6 +65,7 @@ ACTION_SERIALIZER_MAP = {
     ActionTypeChoice.INCOME: IncomeSerializer,
     ActionTypeChoice.DENIED_STOCK_RIGHT_USAGE: DeniedStockRightUsageSerializer,
     ActionTypeChoice.RECEIVABLE_TRANSFER: ReceivableTransferCreateSerializer,
+    ActionTypeChoice.COST_AMENDMENT: CostAmendmentCreateSerializer,
 }
 
 

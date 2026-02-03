@@ -104,7 +104,7 @@ class TestActionExcelExporterAPI:
             + '?min_date=1990-10-10&max_date=2030-12-10&security_type=stock'
         )
 
-        self.assert_excel_row_number(response, 25 + 2)
+        self.assert_excel_row_number(response, 26 + 2)
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')
@@ -130,7 +130,7 @@ class TestActionExcelExporterAPI:
             response.get('Content-Disposition') == 'attachment; '
             'filename="Portfolio-Actions-Report-to-1402-07-09.xlsx"'
         )
-        self.assert_excel_row_number(response, 21 + 2)
+        self.assert_excel_row_number(response, 22 + 2)
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')

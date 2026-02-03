@@ -2,6 +2,7 @@ from django.utils.translation import gettext_lazy as _
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
+from actions.cost_amendments.models import CostAmendment
 from actions.deposits.models import Deposit
 from actions.dps.models import DPS
 from actions.financial_costs.models import FinancialCost
@@ -262,4 +263,14 @@ class DescriptionActionVisitor(BaseVisitor):
             total_amount='{:,}'.format(int(receivable_transfer.get_total_amount())),
             security_name='{}'.format(receivable_transfer.security),
             total_volume='{:,}'.format(receivable_transfer.total_receivable_volume),
+        )
+
+    def visit_cost_amendment(self, cost_amendment: CostAmendment):
+        return _(
+            'Cost Amendment for {security_name} security '
+            'for a total of {change_amount} Rials and balance changed of {balance_change_amount} Rials'
+        ).format(
+            security_name=str(cost_amendment.security),
+            change_amount='{:,}'.format(int(cost_amendment.change_amount)),
+            balance_change_amount='{:,}'.format(int(-cost_amendment.change_amount)),
         )

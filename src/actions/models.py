@@ -101,6 +101,7 @@ class ActionTypeChoice(models.TextChoices):
     UNDERWRITE_CONVERSION = 'underwrite_conversion', _('Underwrite Conversion')
     INCOME = 'income', _('Income')
     RECEIVABLE_TRANSFER = 'receivable_transfer', _('Receivable Transfer')
+    COST_AMENDMENT = 'cost_amendment', _('Cost Amendment')
 
 
 class TradeTypeChoices(models.TextChoices):
@@ -130,6 +131,7 @@ ACTION_SUBCLASS_MAP = {
     ActionTypeChoice.UNDERWRITE_CONVERSION: 'underwrites.UnderwriteConversion',
     ActionTypeChoice.INCOME: 'income.Income',
     ActionTypeChoice.RECEIVABLE_TRANSFER: 'receivable_transfers.ReceivableTransfer',
+    ActionTypeChoice.COST_AMENDMENT: 'cost_amendments.CostAmendment',
 }
 
 
@@ -230,7 +232,7 @@ class BaseAction(TimeStampedModel):
         try:
             method = getattr(obj, method_name)
         except AttributeError:
-            raise Exception(f'{obj} must implement {method_name}')
+            raise Exception(f'{obj.__class__} must implement {method_name}')
 
         return method(instance)
 

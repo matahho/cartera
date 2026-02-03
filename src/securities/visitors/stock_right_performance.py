@@ -1,6 +1,7 @@
 import datetime
 
 from actions.capital_raise.models import CapitalRaise
+from actions.cost_amendments.models import CostAmendment
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.visitors.base_visitor import BaseVisitor
 from securities.visitors.base import SecurityPerformanceVisitorMixin
@@ -166,3 +167,7 @@ class StockRightPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVi
 
     def visit_income(self, income):
         pass
+
+    def visit_cost_amendment(self, cost_amendment: CostAmendment):
+        self.cost += cost_amendment.change_amount
+        self.total_spent_since_first_action += cost_amendment.change_amount

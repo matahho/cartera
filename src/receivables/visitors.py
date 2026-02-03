@@ -107,3 +107,6 @@ class ReceivableActionVisitor(BaseVisitor):
 
     def visit_income(self, income):
         pass
+
+    def visit_cost_amendment(self, cost_amendment):
+        pass
