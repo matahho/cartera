@@ -26,6 +26,7 @@ pytest_plugins = [
     'actions.underwrites.tests.fixtures',
     'actions.receivable_transfers.tests.fixtures',
     'actions.income.tests.fixtures',
+    'actions.cost_amendments.tests.fixtures',
     'action_importers.ddn.tests.fixtures',
     'action_importers.dara.tests.fixtures',
     'notifications.tests.fixtures',

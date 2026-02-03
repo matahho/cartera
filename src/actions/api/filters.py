@@ -8,6 +8,7 @@ from django_filters import rest_framework as filters
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
+from actions.cost_amendments.models import CostAmendment
 from actions.dps.models import DPS
 from actions.investment_yields.models import InvestmentYield
 from actions.models import BaseAction, ActionTypeChoice
@@ -39,6 +40,7 @@ class AllActionsFilter(filters.FilterSet):
         OptionSettlement,
         UnderwriteConversion,
         ReceivableTransfer,
+        CostAmendment,
     }
     max_date = filters.DateFilter(method='filter_by_max_date')
     min_date = filters.DateFilter(method='filter_by_min_date')

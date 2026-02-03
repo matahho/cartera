@@ -79,7 +79,7 @@ class TestAllActionsAPI:
             + f'?security_id={determined_security.enigma_id}',
         )
 
-        assert len(response.json()['results']) == 13
+        assert len(response.json()['results']) == 14
         snapshot.assert_match(response.content)
 
         response_for_fund = api_client_with_auth_header.get(
@@ -335,7 +335,7 @@ class TestAllActionsAPI:
             ),
             data={'aggregate_trades': 'true'},
         )
-        assert response.data['count'] == 24
+        assert response.data['count'] == 25
         response_json = response.json()
         for item in response_json['results']:
             item.pop('id')

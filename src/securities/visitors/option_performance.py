@@ -1,3 +1,4 @@
+from actions.cost_amendments.models import CostAmendment
 from actions.option_settlements.models import OptionSettlement
 from actions.underwrites.models import UnderwriteConversion
 from actions.visitors.base_visitor import BaseVisitor
@@ -151,3 +152,7 @@ class OptionPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisito
 
     def visit_income(self, income):
         pass
+
+    def visit_cost_amendment(self, cost_amendment: CostAmendment):
+        self.cost += cost_amendment.change_amount
+        self.total_spent_since_first_action += cost_amendment.change_amount

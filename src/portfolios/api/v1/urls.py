@@ -148,6 +148,13 @@ urlpatterns = [
         ),
     ),
     path(
+        '<uuid:portfolio_uuid>/cost-amendments/',
+        include(
+            'actions.cost_amendments.api.v1.urls',
+            namespace='cost-amendments',
+        ),
+    ),
+    path(
         '<uuid:portfolio_uuid>/preferences/',
         PortfolioPreferenceCreateRetrieveAPIView.as_view(),
         name='preferences',

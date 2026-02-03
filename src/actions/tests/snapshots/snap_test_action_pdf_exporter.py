@@ -11,6 +11,14 @@ snapshots[
     'TestActionPDFExporter.test_portfolioWithSomeActionsExists_tryToExportActionsIntoPDF_pdfExportedCorrectly 1'
 ] = [
     [
+        'Cost Amendment',
+        'Cost Amendment for foo (bar) security for a total of 1,000 Rials and balance changed of -1,000 Rials',
+        '1402/08/20',
+        '1,000',
+        '0',
+        '-',
+    ],
+    [
         'Receivable Transfer',
         'Added receivable with total value of 2,000 Rials and total volume of 10 for the foo (bar) security',
         '1402/08/15',

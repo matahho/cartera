@@ -3,6 +3,7 @@ import datetime
 import pytest
 
 from actions.buys.models import Buy
+from actions.cost_amendments.models import CostAmendment
 from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
@@ -255,3 +256,63 @@ class TestOptionPerformanceVisitor:
         assert visitor.sold_value_since_first_action == 1_000 * 20_000
         assert visitor.sold_volume_since_first_action == 1_000
         assert visitor.total_spent_since_first_action == 3_000 * 30_000
+
+    @pytest.mark.django_db()
+    def test_buyAndCostAmendmentExistForAnOptionSecurity_visitAllActions_correcttlyCalculated(
+        self, single_portfolio, put_security_900
+    ):
+        visitor = OptionPerformanceActionVisitor({'portfolio': single_portfolio})
+        actions = [
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                inoperative_price=23_000,
+                volume=1_000,
+                total_value=1_000 * 23_000,
+                datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+            ),
+            CostAmendment.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                change_amount=100,
+                datetime=datetime.datetime(2023, 1, 7, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.cost == 1_000 * 23_000 + 100
+        assert visitor.sold_volume == 0
+        assert visitor.sold_value == 0
+        assert visitor.total_spent_since_first_action == 100 + 23_000_000
+
+    @pytest.mark.django_db()
+    def test_buyAndCostAmendmentWithNegativeValueExistForAnOptionSecurity_visitAllActions_correcttlyCalculated(
+        self, single_portfolio, put_security_900
+    ):
+        visitor = OptionPerformanceActionVisitor({'portfolio': single_portfolio})
+        actions = [
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                inoperative_price=23_000,
+                volume=1_000,
+                total_value=1_000 * 23_000,
+                datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+            ),
+            CostAmendment.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                change_amount=-1_000_000,
+                datetime=datetime.datetime(2023, 1, 7, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.cost == 1_000 * 22_000
+        assert visitor.sold_volume == 0
+        assert visitor.sold_value == 0
+        assert visitor.total_spent_since_first_action == 22_000_000
