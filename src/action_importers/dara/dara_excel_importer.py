@@ -5,7 +5,11 @@ from typing import List, Set
 from django.db import transaction
 
 from action_importers.dara.models import DaraImportRequest
-from action_importers.excel_importer import BaseExcelImporter, _SecurityCache
+from action_importers.excel_importer import (
+    BaseExcelImporter,
+    _SecurityCache,
+    DaraSecurityTypeChoices,
+)
 from action_importers.exceptions import (
     ImporterRowErrorWrapper,
     ImporterRowError,
@@ -18,6 +22,8 @@ from actions.models import ActorChoice
 from actions.utils import get_default_time_of_action_type
 
 from actions.models import ActionTypeChoice
+from securities.price_v2 import Price
+
 
 logger = logging.getLogger('django')
 
@@ -33,13 +39,25 @@ class _SecurityDepositRow:
     ):
         self.security_cache = security_cache
         self.dara_import_request = dara_import_request
-        self.security = self.security_cache.get_security(security_symbol)
+        self.security, self.dara_security_type = self.security_cache.get_security(
+            security_symbol
+        )
         self.action_class = SecurityDeposit
 
         if not self.security:
             raise ImporterRowSecurityError(security_symbol)
         if total_paid is not None and total_paid >= 0:
-            self.total_paid = total_paid
+            if total_paid == 0:
+                yesterday_date = (
+                    self.dara_import_request.apply_date - datetime.timedelta(days=1)
+                )
+                price_per_share = Price().get_price_of_security_for_a_date(
+                    security_enigma_id=self.security.enigma_id, date=yesterday_date
+                )
+                self.total_paid = price_per_share * security_deposit_volume
+            else:
+                self.total_paid = total_paid
+
         else:
             raise DaraInvalidTotalPaidError()
 
@@ -65,9 +83,9 @@ class _SecurityDepositRow:
             ),
             portfolio=self.dara_import_request.portfolio,
             tracing_number=self.dara_import_request.uuid,
+            is_tradable=self.dara_security_type != DaraSecurityTypeChoices.BONUS_SHARE,
         )
         security_deposit_action.set_actor(ActorChoice.DARA_IMPORTER)
-
         return security_deposit_action
 
 
@@ -87,7 +105,11 @@ class DaraExcelImporter(BaseExcelImporter):
     }
 
     def _get_necessary_titles(self) -> Set[str]:
-        return {'security_symbol', 'security_deposit_volume', 'total_paid'}
+        return {
+            'security_symbol',
+            'security_deposit_volume',
+            'total_paid',
+        }
 
     def _prepare_security_cache(self):
         if self.security_cache:

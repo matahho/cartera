@@ -9,7 +9,7 @@ snapshots = Snapshot()
 
 snapshots[
     'TestDaraExcelImporter.test_DaraRequestImportedBefore_tryToCreateItAgain_failed 1'
-] = 'Duplicate import request for 8'
+] = 'Duplicate import request for 11'
 
 snapshots[
     'TestDaraExcelImporter.test_daraRequestExists_daraExecutedCorrectly_successNotificationCreated 1'

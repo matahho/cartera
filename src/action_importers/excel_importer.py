@@ -1,5 +1,4 @@
 from typing import Dict, List, Set
-
 from django.db.models import Q
 import logging
 from action_importers.ddn.models import SecuritySymbolAlias
@@ -19,8 +18,17 @@ from action_importers.exceptions import (
 )
 from openpyxl import load_workbook
 from functools import cache
+from django.utils.translation import gettext_lazy as _
+from django.db import models
+
 
 logger = logging.getLogger('django')
+
+
+class DaraSecurityTypeChoices(models.TextChoices):
+    BONUS_SHARE = ('bonus_share', _('Bonus Share'))
+    SECURITY = ('security', _('Security'))
+    FARABOURSE_ETF = ('farabourse_etf', _('Farabourse_ETF'))
 
 
 class _SecurityCache:
@@ -100,7 +108,7 @@ class _SecurityCache:
                 * (-1 if action_type == ActionTypeChoice.SALE else 1)
             )
 
-    def get_security(self, symbol_or_symbol_12chars) -> SecurityWithTradeMarket | None:
+    def get_security(self, symbol_or_symbol_12chars) -> tuple:
         all_possible_symbols = self.all_possible_normalized_symbol(
             symbol=symbol_or_symbol_12chars
         )
@@ -108,7 +116,7 @@ class _SecurityCache:
         for possible_symbol in all_possible_symbols:
             security = self.preloaded_security_map.get(possible_symbol)
             if security:
-                return security
+                return security, DaraSecurityTypeChoices.SECURITY
 
             if possible_symbol.startswith(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS):
                 stripped_symbol = self._remove_alternative_etf_symbol_first_chars(
@@ -116,7 +124,7 @@ class _SecurityCache:
                 )
                 security = self.preloaded_security_map.get(stripped_symbol)
                 if security:
-                    return security
+                    return security, DaraSecurityTypeChoices.FARABOURSE_ETF
 
             if possible_symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
                 stripped_symbol = self._remove_farabourse_symbol_first_char(
@@ -124,15 +132,15 @@ class _SecurityCache:
                 )
                 security = self.preloaded_security_map.get(stripped_symbol)
                 if security:
-                    return security
+                    return security, DaraSecurityTypeChoices.FARABOURSE_ETF
 
             if possible_symbol.endswith(self.BONUS_SHARE_SYMBOL_LAST_CHAR):
                 stripped_symbol = self._remove_bonus_symbol_last_char(possible_symbol)
                 security = self.preloaded_security_map.get(stripped_symbol)
                 if security:
-                    return security
+                    return security, DaraSecurityTypeChoices.BONUS_SHARE
 
-        return None
+        return None, None
 
     def _remove_bonus_symbol_last_char(self, symbol):
         if symbol.endswith(self.BONUS_SHARE_SYMBOL_LAST_CHAR):
