@@ -31,6 +31,7 @@ LOGGING = {
             '()': 'pythonjsonlogger.jsonlogger.JsonFormatter',
             'fmt': '%(asctime)s %(levelname)s %(name)s %(message)s',
             'datefmt': '%Y-%m-%dT%H:%M:%S.%fZ',
+            'json_ensure_ascii': False,
         },
         'verbose': {
             'format': '{levelname} {asctime} {module} {message}',
