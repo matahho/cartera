@@ -63,11 +63,15 @@ class RequestResponseLoggingMiddleware(MiddlewareMixin):
             duration = time.time() - request.start_time
 
         try:
-            response_body = (
-                json.loads(response.content.decode('utf-8'))
-                if response.get('Content-Type') == 'application/json'
-                else None
-            )
+            resp = response.content.decode('utf-8')
+            if len(resp) > 4000:
+                response_body = resp[:4000] + '...(truncated)'
+            else:
+                response_body = (
+                    json.loads(resp)
+                    if response.get('Content-Type') == 'application/json'
+                    else '<invalid json>'
+                )
         except Exception:
             response_body = None
 
