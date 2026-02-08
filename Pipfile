@@ -1,7 +1,7 @@
 [[source]]
-url = "https://pypi.org/simple"
+url = "https://nexus.ops.enigmainvesting.ir/repository/runflare-pypi/"
 verify_ssl = true
-name = "pypi"
+name = "arvan-runflare"
 
 [packages]
 django = "~=4.2.1"
@@ -47,6 +47,7 @@ django-multi-captcha-admin = "==2.0.0"
 django-simple-captcha = "==0.6.2"
 autopep8 = "*"
 flower = "*"
+python-json-logger = "*"
 
 [dev-packages]
 black = { extras = ["d"], version = "*" }

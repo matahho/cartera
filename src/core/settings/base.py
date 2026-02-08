@@ -107,6 +107,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'core.logger_middleware.RequestResponseLoggingMiddleware',
 ]
 
 REST_FRAMEWORK = {
@@ -180,7 +181,6 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTHENTICATION_BACKENDS = ('django.contrib.auth.backends.ModelBackend',)
 AUTH_USER_MODEL = 'accounts.User'
-
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -208,11 +208,6 @@ LOGGING = {
             'class': 'logging.StreamHandler',
             'formatter': 'verbose',
         },
-        'mail_admins': {
-            'level': 'ERROR',
-            'class': 'django.utils.log.AdminEmailHandler',
-            'filters': ['require_debug_false'],
-        },
     },
     'loggers': {
         'django': {
@@ -221,16 +216,8 @@ LOGGING = {
             ],
             'propagate': True,
         },
-        'django.request': {
-            'handlers': [
-                'mail_admins',
-            ],
-            'level': 'INFO',
-            'propagate': False,
-        },
     },
 }
-
 # Internationalization
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
 

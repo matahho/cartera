@@ -1,3 +1,5 @@
+import sys
+
 from .base import *
 
 REST_FRAMEWORK.update(
@@ -25,6 +27,11 @@ LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'formatters': {
+        'json': {
+            '()': 'pythonjsonlogger.jsonlogger.JsonFormatter',
+            'fmt': '%(asctime)s %(levelname)s %(name)s %(message)s',
+            'datefmt': '%Y-%m-%dT%H:%M:%S.%fZ',
+        },
         'verbose': {
             'format': '{levelname} {asctime} {module} {message}',
             'style': '{',
@@ -34,20 +41,46 @@ LOGGING = {
             'style': '{',
         },
     },
+    'filters': {
+        'require_debug_true': {
+            '()': 'django.utils.log.RequireDebugTrue',
+        },
+        'require_debug_false': {
+            '()': 'django.utils.log.RequireDebugFalse',
+        },
+    },
     'handlers': {
-        'console': {
-            'level': 'INFO',
+        'stdout': {
             'class': 'logging.StreamHandler',
-            'formatter': 'verbose',
+            'stream': sys.stdout,
+            'formatter': 'json',
         },
     },
     'loggers': {
+        'api_logger': {
+            'handlers': ['stdout'],
+            'level': 'INFO',
+            'propagate': False,
+        },
         'django': {
-            'appliers': ['console'],
+            'handlers': [
+                'stdout',
+            ],
+            'propagate': True,
+        },
+        'django.request': {
+            'handlers': ['stdout'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+        'django.server': {
+            'handlers': ['stdout'],
+            'level': 'ERROR',
             'propagate': True,
         },
     },
 }
+
 
 MEDIA_ROOT = os.path.join(path.dirname(BASE_DIR), 'media')
 MEDIA_URL = '/media/'
