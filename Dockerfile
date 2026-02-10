@@ -11,10 +11,10 @@ RUN export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-pr
 
 
 RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* \
- && cat > /etc/apt/sources.list <<EOF \
-deb http://mirror.arvancloud.ir/ubuntu jammy main universe \
-deb http://mirror.arvancloud.ir/ubuntu jammy-updates main universe \
-deb http://mirror.arvancloud.ir/ubuntu jammy-security main universe \
+ && cat > /etc/apt/sources.list <<EOF
+deb http://mirror.arvancloud.ir/ubuntu jammy main universe
+deb http://mirror.arvancloud.ir/ubuntu jammy-updates main universe
+deb http://mirror.arvancloud.ir/ubuntu jammy-security main universe
 EOF
 RUN apt update && apt install -y \
     libpq-dev \
