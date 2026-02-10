@@ -3,8 +3,8 @@ from django.db.models.functions import Coalesce
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.viewsets import GenericViewSet
 
+from actions.api.filters.all_actions import AllActionsFilter
 from actions.exporters.action_pdf_exporter import ActionPDFExporter
-from actions.api.filters import AllActionsFilter
 from actions.api.trade_aggregator import AggregatedTradeListModelMixin
 from actions.models import BaseAction
 from core.paginators import CarteraPageNumberPagination
