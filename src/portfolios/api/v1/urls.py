@@ -1,6 +1,7 @@
 from django.urls import path, include
 from core.routers import NoPutRouter
 from portfolios.api.v1.views import PortfolioViewSet
+from portfolios.api.v1.views.portfolio_fiscal_year import PortfolioFiscalYearAPIView
 from portfolios.api.v1.views.portfolio_statistics import (
     PortfolioStatisticsAPIView,
     PerformanceChartViewSet,
@@ -158,6 +159,11 @@ urlpatterns = [
         '<uuid:portfolio_uuid>/preferences/',
         PortfolioPreferenceCreateRetrieveAPIView.as_view(),
         name='preferences',
+    ),
+    path(
+        '<uuid:portfolio_uuid>/fiscal-years/',
+        PortfolioFiscalYearAPIView.as_view(),
+        name='fiscal-years',
     ),
     path(
         '<uuid:portfolio_uuid>/securities/',

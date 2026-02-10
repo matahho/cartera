@@ -27,6 +27,7 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
     daily_gain = serializers.IntegerField()
     monthly_gain = serializers.IntegerField()
     annual_gain = serializers.IntegerField()
+    fiscal_year_gain = serializers.IntegerField()
     value_of_receivables = serializers.IntegerField()
 
     class Meta:
@@ -58,6 +59,9 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             'annual_gain',
             'value_of_receivables',
             'average_capital',
+            'fiscal_year_gain',
+            'fiscal_year_twrr',
+            'fiscal_year_mwrr',
         )
         model = PortfolioStatistics
 
@@ -205,4 +209,7 @@ class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):
             'monthly_mwrr',
             'annual_mwrr',
             'balance',
+            'fiscal_year_twrr',
+            'fiscal_year_mwrr',
+            'fiscal_year_gain',
         )

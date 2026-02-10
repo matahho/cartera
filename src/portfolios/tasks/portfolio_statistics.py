@@ -57,6 +57,9 @@ def calculate_portfolio_statistics_task_for_a_date(portfolio_id, date_str):
             'monthly_gain': analyzer.monthly_gain,
             'annual_gain': analyzer.annual_gain,
             'average_capital': analyzer.average_capital,
+            'fiscal_year_twrr': analyzer.fiscal_year_twrr,
+            'fiscal_year_mwrr': analyzer.fiscal_year_mwrr,
+            'fiscal_year_gain': analyzer.fiscal_year_gain,
         },
     )
 
@@ -257,6 +260,9 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
                 'monthly_gain': analyzer.monthly_gain,
                 'annual_gain': analyzer.annual_gain,
                 'average_capital': analyzer.average_capital,
+                'fiscal_year_twrr': analyzer.fiscal_year_twrr,
+                'fiscal_year_mwrr': analyzer.fiscal_year_mwrr,
+                'fiscal_year_gain': analyzer.fiscal_year_gain,
             },
         )
         day += datetime.timedelta(days=1)

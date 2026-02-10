@@ -41,6 +41,9 @@ class TestStatisticsPDFExporter:
             annual_gain=analyzer.annual_gain,
             value_of_receivables=analyzer.nav_calculator.value_of_receivables,
             value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
+            fiscal_year_gain=analyzer.fiscal_year_gain,
+            fiscal_year_twrr=analyzer.fiscal_year_twrr,
+            fiscal_year_mwrr=analyzer.fiscal_year_mwrr,
         )
 
         serializer = PortfolioStatisticsSerializer(statistics)

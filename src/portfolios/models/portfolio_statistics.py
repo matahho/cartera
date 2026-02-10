@@ -53,6 +53,9 @@ class PortfolioStatistics(TimeStampedModel):
     daily_gain = models.FloatField(verbose_name=_('Daily Gain'), null=True)
     monthly_gain = models.FloatField(verbose_name=_('Monthly Gain'), null=True)
     annual_gain = models.FloatField(verbose_name=_('Annual Gain'), null=True)
+    fiscal_year_gain = models.FloatField(verbose_name=_('Fiscal Year Gain'), null=True)
+    fiscal_year_twrr = models.FloatField(verbose_name=_('Fiscal Year TWRR'), null=True)
+    fiscal_year_mwrr = models.FloatField(verbose_name=_('Fiscal Year MWRR'), null=True)
     value_of_receivables = models.FloatField(_('Value of Receivables'))
     average_capital = models.BigIntegerField(
         verbose_name=_('Average Capital'), null=True
@@ -114,4 +117,7 @@ class PortfolioStatistics(TimeStampedModel):
             annual_gain=0,
             value_of_receivables=0,
             value_of_stocks_minus_commission=0,
+            fiscal_year_gain=0,
+            fiscal_year_twrr=0,
+            fiscal_year_mwrr=0,
         )
