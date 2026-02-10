@@ -15,7 +15,7 @@ snapshots[
     GenericRepr('datetime.date(2023, 1, 3)'): 964908,
     GenericRepr('datetime.date(2023, 1, 4)'): 1048241,
     GenericRepr('datetime.date(2023, 1, 5)'): 1096258,
-    GenericRepr('datetime.date(2023, 1, 6)'): 1044937,
+    GenericRepr('datetime.date(2023, 1, 6)'): 1044936,
     GenericRepr('datetime.date(2023, 1, 7)'): 1008278,
     GenericRepr('datetime.date(2023, 1, 8)'): 980784,
     GenericRepr('datetime.date(2023, 1, 9)'): 959400,

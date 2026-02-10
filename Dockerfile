@@ -7,9 +7,6 @@ ENV LC_ALL=C.UTF-8
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-RUN export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-proxy/simple/
-
-
 RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* \
  && cat > /etc/apt/sources.list <<EOF
 deb http://mirror.arvancloud.ir/ubuntu jammy main universe
