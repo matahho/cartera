@@ -59,8 +59,6 @@ class StockRightStrategy(BaseSecurityPerformanceStrategy):
 
     def _get_security_attr_from_action(self, action):
         try:
-            return StockRightQueryUtils.get_this_security_type_attr_security_of_action(
-                action
-            )
+            return StockRightQueryUtils.get_related_security_of_action(action)
         except InvalidActionTypeForTargetSecurity:
             return None

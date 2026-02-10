@@ -286,9 +286,7 @@ class SecurityViewSet(
         stock_right_action_map = dict()
         for item in stock_right_actions:
             try:
-                sec = StockRightQueryUtils.get_this_security_type_security_of_action(
-                    item
-                )
+                sec = StockRightQueryUtils.get_related_security_of_action(item)
             except InvalidActionTypeForTargetSecurity:
                 logger.warning(f'Invalid action for stock right {item}')
                 continue
