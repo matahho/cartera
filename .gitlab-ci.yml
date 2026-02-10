@@ -1,4 +1,4 @@
-image: mcr.microsoft.com/playwright/python:v1.52.0-jammy
+image: registry.ops.enigmainvesting.ir/dev/python:v1.52.0-jammy
 
 stages:
   - check-mr-not-being-behind
@@ -31,10 +31,10 @@ check-mr-not-being-behind:
 flake8:
   stage: convention-analysis
   before_script:
-    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/runflare-pypi/
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
     - touch /.python_history && \
+    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-proxy/simple/
     - pip install flake8
     - cd src/
   script:
@@ -62,12 +62,14 @@ django-tests:
     - name: registry.ops.enigmainvesting.ir/docker-cache/mongo:latest
       alias: mongo
   before_script:
-    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/runflare-pypi/
     - mkdir -p /data/db
+    - echo "deb http://mirror.arvancloud.ir/ubuntu jammy main" >> /etc/apt/sources.list
+    - echo "deb http://mirror.arvancloud.ir/ubuntu jammy universe" >> /etc/apt/sources.list
     - apt-get update -qq && apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
     - touch /.python_history && \
+    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-proxy/simple/
     - pip install pipenv
     - pipenv install --deploy --ignore-pipfile
     - cp ci-env.cienv .env

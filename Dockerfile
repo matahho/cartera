@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/playwright/python:v1.52.0-jammy
+FROM registry.ops.enigmainvesting.ir/dev/python:v1.52.0-jammy
 
 WORKDIR /app2
 
@@ -7,8 +7,11 @@ ENV LC_ALL=C.UTF-8
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-RUN export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/runflare-pypi/
+RUN export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-proxy/simple/
 
+
+RUN echo "deb http://mirror.arvancloud.ir/ubuntu jammy main" >> /etc/apt/sources.list
+RUN echo "deb http://mirror.arvancloud.ir/ubuntu jammy universe" >> /etc/apt/sources.list
 RUN apt update && apt install -y \
     libpq-dev \
     gcc \
@@ -41,17 +44,15 @@ RUN apt update && apt install -y \
 
 ENV LIBRARY_PATH=/lib:/usr/lib
 
+ENV PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-proxy/simple/
 RUN pip install --upgrade pip
 RUN pip install --no-cache-dir -U pipenv
-
 COPY Pipfile Pipfile.lock ./
 RUN pipenv install --system --deploy
 
 EXPOSE 8000
 
 COPY . .
-
-RUN playwright install --with-deps --only-shell
 
 RUN chmod +x /app2/start.sh
 
