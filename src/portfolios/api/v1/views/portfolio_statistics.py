@@ -76,6 +76,9 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
             value_of_receivables=analyzer.nav_calculator.value_of_receivables,
             value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
             average_capital=analyzer.average_capital,
+            fiscal_year_twrr=analyzer.fiscal_year_twrr,
+            fiscal_year_mwrr=analyzer.fiscal_year_mwrr,
+            fiscal_year_gain=analyzer.fiscal_year_gain,
         )
         return obj
 

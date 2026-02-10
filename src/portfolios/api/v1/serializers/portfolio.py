@@ -85,6 +85,9 @@ class PortfolioWithStatisticsSerializer(PortfolioSerializer):
             'monthly_gain': analyzer.monthly_gain,
             'annual_gain': analyzer.annual_gain,
             'value_of_receivables': analyzer.nav_calculator.value_of_receivables,
+            'fiscal_year_twrr': analyzer.fiscal_year_twrr,
+            'fiscal_year_mwrr': analyzer.fiscal_year_mwrr,
+            'fiscal_year_gain': analyzer.fiscal_year_gain,
             'date': timezone.now(),
             'portfolio': obj,
         }

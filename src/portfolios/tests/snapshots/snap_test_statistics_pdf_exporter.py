@@ -31,4 +31,7 @@ snapshots[
     'annual_gain',
     'value_of_receivables',
     'average_capital',
+    'fiscal_year_gain',
+    'fiscal_year_twrr',
+    'fiscal_year_mwrr',
 ]

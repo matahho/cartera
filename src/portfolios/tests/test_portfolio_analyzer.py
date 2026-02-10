@@ -19,6 +19,7 @@ from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
 from core.singleton import SingletonMetaClass
+from portfolios.models.fiscal_year import PortfolioFiscalYear
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from receivables.models import Receivable
 from securities.models import Security, SecurityChange
@@ -1497,3 +1498,297 @@ class TestPortfolioAnalyzer:
         assert p.nav_calculator.total_nav_minus_commission == 1000 * (
             1 - 0.5038
         ) + 1000 * (1 - 0.0088)
+
+    @pytest.mark.django_db()
+    def test_portfolioAndFiscalDateExists_portfolioAnalyzed_fiscalYearGainCalculatedCorrectly(
+        self,
+        single_portfolio,
+        dummy_action,
+        determined_security,
+        dummy_dps_action,
+        stock_right_security_with_original_security,
+    ):
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        target_date = start_date + datetime.timedelta(days=365)
+        target_date = target_date.date()
+
+        PortfolioFiscalYear.objects.create(
+            portfolio=single_portfolio,
+            start_date=start_date,
+            end_date=datetime.date(2040, 1, 1),
+        )
+
+        # This SecurityChange happened before the targeted fiscal year
+        SecurityChange.objects.create(
+            datetime=datetime.datetime(2020, 1, 1, 10, 0, 0),
+            portfolio=single_portfolio,
+            security=determined_security,
+            action=dummy_action,
+            volume_change=1,
+        )
+
+        SecurityChange.objects.create(
+            datetime=datetime.datetime(2024, 1, 1, 10, 0, 0),
+            portfolio=single_portfolio,
+            security=stock_right_security_with_original_security,
+            action=dummy_action,
+            volume_change=1,
+        )
+
+        dismissal = StockRightDismissal.objects.create_manual(
+            total_receivable_amount=135643 * 0.2628,
+            dismissed_volume=1,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+            stock_right_security=stock_right_security_with_original_security,
+        )
+        receivable_ = Receivable.objects.get(causal_action=dismissal)
+
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=233518,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=0.5959,
+            redeemed_units=16781,
+            datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
+        )
+        BalanceChange.objects.create(
+            action=dummy_action,
+            change_amount=-94364,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=0.2923,
+            redeemed_units=72638,
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+        )
+        BalanceChange.objects.create(
+            change_amount=-65801,
+            portfolio=single_portfolio,
+            action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+        )
+        CheckoutAndWithdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            receivable=receivable_,
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+        )
+        BalanceChange.objects.create(
+            change_amount=-135643 * 0.2628,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+            action=dummy_action,
+        )
+        BalanceChange.objects.create(
+            change_amount=-2222,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+            action=dummy_action,
+        )
+        p = PortfolioPerformanceAnalyzer(single_portfolio, target_date)
+        assert int(p.fiscal_year_gain) == -162387
+        assert int(p.daily_gain) == -2222.0
+        assert int(p.monthly_gain) == -2222.0
+        assert int(p.annual_gain) == -162387
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_portfolioAndFiscalDateExists_portfolioAnalyzed_fiscalYearTWRRCalculatedCorrectly(
+        self, mocked_timezone, single_portfolio, dummy_action, determined_security
+    ):
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 3, 31, 12, 0, 0, tzinfo=pytz.utc
+        )
+
+        PortfolioFiscalYear.objects.create(
+            portfolio=single_portfolio,
+            start_date=timezone.now() - datetime.timedelta(days=30),
+            end_date=timezone.now(),
+        )
+
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=233518,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=0.5959,
+            redeemed_units=16781,
+            datetime=datetime.datetime(2023, 2, 1, 12, 0, 0),
+        )
+        BalanceChange.objects.create(
+            action=dummy_action,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 2, 1, 12, 0, 0),
+            change_amount=-94364.6238,
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=0.2923,
+            redeemed_units=72638,
+            datetime=datetime.datetime(2023, 3, 1, 12, 0, 0),
+        )
+        BalanceChange.objects.create(
+            portfolio=single_portfolio,
+            action=dummy_action,
+            datetime=datetime.datetime(2023, 3, 1, 12, 0, 0),
+            change_amount=-65801.35319999998,
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=0.2628,
+            redeemed_units=135643,
+            datetime=datetime.datetime(2023, 3, 31, 12, 0, 0),
+        )
+        BalanceChange.objects.create(
+            portfolio=single_portfolio,
+            action=dummy_action,
+            datetime=datetime.datetime(2023, 3, 31, 12, 0, 0),
+            change_amount=-4250.9205000000065,
+        )
+
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert p.fiscal_year_twrr == pytest.approx(-0.10, abs=1e-02)
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_portfolioAndFiscalDateExists_portfolioAnalyzed_fiscalYearMWRRCalculatedCorrectly(
+        self, mocked_timezone, single_portfolio, dummy_action, determined_security
+    ):
+        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
+        end_date = start_date + datetime.timedelta(days=365)
+        mocked_timezone.return_value = end_date
+        start_date = start_date.date()
+
+        PortfolioFiscalYear.objects.create(
+            portfolio=single_portfolio,
+            start_date=timezone.now() - datetime.timedelta(days=30),
+            end_date=timezone.now(),
+        )
+
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=start_date,
+            issued_units=233518,
+            issuance_nav_per_unit=1,
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=10000,
+            datetime=start_date + datetime.timedelta(days=5),
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=21232,
+            datetime=start_date + datetime.timedelta(days=185),
+        )
+
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1,
+            redeemed_units=35647,
+            datetime=start_date + datetime.timedelta(days=315),
+        )
+        BalanceChange.objects.create(
+            portfolio=single_portfolio,
+            datetime=datetime.date(2023, 12, 3),
+            action=dummy_action,
+            change_amount=154929,
+        )
+
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert p.fiscal_year_mwrr == p.monthly_mwrr == pytest.approx(0.92, abs=1e-02)
+
+    @pytest.mark.django_db()
+    def test_portfolioWithoutFiscalYearExists_portfolioAnalyzed_fiscalYearCalculationsReturnNull(
+        self, single_portfolio, dummy_action, determined_security
+    ):
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=233518,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=0.5959,
+            redeemed_units=16781,
+            datetime=datetime.datetime(2023, 2, 1, 12, 0, 0),
+        )
+
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert p.monthly_gain == 0.0
+        assert p.fiscal_year_twrr is None
+        assert p.fiscal_year_mwrr is None
+        assert p.fiscal_year_gain is None
+
+    @mock.patch('django.utils.timezone.now')
+    @pytest.mark.django_db()
+    def test_FiscalYearStartDateIsLessThanPortfolioStartDate_analyzerCalled_fiscalYearCalculatedFromPortfolioStartDate(
+        self, mocked_timezone, single_portfolio, dummy_action
+    ):
+        mocked_timezone.return_value = datetime.datetime(
+            2024, 1, 1, 12, 0, 0, tzinfo=pytz.utc
+        )
+
+        PortfolioFiscalYear.objects.create(
+            portfolio=single_portfolio,
+            start_date=timezone.now() - datetime.timedelta(days=365 * 100),
+            end_date=timezone.now(),
+        )
+        Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            issuance_nav_per_unit=1,
+            issued_units=233518,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=0.5959,
+            redeemed_units=16781,
+            datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
+        )
+        BalanceChange.objects.create(
+            portfolio=single_portfolio,
+            action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 10, 12, 0, 0),
+            change_amount=-94364.6238,
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=0.2923,
+            redeemed_units=72638,
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+        )
+        BalanceChange.objects.create(
+            portfolio=single_portfolio,
+            action=dummy_action,
+            datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
+            change_amount=-65801.35319999998,
+        )
+        Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=0.2628,
+            redeemed_units=135643,
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+        )
+        BalanceChange.objects.create(
+            portfolio=single_portfolio,
+            action=dummy_action,
+            datetime=datetime.datetime(2024, 1, 1, 12, 0, 0),
+            change_amount=-4250.9205000000065,
+        )
+        p = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert p.twrr == p.annual_twrr == pytest.approx(-0.73, abs=1e-02)
+        assert p.fiscal_year_twrr == p.twrr

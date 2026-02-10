@@ -10,6 +10,7 @@ from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from balance.models import BalanceChange
 from portfolios.models import PortfolioStatistics
+from portfolios.models.fiscal_year import PortfolioFiscalYear
 from portfolios.models.portfolio import PortfolioAccess
 from portfolios.models.preferences import PortfolioPreferencesLog
 from securities.models import SecurityChange
@@ -218,3 +219,14 @@ def portfolio_with_owned_securities(securities, single_portfolio):
         datetime=datetime.datetime(2025, 5, 4),
     )
     return single_portfolio
+
+
+@pytest.fixture
+def portfolio_with_fiscal_years(portfolio_with_a_lot_of_statistics_data):
+    for i in range(5):
+        PortfolioFiscalYear.objects.create(
+            portfolio=portfolio_with_a_lot_of_statistics_data,
+            start_date=datetime.date(2020 + i, 1, 1),
+            end_date=datetime.date(2020 + i, 12, 30),
+        )
+    return portfolio_with_a_lot_of_statistics_data
