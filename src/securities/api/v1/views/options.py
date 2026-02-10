@@ -27,9 +27,8 @@ from securities.models import (
     SecurityWithTradeMarket,
 )
 from securities.models.security import SecurityTypeChoices
-from securities.options_query_utils import (
-    get_option_related_actions_of_a_portfolio,
-    get_option_security_of_action,
+from securities.query_utils.options_query_utils import (
+    OptionQueryUtils,
 )
 from securities.price_v2 import Price
 
@@ -127,15 +126,15 @@ class PortfolioOptionsViewSet(
             snapshot_dict,
             min_rehydration_datetime,
         ) = self._get_snapshots_and_min_rehydration_datetime(target_datetime)
-        actions = get_option_related_actions_of_a_portfolio(
+        actions = OptionQueryUtils.get_related_actions_for_a_portfolio(
             portfolio=self.request.portfolio,
-            option_security_with_trade_market=owned_options_security_objs,
+            securities_with_trade_market=owned_options_security_objs,
             target_datetime=target_datetime,
         )
         action_map = dict()
         for item in actions:
             try:
-                sec = get_option_security_of_action(item)
+                sec = OptionQueryUtils.get_related_security_of_action(item)
             except InvalidActionTypeForTargetSecurity:
                 logger.warning(f'Invalid Action Type for option {item}')
                 continue

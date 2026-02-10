@@ -1,7 +1,7 @@
 from django_filters import rest_framework as filters
 
 from accounts.models import PortfolioManagerStatistics
-from actions.api.filters import AllActionsFilter
+from actions.api.filters.all_actions import AllActionsFilter
 
 
 class PortfolioManagerAllActionsFilter(AllActionsFilter):

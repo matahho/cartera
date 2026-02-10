@@ -39,14 +39,8 @@ from portfolios.models import Portfolio
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_noop
 
-from securities.stock_query_utils import (
-    get_stock_related_actions_of_a_portfolio,
-    get_stock_security_of_action,
-)
-from securities.stock_right_query_utils import (
-    get_stock_right_related_actions_of_a_portfolio,
-    get_stock_right_security_of_action,
-)
+from securities.query_utils.stock_query_utils import StockQueryUtils
+from securities.query_utils.stock_right_query_utils import StockRightQueryUtils
 import logging
 
 from securities.utils import get_security_sales_dict_of_a_portfolio
@@ -255,9 +249,9 @@ class SecurityViewSet(
         return data
 
     def _get_stock_action_map(self, stocks, target_datetime):
-        stock_actions = get_stock_related_actions_of_a_portfolio(
+        stock_actions = StockQueryUtils.get_related_actions_for_a_portfolio(
             portfolio=self.request.portfolio,
-            stock_security_with_trade_market=[
+            securities_with_trade_market=[
                 sec
                 for sec in stocks
                 if sec.security_type != SecurityTypeChoices.STOCK_RIGHT
@@ -268,7 +262,7 @@ class SecurityViewSet(
         stock_action_map = dict()
         for item in stock_actions:
             try:
-                sec = get_stock_security_of_action(item)
+                sec = StockQueryUtils.get_related_security_of_action(item)
             except InvalidActionTypeForTargetSecurity:
                 logger.warning("Invalid action for stock '%s'", item)
                 continue
@@ -279,9 +273,9 @@ class SecurityViewSet(
         return stock_action_map
 
     def _get_stock_right_action_map(self, stock_rights, target_datetime):
-        stock_right_actions = get_stock_right_related_actions_of_a_portfolio(
+        stock_right_actions = StockRightQueryUtils.get_related_actions_for_a_portfolio(
             portfolio=self.request.portfolio,
-            stock_right_security_with_trade_market=[
+            securities_with_trade_market=[
                 sec
                 for sec in stock_rights
                 if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
@@ -292,7 +286,9 @@ class SecurityViewSet(
         stock_right_action_map = dict()
         for item in stock_right_actions:
             try:
-                sec = get_stock_right_security_of_action(item)
+                sec = StockRightQueryUtils.get_this_security_type_security_of_action(
+                    item
+                )
             except InvalidActionTypeForTargetSecurity:
                 logger.warning(f'Invalid action for stock right {item}')
                 continue

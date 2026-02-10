@@ -1,5 +1,6 @@
 from functools import cache
 
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel, UUIDModel
@@ -48,6 +49,8 @@ class Receivable(TimeStampedModel, UUIDModel):
         ordering = [
             'datetime',
         ]
+
+        indexes = [BTreeIndex(fields=['datetime'])]
 
     def get_checkout_action(self):
         return getattr(self, 'checkout_and_deposit', None) or getattr(

@@ -5,7 +5,7 @@ from unittest import mock
 from django.conf import settings
 from django.utils import timezone
 from model_bakery import baker
-from core.redis import price_redis_db
+from core.redis import price_redis_db, redis_db
 from securities.exceptions import (
     InvalidSecurityTypeError,
     MissingYesterdayPriceError,
@@ -155,6 +155,7 @@ class TestUpdateSecurityListTask:
         self,
         industries,
     ):
+        redis_db.flushall()
         update_security_list_task()
         prices = price_redis_db.hgetall(
             timezone.now().date().strftime(settings.DATE_STR_FORMAT)
@@ -178,6 +179,7 @@ class TestUpdateSecurityListTask:
     def test_coreReturnSecuritiesButYesterdayPriceIsNone_taskRun_noneSavedAsYesterdayPrice(
         self, mocked_fetch, determined_security, industries
     ):
+        redis_db.flushall()
         industry = industries[1]
         mocked_fetch.return_value = [
             {
