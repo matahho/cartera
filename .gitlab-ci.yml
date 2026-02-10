@@ -63,8 +63,13 @@ django-tests:
       alias: mongo
   before_script:
     - mkdir -p /data/db
-    - echo "deb http://mirror.arvancloud.ir/ubuntu jammy main" >> /etc/apt/sources.list
-    - echo "deb http://mirror.arvancloud.ir/ubuntu jammy universe" >> /etc/apt/sources.list
+    - rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*
+    - |
+      cat > /etc/apt/sources.list <<EOF
+      deb http://mirror.arvancloud.ir/ubuntu jammy main universe
+      deb http://mirror.arvancloud.ir/ubuntu jammy-updates main universe
+      deb http://mirror.arvancloud.ir/ubuntu jammy-security main universe
+      EOF
     - apt-get update -qq && apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
