@@ -83,3 +83,17 @@ LOGGING = {
         },
     },
 }
+SENTRY_DSN = environ.get('SENTRY_DSN')
+SENTRY_ENVIRONMENT_NAME = environ.get('SENTRY_ENVIRONMENT_NAME', 'develop')
+if SENTRY_DSN:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+
+    sentry_sdk.integrations.logging.ignore_logger('api_logger')
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration()],
+        environment=SENTRY_ENVIRONMENT_NAME,
+        send_default_pii=True,
+    )

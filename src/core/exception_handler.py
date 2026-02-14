@@ -13,6 +13,19 @@ def exception_handler(exc: Exception, context):
     resp = drf_exception_handler(exc, context)
     request = context.get('request')
 
+    if isinstance(exc, exceptions.ValidationError):
+        data = exc.message_dict
+        return DRF_response(
+            data=data,
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if isinstance(exc, IntegrityError):
+        return DRF_response(
+            data={'detail': {'non_field_error': 'Error'}},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
     logger.error(
         'API Exception',
         extra={
@@ -26,18 +39,5 @@ def exception_handler(exc: Exception, context):
         },
         exc_info=False,
     )
-
-    if isinstance(exc, exceptions.ValidationError):
-        data = exc.message_dict
-        return DRF_response(
-            data=data,
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-
-    if isinstance(exc, IntegrityError):
-        return DRF_response(
-            data={'detail': {'non_field_error': 'Error'}},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
 
     return resp

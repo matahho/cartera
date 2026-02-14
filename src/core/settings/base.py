@@ -338,19 +338,6 @@ CACHES = {
     }
 }
 
-SENTRY_DSN = environ.get('SENTRY_DSN')
-SENTRY_ENVIRONMENT_NAME = environ.get('SENTRY_ENVIRONMENT_NAME', 'develop')
-if SENTRY_DSN:
-    import sentry_sdk
-    from sentry_sdk.integrations.django import DjangoIntegration
-
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[DjangoIntegration()],
-        environment=SENTRY_ENVIRONMENT_NAME,
-        send_default_pii=True,
-    )
-
 DATE_STR_FORMAT = '%Y-%m-%d'
 KAFKA_HOSTS = environ.get('KAFKA_HOSTS', '')
 KAFKA_USERNAME = environ.get('KAFKA_USERNAME', '')
