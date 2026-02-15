@@ -13,7 +13,9 @@ from securities.visitors import StockPerformanceActionVisitor
 
 
 class StockStrategy(BaseSecurityPerformanceStrategy):
-    def get_queryset_from_db(self, start_datetime):
+    query_util = StockQueryUtils
+
+    def _get_queryset_from_db_with_kwargs(self, start_datetime):
         if not start_datetime:
             return []
         common_actions = super().get_queryset_from_db(start_datetime)

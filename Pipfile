@@ -1,7 +1,7 @@
 [[source]]
-url = "https://nexus.ops.enigmainvesting.ir/repository/runflare-pypi/"
+url = "https://nexus.ops.enigmainvesting.ir/repository/pypi-proxy/simple/"
 verify_ssl = true
-name = "arvan-runflare"
+name = "pypi"
 
 [packages]
 django = "~=4.2.1"
