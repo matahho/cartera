@@ -8,6 +8,7 @@ from actions.models import ActionTypeChoice
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
+from securities.exceptions import InvalidActionTypeForTargetSecurity
 
 
 class BaseSecurityPerformanceStrategy:
@@ -59,7 +60,10 @@ class BaseSecurityPerformanceStrategy:
         return actions
 
     def _get_security_attr_from_action(self, action) -> str:
-        raise NotImplementedError
+        try:
+            return self.query_util.get_security_attr_of_action(action)
+        except InvalidActionTypeForTargetSecurity:
+            return None
 
     def _get_queryset_from_db_for_a_portfolio(
         self, portfolio, last_open_position_datetime
