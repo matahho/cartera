@@ -1,109 +1,48 @@
-from itertools import chain
-from operator import attrgetter
-from typing import Iterable
-
-from django.db.models import Sum
-
-from actions.buys.models import Buy
 from actions.models import ActionTypeChoice
 from actions.option_settlements.models import OptionSettlement
-from actions.sales.models import Sale
-from actions.security_deposits.models import SecurityDeposit
-from actions.security_withdrawals.models import SecurityWithdrawal
-from securities.exceptions import InvalidActionTypeForTargetSecurity
-from securities.models import Security
 from securities.query_utils.base import BaseSecurityQueryUtils
+from securities.query_utils.common_actions_mixin import CommonActionsQueryUtilsMixin
 
 
-class OptionQueryUtils(BaseSecurityQueryUtils):
+class OptionQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin):
+    QUERY_METHODS_AND_SECURITY_FIELD_REGISTRY = {
+        ActionTypeChoice.DEPOSIT: None,
+        ActionTypeChoice.WITHDRAWAL: None,
+        ActionTypeChoice.BUY: ('_get_buys', 'security'),
+        ActionTypeChoice.SALE: ('_get_sales', 'security'),
+        ActionTypeChoice.CAPITAL_RAISE: None,
+        ActionTypeChoice.PORTFOLIO_MANAGER_COMMISSION: None,
+        ActionTypeChoice.FINANCIAL_COST: None,
+        ActionTypeChoice.DPS: None,
+        ActionTypeChoice.CHECKOUT_AND_DEPOSIT: None,
+        ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL: None,
+        ActionTypeChoice.DENIED_STOCK_RIGHT_USAGE: None,
+        ActionTypeChoice.STOCK_RIGHT_USAGE: None,
+        ActionTypeChoice.STOCK_RIGHT_DISMISSAL: None,
+        ActionTypeChoice.SECURITY_DEPOSIT: ('_get_security_deposits', 'security'),
+        ActionTypeChoice.SECURITY_WITHDRAWAL: ('_get_security_withdrawals', 'security'),
+        ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: None,
+        ActionTypeChoice.INVESTMENT_YIELD: None,
+        ActionTypeChoice.OPTION_SETTLEMENT: ('_get_option_settlements', 'security'),
+        ActionTypeChoice.UNDERWRITE_CONVERSION: None,
+        ActionTypeChoice.INCOME: None,
+        ActionTypeChoice.RECEIVABLE_TRANSFER: None,
+        ActionTypeChoice.COST_AMENDMENT: ('_get_cost_amendments', 'security'),
+    }
+
     @classmethod
-    def get_related_actions_for_a_portfolio(
+    def _get_option_settlements(
         cls,
         portfolio,
-        securities_with_trade_market: Iterable[Security],
+        securities_with_trade_market,
         target_datetime,
+        **extra_filter_kwargs
     ):
-        option_security_with_trade_market = securities_with_trade_market
-        security_ids = [item.id for item in option_security_with_trade_market]
-        security_map = {item.id: item for item in option_security_with_trade_market}
-        actions_filter = {
-            'security_id__in': security_ids,
-            'datetime__lte': target_datetime,
-            'portfolio': portfolio,
-        }
-        buy_data = (
-            Buy.objects.filter(
-                **actions_filter,
-            )
-            .values('datetime', 'security_id')
-            .annotate(
-                total_value=Sum('total_value'),
-                volume=Sum('volume'),
+        return list(
+            OptionSettlement.objects.filter(
+                portfolio=portfolio,
+                security__in=securities_with_trade_market,
+                datetime__lte=target_datetime,
+                **extra_filter_kwargs
             )
         )
-        buys = []
-        for item in buy_data:
-            buys.append(
-                Buy(
-                    action_type=ActionTypeChoice.BUY,
-                    datetime=item['datetime'],
-                    total_value=item['total_value'],
-                    volume=item['volume'],
-                    portfolio=portfolio,
-                    security=security_map[item['security_id']],
-                )
-            )
-
-        sale_data = (
-            Sale.objects.filter(**actions_filter)
-            .values('datetime', 'security_id')
-            .annotate(
-                total_value=Sum('total_value'),
-                volume=Sum('volume'),
-            )
-        )
-        sales = []
-        for item in sale_data:
-            sales.append(
-                Sale(
-                    action_type=ActionTypeChoice.SALE,
-                    datetime=item['datetime'],
-                    total_value=item['total_value'],
-                    volume=item['volume'],
-                    portfolio=portfolio,
-                    security=security_map[item['security_id']],
-                )
-            )
-
-        security_deposit_queryset = SecurityDeposit.objects.filter(**actions_filter)
-        security_withdrawal_queryset = SecurityWithdrawal.objects.filter(
-            **actions_filter
-        )
-        option_settlement_queryset = OptionSettlement.objects.filter(**actions_filter)
-        actions = sorted(
-            chain(
-                buys,
-                sales,
-                security_deposit_queryset,
-                security_withdrawal_queryset,
-                option_settlement_queryset,
-            ),
-            key=attrgetter('datetime'),
-        )
-        for item in actions:
-            attr = OptionQueryUtils.get_security_attr_of_action(item)
-            setattr(item, attr, security_map[getattr(item, f'{attr}_id')])
-        return actions
-
-    @classmethod
-    def get_security_attr_of_action(cls, action):
-        action_option_variable_map = {
-            ActionTypeChoice.BUY: 'security',
-            ActionTypeChoice.SALE: 'security',
-            ActionTypeChoice.SECURITY_DEPOSIT: 'security',
-            ActionTypeChoice.SECURITY_WITHDRAWAL: 'security',
-            ActionTypeChoice.OPTION_SETTLEMENT: 'security',
-        }
-        if action.action_type not in action_option_variable_map:
-            raise InvalidActionTypeForTargetSecurity
-        return action_option_variable_map[action.action_type]
