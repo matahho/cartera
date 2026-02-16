@@ -60,7 +60,10 @@ class StockKardexEntryEnricher(BaseKardexEntryEnricher):
         for dps_receivable in receivables:
             if dps_receivable.datetime > self.start_datetime:
                 break
-            dps_map_at_start[dps_receivable.security_id] += dps_receivable.get_amount()
+            if not dps_receivable.get_is_checked_out_at_a_datetime(self.start_datetime):
+                dps_map_at_start[
+                    dps_receivable.security_id
+                ] += dps_receivable.get_amount()
 
         kardex_data_map = {
             stock.id: KardexEntry(
