@@ -296,3 +296,79 @@ class TestKardex:
         kardexes = kardex.calculate_and_get_kardexes()
         data = KardexEntrySerializer(kardexes, many=True).data
         snapshot.assert_match(json.dumps(data, separators=(',', ':')).encode('utf-8'))
+
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, enigma_id, date: date.day * 20,
+    )
+    @pytest.mark.django_db()
+    def test_multipleDPSExists_kardexCalculated_startInPeriodAndDPSCalculatedCorrectly(
+        self,
+        single_portfolio,
+        determined_security,
+        snapshot,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            volume=20,
+            inoperative_price=100,
+            total_value=20 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 1, 12, 0, 0)),
+            uuid='892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
+        )
+        checked_out_dps = DPS.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            datetime=make_aware(datetime.datetime(2023, 1, 2, 12, 0, 0)),
+            dividend_per_share=100,
+            share_count=20,
+        )
+        received_dps = Receivable.objects.get(
+            causal_action=checked_out_dps,
+        )
+        DPS.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            datetime=make_aware(datetime.datetime(2023, 1, 3, 13, 0, 0)),
+            dividend_per_share=200,
+            share_count=20,
+        )
+        CheckoutAndDeposit.objects.create_manual(
+            portfolio=single_portfolio,
+            receivable=received_dps,
+            datetime=make_aware(datetime.datetime(2023, 1, 4, 13, 0, 0)),
+        )
+
+        checked_out_dps2 = DPS.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            datetime=make_aware(datetime.datetime(2023, 1, 10, 13, 0, 0)),
+            dividend_per_share=200,
+            share_count=20,
+        )
+        received_dps2 = Receivable.objects.get(causal_action=checked_out_dps2)
+        DPS.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            datetime=make_aware(datetime.datetime(2023, 1, 11, 14, 0, 0)),
+            dividend_per_share=200,
+            share_count=20,
+        )
+        CheckoutAndWithdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            receivable=received_dps2,
+            datetime=make_aware(datetime.datetime(2023, 1, 12, 13, 0, 0)),
+            redemption_nav_per_unit=1,
+        )
+        sec = SecurityWithTradeMarket.objects.get(id=determined_security.id)
+        kardex = Kardex(
+            portfolio=single_portfolio,
+            security_with_trade_market_list=[sec],
+            start_date=datetime.datetime(2023, 1, 5).date(),
+            end_date=datetime.datetime(2023, 3, 14).date(),
+        )
+        kardexes = kardex.calculate_and_get_kardexes()
+        data = KardexEntrySerializer(kardexes, many=True).data
+        result = json.dumps(data, separators=(',', ':')).encode('utf-8')
+        snapshot.assert_match(result)

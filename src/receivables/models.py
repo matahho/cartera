@@ -5,6 +5,9 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel, UUIDModel
 
+from core.utils.time import (
+    get_timezone_adjusted_max_datetime_of_a_date,
+)
 from portfolios.preferences_utils import get_portfolio_preferences
 
 
@@ -64,9 +67,13 @@ class Receivable(TimeStampedModel, UUIDModel):
             return checkout_action.datetime
         return None
 
-    def get_discounted_value(self, date, portfolio_preferences=None):
+    def get_is_checked_out_at_a_datetime(self, datetime):
         checkout_action = self.get_checkout_action()
-        if checkout_action and date >= self.checkout_datetime.date():
+        return checkout_action and datetime >= self.checkout_datetime
+
+    def get_discounted_value(self, date, portfolio_preferences=None):
+        datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
+        if self.get_is_checked_out_at_a_datetime(datetime):
             return 0
         if self.forecasted_payday is None or date >= self.forecasted_payday:
             return self.get_amount()
