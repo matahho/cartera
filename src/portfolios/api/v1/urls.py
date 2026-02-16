@@ -1,11 +1,12 @@
 from django.urls import path, include
 from core.routers import NoPutRouter
+from portfolios.api.v1.views.full_export import PortfolioFullExportViewSet
 from portfolios.api.v1.views import PortfolioViewSet
 from portfolios.api.v1.views.portfolio_fiscal_year import PortfolioFiscalYearAPIView
 from portfolios.api.v1.views.portfolio_statistics import (
-    PortfolioStatisticsAPIView,
     PerformanceChartViewSet,
     PortfolioAUMSummaryAPIView,
+    PortfolioStatisticsViewSet,
 )
 from portfolios.api.v1.views.portfolio_with_statistics import (
     PortfolioWithStatisticsListAPIView,
@@ -27,17 +28,19 @@ performance_chart_router.register(
     basename='performance',
 )
 
+statistics_router = NoPutRouter()
+statistics_router.register(r'', PortfolioStatisticsViewSet, basename='statistics')
+
+full_export_router = NoPutRouter()
+full_export_router.register(r'', PortfolioFullExportViewSet, basename='full-export')
 
 urlpatterns = [
+    path('<uuid:portfolio_uuid>/full-export/', include(full_export_router.urls)),
+    path('<uuid:portfolio_uuid>/statistics/', include(statistics_router.urls)),
     path(
         'with-statistics/',
         PortfolioWithStatisticsListAPIView.as_view(),
         name='with-statistics-list',
-    ),
-    path(
-        '<uuid:portfolio_uuid>/statistics/',
-        PortfolioStatisticsAPIView.as_view(),
-        name='statistics',
     ),
     path(
         '<uuid:portfolio_uuid>/aum-summary/',

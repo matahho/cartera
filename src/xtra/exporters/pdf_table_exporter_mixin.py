@@ -2,6 +2,8 @@ from xtra.exporters.base_exporter import BaseExporter
 
 
 class PDFTableExportMixin(BaseExporter):
+    table_title = None
+
     def _get_table_title(self):
         assert self.table_title is not None
         return self.table_title

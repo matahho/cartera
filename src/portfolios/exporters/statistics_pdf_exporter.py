@@ -1,32 +1,27 @@
 from django.utils.translation import gettext_lazy as _
-from xtra.exporters.base_pdf_exporter import BasePDFExporter
+from portfolios.exporters.statistics_data_export_mixin import StatisticsDataExportMixin
 from securities.models.security import SecurityTypeChoices
+from xtra.exporters.base_pdf_exporter import BasePDFExporter
+from xtra.exporters.pdf_table_exporter_mixin import PDFTableExportMixin
 
 
-class StatisticsPDFExporter(BasePDFExporter):
+class StatisticsPDFExporter(
+    StatisticsDataExportMixin, PDFTableExportMixin, BasePDFExporter
+):
     template_name = 'pdf_exports/statistics_portfolio_report.html'
     js_delay_ms = 2000
+    table_title = _('Portfolio Statistics')
 
-    def get_title(self):
-        return _('Portfolio-PDF-Report')
-
-    def get_formatted_data_for_report(self):
-        formatter = StatisticsPDFDataFormatter(self._data)
-        return formatter.get_formatted_data()
-
-    def get_context(self) -> dict:
-        context = {
-            'title': self.get_title(),
-            'data': self.get_formatted_data_for_report(),
+    def get_formatted_data(self):
+        formatted_data = {
+            col.name: self._get_formatted_cell(self.serialized_data, col)
+            for col in self.get_columns()
         }
-        return context
+        formatted_data.update(self._format_pie_chart_data())
 
+        return formatted_data
 
-class StatisticsPDFDataFormatter:
-    def __init__(self, data):
-        self._formatted_data = data
-
-    def _format_for_pie_chart(
+    def _format_pie_chart(
         self,
         items,
         value_name,
@@ -64,75 +59,26 @@ class StatisticsPDFDataFormatter:
 
         return formatted_items
 
-    def _prepare_pie_chart_data(self):
+    def _format_pie_chart_data(self):
         pie_chart_data = (
             ('industry_distribution', 'value', 'industry_name', _('industry')),
             ('security_distribution', 'total_value', 'name', _('stock')),
             ('security_type_distribution', 'total_value', 'security_type', _('asset')),
         )
+        formatted_pie_chart_data = {}
 
-        for key_in_data, value_name, item_name, other_items_keyword in pie_chart_data:
-            items = self._formatted_data.get(key_in_data)
-            if items:
-                self._formatted_data[key_in_data] = self._format_for_pie_chart(
-                    items,
+        for key, value_name, item_name, other_items_keyword in pie_chart_data:
+            dict_value = self.serialized_data.get(key)
+            if dict_value:
+                formatted_pie_chart_data[key] = self._format_pie_chart(
+                    dict_value,
                     value_name=value_name,
                     item_name=item_name,
                     other_items_keyword=other_items_keyword,
                 )
 
-        for item in self._formatted_data.get('security_type_distribution'):
-            item['security_type'] = SecurityTypeChoices(item['security_type']).label
+        if len(formatted_pie_chart_data.get('security_type_distribution', {})) > 0:
+            for item in formatted_pie_chart_data['security_type_distribution']:
+                item['security_type'] = SecurityTypeChoices(item['security_type']).label
 
-    def _format_gain_values(self):
-        for key in ('gain', 'annual_gain', 'monthly_gain', 'daily_gain'):
-            self._formatted_data[f'formatted_{key}'] = self._round_number(
-                self._formatted_data.get(key)
-            )
-
-    def _round_number(self, value):
-        if value is None:
-            return '-'
-        else:
-            return '{:,.0f}'.format(abs(round(value, 0)))
-
-    def _format_mwrr_values(self):
-        for key in ('mwrr', 'annual_mwrr', 'monthly_mwrr', 'daily_mwrr'):
-            self._formatted_data[f'formatted_{key}'] = self._format_percentage(
-                self._formatted_data.get(key)
-            )
-
-    def _format_percentage(self, value):
-        if value is None:
-            return '-'
-        else:
-            return '{:,.2f}'.format(round(abs(value) * 100, 2))
-
-    def _format_summary_numbers(self):
-        self._formatted_data['value_of_securities_minus_commission'] = '{:,}'.format(
-            self._formatted_data['value_of_securities_minus_commission']
-        )
-        self._formatted_data['value_of_receivables'] = '{:,}'.format(
-            int(self._formatted_data['value_of_receivables'])
-        )
-        self._formatted_data['total_nav_minus_commission'] = '{:,}'.format(
-            int(self._formatted_data['total_nav_minus_commission'])
-        )
-
-        balance = self._formatted_data['balance']
-
-        self._formatted_data['broker_current_balance'] = '{:,.0f}'.format(
-            round(abs(balance), 0)
-        )
-        self._formatted_data['brokerage_cash'] = '{:,.0f}'.format(
-            round(abs(balance) if balance > 0 else 0, 0)
-        )
-        self._formatted_data['total_debt'] = '{:,.0f}'.format(round(abs(balance), 0))
-
-    def get_formatted_data(self):
-        self._prepare_pie_chart_data()
-        self._format_gain_values()
-        self._format_mwrr_values()
-        self._format_summary_numbers()
-
-        return self._formatted_data
+        return formatted_pie_chart_data
