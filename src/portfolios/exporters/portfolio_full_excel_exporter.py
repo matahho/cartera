@@ -1,34 +1,21 @@
 import io
 from openpyxl.workbook import Workbook
-from django.utils.translation import gettext as _
 from openpyxl.worksheet.worksheet import Worksheet
 from xtra.exporters.base_excel_exporter import BaseExcelExporter
+from django.utils.translation import gettext as _
 
 
 class PortfolioFullExcelExporter:
-    def __init__(
-        self,
-        statistics_exporter: BaseExcelExporter,
-        option_exporter: BaseExcelExporter,
-        performance_exporter: BaseExcelExporter,
-        action_exporter: BaseExcelExporter,
-        receivable_exporter: BaseExcelExporter,
-    ):
-        self.sheet_name_map = {
-            _('Statistics'): statistics_exporter,
-            _('Options'): option_exporter,
-            _('Performances'): performance_exporter,
-            _('Actions'): action_exporter,
-            _('Receivables'): receivable_exporter,
-        }
+    def __init__(self, excel_exporters):
+        self.excel_exporters = excel_exporters
 
     def generate_excel(self):
         output = io.BytesIO()
         workbook = Workbook()
 
-        for sheet_name, exporter in self.sheet_name_map.items():
-            new_worksheet = workbook.create_sheet(title=sheet_name)
-            self._populate_sheet(new_worksheet, exporter)
+        for sheet_name, excel_exporter in self.excel_exporters:
+            new_worksheet = workbook.create_sheet(title=_(sheet_name))
+            self._populate_sheet(new_worksheet, excel_exporter)
 
         if 'Sheet' in workbook.sheetnames:
             del workbook['Sheet']
@@ -39,14 +26,20 @@ class PortfolioFullExcelExporter:
 
     def _populate_sheet(self, worksheet: Worksheet, exporter: BaseExcelExporter):
         offset = 2
-        data = exporter.get_data()
 
         worksheet.sheet_view.rightToLeft = True
 
         for offset_index in range(offset):
             worksheet.append([])
 
-        for row in data:
-            worksheet.append(exporter._get_formatted_row(row))
+        data_row_count = 0
+        for formatted_row in exporter.get_formatted_data():
+            worksheet.append(formatted_row)
+            data_row_count += 1
+
+        summary_row_index = offset + data_row_count + 1
+        if summary_row := exporter.get_total_row():
+            worksheet.append(summary_row)
+            exporter._style_total_row(worksheet, summary_row_index)
 
         exporter._setup_template(worksheet)

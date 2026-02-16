@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "2e44d5bbb9ea44d83e580fecce82326a2fcfa970f824a4b32ece1b94016bf673"
+            "sha256": "96894817a2dcceb32ee69feffd045e973208bb3236112a593a7a5d83b8055781"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -1385,6 +1385,15 @@
             "index": "pypi",
             "markers": "python_version >= '3.8'",
             "version": "==4.10.1"
+        },
+        "pypdf2": {
+            "hashes": [
+                "sha256:a74408f69ba6271f71b9352ef4ed03dc53a31aa404d29b5d31f53bfecfee1440",
+                "sha256:d16e4205cfee272fbdc0568b68d82be796540b1537508cef59388f839c191928"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.6'",
+            "version": "==3.0.1"
         },
         "pytest": {
             "hashes": [

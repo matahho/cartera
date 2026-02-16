@@ -46,6 +46,6 @@ class TestStatisticsPDFExporter:
             fiscal_year_mwrr=analyzer.fiscal_year_mwrr,
         )
 
-        serializer = PortfolioStatisticsSerializer(statistics)
-        exporter = StatisticsPDFExporter(serialized_data=serializer.data)
-        snapshot.assert_match(list(exporter._data))
+        serializer = PortfolioStatisticsSerializer(date, statistics)
+        exporter = StatisticsPDFExporter(serialized_data=serializer.data, title='')
+        snapshot.assert_match(list(exporter.get_formatted_data()))

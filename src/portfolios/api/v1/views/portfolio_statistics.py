@@ -4,7 +4,9 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.generics import RetrieveAPIView
 from rest_framework.mixins import ListModelMixin
+from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
+
 from portfolios.api.v1.filters.portfolio import PortfolioPerformanceChartFilter
 from portfolios.api.v1.serializers.portfolio_performance import (
     PortfolioPerformanceWithAllMarketIndicesSerializer,
@@ -12,10 +14,13 @@ from portfolios.api.v1.serializers.portfolio_performance import (
 from portfolios.api.v1.serializers.portfolio_statistics import (
     PortfolioStatisticsSerializer,
     PortfolioAUMSummarySerializer,
+    PortfolioStatisticsForSwaggerSerializer,
 )
 from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from portfolios.exporters.performance_excel_exporter import PerformanceExcelExporter
 from portfolios.exporters.performance_pdf_exporter import PerformancePDFExporter
+from portfolios.exporters.statistics_excel_exporter import StatisticsExcelExporter
+from portfolios.exporters.statistics_pdf_exporter import StatisticsPDFExporter
 from portfolios.models import PortfolioStatistics
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.preferences_utils import get_portfolio_preferences
@@ -27,15 +32,19 @@ from dateutil import parser
 from django.utils import timezone
 
 
-class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
+class PortfolioStatisticsViewSet(
+    BasePortfolioViewMixin, PortfolioExporterViewMixin, GenericViewSet, ListModelMixin
+):
+    queryset = PortfolioStatistics.objects.none()
     serializer_class = PortfolioStatisticsSerializer
+    excel_exporter = StatisticsExcelExporter
+    pdf_exporter = StatisticsPDFExporter
+    report_base_name = gettext_noop('Statistics Portfolio Report')
     lookup_field = 'portfolio__uuid'
     lookup_url_kwarg = 'portfolio_uuid'
-    queryset = PortfolioStatistics.objects.all()
     target_date_kwarg = 'target_date'
 
     def get_object(self):
-        # Perform the lookup filtering.
         lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
         date = self._extract_target_date_from_kwargs()
 
@@ -92,9 +101,12 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
                 type=str,
             ),
         ],
+        responses=PortfolioStatisticsForSwaggerSerializer,
     )
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
+    def list(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
 
     def get_serializer(self, *args, **kwargs):
         target_date = self._extract_target_date_from_kwargs()
@@ -107,6 +119,17 @@ class PortfolioStatisticsAPIView(BasePortfolioViewMixin, RetrieveAPIView):
         else:
             date = datetime.datetime.strptime(date, settings.DATE_STR_FORMAT).date()
         return date
+
+    def get_report_metadata(self) -> dict:
+        target_date = self._extract_target_date_from_kwargs()
+
+        meta = super().get_report_metadata()
+        meta.update(
+            {
+                'at_date': target_date,
+            }
+        )
+        return meta
 
 
 class PortfolioAUMSummaryAPIView(BasePortfolioViewMixin, RetrieveAPIView):

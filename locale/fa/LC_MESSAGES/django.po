@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-03 09:21+0000\n"
+"POT-Creation-Date: 2026-02-09 17:51+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -75,13 +75,13 @@ msgstr "سود و زیان روز"
 #: portfolios/exporters/statistics_data_export_mixin.py:109
 #: portfolios/models/portfolio_statistics.py:54
 msgid "Monthly Gain"
-msgstr ""
+msgstr "سود و زیان یک ماه گذشته"
 
 #: accounts/models/statistics.py:34
 #: portfolios/exporters/statistics_data_export_mixin.py:91
 #: portfolios/models/portfolio_statistics.py:55
 msgid "Annual Gain"
-msgstr ""
+msgstr "سود و زیان یک سال گذشته"
 
 #: accounts/models/statistics.py:35
 #: portfolios/models/portfolio_statistics.py:56
@@ -108,6 +108,25 @@ msgstr "پردازش فایل گردش معاملات سامانه ذینفعا�
 #: action_importers/ddn/ddn_handler.py:121
 msgid "An Error Occurred While Processing DDN Excel File"
 msgstr "پردازش فایل گردش حساب سامانه ذینفعان با خطا مواجه شد."
+
+#: action_importers/excel_importer.py:29
+msgid "Bonus Share"
+msgstr "بهای تمام‌شده‌ی هر سهم"
+
+#: action_importers/excel_importer.py:30 actions/capital_raise/models.py:37
+#: actions/capital_raise/models.py:195 actions/option_settlements/models.py:35
+#: actions/security_deposits/models.py:25
+#: actions/security_withdrawals/models.py:25
+#: actions/stock_right_dismissals/models.py:14 receivables/models.py:35
+#: securities/models/market_change_log.py:18
+#: securities/models/security_aggregation.py:19
+#: securities/models/security_change.py:18
+msgid "Security"
+msgstr ""
+
+#: action_importers/excel_importer.py:31
+msgid "Farabourse_ETF"
+msgstr ""
 
 #: action_importers/exceptions.py:10
 msgid "Error in row"
@@ -358,9 +377,8 @@ msgid ""
 "Cost Amendment for {security_name} security for a total of {change_amount} "
 "Rials and balance changed of {balance_change_amount} Rials"
 msgstr ""
-"اصلاح بهای تمام‌شده سهم {security_name} به مبلغ {change_amount}"
-" ریال و تغییر نقد کارگزاری به میزان {balance_change_amount} ریال"
-
+"اصلاح بهای تمام‌شده سهم {security_name} به مبلغ {change_amount} ریال و تغییر "
+"نقد کارگزاری به میزان {balance_change_amount} ریال"
 
 #: actions/api/v1/serializers/bulk_deposit_serializers.py:45
 msgid "Issuance NAV per unit must not be zero."
@@ -375,7 +393,6 @@ msgid "Portfolio Actions Report"
 msgstr "گزارش گردش حساب و رویدادها"
 
 #: actions/buys/api/v1/serializers/buy.py:39
-#: actions/cost_amendments/api/v1/serializers/serializer.py:34
 #: actions/investment_yields/api/v1/serializers/investment_yield.py:31
 #: actions/option_settlements/api/v1/serializers/create_serializers.py:53
 #: actions/sales/api/v1/serializers/sale.py:35
@@ -431,17 +448,6 @@ msgstr ""
 
 #: actions/capital_raise/models.py:33
 msgid "Revaluation"
-msgstr ""
-
-#: actions/capital_raise/models.py:37 actions/capital_raise/models.py:195
-#: actions/option_settlements/models.py:35
-#: actions/security_deposits/models.py:25
-#: actions/security_withdrawals/models.py:25
-#: actions/stock_right_dismissals/models.py:14 receivables/models.py:35
-#: securities/models/market_change_log.py:18
-#: securities/models/security_aggregation.py:19
-#: securities/models/security_change.py:18
-msgid "Security"
 msgstr ""
 
 #: actions/capital_raise/models.py:43
@@ -506,9 +512,8 @@ msgid "Remaining Balance"
 msgstr "مانده"
 
 #: actions/exporters/action_pdf_exporter.py:9
-#: portfolios/exporters/portfolio_full_excel_exporter.py:21
 msgid "Actions"
-msgstr "رویدادها"
+msgstr "گردش حساب و رویدادها"
 
 #: actions/financial_costs/models.py:9 actions/income/models.py:11
 #: actions/portfolio_manager_commissions/models.py:9 balance/models.py:24
@@ -816,22 +821,22 @@ msgstr ""
 msgid "Portfolio with this name already exists."
 msgstr "سبدی با این نام موجود است"
 
-#: portfolios/api/v1/views/export_mixins.py:76
+#: portfolios/api/v1/views/export_mixins.py:78
 #, python-brace-format
 msgid " portfolio {portfolio_name}"
 msgstr " برای سبد {portfolio_name}"
 
-#: portfolios/api/v1/views/export_mixins.py:80
+#: portfolios/api/v1/views/export_mixins.py:82
 #, python-brace-format
 msgid " from date {date}"
 msgstr " از تاریخ {date}"
 
-#: portfolios/api/v1/views/export_mixins.py:84
+#: portfolios/api/v1/views/export_mixins.py:86
 #, python-brace-format
 msgid " to date {date}"
 msgstr " تا تاریخ {date}"
 
-#: portfolios/api/v1/views/export_mixins.py:88
+#: portfolios/api/v1/views/export_mixins.py:90
 #, python-brace-format
 msgid " at date {date}"
 msgstr " در تاریخ {date}"
@@ -844,7 +849,11 @@ msgstr ""
 msgid "end_date query param is required"
 msgstr ""
 
-#: portfolios/api/v1/views/portfolio_statistics.py:219
+#: portfolios/api/v1/views/portfolio_statistics.py:41
+msgid "Statistics Portfolio Report"
+msgstr "گزارش ریز پرتفو سهام"
+
+#: portfolios/api/v1/views/portfolio_statistics.py:243
 msgid "Performance Report"
 msgstr "گزارش بازدهی پرتفو"
 
@@ -862,7 +871,7 @@ msgstr "دارایی تحت مدیریت"
 #: portfolios/exporters/performance_data_export_mixin.py:28
 #: portfolios/models/portfolio_statistics.py:58
 msgid "Average Capital"
-msgstr "متوسط سرمایه"
+msgstr "میانگین سرمایه"
 
 #: portfolios/exporters/performance_data_export_mixin.py:34
 #, python-brace-format
@@ -909,22 +918,6 @@ msgstr "سکه تمام بهار آزادی"
 #: portfolios/exporters/performance_pdf_exporter.py:13
 msgid "Performances Table"
 msgstr "جدول بازدهی"
-
-#: portfolios/exporters/portfolio_full_excel_exporter.py:18
-msgid "Statistics"
-msgstr ""
-
-#: portfolios/exporters/portfolio_full_excel_exporter.py:19
-msgid "Options"
-msgstr "اختیار معامله"
-
-#: portfolios/exporters/portfolio_full_excel_exporter.py:20
-msgid "Performances"
-msgstr "بازدهی"
-
-#: portfolios/exporters/portfolio_full_excel_exporter.py:22
-msgid "Receivables"
-msgstr ""
 
 #: portfolios/exporters/statistics_data_export_mixin.py:14
 msgid "Value Of Securities Minus Commission"
@@ -996,21 +989,9 @@ msgstr "بازده روز (TWRR)"
 msgid "Daily MWRR"
 msgstr "بازده روز (MWRR)"
 
-#: portfolios/exporters/statistics_pdf_exporter.py:11
-msgid "Portfolio-PDF-Report"
-msgstr "گزارش خلاصه پورتفو"
-
-#: portfolios/exporters/statistics_pdf_exporter.py:69
-msgid "industry"
-msgstr "صنعت"
-
-#: portfolios/exporters/statistics_pdf_exporter.py:70
-msgid "stock"
-msgstr "سهام"
-
-#: portfolios/exporters/statistics_pdf_exporter.py:71
-msgid "asset"
-msgstr "دارایی"
+#: portfolios/exporters/statistics_pdf_exporter.py:12
+msgid "Portfolio Statistics"
+msgstr "خلاصه سبد"
 
 #: portfolios/models/portfolio.py:25
 msgid "Portfolio Name"

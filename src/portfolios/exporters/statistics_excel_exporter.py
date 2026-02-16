@@ -3,4 +3,5 @@ from portfolios.exporters.statistics_data_export_mixin import StatisticsDataExpo
 
 
 class StatisticsExcelExporter(StatisticsDataExportMixin, BaseExcelExporter):
-    pass
+    def get_formatted_data(self):
+        return [self._get_formatted_row(self.serialized_data)]
