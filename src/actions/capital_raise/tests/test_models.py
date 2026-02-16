@@ -4,13 +4,18 @@ import pytest
 from django.db import IntegrityError
 from django.utils import timezone
 
+from actions.buys.models import Buy
 from actions.capital_raise.exceptions import (
     CapitalRaiseAlreadyExistsError,
     CapitalRaiseRegistrationAlreadyExistsError,
 )
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
+from actions.capital_raise.utils import create_capital_raise_for_respective_portfolios
 from actions.models import ActorChoice
+from notifications.models import PortfolioNotification
+from portfolios.models import Portfolio
 from securities.models import SecurityChange, SecurityAggregation
+from django.test import override_settings
 
 
 @pytest.fixture
@@ -445,6 +450,51 @@ class TestCapitalRaiseModel:
                 owned_shares_count_before_raise=500,
             )
         assert CapitalRaise.objects.count() == 1
+
+    @pytest.mark.django_db()
+    @override_settings(LANGUAGE_CODE='fa')
+    def test_userOwnASecurity_sharePremiumCapitalRaiseAppliedToSecurity_notificarionCreatedCorrectly(
+        self,
+        determined_security,
+        portfolio_with_security,
+        single_portfolio,
+        stock_right_security_with_original_security,
+        snapshot,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+
+        capital_raise_data = {
+            'security_id': determined_security.enigma_id,
+            'decision_date': str(datetime.date(2023, 12, 2)),
+            'tracing_number': '71827398127398',
+            'license_id': '71827398127398',
+            'capital_before_raise': '300_000',
+            'outsiders_equity_amount': '50_000',
+            'outsiders_equity_with_stock_right_denial_amount': '50_000',
+            'accumulated_profit_amount': '50_000',
+            'retained_earnings_amount': '50_000',
+            'revaluation_amount': '50_000',
+            'share_premium_amount': '50_000',
+            'market_cap_before_raise': '600_000',
+            'is_revised': False,
+        }
+
+        create_capital_raise_for_respective_portfolios(
+            capital_raise_data=capital_raise_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=capital_raise_data['license_id'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        )
+
+        notifications = PortfolioNotification.objects.first()
+        snapshot.assert_match(notifications.content)
 
 
 class TestCapitalRaiseRegistrationModel:
