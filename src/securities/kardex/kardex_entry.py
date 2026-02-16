@@ -100,8 +100,16 @@ class KardexEntry:
         return 0
 
     @property
-    def total_realized_pnl(self):
+    def realized_pnl(self):
         return self.sold_value - self.sold_cost + self.dps
+
+    @property
+    def unrealized_pnl(self):
+        return self.end_net_value - self.end_cost
+
+    @property
+    def total_pnl(self):
+        return self.realized_pnl + self.unrealized_pnl
 
     @property
     def not_checked_out_dps(self):

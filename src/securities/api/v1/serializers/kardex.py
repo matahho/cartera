@@ -31,7 +31,9 @@ class KardexEntrySerializer(serializers.Serializer):
     checked_out_dps = serializers.IntegerField()
     not_checked_out_dps = serializers.IntegerField()
 
-    total_realized_pnl = serializers.IntegerField()
+    unrealized_pnl = serializers.IntegerField()
+    realized_pnl = serializers.IntegerField()
+    total_pnl = serializers.IntegerField()
     start_gross_value = serializers.IntegerField()
     start_net_value = serializers.IntegerField()
 
