@@ -6,6 +6,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext
 
 from actions.capital_raise.exceptions import (
     CapitalRaiseAlreadyExistsError,
@@ -109,12 +110,12 @@ class CapitalRaise(BaseAction):
             self.get_issued_stock_right_volume() == 0
             and self.get_issued_bonus_share_volume() == 0
         ):
-            content = _(
+            content = gettext(
                 'Capital raise of security {name} but in this capital raise no bonus'
                 ' share or stock right issued due to having less than minimum threshold share count'
             ).format(name=str(self.security))
         stock_right_description = (
-            _('{volume} number of {name} as stock right security').format(
+            gettext('{volume} number of {name} as stock right security').format(
                 volume='{:,}'.format(int(self.get_issued_stock_right_volume())),
                 name=str(self.stock_right_security),
             )
@@ -122,7 +123,7 @@ class CapitalRaise(BaseAction):
             else ''
         )
         bonus_share_description = (
-            _('{volume} number of {name} as bonus shares').format(
+            gettext('{volume} number of {name} as bonus shares').format(
                 volume='{:,}'.format(int(self.get_issued_bonus_share_volume())),
                 name=str(self.security),
             )
@@ -134,7 +135,7 @@ class CapitalRaise(BaseAction):
             description.append(stock_right_description)
         if bonus_share_description:
             description.append(bonus_share_description)
-        content = _('Earned ') + _(' and ').join(description)
+        content = gettext('Earned ') + gettext(' and ').join(description)
 
         PortfolioNotification.objects.create(
             portfolio_id=self.portfolio.id,
