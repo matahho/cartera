@@ -1,0 +1,9 @@
+from rest_framework import mixins
+from rest_framework.viewsets import GenericViewSet
+from brokers.api.v1.serializers.broker import BrokerSerializer
+from brokers.models import Broker
+
+
+class BrokerViewSet(GenericViewSet, mixins.ListModelMixin):
+    serializer_class = BrokerSerializer
+    queryset = Broker.objects.all().order_by('name')
