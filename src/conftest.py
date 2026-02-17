@@ -29,6 +29,7 @@ pytest_plugins = [
     'actions.cost_amendments.tests.fixtures',
     'action_importers.ddn.tests.fixtures',
     'action_importers.dara.tests.fixtures',
+    'brokers.tests.fixtures.broker_fixtures',
     'notifications.tests.fixtures',
     'commissions.tests.fixtures',
     'xtra.tests.fixtures',
