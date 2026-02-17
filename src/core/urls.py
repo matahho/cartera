@@ -16,10 +16,28 @@ Including another URLconf
 
 from django.conf import settings
 from django.contrib import admin
+from django.http import HttpResponse
+from django.template.loader import get_template
 from django.urls import path, include
+from django.views.decorators.http import require_safe
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from core.admin import market_admin_site
+
+
+@require_safe  # only GET allowed
+def debug_html_template(request):
+    context = {
+        'title': 'یه تایتل الکی',
+        'table_title': 'تایتل جدول',
+        'headers': ['هدر۱', 'هدر۲'],
+        'data': [['داده ۱', 'داده ۲'], ['داده ۳', 'داده ۴']],
+    }
+    template = get_template('pdf_exports/table_report_portrait.html')
+    # template = get_template('pdf_exports/table_report_landscape.html')
+    html = template.render(context, request)
+    return HttpResponse(html)
+
 
 api_v1_urlpatterns = [
     path('portfolios/', include('portfolios.api.v1.urls', namespace='portfolios')),
@@ -28,6 +46,7 @@ api_v1_urlpatterns = [
 ]
 
 urlpatterns = [
+    path('x/', debug_html_template),
     path('api/v1/', include(api_v1_urlpatterns)),
     path('admin/', admin.site.urls),
     path('captcha/', include('captcha.urls')),
