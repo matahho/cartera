@@ -65,6 +65,7 @@ APPS = [
     'securities',
     'portfolios',
     'balance',
+    'brokers',
     'commissions',
     'receivables',
     'units',
