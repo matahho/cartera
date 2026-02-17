@@ -15,7 +15,14 @@ AWS_STORAGE_BUCKET_NAME = environ.get('STORAGE_BUCKET_NAME', '')
 AWS_AWS_OBJECT_PARAMETERS = {
     'CacheControl': 'max-age=86400',
 }
-
+REST_FRAMEWORK.update(
+    {
+        'DEFAULT_AUTHENTICATION_CLASSES': (
+            'accounts.auth.CarteraSessionAuthentication',
+            'accounts.auth.CarteraJWTLocalAuth',
+        ),
+    }
+)
 STATICFILES_LOCATION = 'static'
 
 STATIC_URL = '%s/%s/' % (AWS_S3_CUSTOM_DOMAIN, STATICFILES_LOCATION)
@@ -97,3 +104,5 @@ if SENTRY_DSN:
         environment=SENTRY_ENVIRONMENT_NAME,
         send_default_pii=True,
     )
+
+LANGUAGE_CODE = 'fa'
