@@ -1,19 +1,21 @@
 from itertools import chain
 from operator import attrgetter
+
 from actions.capital_raise.models import CapitalRaise
 from actions.option_settlements.models import OptionSettlement
 from actions.stock_right_usages.models import StockRightUsage
 from actions.underwrites.models import UnderwriteConversion
 from securities.analyzer.strategies.base import BaseSecurityPerformanceStrategy
-from securities.exceptions import InvalidActionTypeForTargetSecurity
-from securities.stock_query_utils import (
-    get_stock_attr_security_of_action,
+from securities.query_utils.stock_query_utils import (
+    StockQueryUtils,
 )
 from securities.visitors import StockPerformanceActionVisitor
 
 
 class StockStrategy(BaseSecurityPerformanceStrategy):
-    def get_queryset_from_db(self, start_datetime):
+    query_util = StockQueryUtils
+
+    def _get_queryset_from_db_with_kwargs(self, start_datetime):
         if not start_datetime:
             return []
         common_actions = super().get_queryset_from_db(start_datetime)
@@ -56,9 +58,3 @@ class StockStrategy(BaseSecurityPerformanceStrategy):
 
     def _initialize_performance_visitor(self):
         return StockPerformanceActionVisitor(filter_kwargs=self.filter_kwargs)
-
-    def _get_security_attr_from_action(self, action):
-        try:
-            return get_stock_attr_security_of_action(action)
-        except InvalidActionTypeForTargetSecurity:
-            return None

@@ -61,8 +61,7 @@
     </style>
     <link rel="stylesheet" href="{% static 'pdf_exports/css/style.css' %}">
     <link rel="stylesheet" href="{% static 'pdf_exports/css/table/style.css' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <script src="{% static 'pdf_exports/js/chartjs-plugin-datalabels.js' %}"></script>
 </head>
 
 <body>
@@ -115,90 +114,42 @@
 
                 <div class="box">
                     <div class="box-title">بازده از ابتدا</div>
-                    {% if data.mwrr is None %}
-                    <div class="box-value primary">{{ data.formatted_mwrr }}</div>
-                    {% elif data.mwrr < 0 %}
-                    <div class="box-value negative">({{ data.formatted_mwrr }}%)</div>
-                    {% else %}
-                    <div class="box-value positive">{{ data.formatted_mwrr }}%</div>
-                    {% endif %}
+                    <div class="box-value primary">{{ data.twrr }}</div>
                 </div>
 
                 <div class="box">
                     <div class="box-title">سود و زیان از ابتدا</div>
-                    {% if data.gain is None %}
-                    <div class="box-value primary">{{ data.formatted_gain }}</div>
-                    {% elif data.gain < 0 %}
-                    <div class="box-value negative">({{ data.formatted_gain }})</div>
-                    {% else %}
-                    <div class="box-value positive">{{ data.formatted_gain }}</div>
-                    {% endif %}
+                    <div class="box-value primary">{{ data.gain }}</div>
                 </div>
 
                 <div class="box">
                     <div class="box-title">بازده یکسال گذشته</div>
-                    {% if data.annual_mwrr is None %}
-                    <div class="box-value primary">{{ data.formatted_annual_mwrr }}</div>
-                    {% elif data.annual_mwrr < 0 %}
-                    <div class="box-value negative">({{ data.formatted_annual_mwrr }}%)</div>
-                    {% else %}
-                    <div class="box-value positive">{{ data.formatted_annual_mwrr }}%</div>
-                    {% endif %}
+                    <div class="box-value primary">{{ data.annual_twrr }}</div>
                 </div>
 
                 <div class="box">
                     <div class="box-title">سود و زیان یک سال گذشته</div>  
-                    {% if data.annual_gain is None %}
-                    <div class="box-value primary">{{ data.formatted_annual_gain }}</div>
-                    {% elif data.annual_gain < 0 %}
-                    <div class="box-value negative">({{ data.formatted_annual_gain }})</div>
-                    {% else %}
-                    <div class="box-value positive">{{ data.formatted_annual_gain }}</div>
-                    {% endif %}
+                    <div class="box-value primary">{{ data.annual_gain }}</div>
                 </div>
 
                 <div class="box">
                     <div class="box-title">بازده یک ماه گذشته</div>
-                    {% if data.monthly_mwrr is None %}
-                    <div class="box-value primary">{{ data.formatted_monthly_mwrr }}</div>
-                    {% elif data.monthly_mwrr < 0 %}
-                    <div class="box-value negative">({{ data.formatted_monthly_mwrr }}%)</div>
-                    {% else %}
-                    <div class="box-value positive">{{ data.formatted_monthly_mwrr }}%</div>
-                    {% endif %}
+                    <div class="box-value primary">{{ data.monthly_twrr }}</div>
                 </div>
 
                 <div class="box">
                     <div class="box-title">سود و زیان یک ماه گذشته</div> 
-                    {% if data.monthly_gain is None %}
-                    <div class="box-value primary">{{ data.formatted_monthly_gain }}</div>
-                    {% elif data.monthly_gain < 0 %}
-                    <div class="box-value negative">({{ data.formatted_monthly_gain }})</div>
-                    {% else %}
-                    <div class="box-value positive">{{ data.formatted_monthly_gain }}</div>
-                    {% endif %}
+                    <div class="box-value primary">{{ data.monthly_gain }}</div>
                 </div>
 
                 <div class="box">
                     <div class="box-title">بازده روز</div>
-                    {% if data.daily_mwrr is None %}
-                    <div class="box-value primary">{{ data.formatted_daily_mwrr }}</div>
-                    {% elif data.daily_mwrr < 0 %}
-                    <div class="box-value negative">({{ data.formatted_daily_mwrr }}%)</div>
-                    {% else %}
-                    <div class="box-value positive">{{ data.formatted_daily_mwrr }}%</div>
-                    {% endif %}
+                    <div class="box-value primary">{{ data.daily_twrr }}</div>
                 </div>
 
                 <div class="box">
                     <div class="box-title">سود و زیان روز</div> 
-                    {% if data.daily_gain is None %}
-                    <div class="box-value primary">{{ data.formatted_daily_gain }}</div>
-                    {% elif data.daily_gain < 0 %}
-                    <div class="box-value negative">({{ data.formatted_daily_gain }})</div>
-                    {% else %}
-                    <div class="box-value positive">{{ data.formatted_daily_gain }}</div>
-                    {% endif %}
+                    <div class="box-value primary">{{ data.daily_gain }}</div>
                 </div>
 
             </div>

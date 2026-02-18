@@ -1,5 +1,4 @@
 from actions.option_settlements.models import OptionSettlement
-from actions.underwrites.models import UnderwriteConversion
 from actions.visitors.base_visitor import BaseVisitor
 from securities.visitors.base import SecurityPerformanceVisitorMixin
 
@@ -7,6 +6,8 @@ from securities.visitors.base import SecurityPerformanceVisitorMixin
 class OptionPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor):
     def visit_buy(self, buy):
         self.total_spent_since_first_action += buy.total_value
+        self.bought_volume_since_first_action += buy.volume
+        self.bought_value_since_first_action += buy.total_value
 
         if self.volume >= 0:
             self.cost += buy.total_value
@@ -40,12 +41,6 @@ class OptionPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisito
         else:
             self.cost -= sale.total_value
             self.volume -= sale.volume
-
-    def visit_deposit(self, deposit):
-        pass
-
-    def visit_withdrawal(self, withdrawal):
-        pass
 
     def visit_capital_raise(self, capital_raise):
         pass
@@ -145,9 +140,3 @@ class OptionPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisito
             self.cost = 0
             self.sold_value = 0
             self.sold_volume = 0
-
-    def visit_underwrite_conversion(self, underwrite: UnderwriteConversion):
-        pass
-
-    def visit_income(self, income):
-        pass

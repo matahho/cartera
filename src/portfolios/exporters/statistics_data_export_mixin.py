@@ -1,6 +1,7 @@
 from xtra.exporters.utils.formatters import (
     format_percent,
     format_number,
+    as_percent,
 )
 from xtra.exporters.base_exporter import Column
 from django.utils.translation import gettext
@@ -60,13 +61,13 @@ class StatisticsDataExportMixin:
                 name='twrr',
                 verbose_name=gettext('TWRR'),
                 formatter=format_percent,
-                getter=lambda row: row['twrr'],
+                getter=lambda row: as_percent(row['twrr']),
             ),
             Column(
                 name='mwrr',
                 verbose_name=gettext('MWRR'),
                 formatter=format_percent,
-                getter=lambda row: row['mwrr'],
+                getter=lambda row: as_percent(row['mwrr']),
             ),
             Column(
                 name='gain',
@@ -78,13 +79,13 @@ class StatisticsDataExportMixin:
                 name='annual_twrr',
                 verbose_name=gettext('Annual TWRR'),
                 formatter=format_percent,
-                getter=lambda row: row['annual_twrr'],
+                getter=lambda row: as_percent(row['annual_twrr']),
             ),
             Column(
                 name='annual_mwrr',
                 verbose_name=gettext('Annual MWRR'),
                 formatter=format_percent,
-                getter=lambda row: row['annual_mwrr'],
+                getter=lambda row: as_percent(row['annual_mwrr']),
             ),
             Column(
                 name='annual_gain',
@@ -96,13 +97,13 @@ class StatisticsDataExportMixin:
                 name='monthly_twrr',
                 verbose_name=gettext('Monthly TWRR'),
                 formatter=format_percent,
-                getter=lambda row: row['monthly_twrr'],
+                getter=lambda row: as_percent(row['monthly_twrr']),
             ),
             Column(
                 name='monthly_mwrr',
                 verbose_name=gettext('Monthly MWRR'),
                 formatter=format_percent,
-                getter=lambda row: row['monthly_mwrr'],
+                getter=lambda row: as_percent(row['monthly_mwrr']),
             ),
             Column(
                 name='monthly_gain',
@@ -114,13 +115,13 @@ class StatisticsDataExportMixin:
                 name='daily_twrr',
                 verbose_name=gettext('Daily TWRR'),
                 formatter=format_percent,
-                getter=lambda row: row['daily_twrr'],
+                getter=lambda row: as_percent(row['daily_twrr']),
             ),
             Column(
                 name='daily_mwrr',
                 verbose_name=gettext('Daily MWRR'),
                 formatter=format_percent,
-                getter=lambda row: row['daily_mwrr'],
+                getter=lambda row: as_percent(row['daily_mwrr']),
             ),
             Column(
                 name='daily_gain',

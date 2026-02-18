@@ -8,7 +8,6 @@ from portfolios.api.v1.serializers.portfolio_statistics import (
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 
 
-@pytest.mark.skip()
 class TestStatisticsPDFExporter:
     @pytest.mark.django_db()
     def test_portfolioWithStatistics_tryToExportThemIntoPDF_exportedCorrectly(
@@ -42,8 +41,11 @@ class TestStatisticsPDFExporter:
             annual_gain=analyzer.annual_gain,
             value_of_receivables=analyzer.nav_calculator.value_of_receivables,
             value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
+            fiscal_year_gain=analyzer.fiscal_year_gain,
+            fiscal_year_twrr=analyzer.fiscal_year_twrr,
+            fiscal_year_mwrr=analyzer.fiscal_year_mwrr,
         )
 
-        serializer = PortfolioStatisticsSerializer(statistics)
-        exporter = StatisticsPDFExporter(serialized_data=serializer.data)
-        snapshot.assert_match(list(exporter._data))
+        serializer = PortfolioStatisticsSerializer(date, statistics)
+        exporter = StatisticsPDFExporter(serialized_data=serializer.data, title='')
+        snapshot.assert_match(list(exporter.get_formatted_data()))

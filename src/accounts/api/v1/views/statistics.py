@@ -12,7 +12,7 @@ from accounts.api.v1.serializers import (
     PortfolioManagerPerformanceSerializer,
 )
 from accounts.models import PortfolioManagerStatistics
-from xtra.view_mixins import MarketIndexChartAPIMixin
+from xtra.view_mixins import MarketIndexChartAPIMixin, ChartStatusChoices
 
 
 class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
@@ -81,6 +81,9 @@ class PortfolioManagerPerformanceChartListAPIView(
             self.request.user, baseline_date
         )
         return self._get_baseline_performance
+
+    def get_chart_status(self, unfiltered_qs):
+        return ChartStatusChoices.NONE
 
     def _get_baseline_date(self):
         if hasattr(self, '_baseline_date'):

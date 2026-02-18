@@ -19,7 +19,7 @@
                 height: 297mm;
                 margin: 0 !important;
                 padding: 0 !important;
-            {% comment %} overflow: hidden; {% endcomment %} background: #fdfafa;;
+                background: #fdfafa;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
@@ -29,7 +29,7 @@
             }
 
             .container {
-                zoom: 0.7; /* careful with cross-browser support */
+                zoom: 0.7;
                 width: 100%;
                 max-height: 100%;
                 padding: 0;
@@ -63,7 +63,6 @@
 
     </style>
     <link rel="stylesheet" href="{% static 'pdf_exports/css/table/style.css' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap" rel="stylesheet">
 
 </head>
 <body>

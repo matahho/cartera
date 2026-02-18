@@ -6,6 +6,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext
 
 from actions.capital_raise.exceptions import (
     CapitalRaiseAlreadyExistsError,
@@ -51,7 +52,7 @@ class CapitalRaise(BaseAction):
         self._issue_bonus_shares()
 
     def _issue_stock_rights(self):
-        issued_stock_right_count = self.get_issued_stocks_right_volume()
+        issued_stock_right_count = self.get_issued_stock_right_volume()
         if issued_stock_right_count > 0:
             SecurityChange.objects.create(
                 security=self.stock_right_security,
@@ -92,7 +93,7 @@ class CapitalRaise(BaseAction):
             )
         )
 
-    def get_issued_stocks_right_volume(self):
+    def get_issued_stock_right_volume(self):
         return math.floor(
             self.owned_shares_count_before_raise
             * self.get_external_capital_raise_rate()
@@ -106,23 +107,23 @@ class CapitalRaise(BaseAction):
 
     def notify_user_of_event_publisher_created_action(self):
         if (
-            self.get_issued_stocks_right_volume() == 0
+            self.get_issued_stock_right_volume() == 0
             and self.get_issued_bonus_share_volume() == 0
         ):
-            content = _(
+            content = gettext(
                 'Capital raise of security {name} but in this capital raise no bonus'
                 ' share or stock right issued due to having less than minimum threshold share count'
             ).format(name=str(self.security))
         stock_right_description = (
-            _('{volume} number of {name} as stock right security').format(
-                volume='{:,}'.format(int(self.get_issued_stocks_right_volume())),
+            gettext('{volume} number of {name} as stock right security').format(
+                volume='{:,}'.format(int(self.get_issued_stock_right_volume())),
                 name=str(self.stock_right_security),
             )
-            if self.get_issued_stocks_right_volume() > 0
+            if self.get_issued_stock_right_volume() > 0
             else ''
         )
         bonus_share_description = (
-            _('{volume} number of {name} as bonus shares').format(
+            gettext('{volume} number of {name} as bonus shares').format(
                 volume='{:,}'.format(int(self.get_issued_bonus_share_volume())),
                 name=str(self.security),
             )
@@ -134,7 +135,7 @@ class CapitalRaise(BaseAction):
             description.append(stock_right_description)
         if bonus_share_description:
             description.append(bonus_share_description)
-        content = _('Earned ') + _(' and ').join(description)
+        content = gettext('Earned ') + gettext(' and ').join(description)
 
         PortfolioNotification.objects.create(
             portfolio_id=self.portfolio.id,

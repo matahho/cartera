@@ -1,7 +1,10 @@
+from unittest.mock import patch
+
 from django.utils import timezone
 from unittest import mock
 import pytest
 from action_importers.dara.dara_handler import DaraHandler
+from action_importers.excel_importer import _SecurityCache
 from action_importers.exceptions import (
     DuplicateImportRequestError,
     ImporterUnknownError,
@@ -37,6 +40,84 @@ class TestDaraExcelImporter:
         assert SecurityDeposit.objects.count() == 20
         for security_deposit in SecurityDeposit.objects.all():
             assert security_deposit.datetime.date() == dara_import_request.apply_date
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionUsingDaraimporterContainingBonusShareSecurity_allCreatedCorrectly(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+    ):
+        dara_json_records[0][
+            'security_symbol'
+        ] += _SecurityCache.BONUS_SHARE_SYMBOL_LAST_CHAR
+        dara_json_records[0]['total_paid'] = 0
+
+        mocked_records.return_value = dara_json_records[:1]
+
+        mocked_close_price = 150
+        with patch(
+            'securities.price_v2.Price.get_price_of_security_for_a_date'
+        ) as mock_get_price:
+            mock_get_price.return_value = mocked_close_price
+            assert BaseAction.objects.count() == 0
+            DaraHandler(dara_import_request).execute()
+
+            assert BaseAction.objects.count() == 1
+            assert SecurityDeposit.objects.count() == 1
+
+            security_deposit = SecurityDeposit.objects.first()
+            assert security_deposit.datetime.date() == dara_import_request.apply_date
+            assert not security_deposit.is_tradable
+            assert security_deposit.total_paid_amount == (
+                mocked_close_price * dara_json_records[0]['security_deposit_volume']
+            )
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionUsingDaraimporterContainingOnlyOneSecurity_allCreatedCorrectly(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+    ):
+        mocked_records.return_value = dara_json_records[:1]
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 1
+        assert SecurityDeposit.objects.count() == 1
+
+        security_deposit = SecurityDeposit.objects.first()
+        assert security_deposit.datetime.date() == dara_import_request.apply_date
+        assert security_deposit.is_tradable
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionUsingDaraimporterContainingAFaraBourseSecurity_allCreatedCorrectly(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+    ):
+        dara_json_records[0]['security_symbol'] = (
+            _SecurityCache.FARABOURSE_ETF_SYMBOL_FIRST_CHARS
+            + dara_json_records[0]['security_symbol']
+        )
+
+        mocked_records.return_value = dara_json_records[:1]
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 1
+        assert SecurityDeposit.objects.count() == 1
+
+        security_deposit = SecurityDeposit.objects.first()
+        assert security_deposit.datetime.date() == dara_import_request.apply_date
+        assert security_deposit.is_tradable
 
     @pytest.mark.django_db()
     def test_daraRequestExists_daraExecutedCorrectly_successNotificationCreated(

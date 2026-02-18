@@ -27,7 +27,7 @@ class TestPortfolioStatisticsAPI:
         industries,
     ):
         statistics_url = reverse(
-            'portfolios:statistics',
+            'portfolios:statistics-list',
             kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
         )
         response = api_client_with_auth_header.get(statistics_url)
@@ -61,7 +61,7 @@ class TestPortfolioStatisticsAPI:
             total_value=1000 * 100,
         )
         statistics_url = reverse(
-            'portfolios:statistics',
+            'portfolios:statistics-list',
             kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
         )
         response = api_client_with_auth_header.get(statistics_url)
@@ -77,7 +77,7 @@ class TestPortfolioStatisticsAPI:
         self, snapshot, portfolio_with_security_change_data, random_ass_api_client
     ):
         statistics_url = reverse(
-            'portfolios:statistics',
+            'portfolios:statistics-list',
             kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
         )
         response = random_ass_api_client.get(statistics_url)
@@ -114,7 +114,7 @@ class TestPortfolioStatisticsAPI:
             datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
         )
         statistics_url = reverse(
-            'portfolios:statistics',
+            'portfolios:statistics-list',
             kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
         )
         response = api_client_with_auth_header.get(statistics_url)
@@ -147,7 +147,7 @@ class TestPortfolioStatisticsAPI:
             )
 
             statistics_url = reverse(
-                'portfolios:statistics',
+                'portfolios:statistics-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
             response = api_client_with_auth_header.get(statistics_url)
@@ -176,7 +176,7 @@ class TestPortfolioStatisticsAPI:
             datetime=datetime.datetime(2022, 12, 10, 13, 00, 00),
         )
         statistics_url = reverse(
-            'portfolios:statistics',
+            'portfolios:statistics-list',
             kwargs={'portfolio_uuid': single_portfolio.uuid},
         )
         response = api_client_with_auth_header.get(statistics_url)
@@ -220,7 +220,7 @@ class TestPortfolioStatisticsAPI:
         )
         statistics_url = (
             reverse(
-                'portfolios:statistics',
+                'portfolios:statistics-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
             + f'?target_date={target_date}'
@@ -230,7 +230,7 @@ class TestPortfolioStatisticsAPI:
 
         statistics_url = (
             reverse(
-                'portfolios:statistics',
+                'portfolios:statistics-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
             + f'?target_date={datetime.date(1990, 12, 10)}'
@@ -277,7 +277,7 @@ class TestPortfolioStatisticsAPI:
 
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:statistics',
+                'portfolios:statistics-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
         )
@@ -321,7 +321,7 @@ class TestPortfolioStatisticsAPI:
 
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:statistics',
+                'portfolios:statistics-list',
                 kwargs={'portfolio_uuid': single_portfolio_with_preferences.uuid},
             )
         )
@@ -365,7 +365,7 @@ class TestPortfolioStatisticsAPI:
 
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:statistics',
+                'portfolios:statistics-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
         )
@@ -396,7 +396,7 @@ class TestPortfolioStatisticsAPI:
         )
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:statistics',
+                'portfolios:statistics-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             )
         )
@@ -418,7 +418,7 @@ class TestPortfolioStatisticsAPI:
         industries,
     ):
         statistics_url = reverse(
-            'portfolios:statistics',
+            'portfolios:statistics-list',
             kwargs={'portfolio_uuid': portfolio_with_security_change_data.uuid},
         )
         response = api_client_with_auth_header.get(statistics_url)

@@ -14,7 +14,7 @@ class CarteraKafkaConsumer(Consumer, metaclass=SingletonMetaClass):
         'auto.offset.reset': 'earliest',
         'bootstrap.servers': settings.KAFKA_HOSTS,
         'security.protocol': 'SASL_SSL',
-        'sasl.mechanisms': 'PLAIN',
+        'sasl.mechanisms': settings.KAFKA_SASL_MECHANISM,
         'sasl.username': settings.KAFKA_USERNAME,
         'sasl.password': settings.KAFKA_PASSWORD,
         'ssl.endpoint.identification.algorithm': 'none',

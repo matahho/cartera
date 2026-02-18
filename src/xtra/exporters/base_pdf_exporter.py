@@ -42,7 +42,7 @@ class BasePDFExporter(ABC):
         with sync_playwright() as sync_playwright_obj:
             browser = sync_playwright_obj.chromium.launch(headless=True)
             page = browser.new_page()
-            page.set_content(html_content, wait_until='networkidle')
+            page.set_content(html_content, wait_until='networkidle', timeout=50000)
             page.wait_for_timeout(self.js_delay_ms)
             pdf_options = self._get_pdf_options()
             pdf_content = page.pdf(**pdf_options)

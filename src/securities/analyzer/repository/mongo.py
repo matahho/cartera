@@ -70,7 +70,6 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
     def _convert_security_analyzer_to_json(self, security_analyzer):
         last_open_position_datetime = security_analyzer.last_opened_position_datetime
         rehydrated_at = security_analyzer.get_rehydrated_at().isoformat()
-        logger.info(f'Rehydrated at: {rehydrated_at}')
         if last_open_position_datetime:
             last_open_position_datetime = last_open_position_datetime.isoformat()
         return {

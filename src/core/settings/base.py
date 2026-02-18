@@ -65,6 +65,7 @@ APPS = [
     'securities',
     'portfolios',
     'balance',
+    'brokers',
     'commissions',
     'receivables',
     'units',
@@ -89,6 +90,7 @@ APPS = [
     'actions.underwrites',
     'actions.income',
     'actions.receivable_transfers',
+    'actions.cost_amendments',
     'action_importers.ddn',
     'action_importers.dara',
     'notifications',
@@ -106,6 +108,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'core.logger_middleware.RequestResponseLoggingMiddleware',
 ]
 
 REST_FRAMEWORK = {
@@ -179,7 +182,6 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTHENTICATION_BACKENDS = ('django.contrib.auth.backends.ModelBackend',)
 AUTH_USER_MODEL = 'accounts.User'
-
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -207,11 +209,6 @@ LOGGING = {
             'class': 'logging.StreamHandler',
             'formatter': 'verbose',
         },
-        'mail_admins': {
-            'level': 'ERROR',
-            'class': 'django.utils.log.AdminEmailHandler',
-            'filters': ['require_debug_false'],
-        },
     },
     'loggers': {
         'django': {
@@ -220,16 +217,8 @@ LOGGING = {
             ],
             'propagate': True,
         },
-        'django.request': {
-            'handlers': [
-                'mail_admins',
-            ],
-            'level': 'INFO',
-            'propagate': False,
-        },
     },
 }
-
 # Internationalization
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
 
@@ -350,23 +339,11 @@ CACHES = {
     }
 }
 
-SENTRY_DSN = environ.get('SENTRY_DSN')
-SENTRY_ENVIRONMENT_NAME = environ.get('SENTRY_ENVIRONMENT_NAME', 'develop')
-if SENTRY_DSN:
-    import sentry_sdk
-    from sentry_sdk.integrations.django import DjangoIntegration
-
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[DjangoIntegration()],
-        environment=SENTRY_ENVIRONMENT_NAME,
-        send_default_pii=True,
-    )
-
 DATE_STR_FORMAT = '%Y-%m-%d'
 KAFKA_HOSTS = environ.get('KAFKA_HOSTS', '')
 KAFKA_USERNAME = environ.get('KAFKA_USERNAME', '')
 KAFKA_PASSWORD = environ.get('KAFKA_PASSWORD', '')
+KAFKA_SASL_MECHANISM = environ.get('KAFKA_SASL_MECHANISM', '')
 KAFKA_HOST_CA_URL = environ.get('KAFKA_HOST_CA_URL', '')
 KAFKA_DPS_TOPIC_NAME = environ.get('KAFKA_DPS_TOPIC_NAME', '')
 KAFKA_CAPITAL_RAISE_TOPIC_NAME = environ.get('KAFKA_CAPITAL_RAISE_TOPIC_NAME', '')
@@ -432,3 +409,7 @@ SNAPSHOTS_MONGO_DB_NAME = environ.get('SNAPSHOTS_MONGO_DB_NAME', 'cartera')
 MULTI_CAPTCHA_ADMIN = {
     'engine': 'simple-captcha',
 }
+
+CORS_EXPOSE_HEADERS = [
+    'X-Chart-Up-To-Date',
+]

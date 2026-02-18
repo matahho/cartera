@@ -56,6 +56,9 @@ class SecurityValueTrend:
             return self._trend
 
         actions = self._generate_and_get_actions()
+        if not actions:
+            return []
+
         price = Price()
         close_price_dict = price.get_close_price_of_a_security_for_a_range_date(
             self.security_with_trade_market.enigma_id,
@@ -68,8 +71,7 @@ class SecurityValueTrend:
             self.start_datetime.date(),
             self.end_datetime.date(),
         )
-        if not actions:
-            return []
+
         (
             actions_before_first_day,
             actions_since_first_day_by_date_map,

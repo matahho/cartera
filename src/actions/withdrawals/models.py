@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
+from brokers.models import Broker
 from units.models import UnitsChange
 
 
@@ -12,6 +13,11 @@ class Withdrawal(BaseAction, BaseCashFlowAction):
         verbose_name=_('Redemption NAV per unit')
     )
     redeemed_units = models.FloatField()
+    broker = models.ForeignKey(
+        to=Broker,
+        on_delete=models.PROTECT,
+        verbose_name=_('Broker'),
+    )
 
     def _apply_changes(self):
         BalanceChange.objects.create(
@@ -35,3 +41,7 @@ class Withdrawal(BaseAction, BaseCashFlowAction):
 
     def get_net_cash_flow(self):
         return self.get_total_value()
+
+    def save(self, *args, **kwargs):
+        self.broker = self.portfolio.default_broker
+        super().save(*args, **kwargs)

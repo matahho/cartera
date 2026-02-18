@@ -4,6 +4,8 @@ from django.utils.translation import gettext_lazy as _
 from actions.mixins import ActionModelWithMeetingSideEffectMixin
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
+
+from brokers.models import Broker
 from securities.models import Security, SecurityChange
 
 
@@ -17,6 +19,11 @@ class Sale(BaseAction, ActionModelWithMeetingSideEffectMixin):
         Security,
         on_delete=models.PROTECT,
         related_name='sales',
+    )
+    broker = models.ForeignKey(
+        to=Broker,
+        on_delete=models.PROTECT,
+        verbose_name=_('Broker'),
     )
 
     def _apply_changes(self):
@@ -40,3 +47,7 @@ class Sale(BaseAction, ActionModelWithMeetingSideEffectMixin):
 
     def get_affected_security(self):
         return self.security
+
+    def save(self, *args, **kwargs):
+        self.broker = self.portfolio.default_broker
+        super().save(*args, **kwargs)

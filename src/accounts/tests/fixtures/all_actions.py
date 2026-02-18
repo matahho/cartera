@@ -4,6 +4,7 @@ import pytest
 from django.utils.timezone import make_aware
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
+from actions.cost_amendments.models import CostAmendment
 from actions.income.models import Income
 from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdrawal
 from actions.deposits.models import Deposit
@@ -206,5 +207,12 @@ def all_portfolio_manager_actions(
             datetime=make_aware(datetime.datetime(2023, 11, 6, 13, 0, 0)),
             uuid='892dccda-12a5-4e8e-8b16-a7d64a9bf3de',
             total_receivable_volume=10,
+        ),
+        CostAmendment.objects.create_manual(
+            portfolio=portfolios[1],
+            security=determined_security,
+            change_amount=1000,
+            datetime=make_aware(datetime.datetime(2023, 12, 20, 13, 0, 0)),
+            uuid='2b19075c-e00c-4457-a077-de7ad0c4c755',
         ),
     ]

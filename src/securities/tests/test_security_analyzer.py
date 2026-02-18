@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
+from actions.cost_amendments.models import CostAmendment
 from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
@@ -73,6 +74,18 @@ def option_performance_actions(put_security_900, single_portfolio, determined_se
         redemption_nav_per_unit=100,
         datetime=timezone.now(),
     )
+    CostAmendment.objects.create_manual(
+        portfolio=single_portfolio,
+        security=put_security_900,
+        change_amount=-1000,
+        datetime=timezone.now(),
+    )
+    CostAmendment.objects.create_manual(
+        portfolio=single_portfolio,
+        security=put_security_900,
+        change_amount=500,
+        datetime=timezone.now(),
+    )
 
 
 @pytest.fixture
@@ -128,6 +141,18 @@ def stock_right_performance_actions(
         datetime=timezone.now(),
         total_receivable_amount=200,
     )
+    CostAmendment.objects.create_manual(
+        portfolio=single_portfolio,
+        security=stock_right_security_with_original_security,
+        change_amount=2000,
+        datetime=timezone.now(),
+    )
+    CostAmendment.objects.create_manual(
+        portfolio=single_portfolio,
+        security=stock_right_security_with_original_security,
+        change_amount=-1000,
+        datetime=timezone.now(),
+    )
 
 
 class TestSecurityAnalyzer:
@@ -177,7 +202,7 @@ class TestSecurityAnalyzer:
         )
 
         analyzer.calculate_all()
-        assert int(analyzer.cost) == int((20000 - 10000 - 6000 + 5000) * (9 / 14))
+        assert int(analyzer.cost) == int((20000 - 10000 - 6000 + 5000) * (9 / 14)) - 500
         assert analyzer.volume == 200 - 100 - 60 + 100 - 50
         assert analyzer.sold_value == 12500
         assert analyzer.sold_volume == 100 + 50
@@ -233,7 +258,7 @@ class TestSecurityAnalyzer:
         )
 
         analyzer.calculate_all()
-        assert int(analyzer.cost) == int((2000 * 200 + 100 * 100) * 2 / 3)
+        assert int(analyzer.cost) == int((2000 * 200 + 100 * 100) * 2 / 3) + 1_000
         assert analyzer.volume == 200 - 100 + 200 - 40 - 60
         assert analyzer.sold_value == 10_000
         assert analyzer.sold_volume == 100

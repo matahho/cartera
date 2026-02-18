@@ -20,6 +20,7 @@ def consume_capital_raises():
         logger.error(f'Kafka connection failed while consuming capital raise: {e}')
         return
 
+    logger.info('Start consuming capital raises')
     while True:
         msg = consumer.poll(1.0)
         if msg is None:
@@ -41,5 +42,3 @@ def consume_capital_raises():
             )
         except Exception as e:
             logger.error(e)
-
-    consumer.close()

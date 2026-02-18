@@ -1,3 +1,5 @@
+import sys
+
 from .base import *
 
 DEBUG = False
@@ -22,3 +24,76 @@ STATICFILES_STORAGE = environ.get(
     'STATICFILES_STORAGE', 'django.contrib.staticfiles.storage.StaticFilesStorage'
 )
 IMPORTER_STORAGE = 'ImporterFilesStorage'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'json': {
+            '()': 'pythonjsonlogger.jsonlogger.JsonFormatter',
+            'fmt': '%(asctime)s %(levelname)s %(name)s %(message)s',
+            'datefmt': '%Y-%m-%dT%H:%M:%S.%fZ',
+            'json_ensure_ascii': False,
+        },
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
+    'filters': {
+        'require_debug_true': {
+            '()': 'django.utils.log.RequireDebugTrue',
+        },
+        'require_debug_false': {
+            '()': 'django.utils.log.RequireDebugFalse',
+        },
+    },
+    'handlers': {
+        'stdout': {
+            'class': 'logging.StreamHandler',
+            'stream': sys.stdout,
+            'formatter': 'json',
+        },
+    },
+    'loggers': {
+        'api_logger': {
+            'handlers': ['stdout'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'django': {
+            'handlers': [
+                'stdout',
+            ],
+            'propagate': True,
+        },
+        'django.request': {
+            'handlers': ['stdout'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+        'django.server': {
+            'handlers': ['stdout'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+    },
+}
+SENTRY_DSN = environ.get('SENTRY_DSN')
+SENTRY_ENVIRONMENT_NAME = environ.get('SENTRY_ENVIRONMENT_NAME', 'develop')
+if SENTRY_DSN:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+
+    sentry_sdk.integrations.logging.ignore_logger('api_logger')
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration()],
+        environment=SENTRY_ENVIRONMENT_NAME,
+        send_default_pii=True,
+    )

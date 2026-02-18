@@ -22,6 +22,7 @@ from portfolios.cash_flow_interval import (
     DateTimeAccurateCashFlowInterval,
     DateAccurateCashFlowInterval,
 )
+from portfolios.models.fiscal_year import PortfolioFiscalYear
 from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
 from receivables.models import Receivable
 from securities.models import (
@@ -163,38 +164,55 @@ class PortfolioPerformanceAnalyzer:
         )
         self.nav_calculator.calculate_all()
         self.portfolio_start_datetime = None
+        self.portfolio_fiscal_year_calculation_start_date = None
         self.average_capital = None
+
         self.twrr = None
-        self.mwrr = None
         self.daily_twrr = None
         self.monthly_twrr = None
         self.annual_twrr = None
+        self.fiscal_year_twrr = None
+
+        self.mwrr = None
         self.monthly_mwrr = None
         self.annual_mwrr = None
         self.daily_mwrr = None
+        self.fiscal_year_mwrr = None
+
         self.gain = None
         self.daily_gain = None
         self.monthly_gain = None
         self.annual_gain = None
+        self.fiscal_year_gain = None
+
         self._calculate_all()
 
     def _calculate_all(self):
         self.portfolio_start_datetime = self._get_portfolio_start_datetime()
         if self.target_datetime < self.portfolio_start_datetime:
             return
+        self.portfolio_fiscal_year_calculation_start_date = (
+            self._get_portfolio_fiscal_year_calculation_start_date(self.target_datetime)
+        )
         self.average_capital = self._calculate_average_capital()
+
         self.twrr = self._calculate_twrr()
-        self.mwrr = self._calculate_mwrr()
         self.daily_twrr = self._calculate_daily_twrr()
         self.monthly_twrr = self._calculate_monthly_twrr()
         self.annual_twrr = self._calculate_annual_twrr()
+        self.fiscal_year_twrr = self._calculate_fiscal_year_twrr()
+
+        self.mwrr = self._calculate_mwrr()
+        self.daily_mwrr = self._calculate_daily_mwrr()
         self.monthly_mwrr = self._calculate_monthly_mwrr()
         self.annual_mwrr = self._calculate_annual_mwrr()
-        self.daily_mwrr = self._calculate_daily_mwrr()
+        self.fiscal_year_mwrr = self._calculate_fiscal_year_mwrr()
+
         self.gain = self._calculate_gain()
         self.daily_gain = self._calculate_daily_gain()
         self.monthly_gain = self._calculate_monthly_gain()
         self.annual_gain = self._calculate_annual_gain()
+        self.fiscal_year_gain = self._calculate_fiscal_year_gain()
 
     def _calculate_gain(self, start_date=None):
         if not start_date:
@@ -326,6 +344,29 @@ class PortfolioPerformanceAnalyzer:
         if self.portfolio_start_datetime.date() > one_year_ago:
             return None
         return self._calculate_mwrr(one_year_ago)
+
+    def _calculate_fiscal_year_mwrr(self):
+        fiscal_year_start_date = self.portfolio_fiscal_year_calculation_start_date
+        if (
+            fiscal_year_start_date is None
+            or self.portfolio_start_datetime.date() > fiscal_year_start_date
+        ):
+            return None
+
+        return self._calculate_mwrr(fiscal_year_start_date)
+
+    def _calculate_fiscal_year_twrr(self):
+        fiscal_year_start_date = self.portfolio_fiscal_year_calculation_start_date
+
+        if fiscal_year_start_date is None:
+            return None
+        return self._calculate_twrr(fiscal_year_start_date)
+
+    def _calculate_fiscal_year_gain(self):
+        fiscal_year_start_date = self.portfolio_fiscal_year_calculation_start_date
+        if fiscal_year_start_date is None:
+            return None
+        return self._calculate_gain(fiscal_year_start_date)
 
     def _calculate_twrr(self, start_date=None):
         """
@@ -519,11 +560,30 @@ class PortfolioPerformanceAnalyzer:
         ) / (start_of_interval_nav_plus_cash_flow)
         return mwrr
 
-    def _get_portfolio_start_datetime(self):
-        first_action = self.portfolio.actions.first()
+    def _get_portfolio_start_datetime(self, since=None):
+        first_action = (
+            self.portfolio.actions.filter(datetime__gte=since)
+            .order_by('datetime')
+            .first()
+            if since
+            else self.portfolio.actions.first()
+        )
         if first_action:
             return first_action.datetime
         return self.portfolio.created
+
+    def _get_portfolio_fiscal_year_calculation_start_date(self, target_datetime):
+        target_fiscal_year = PortfolioFiscalYear.objects.filter(
+            portfolio=self.portfolio,
+            start_date__lte=target_datetime.date(),
+            end_date__gte=target_datetime.date(),
+        )
+        if not target_fiscal_year:
+            return None
+
+        if self.portfolio_start_datetime.date() > target_fiscal_year.first().start_date:
+            return self.portfolio_start_datetime.date()
+        return target_fiscal_year.first().start_date
 
     def _get_derivative_actions(self):
         common_filter = Q(

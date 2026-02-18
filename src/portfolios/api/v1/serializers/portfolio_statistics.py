@@ -2,6 +2,7 @@ import datetime
 
 from django.conf import settings
 from django.db.models import Sum
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
@@ -27,6 +28,7 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
     daily_gain = serializers.IntegerField()
     monthly_gain = serializers.IntegerField()
     annual_gain = serializers.IntegerField()
+    fiscal_year_gain = serializers.IntegerField()
     value_of_receivables = serializers.IntegerField()
 
     class Meta:
@@ -58,6 +60,9 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             'annual_gain',
             'value_of_receivables',
             'average_capital',
+            'fiscal_year_gain',
+            'fiscal_year_twrr',
+            'fiscal_year_mwrr',
         )
         model = PortfolioStatistics
 
@@ -108,6 +113,12 @@ class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMix
             if obj.units
             else obj.INITIAL_NAV_PER_UNIT
         )
+
+
+@extend_schema_serializer(many=False)
+class PortfolioStatisticsForSwaggerSerializer(PortfolioStatisticsSerializer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(target_date=None, *args, **kwargs)
 
 
 class PortfolioAUMSummarySerializer(serializers.Serializer):
@@ -205,4 +216,7 @@ class PortfolioStatisticsMinimalSerializer(serializers.ModelSerializer):
             'monthly_mwrr',
             'annual_mwrr',
             'balance',
+            'fiscal_year_twrr',
+            'fiscal_year_mwrr',
+            'fiscal_year_gain',
         )

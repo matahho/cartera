@@ -11,6 +11,7 @@ from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
+from core.redis import redis_db
 
 
 @pytest.fixture()
@@ -97,6 +98,9 @@ def net_zero_security_actions(single_portfolio, determined_security):
 
 
 class TestSecurityPerformanceAPI:
+    def setup_method(self):
+        redis_db.flushall()
+
     @mock.patch(
         'securities.price_v2.Price.get_price_of_security_for_a_date',
         new=lambda self, x, y: 2000,

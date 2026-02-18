@@ -46,9 +46,9 @@ class _TradeRow:
         self.gross_value = None
         self.security_cache = security_cache
         self.ddn_import_request = ddn_import_request
-        self.security = self.security_cache.get_security(
-            security_symbol_12chars
-        ) or self.security_cache.get_security(security_symbol)
+        self.security, _ = self.security_cache.get_security(security_symbol_12chars)
+        if not self.security:
+            self.security, _ = self.security_cache.get_security(security_symbol)
         if not self.security:
             raise ImporterRowSecurityError(security_symbol, security_symbol_12chars)
 
