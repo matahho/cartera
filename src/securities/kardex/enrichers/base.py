@@ -95,7 +95,7 @@ class BaseKardexEntryEnricher:
             kardex.sold_value = visitor.sold_value_since_first_action
             kardex.end_volume = visitor.volume
             kardex.end_cost = visitor.cost
-            kardex.sold_cost = visitor.sold_cost
+            kardex.sold_cost = visitor.sold_cost_since_first_action
             kardex.sale_net_pnl = visitor.sale_pnl_since_first_action
 
     def _enrich_with_capital_raise_data(self, kardex_data_map):
