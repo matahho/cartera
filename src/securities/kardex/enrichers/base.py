@@ -82,6 +82,7 @@ class BaseKardexEntryEnricher:
             visitor.sold_value_since_first_action = 0
             visitor.sale_pnl_since_first_action = 0
             visitor.sold_cost_since_first_action = 0
+            visitor.sold_cost = 0
 
             for action in actions:
                 if action.datetime >= self.start_datetime:
@@ -91,7 +92,7 @@ class BaseKardexEntryEnricher:
             kardex.bought_volume = visitor.bought_volume_since_first_action
             kardex.bought_value = visitor.bought_value_since_first_action
             kardex.sold_volume = visitor.sold_volume_since_first_action
-            kardex.sold_value = visitor.sold_value
+            kardex.sold_value = visitor.sold_value_since_first_action
             kardex.end_volume = visitor.volume
             kardex.end_cost = visitor.cost
             kardex.sold_cost = visitor.sold_cost
