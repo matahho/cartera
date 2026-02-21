@@ -18,7 +18,7 @@ logger = logging.getLogger('django')
 
 
 class SecurityPerformanceWithDateTime(SecurityPerformance):
-    def set_datetime(self, datetime, close_price=None, yesterday_price=None):
+    def set_required_data(self, datetime, dps, close_price=None, yesterday_price=None):
         price = Price()
         self.datetime = datetime
         self.close_price = close_price or (
@@ -33,6 +33,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
             )
             or Security.SECURITY_NOMINAL_PRICE
         )
+        self.dps = dps
 
     def set_security_with_trade_market(self, security_with_trade_market):
         self.security_with_trade_market = security_with_trade_market
@@ -92,7 +93,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @property
     def total_profit(self) -> int:
-        return self.profit_from_sold_securities + self.held_security_profit
+        return self.profit_from_sold_securities + self.held_security_profit + self.dps
 
     @property
     def sold_value_minus_commission_since_start(self) -> int:
@@ -139,6 +140,12 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
         return (
             self.value - (self.security_aggregation.total_volume * self.yesterday_price)
         ) * (1 - self._get_sale_commission_rate())
+
+    @property
+    def total_profit_percentage(self) -> float:
+        return (
+            self.total_profit_since_start / self.total_spent if self.total_spent else 0
+        )
 
     class Meta:
         proxy = True

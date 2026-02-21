@@ -59,7 +59,7 @@ def get_security_performance_for_a_datetime(
         security_aggregation=aggregation_for_a_date,
     )
     performance.set_security_with_trade_market(security_with_trade_market)
-    performance.set_datetime(datetime)
+    performance.set_required_data(datetime, dps=analyzer.dps)
     if total_spent is not None:
         performance.set_total_spent(total_spent)
     return performance

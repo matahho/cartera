@@ -116,7 +116,6 @@ class SecuritySummarySerializer(serializers.ModelSerializer):
         fields = ['id', 'symbol', 'volume', 'value']
 
     def get_value(self, obj) -> float:
-        datetime = self.context.get('datetime')
         performance = obj.security_performance
         performance.__class__ = SecurityPerformanceWithDateTime
         performance.set_security_with_trade_market(
@@ -124,7 +123,6 @@ class SecuritySummarySerializer(serializers.ModelSerializer):
                 'underwrite_detail',
             ).get(id=performance.security_aggregation.security.id)
         )
-        performance.set_datetime(datetime)
         return performance.value
 
 
@@ -180,7 +178,6 @@ class SecuritySerializer(serializers.ModelSerializer):
                     'underwrite_detail',
                 ).get(id=performance.security_aggregation.security.id)
             )
-        performance.set_datetime(self.context['datetime'])
         return SecurityPerformanceSerializer(performance).data
 
     def get_close_price(self, obj):

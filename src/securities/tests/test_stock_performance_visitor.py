@@ -4,6 +4,7 @@ import pytest
 
 from actions.buys.models import Buy
 from actions.cost_amendments.models import CostAmendment
+from actions.dps.models import DPS
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
@@ -41,6 +42,13 @@ class TestStockPerformanceVisitor:
                 total_value=1_000 * 20_000,
                 datetime=datetime.datetime(2023, 1, 6, 12, 0, 0),
             ),
+            DPS.objects.create_manual(
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 6, 12, 0, 0),
+                dividend_per_share=2000,
+                security=determined_security,
+                share_count=100,
+            ),
         ]
 
         for action in actions:
@@ -52,6 +60,7 @@ class TestStockPerformanceVisitor:
         assert visitor.sold_value_since_first_action == 23_000 * 1_000
         assert visitor.sold_volume_since_first_action == 1_000
         assert visitor.total_spent_since_first_action == 1_000 * (20_000 + 23_088)
+        assert visitor.dps == 100 * 2000
 
     @pytest.mark.django_db()
     def test_multipleActionExists_visitAllActions_correcttlyCalculated2(
@@ -84,6 +93,13 @@ class TestStockPerformanceVisitor:
                 total_value=1_000 * 20_000,
                 datetime=datetime.datetime(2023, 1, 6, 12, 0, 0),
             ),
+            DPS.objects.create_manual(
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 6, 13, 0, 0),
+                dividend_per_share=1000,
+                security=determined_security,
+                share_count=100,
+            ),
         ]
 
         for action in actions:
@@ -95,6 +111,7 @@ class TestStockPerformanceVisitor:
         assert visitor.sold_value_since_first_action == 22_950 * 1_000
         assert visitor.sold_volume_since_first_action == 1_000
         assert visitor.total_spent_since_first_action == 1_000 * (20_000 + 15_000)
+        assert visitor.dps == 100 * 1000
 
     @pytest.mark.django_db()
     def test_buyAndCostAmendmentExistForStock_visitAllActions_correcttlyCalculated(
