@@ -7,6 +7,7 @@ from django.utils import timezone
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.cost_amendments.models import CostAmendment
+from actions.dps.models import DPS
 from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
@@ -423,6 +424,14 @@ class TestSecurityAnalyzer:
                 2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
             ),
         )
+        DPS.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 10, 9, 10, 10, 10),
+            dividend_per_share=1000,
+            security=determined_security,
+            share_count=100,
+        )
+
         analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=put_security_900,
@@ -430,6 +439,65 @@ class TestSecurityAnalyzer:
             update_snapshot=True,
         )
         analyzer.calculate_all()
+
+        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
+        analyzer_snapshot = snapshot_repo.collection.find_one()
+        analyzer_snapshot.pop('_id')
+        assert analyzer_snapshot.pop('portfolioId') == single_portfolio.id
+        snapshot.assert_match(analyzer_snapshot)
+
+    @mock.patch(
+        'django.utils.timezone.now',
+        lambda: datetime.datetime(
+            2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+        ),
+    )
+    @mock.patch(
+        'model_utils.fields.AutoLastModifiedField.pre_save',
+        lambda self, obj, add: datetime.datetime(
+            2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+        ),
+    )
+    @pytest.mark.django_db()
+    def test_securityExists_securityAnalyzerCalledWithoutPreviousSnapshot_snapshotSavedCorrectly2(
+        self, single_portfolio, determined_security, snapshot
+    ):
+        Buy.objects.create_manual(
+            datetime=datetime.datetime(
+                2024, 10, 1, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            security=determined_security,
+            portfolio=single_portfolio,
+        )
+        Sale.objects.create_manual(
+            datetime=datetime.datetime(
+                2024, 10, 2, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            security=determined_security,
+            portfolio=single_portfolio,
+        )
+        DPS.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 10, 9, 10, 10, 10),
+            dividend_per_share=1000,
+            security=determined_security,
+            share_count=100,
+        )
+
+        analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=timezone.now(),
+            security=determined_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+        analyzer.calculate_all()
+        assert analyzer.dps == 100 * 1000
 
         snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
         analyzer_snapshot = snapshot_repo.collection.find_one()
@@ -491,6 +559,15 @@ class TestSecurityAnalyzer:
                 2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
             ),
         )
+        DPS.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            dividend_per_share=1000,
+            security=determined_security,
+            share_count=100,
+        )
         analyzer = PortfolioSecurityAnalyzer(
             target_datetime=datetime.datetime(
                 2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
@@ -534,3 +611,158 @@ class TestSecurityAnalyzer:
             assert item.pop('portfolioId') == single_portfolio.id
             data.append(item)
         snapshot.assert_match(data)
+
+    @pytest.mark.django_db()
+    def test_snapshotExists_dpsFieldIsNotInSnapShotAndVersionDoesNotMatch_snapshotIsNotMatched(
+        self, single_portfolio, determined_security
+    ):
+        analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            security=determined_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+        analyzer.calculate_all()
+
+        assert analyzer.dps == 0
+        snapshots_rehydrated_at = single_portfolio.get_min_rehydration_datetime()
+        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
+
+        latest_snapshot_before_modification = snapshot_repo.get_latest_snapshot(
+            security=determined_security,
+            portfolio=single_portfolio,
+            min_rehydration_datetime=snapshots_rehydrated_at,
+            max_datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+        )
+        assert latest_snapshot_before_modification is not None
+
+        latest_snapshot = list(snapshot_repo.collection.find())[-1]
+        snapshot_repo.collection.find_one_and_update(
+            {'_id': latest_snapshot['_id']}, {'$unset': {'dps': '', 'version': ''}}
+        )
+
+        latest_snapshot = snapshot_repo.get_latest_snapshot(
+            security=determined_security,
+            portfolio=single_portfolio,
+            min_rehydration_datetime=snapshots_rehydrated_at,
+            max_datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+        )
+        assert latest_snapshot is None
+
+    @pytest.mark.django_db()
+    def test_snapshotExists_versionFieldIsNotSetInSnapShot_snapshotIsNotMatched(
+        self, single_portfolio, determined_security
+    ):
+        analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            security=determined_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+        analyzer.calculate_all()
+
+        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
+        latest_snapshot = list(snapshot_repo.collection.find())[-1]
+        snapshot_repo.collection.find_one_and_update(
+            {'_id': latest_snapshot['_id']}, {'$unset': {'version': ''}}
+        )
+
+        latest_matched_snapshot = snapshot_repo.get_latest_snapshot(
+            security=determined_security,
+            portfolio=single_portfolio,
+            max_datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            min_rehydration_datetime=single_portfolio.get_min_rehydration_datetime(),
+        )
+        assert latest_matched_snapshot is None
+
+    @pytest.mark.django_db()
+    def test_snapshotExists_versionFieldIsOldInSnapShot_snapshotIsNotMatched(
+        self, single_portfolio, determined_security
+    ):
+        analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            security=determined_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+        analyzer.calculate_all()
+
+        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
+        latest_snapshot = list(snapshot_repo.collection.find())[-1]
+        snapshot_repo.collection.find_one_and_update(
+            {'_id': latest_snapshot['_id']}, {'$set': {'version': 0.5}}
+        )
+
+        latest_matched_snapshot = snapshot_repo.get_latest_snapshot(
+            security=determined_security,
+            portfolio=single_portfolio,
+            max_datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            min_rehydration_datetime=single_portfolio.get_min_rehydration_datetime(),
+        )
+        assert latest_matched_snapshot is None
+
+    @pytest.mark.django_db()
+    def test_aSnapshotExistsForYesterday_aNewDPSActionAfterExisitingSnapshotHasHappended_newSnapshotIsCreated(
+        self, single_portfolio, determined_security
+    ):
+        Buy.objects.create_manual(
+            datetime=datetime.datetime(
+                2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            created=datetime.datetime(
+                2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            security=determined_security,
+            portfolio=single_portfolio,
+        )
+        analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            security=determined_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+        analyzer.calculate_all()
+
+        assert analyzer.dps == 0
+
+        DPS.objects.create_manual(
+            dividend_per_share=1_000,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(
+                2024, 10, 11, 10, 0, 0, tzinfo=datetime.timezone.utc
+            ),
+            payday=datetime.date(2024, 10, 11),
+            security=determined_security,
+            share_count=100,
+        )
+
+        new_analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=datetime.datetime(
+                2024, 10, 13, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            security=determined_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+        new_analyzer.calculate_all()
+        assert DPS.objects.count() == 1
+        assert new_analyzer.dps == 100 * 1000

@@ -30,7 +30,7 @@ class StockPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor
         pass
 
     def visit_dps(self, dps):
-        pass
+        self.dps += dps.get_total_amount()
 
     def visit_receivable_transfer(self, receivable_transfer):
         pass

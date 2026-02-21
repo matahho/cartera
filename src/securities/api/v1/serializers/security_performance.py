@@ -8,6 +8,8 @@ from securities.models.security_performance_with_datetime import (
 
 
 class SecurityPerformanceSerializer(serializers.ModelSerializer):
+    dps = serializers.ReadOnlyField()
+
     class Meta:
         model = SecurityPerformanceWithDateTime
         fields = [
@@ -32,6 +34,8 @@ class SecurityPerformanceSerializer(serializers.ModelSerializer):
             'average_sold_price_since_start',
             'total_profit_since_start',
             'profit_from_sold_securities_minus_commission_since_start',
+            'dps',
+            'total_profit_percentage',
         ]
 
 

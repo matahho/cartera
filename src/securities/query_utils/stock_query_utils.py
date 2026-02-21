@@ -1,4 +1,5 @@
 from actions.capital_raise.models import CapitalRaise
+from actions.dps.models import DPS
 from actions.models import ActionTypeChoice
 from actions.option_settlements.models import OptionSettlement
 from actions.stock_right_usages.models import StockRightUsage
@@ -16,7 +17,7 @@ class StockQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin):
         ActionTypeChoice.CAPITAL_RAISE: ('_get_capital_raises', 'security'),
         ActionTypeChoice.PORTFOLIO_MANAGER_COMMISSION: None,
         ActionTypeChoice.FINANCIAL_COST: None,
-        ActionTypeChoice.DPS: None,  # Fix
+        ActionTypeChoice.DPS: ('_get_dps', 'security'),
         ActionTypeChoice.CHECKOUT_AND_DEPOSIT: None,
         ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL: None,
         ActionTypeChoice.DENIED_STOCK_RIGHT_USAGE: None,  # Fix
@@ -41,6 +42,23 @@ class StockQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin):
         ActionTypeChoice.RECEIVABLE_TRANSFER: None,  # Fix
         ActionTypeChoice.COST_AMENDMENT: ('_get_cost_amendments', 'security'),
     }
+
+    @classmethod
+    def _get_dps(
+        cls,
+        portfolio,
+        securities_with_trade_market,
+        target_datetime,
+        **extra_filter_kwargs
+    ):
+        return list(
+            DPS.objects.filter(
+                portfolio=portfolio,
+                security__in=securities_with_trade_market,
+                datetime__lte=target_datetime,
+                **extra_filter_kwargs
+            )
+        )
 
     @classmethod
     def _get_capital_raises(

@@ -18,6 +18,8 @@ class SecurityPerformanceVisitorMixin:
 
         self.total_spent_since_first_action = 0
 
+        self.dps = 0
+
     def visit_deposit(self, deposit):
         pass
 

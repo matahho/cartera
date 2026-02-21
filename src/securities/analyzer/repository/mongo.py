@@ -7,10 +7,12 @@ from django.conf import settings
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.analyzer.repository.base import IPortfolioSecurityAnalyzerRepository
 
+
 logger = logging.getLogger('django')
 
 
 class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerRepository):
+    VERSION = 1
     projection_fields = [
         'volume',
         'soldVolume',
@@ -23,6 +25,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         'securityEnigmaId',
         'rehydratedAt',
         'portfolioId',
+        'dps',
     ]
 
     def __init__(self):
@@ -43,6 +46,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
                     {'targetDate': {'$lte': max_datetime.date().isoformat()}},
                     {'rehydratedAt': {'$gte': min_rehydration_datetime.isoformat()}},
                     {'securityEnigmaId': security.enigma_id},
+                    {'version': {'$gte': self.VERSION}},
                 ]
             }
         ).sort('targetDatetime', direction=pymongo.DESCENDING)
@@ -84,6 +88,8 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
             'securityEnigmaId': security_analyzer.security.enigma_id,
             'rehydratedAt': rehydrated_at,
             'portfolioId': security_analyzer.portfolio.id,
+            'dps': security_analyzer.dps,
+            'version': self.VERSION,
         }
 
     def _convert_document_analyzer_to_security_analyzer(self, document_json):
@@ -112,6 +118,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
                 last_open_position_datetime
             )
         security_analyzer.last_opened_position_datetime = last_open_position_datetime
+        security_analyzer.dps = document_json['dps']
         return security_analyzer
 
     def get_all_latest_snapshots_of_a_portfolio(
@@ -132,6 +139,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
                                     '$gte': min_rehydration_datetime.isoformat()
                                 }
                             },
+                            {'version': {'$gte': self.VERSION}},
                         ]
                     },
                 },
@@ -171,6 +179,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
                         'portfolioId': portfolio.id,
                         'targetDate': {'$lte': max_datetime.date().isoformat()},
                         'rehydratedAt': {'$gte': min_rehydration_datetime.isoformat()},
+                        'version': {'$gte': self.VERSION},
                     }
                 },
                 {

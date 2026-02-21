@@ -129,10 +129,11 @@ class SecurityValueTrend:
                 yesterday_price_dict.get(date.strftime(settings.DATE_STR_FORMAT))
                 or Security.SECURITY_NOMINAL_PRICE
             )
-            performance.set_datetime(
+            performance.set_required_data(
                 date_time,
                 close_price=int(close_price),
                 yesterday_price=int(yesterday_price),
+                dps=visitor.dps,
             )
             performance.set_security_with_trade_market(self.security_with_trade_market)
             performance.set_total_spent(visitor.total_spent_since_first_action)
