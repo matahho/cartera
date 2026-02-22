@@ -8,6 +8,7 @@ from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.cost_amendments.models import CostAmendment
 from actions.dps.models import DPS
+from actions.investment_yields.models import InvestmentYield
 from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
@@ -426,12 +427,11 @@ class TestSecurityAnalyzer:
         )
         DPS.objects.create_manual(
             portfolio=single_portfolio,
-            datetime=datetime.datetime(2024, 10, 9, 10, 10, 10),
+            datetime=datetime.datetime(2024, 10, 10, 10, 10, 10),
             dividend_per_share=1000,
             security=determined_security,
             share_count=100,
         )
-
         analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=put_security_900,
@@ -489,7 +489,6 @@ class TestSecurityAnalyzer:
             security=determined_security,
             share_count=100,
         )
-
         analyzer = PortfolioSecurityAnalyzer(
             target_datetime=timezone.now(),
             security=determined_security,
@@ -766,3 +765,61 @@ class TestSecurityAnalyzer:
         new_analyzer.calculate_all()
         assert DPS.objects.count() == 1
         assert new_analyzer.dps == 100 * 1000
+
+    @pytest.mark.django_db()
+    def test_aSnapshotExistsForYesterday_aNewInvestmentYieldActionAfterExisitingSnapshotHasHappended_newSnapshotIsCreated(  # NoQA
+        self, single_portfolio, fund_security, snapshot
+    ):
+        Buy.objects.create_manual(
+            datetime=datetime.datetime(
+                2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            created=datetime.datetime(
+                2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            security=fund_security,
+            portfolio=single_portfolio,
+        )
+        analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            security=fund_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+        analyzer.calculate_all()
+
+        assert analyzer.dps == 0
+
+        InvestmentYield.objects.create_manual(
+            portfolio=single_portfolio,
+            security=fund_security,
+            datetime=datetime.datetime(2024, 10, 11, 10, 10, 10),
+            total_value=81_000_000,
+            uuid='5b2ce62c-8431-4f28-be44-a8174fbf6d18',
+        ),
+
+        new_analyzer = PortfolioSecurityAnalyzer(
+            target_datetime=datetime.datetime(
+                2024, 10, 13, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
+            security=fund_security,
+            portfolio=single_portfolio,
+            update_snapshot=True,
+        )
+        new_analyzer.calculate_all()
+        assert InvestmentYield.objects.count() == 1
+
+        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
+        analyzer_snapshots = snapshot_repo.collection.find()
+        data = []
+        for item in analyzer_snapshots:
+            item.pop('_id')
+            item.pop('rehydratedAt')
+            assert item.pop('portfolioId') == single_portfolio.id
+            data.append(item)
+        snapshot.assert_match(data)

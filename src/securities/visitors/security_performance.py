@@ -32,6 +32,9 @@ class StockPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor
     def visit_dps(self, dps):
         self.dps += dps.get_total_amount()
 
+    def visit_investment_yield(self, investment_yield):
+        self.investment_yield += investment_yield.total_value
+
     def visit_receivable_transfer(self, receivable_transfer):
         pass
 
@@ -85,9 +88,6 @@ class StockPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor
         pass
 
     def visit_capital_raise_registration(self, capital_raise_registration):
-        pass
-
-    def visit_investment_yield(self, investment_yield):
         pass
 
     def visit_option_settlement(self, option_settlement):

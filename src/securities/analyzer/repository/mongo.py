@@ -12,7 +12,7 @@ logger = logging.getLogger('django')
 
 
 class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerRepository):
-    VERSION = 1
+    VERSION = 1.1
     projection_fields = [
         'volume',
         'soldVolume',
@@ -26,6 +26,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         'rehydratedAt',
         'portfolioId',
         'dps',
+        'investment_yield',
     ]
 
     def __init__(self):
@@ -89,6 +90,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
             'rehydratedAt': rehydrated_at,
             'portfolioId': security_analyzer.portfolio.id,
             'dps': security_analyzer.dps,
+            'investment_yield': security_analyzer.investment_yield,
             'version': self.VERSION,
         }
 
@@ -119,6 +121,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
             )
         security_analyzer.last_opened_position_datetime = last_open_position_datetime
         security_analyzer.dps = document_json['dps']
+        security_analyzer.investment_yield = document_json['investment_yield']
         return security_analyzer
 
     def get_all_latest_snapshots_of_a_portfolio(
