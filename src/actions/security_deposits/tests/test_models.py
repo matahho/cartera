@@ -1,8 +1,11 @@
 from datetime import datetime
+from unittest import mock
 
 import pytest
 
+from actions.models import ActionTypeChoice
 from actions.security_deposits.models import SecurityDeposit
+from commissions.commission_calculator import DEFAULT_COMMISSIONS
 from securities.models import SecurityChange
 from units.models import UnitsChange
 
@@ -114,3 +117,49 @@ class TestSecurityDepositModel:
         security_change = SecurityChange.objects.last()
 
         assert security_change.is_tradable is False
+
+    @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
+    @pytest.mark.django_db()
+    def test_securityDepositCreated_netCashFlowNotProvided_netCashFlowPopulatedCorrectly(
+        self, mocked_price, portfolio_with_change_data, determined_security
+    ):
+        mocked_price.return_value = 2_000
+        security_deposit = SecurityDeposit.objects.create_manual(
+            datetime=datetime.now(),
+            total_paid_amount=100 * 200,
+            deposit_volume=200,
+            deposit_price=100,
+            issuance_nav_per_unit=100,
+            security=determined_security,
+            portfolio=portfolio_with_change_data,
+        )
+        commission_rate = DEFAULT_COMMISSIONS.get(
+            determined_security.security_type, DEFAULT_COMMISSIONS['default']
+        )
+        net_cash_flow = (
+            200 * 2_000 * (1 - commission_rate.get(ActionTypeChoice.SALE, 0))
+        )
+        assert security_deposit.net_cash_flow == pytest.approx(net_cash_flow, abs=1)
+
+    @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
+    @pytest.mark.django_db()
+    def test_securityDepositCreated_negativeVolumeProvided_allOK(
+        self, mocked_price, portfolio_with_change_data, determined_security
+    ):
+        mocked_price.return_value = 2_000
+        security_deposit = SecurityDeposit.objects.create_manual(
+            datetime=datetime.now(),
+            total_paid_amount=100 * 200,
+            deposit_volume=-200,
+            deposit_price=100,
+            issuance_nav_per_unit=100,
+            security=determined_security,
+            portfolio=portfolio_with_change_data,
+        )
+        commission_rate = DEFAULT_COMMISSIONS.get(
+            determined_security.security_type, DEFAULT_COMMISSIONS['default']
+        )
+        net_cash_flow = (
+            200 * 2_000 * (1 + commission_rate.get(ActionTypeChoice.SALE, 0))
+        ) * -1
+        assert security_deposit.net_cash_flow == pytest.approx(net_cash_flow, abs=1)

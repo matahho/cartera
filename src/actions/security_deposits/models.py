@@ -24,12 +24,15 @@ class SecurityDeposit(
     security = models.ForeignKey(
         'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
     )
-    total_paid_amount = models.PositiveBigIntegerField(_('Total Paid Amount'))
-    deposit_volume = models.PositiveIntegerField(_('Deposit Volume'))
+    total_paid_amount = models.BigIntegerField(_('Total Paid Amount'))
+    deposit_volume = models.BigIntegerField(_('Deposit Volume'))
     deposit_price = models.PositiveIntegerField(_('Deposit Price'))
     is_tradable = models.BooleanField(_('Is Tradable'), default=True)
     issuance_nav_per_unit = models.PositiveIntegerField(
         verbose_name=_('Issuance NAV per unit')
+    )
+    net_cash_flow = models.BigIntegerField(
+        verbose_name=_('Net Cash Flow'),
     )
 
     def _apply_changes(self):
@@ -59,11 +62,14 @@ class SecurityDeposit(
 
     def get_net_cash_flow(self):
         price = Price()
-        gross_value = self.deposit_volume * (
-            price.get_price_of_security_for_a_date(
-                self.security.enigma_id, self.datetime.date()
+        gross_value = int(
+            self.deposit_volume
+            * (
+                price.get_price_of_security_for_a_date(
+                    self.security.enigma_id, self.datetime.date()
+                )
+                or self.deposit_price
             )
-            or self.deposit_price
         )
         if not isinstance(self.security, SecurityWithTradeMarket):
             security_with_trade_market = (
@@ -79,20 +85,30 @@ class SecurityDeposit(
                     security_with_trade_market,
                     action_type=ActionTypeChoice.SALE,
                     date=self.datetime.date(),
-                    trade_value=gross_value,
+                    trade_value=abs(gross_value),
                 )
             )
         except CommissionDoesNotExists:
-            # logger.error(e, exc_info=True, extra={'combination': e.combination})
             commission_rate = DEFAULT_COMMISSIONS.get(
                 security_with_trade_market.security_type, DEFAULT_COMMISSIONS['default']
             )
-            return gross_value * (1 - commission_rate.get(ActionTypeChoice.SALE, 0))
+            if self.deposit_volume > 0:
+                return gross_value * (1 - commission_rate.get(ActionTypeChoice.SALE, 0))
+            else:
+                return gross_value * (1 + commission_rate.get(ActionTypeChoice.SALE, 0))
 
         return gross_value + commission_amount_with_sign
 
+    def _calculate_net_cash_flow_from_inputs(self):
+        return self.get_net_cash_flow()
+
     def get_affected_security(self):
         return self.security
+
+    def full_clean(self, *args, **kwargs):
+        if self.net_cash_flow is None:
+            self.net_cash_flow = self._calculate_net_cash_flow_from_inputs()
+        return super().full_clean(*args, **kwargs)
 
     class Meta:
         constraints = [

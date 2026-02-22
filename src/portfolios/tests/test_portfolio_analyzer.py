@@ -798,16 +798,15 @@ class TestPortfolioAnalyzer:
     def test_mwrr2(
         self, mocked_timezone, single_portfolio, dummy_action, determined_security
     ):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
-        end_date = start_date + datetime.timedelta(days=60)
+        start_datetime = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
+        end_date = start_datetime + datetime.timedelta(days=60)
         mocked_timezone.return_value = end_date
-        start_date = start_date.date()
         end_date = end_date.date()
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=313550,
-            datetime=start_date,
+            datetime=start_datetime,
         )
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -816,13 +815,13 @@ class TestPortfolioAnalyzer:
             deposit_price=100,
             total_paid_amount=234.24 * 100,
             security=determined_security,
-            datetime=start_date + datetime.timedelta(days=16),
+            datetime=start_datetime + datetime.timedelta(days=16),
         )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=66334,
-            datetime=start_date + datetime.timedelta(days=43),
+            datetime=start_datetime + datetime.timedelta(days=43),
         )
 
         SecurityWithdrawal.objects.create_manual(
@@ -831,7 +830,7 @@ class TestPortfolioAnalyzer:
             withdrawal_volume=234.22,
             withdrawal_price=100,
             security=determined_security,
-            datetime=start_date + datetime.timedelta(days=59),
+            datetime=start_datetime + datetime.timedelta(days=59),
         )
         BalanceChange.objects.create(
             portfolio=single_portfolio,
@@ -1298,10 +1297,9 @@ class TestPortfolioAnalyzer:
         dummy_dps_action,
         stock_right_security_with_original_security,
     ):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
-        end_date = start_date + datetime.timedelta(days=60)
+        start_datetime = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
+        end_date = start_datetime + datetime.timedelta(days=60)
         mocked_timezone.return_value = end_date
-        start_date = start_date.date()
         end_date = end_date.date()
 
         SecurityChange.objects.create(
@@ -1325,7 +1323,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=313550,
-            datetime=start_date,
+            datetime=start_datetime,
         )
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -1334,24 +1332,24 @@ class TestPortfolioAnalyzer:
             deposit_price=100,
             total_paid_amount=234.24 * 100,
             security=determined_security,
-            datetime=start_date + datetime.timedelta(days=16),
+            datetime=start_datetime + datetime.timedelta(days=16),
         )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=66334,
-            datetime=start_date + datetime.timedelta(days=43),
+            datetime=start_datetime + datetime.timedelta(days=43),
         )
 
         CheckoutAndWithdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             receivable=receivable_,
-            datetime=start_date + datetime.timedelta(days=59),
+            datetime=start_datetime + datetime.timedelta(days=59),
         )
         BalanceChange.objects.create(
             change_amount=-23422,
-            datetime=start_date + datetime.timedelta(days=59),
+            datetime=start_datetime + datetime.timedelta(days=59),
             portfolio=single_portfolio,
             action=dummy_action,
         )
