@@ -24,7 +24,7 @@ class CapitalRaise(BaseAction):
     market_cap_before_raise = models.FloatField(
         _('Market Cap Before Raise'),
     )
-    owned_shares_count_before_raise = models.IntegerField(
+    owned_shares_count_before_raise = models.BigIntegerField(
         _('Owned shares count before raise')
     )
     outsiders_equity_amount = models.FloatField(_('Outsider\'s Equity'), default=0)

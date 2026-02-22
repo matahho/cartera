@@ -61,6 +61,9 @@ class SecurityDeposit(
         return self.deposit_volume * self.deposit_price
 
     def get_net_cash_flow(self):
+        return self.net_cash_flow
+
+    def _calculate_net_cash_flow_from_inputs(self):
         price = Price()
         gross_value = int(
             self.deposit_volume
@@ -98,9 +101,6 @@ class SecurityDeposit(
                 return gross_value * (1 + commission_rate.get(ActionTypeChoice.SALE, 0))
 
         return gross_value + commission_amount_with_sign
-
-    def _calculate_net_cash_flow_from_inputs(self):
-        return self.get_net_cash_flow()
 
     def get_affected_security(self):
         return self.security
