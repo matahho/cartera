@@ -141,6 +141,8 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
         return (
             self.held_security_profit
             + self.profit_from_sold_securities_minus_commission_since_start
+            + self.dps
+            + self.investment_yield
         )
 
     @property
