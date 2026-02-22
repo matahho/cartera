@@ -1,5 +1,6 @@
 from actions.capital_raise.models import CapitalRaise
 from actions.dps.models import DPS
+from actions.investment_yields.models import InvestmentYield
 from actions.models import ActionTypeChoice
 from actions.option_settlements.models import OptionSettlement
 from actions.stock_right_usages.models import StockRightUsage
@@ -29,7 +30,7 @@ class StockQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin):
         ActionTypeChoice.SECURITY_DEPOSIT: ('_get_security_deposits', 'security'),
         ActionTypeChoice.SECURITY_WITHDRAWAL: ('_get_security_withdrawals', 'security'),
         ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: None,
-        ActionTypeChoice.INVESTMENT_YIELD: None,  # Fix
+        ActionTypeChoice.INVESTMENT_YIELD: ('_get_investment_yield', 'security'),
         ActionTypeChoice.OPTION_SETTLEMENT: (
             '_get_option_settlements',
             'underlying_asset',
@@ -53,6 +54,23 @@ class StockQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin):
     ):
         return list(
             DPS.objects.filter(
+                portfolio=portfolio,
+                security__in=securities_with_trade_market,
+                datetime__lte=target_datetime,
+                **extra_filter_kwargs
+            )
+        )
+
+    @classmethod
+    def _get_investment_yield(
+        cls,
+        portfolio,
+        securities_with_trade_market,
+        target_datetime,
+        **extra_filter_kwargs
+    ):
+        return list(
+            InvestmentYield.objects.filter(
                 portfolio=portfolio,
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,

@@ -134,6 +134,7 @@ class SecurityValueTrend:
                 close_price=int(close_price),
                 yesterday_price=int(yesterday_price),
                 dps=visitor.dps,
+                investment_yield=visitor.investment_yield,
             )
             performance.set_security_with_trade_market(self.security_with_trade_market)
             performance.set_total_spent(visitor.total_spent_since_first_action)

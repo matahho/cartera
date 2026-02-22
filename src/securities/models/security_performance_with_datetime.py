@@ -18,7 +18,9 @@ logger = logging.getLogger('django')
 
 
 class SecurityPerformanceWithDateTime(SecurityPerformance):
-    def set_required_data(self, datetime, dps, close_price=None, yesterday_price=None):
+    def set_required_data(
+        self, datetime, dps, investment_yield, close_price=None, yesterday_price=None
+    ):
         price = Price()
         self.datetime = datetime
         self.close_price = close_price or (
@@ -34,6 +36,7 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
             or Security.SECURITY_NOMINAL_PRICE
         )
         self.dps = dps
+        self.investment_yield = investment_yield
 
     def set_security_with_trade_market(self, security_with_trade_market):
         self.security_with_trade_market = security_with_trade_market
@@ -93,7 +96,12 @@ class SecurityPerformanceWithDateTime(SecurityPerformance):
 
     @property
     def total_profit(self) -> int:
-        return self.profit_from_sold_securities + self.held_security_profit + self.dps
+        return (
+            self.profit_from_sold_securities
+            + self.held_security_profit
+            + self.dps
+            + self.investment_yield
+        )
 
     @property
     def sold_value_minus_commission_since_start(self) -> int:

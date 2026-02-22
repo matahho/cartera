@@ -40,6 +40,7 @@ class BaseSecurityAnalyzer:
         self.sold_volume = None
         self.volume = None
         self.dps = None
+        self.investment_yield = None
         self._rehydrated_at = None
         self._update_snapshot = update_snapshot
         self.last_opened_position_datetime = None
@@ -67,6 +68,7 @@ class BaseSecurityAnalyzer:
                 self.snapshot.last_opened_position_datetime
             )
             self.dps = self.snapshot.dps
+            self.investment_yield = self.snapshot.investment_yield
             return
         self._prepare_security_changes()
         self._prepare_sales()
@@ -108,8 +110,8 @@ class BaseSecurityAnalyzer:
         self.sold_volume = security_performance_visitor.sold_volume
         self.sold_value = security_performance_visitor.sold_value
         self.volume = security_performance_visitor.volume
-
         self.dps = security_performance_visitor.dps
+        self.investment_yield = security_performance_visitor.investment_yield
 
         if not self._new_open_position_after_snapshot:
             self.cost += self.snapshot.cost
