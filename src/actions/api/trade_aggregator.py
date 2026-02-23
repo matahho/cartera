@@ -216,13 +216,13 @@ class AggregatedTradeListModelMixin:
             page = self._create_action_objects_from_dict(page)
             serializer = self.get_serializer(page, many=True)
             data = serializer.data
-            data = self.populate_remaining_balance(data, page[0] if page else None)
+            data = self.populate_remaining_balance(data, page[-1] if page else None)
             return self.get_paginated_response(data)
 
         objs = self._create_action_objects_from_dict(queryset)
         serializer = self.get_serializer(objs, many=True)
         data = serializer.data
-        data = self.populate_remaining_balance(data, objs[0] if objs else None)
+        data = self.populate_remaining_balance(data, objs[-1] if objs else None)
         return Response(data)
 
     @extend_schema(
@@ -249,11 +249,13 @@ class AggregatedTradeListModelMixin:
         if page is not None:
             serializer = self.get_serializer(page, many=True)
             data = serializer.data
-            data = self.populate_remaining_balance(data, page[0] if queryset else None)
+            data = self.populate_remaining_balance(data, page[-1] if queryset else None)
             return self.get_paginated_response(data)
         serializer = self.get_serializer(queryset, many=True)
         data = serializer.data
-        data = self.populate_remaining_balance(data, queryset[0] if queryset else None)
+        data = self.populate_remaining_balance(
+            data, queryset.last() if queryset else None
+        )
         return Response(data)
 
     def populate_remaining_balance(self, data, first_action):
@@ -265,10 +267,6 @@ class AggregatedTradeListModelMixin:
                 | Q(
                     datetime__date=first_action.datetime.date(),
                     datetime__lt=first_action.datetime,
-                )
-                | Q(
-                    datetime=first_action.datetime,
-                    action__created__lte=first_action.created,
                 ),
                 portfolio=first_action.portfolio,
             ).aggregate(Sum('change_amount'))['change_amount__sum']
@@ -276,8 +274,9 @@ class AggregatedTradeListModelMixin:
         )
         remaining_balance = initial_balance
 
-        for item in data:
-            item['remaining_balance'] = int(remaining_balance)
-            remaining_balance = remaining_balance - item['balance_change']
+        for item in reversed(data):
+            remaining_balance = item['remaining_balance'] = (
+                int(remaining_balance) + item['balance_change']
+            )
 
         return data
