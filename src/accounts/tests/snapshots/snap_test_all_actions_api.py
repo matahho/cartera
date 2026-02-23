@@ -9,7 +9,7 @@ snapshots = Snapshot()
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_allActionsExistForPM_listAPICalledWithDescendingOrderBasedOnDatetime_orderedBasedOnDatetimeAndCreated 1'
-] = b'{"count":22,"next":null,"previous":null,"results":[{"action_type":"cost_amendment","datetime":"2023-12-20T13:00:00Z","id":"2b19075c-e00c-4457-a077-de7ad0c4c755","details":{"change_amount":1000,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Cost Amendment for foo (bar) security for a total of 1,000 Rials and balance changed of -1,000 Rials","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-1000,"remaining_balance":80995000},{"action_type":"underwrite_conversion","datetime":"2023-11-10T12:35:00Z","id":"b470e517-717f-4bea-92a5-0176778df815","details":{"volume":100,"underwrite_security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar","security_type":"stock"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Earned 100 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar).","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":80996000},{"action_type":"receivable_transfer","datetime":"2023-11-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3de","details":{"total_receivable_volume":10,"total_receivable_amount":2000,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"payday":null},"description":"Added receivable with total value of 2,000 Rials and total volume of 10 for the foo (bar) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":80996000},{"action_type":"income","datetime":"2023-10-11T12:40:00Z","id":"9da86c92-0571-42ea-98a5-9d1d337519c2","details":{"amount":1000,"portfolio_manager_description":null},"description":"Earned 1,000 Rials as income.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":1000,"remaining_balance":80996000},{"action_type":"option_settlement","datetime":"2023-10-10T13:00:00Z","id":"5b2ce62c-8431-4f28-be44-a8174fbf9d18","details":{"option_type":"call","security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"strike_price":1100,"contract_size":1000,"underlying_asset_price":1300,"dismissed_volume":30,"cash_settlement_volume":100,"physical_settlement_volume":200,"position":"long"},"description":"Balance change of  -200,000,000 Rials, -330 change in number of pullout-stock (\xd8\xb6unluck) option contracts and 200,000 change in number of foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":-200000000,"remaining_balance":80995000},{"action_type":"investment_yield","datetime":"2023-01-19T12:00:00Z","id":"5b2ce62c-8431-4f28-be44-a8174fbf6d18","details":{"total_value":81000000,"security":{"id":"394","name":"fund_sec","symbol":"fund1","security_type":"fund"}},"description":"Earned 81,000,000 Rials as yield of fund_sec (fund1) security .","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":81000000,"remaining_balance":280995000},{"action_type":"security_withdrawal","datetime":"2023-01-11T14:00:00Z","id":"192dccda-18d5-4e8e-8616-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"withdrawal_volume":50,"withdrawal_price":100,"redemption_nav_per_unit":100.0},"description":"Transferred 50 numbers of foo (bar) for a total value of 5,000 out of portfolio","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":199995000},{"action_type":"security_deposit","datetime":"2023-01-10T14:00:00Z","id":"872dccda-18a5-4e8e-8416-a3d64a9bf3db","details":{"total_paid_amount":5000,"deposit_volume":100,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"deposit_price":100,"issuance_nav_per_unit":100},"description":"Transferred 100 numbers of foo (bar) for a total value of 10,000 into portfolio","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":199995000},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_dismissal","dismissed_volume":2,"total_receivable_amount":200},"description":"Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":199995000},{"action_type":"denied_stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"bbab364a-cec1-48b3-93bb-af7fc276a9f1","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"denied_stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":199995000},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-3000,"remaining_balance":199995000},{"action_type":"checkout_and_withdrawal","datetime":"2023-01-07T14:00:00Z","id":"492dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"checkout_and_withdrawal","amount":200,"redemption_nav_per_unit":100.0},"description":"Withdraw 200 Rials for withdrawal of receivables of sec1 (das) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd404","name":"porfto4"},"balance_change":0,"remaining_balance":199998000},{"action_type":"checkout_and_deposit","datetime":"2023-01-07T13:00:00Z","id":"4e1cea33-975a-4335-a1f4-8e50711d4269","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"action_type":"checkout_and_deposit","amount":600},"description":"Add 600 Rials to balance for receiving the receivable of foo (bar) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":600,"remaining_balance":199998000},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"action_type":"dps","dividend_per_share":20.0,"payday":null,"share_count":30},"description":"Earned 600 Rials from dividend profit of foo (bar) security for holding 30 of shares for a profit of 20 Rials per share.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":199997400},{"action_type":"capital_raise_registration","datetime":"2023-01-06T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf6fb","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"registered_bonus_shares_count":5,"action_type":"capital_raise_registration"},"description":"Total volume of 5 made tradable by registration of capital raise of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":199997400},{"action_type":"financial_cost","datetime":"2023-01-05T13:00:00Z","id":"892dccda-12a5-4e8e-8b76-a3d64a9bf3db","details":{"amount":50.0},"description":"Withdraw 50 Rials from portfolio as financial cost.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd403","name":"porfto3"},"balance_change":-50,"remaining_balance":199997400},{"action_type":"pm_commission","datetime":"2023-01-05T12:00:00Z","id":"852dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"amount":150.0,"portfolio_manager_description":null},"description":"Withdraw 150 Rials from portfolio as portfolio manager commission.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":-150,"remaining_balance":199997450},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"owned_shares_count_before_raise":10,"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":199997600},{"action_type":"sale","datetime":"2023-01-04T12:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"inoperative_price":90,"volume":10,"total_value":900,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":900,"remaining_balance":199997600},{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"inoperative_price":100,"total_value":2000,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-2000,"remaining_balance":199996700},{"action_type":"withdrawal","datetime":"2023-01-02T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a3d64a9bf2db","details":{"redemption_nav_per_unit":110.0,"redeemed_units":10.0},"description":"Withdraw 1,100 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd400","name":"porfto0"},"balance_change":-1100,"remaining_balance":199998700},{"action_type":"deposit","datetime":"2023-01-01T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"issuance_nav_per_unit":100.0,"issued_units":100.0},"description":"Deposited 10,000 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd400","name":"porfto0"},"balance_change":10000,"remaining_balance":199999800}],"total_pages":1}'
+] = b'{"count":22,"next":null,"previous":null,"results":[{"action_type":"cost_amendment","datetime":"2023-12-20T13:00:00Z","id":"2b19075c-e00c-4457-a077-de7ad0c4c755","details":{"change_amount":1000,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Cost Amendment for foo (bar) security for a total of 1,000 Rials and balance changed of -1,000 Rials","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-1000,"remaining_balance":-118994800},{"action_type":"underwrite_conversion","datetime":"2023-11-10T12:35:00Z","id":"b470e517-717f-4bea-92a5-0176778df815","details":{"volume":100,"underwrite_security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar","security_type":"stock"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Earned 100 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar).","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":-118993800},{"action_type":"receivable_transfer","datetime":"2023-11-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3de","details":{"total_receivable_volume":10,"total_receivable_amount":2000,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"payday":null},"description":"Added receivable with total value of 2,000 Rials and total volume of 10 for the foo (bar) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":-118993800},{"action_type":"income","datetime":"2023-10-11T12:40:00Z","id":"9da86c92-0571-42ea-98a5-9d1d337519c2","details":{"amount":1000,"portfolio_manager_description":null},"description":"Earned 1,000 Rials as income.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":1000,"remaining_balance":-118993800},{"action_type":"option_settlement","datetime":"2023-10-10T13:00:00Z","id":"5b2ce62c-8431-4f28-be44-a8174fbf9d18","details":{"option_type":"call","security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"strike_price":1100,"contract_size":1000,"underlying_asset_price":1300,"dismissed_volume":30,"cash_settlement_volume":100,"physical_settlement_volume":200,"position":"long"},"description":"Balance change of  -200,000,000 Rials, -330 change in number of pullout-stock (\xd8\xb6unluck) option contracts and 200,000 change in number of foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":-200000000,"remaining_balance":-118994800},{"action_type":"investment_yield","datetime":"2023-01-19T12:00:00Z","id":"5b2ce62c-8431-4f28-be44-a8174fbf6d18","details":{"total_value":81000000,"security":{"id":"394","name":"fund_sec","symbol":"fund1","security_type":"fund"}},"description":"Earned 81,000,000 Rials as yield of fund_sec (fund1) security .","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":81000000,"remaining_balance":81005200},{"action_type":"security_withdrawal","datetime":"2023-01-11T14:00:00Z","id":"192dccda-18d5-4e8e-8616-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"withdrawal_volume":50,"withdrawal_price":100,"redemption_nav_per_unit":100.0},"description":"Transferred 50 numbers of foo (bar) for a total value of 5,000 out of portfolio","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":5200},{"action_type":"security_deposit","datetime":"2023-01-10T14:00:00Z","id":"872dccda-18a5-4e8e-8416-a3d64a9bf3db","details":{"total_paid_amount":5000,"deposit_volume":100,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"deposit_price":100,"issuance_nav_per_unit":100},"description":"Transferred 100 numbers of foo (bar) for a total value of 10,000 into portfolio","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":5200},{"action_type":"stock_right_dismissal","datetime":"2023-01-09T14:00:00Z","id":"892dccda-18a5-4e8e-8b16-a3d64a9bf3db","details":{"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_dismissal","dismissed_volume":2,"total_receivable_amount":200},"description":"Earned 200 Rials as receivables and lost 2 number of sec1 (das) for dismissal of stock right securities","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":5200},{"action_type":"denied_stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"bbab364a-cec1-48b3-93bb-af7fc276a9f1","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"denied_stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":5200},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-3000,"remaining_balance":5200},{"action_type":"checkout_and_withdrawal","datetime":"2023-01-07T14:00:00Z","id":"492dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"checkout_and_withdrawal","amount":200,"redemption_nav_per_unit":100.0},"description":"Withdraw 200 Rials for withdrawal of receivables of sec1 (das) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd404","name":"porfto4"},"balance_change":0,"remaining_balance":8200},{"action_type":"checkout_and_deposit","datetime":"2023-01-07T13:00:00Z","id":"4e1cea33-975a-4335-a1f4-8e50711d4269","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"action_type":"checkout_and_deposit","amount":600},"description":"Add 600 Rials to balance for receiving the receivable of foo (bar) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":600,"remaining_balance":8200},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"action_type":"dps","dividend_per_share":20.0,"payday":null,"share_count":30},"description":"Earned 600 Rials from dividend profit of foo (bar) security for holding 30 of shares for a profit of 20 Rials per share.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":7600},{"action_type":"capital_raise_registration","datetime":"2023-01-06T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf6fb","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"registered_bonus_shares_count":5,"action_type":"capital_raise_registration"},"description":"Total volume of 5 made tradable by registration of capital raise of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":7600},{"action_type":"financial_cost","datetime":"2023-01-05T13:00:00Z","id":"892dccda-12a5-4e8e-8b76-a3d64a9bf3db","details":{"amount":50.0},"description":"Withdraw 50 Rials from portfolio as financial cost.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd403","name":"porfto3"},"balance_change":-50,"remaining_balance":7600},{"action_type":"pm_commission","datetime":"2023-01-05T12:00:00Z","id":"852dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"amount":150.0,"portfolio_manager_description":null},"description":"Withdraw 150 Rials from portfolio as portfolio manager commission.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":-150,"remaining_balance":7650},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"owned_shares_count_before_raise":10,"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":7800},{"action_type":"sale","datetime":"2023-01-04T12:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"inoperative_price":90,"volume":10,"total_value":900,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":900,"remaining_balance":7800},{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"inoperative_price":100,"total_value":2000,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-2000,"remaining_balance":6900},{"action_type":"withdrawal","datetime":"2023-01-02T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a3d64a9bf2db","details":{"redemption_nav_per_unit":110.0,"redeemed_units":10.0},"description":"Withdraw 1,100 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd400","name":"porfto0"},"balance_change":-1100,"remaining_balance":8900},{"action_type":"deposit","datetime":"2023-01-01T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"issuance_nav_per_unit":100.0,"issued_units":100.0},"description":"Deposited 10,000 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd400","name":"porfto0"},"balance_change":10000,"remaining_balance":10000}],"total_pages":1}'
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalledWithActionTypeFilter_correctResponseReturned 1'
@@ -41,7 +41,7 @@ snapshots[
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalledWithSecurityFilter_correctResponseReturned 1'
-] = b'{"count":14,"next":null,"previous":null,"results":[{"action_type":"cost_amendment","datetime":"2023-12-20T13:00:00Z","id":"2b19075c-e00c-4457-a077-de7ad0c4c755","details":{"change_amount":1000,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Cost Amendment for foo (bar) security for a total of 1,000 Rials and balance changed of -1,000 Rials","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-1000,"remaining_balance":80995000},{"action_type":"underwrite_conversion","datetime":"2023-11-10T12:35:00Z","id":"b470e517-717f-4bea-92a5-0176778df815","details":{"volume":100,"underwrite_security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar","security_type":"stock"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Earned 100 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar).","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":80996000},{"action_type":"receivable_transfer","datetime":"2023-11-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3de","details":{"total_receivable_volume":10,"total_receivable_amount":2000,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"payday":null},"description":"Added receivable with total value of 2,000 Rials and total volume of 10 for the foo (bar) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":80996000},{"action_type":"option_settlement","datetime":"2023-10-10T13:00:00Z","id":"5b2ce62c-8431-4f28-be44-a8174fbf9d18","details":{"option_type":"call","security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"strike_price":1100,"contract_size":1000,"underlying_asset_price":1300,"dismissed_volume":30,"cash_settlement_volume":100,"physical_settlement_volume":200,"position":"long"},"description":"Balance change of  -200,000,000 Rials, -330 change in number of pullout-stock (\xd8\xb6unluck) option contracts and 200,000 change in number of foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":-200000000,"remaining_balance":80996000},{"action_type":"security_withdrawal","datetime":"2023-01-11T14:00:00Z","id":"192dccda-18d5-4e8e-8616-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"withdrawal_volume":50,"withdrawal_price":100,"redemption_nav_per_unit":100.0},"description":"Transferred 50 numbers of foo (bar) for a total value of 5,000 out of portfolio","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":280996000},{"action_type":"security_deposit","datetime":"2023-01-10T14:00:00Z","id":"872dccda-18a5-4e8e-8416-a3d64a9bf3db","details":{"total_paid_amount":5000,"deposit_volume":100,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"deposit_price":100,"issuance_nav_per_unit":100},"description":"Transferred 100 numbers of foo (bar) for a total value of 10,000 into portfolio","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":280996000},{"action_type":"denied_stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"bbab364a-cec1-48b3-93bb-af7fc276a9f1","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"denied_stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":280996000},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-3000,"remaining_balance":280996000},{"action_type":"checkout_and_deposit","datetime":"2023-01-07T13:00:00Z","id":"4e1cea33-975a-4335-a1f4-8e50711d4269","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"action_type":"checkout_and_deposit","amount":600},"description":"Add 600 Rials to balance for receiving the receivable of foo (bar) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":600,"remaining_balance":280999000},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"action_type":"dps","dividend_per_share":20.0,"payday":null,"share_count":30},"description":"Earned 600 Rials from dividend profit of foo (bar) security for holding 30 of shares for a profit of 20 Rials per share.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":280998400},{"action_type":"capital_raise_registration","datetime":"2023-01-06T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf6fb","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"registered_bonus_shares_count":5,"action_type":"capital_raise_registration"},"description":"Total volume of 5 made tradable by registration of capital raise of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":280998400},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"owned_shares_count_before_raise":10,"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":280998400},{"action_type":"sale","datetime":"2023-01-04T12:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"inoperative_price":90,"volume":10,"total_value":900,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":900,"remaining_balance":280998400},{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"inoperative_price":100,"total_value":2000,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-2000,"remaining_balance":280997500}],"total_pages":1}'
+] = b'{"count":14,"next":null,"previous":null,"results":[{"action_type":"cost_amendment","datetime":"2023-12-20T13:00:00Z","id":"2b19075c-e00c-4457-a077-de7ad0c4c755","details":{"change_amount":1000,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Cost Amendment for foo (bar) security for a total of 1,000 Rials and balance changed of -1,000 Rials","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-1000,"remaining_balance":-200004500},{"action_type":"underwrite_conversion","datetime":"2023-11-10T12:35:00Z","id":"b470e517-717f-4bea-92a5-0176778df815","details":{"volume":100,"underwrite_security":{"id":"underwrite_enigma_id","name":"underwrites-foo","symbol":"underwrites-bar","security_type":"stock"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Earned 100 number of foo (bar) security for underwrite of underwrites-foo (underwrites-bar).","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":-200003500},{"action_type":"receivable_transfer","datetime":"2023-11-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3de","details":{"total_receivable_volume":10,"total_receivable_amount":2000,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"payday":null},"description":"Added receivable with total value of 2,000 Rials and total volume of 10 for the foo (bar) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":-200003500},{"action_type":"option_settlement","datetime":"2023-10-10T13:00:00Z","id":"5b2ce62c-8431-4f28-be44-a8174fbf9d18","details":{"option_type":"call","security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"strike_price":1100,"contract_size":1000,"underlying_asset_price":1300,"dismissed_volume":30,"cash_settlement_volume":100,"physical_settlement_volume":200,"position":"long"},"description":"Balance change of  -200,000,000 Rials, -330 change in number of pullout-stock (\xd8\xb6unluck) option contracts and 200,000 change in number of foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":-200000000,"remaining_balance":-200003500},{"action_type":"security_withdrawal","datetime":"2023-01-11T14:00:00Z","id":"192dccda-18d5-4e8e-8616-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"withdrawal_volume":50,"withdrawal_price":100,"redemption_nav_per_unit":100.0},"description":"Transferred 50 numbers of foo (bar) for a total value of 5,000 out of portfolio","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":-3500},{"action_type":"security_deposit","datetime":"2023-01-10T14:00:00Z","id":"872dccda-18a5-4e8e-8416-a3d64a9bf3db","details":{"total_paid_amount":5000,"deposit_volume":100,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"deposit_price":100,"issuance_nav_per_unit":100},"description":"Transferred 100 numbers of foo (bar) for a total value of 10,000 into portfolio","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":-3500},{"action_type":"denied_stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"bbab364a-cec1-48b3-93bb-af7fc276a9f1","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"denied_stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":-3500},{"action_type":"stock_right_usage","datetime":"2023-01-08T14:00:00Z","id":"292dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"action_type":"stock_right_usage","used_volume":3},"description":"Change 3 number of stock right of foo (bar) to foo (bar) for a total value of 3,000 Rials by using the stock securities of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-3000,"remaining_balance":-3500},{"action_type":"checkout_and_deposit","datetime":"2023-01-07T13:00:00Z","id":"4e1cea33-975a-4335-a1f4-8e50711d4269","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"action_type":"checkout_and_deposit","amount":600},"description":"Add 600 Rials to balance for receiving the receivable of foo (bar) security","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":600,"remaining_balance":-500},{"action_type":"dps","datetime":"2023-01-06T13:00:00Z","id":"892dccda-12a5-4e8e-8b16-a7d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"action_type":"dps","dividend_per_share":20.0,"payday":null,"share_count":30},"description":"Earned 600 Rials from dividend profit of foo (bar) security for holding 30 of shares for a profit of 20 Rials per share.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":-1100},{"action_type":"capital_raise_registration","datetime":"2023-01-06T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf6fb","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"registered_bonus_shares_count":5,"action_type":"capital_raise_registration"},"description":"Total volume of 5 made tradable by registration of capital raise of security foo (bar)","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":-1100},{"action_type":"capital_raise","datetime":"2023-01-05T12:00:00Z","id":"812dccda-12a5-4e8e-8b16-a3d64a9bf3db","details":{"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"stock_right_security":{"id":"6985","name":"sec1","symbol":"das","security_type":"stock"},"owned_shares_count_before_raise":10,"action_type":"capital_raise","capital_before_raise":100000.0,"market_cap_before_raise":100000.0,"outsiders_equity_amount":50000.0,"share_premium_amount":50000.0,"accumulated_profit_amount":0.0,"retained_earnings_amount":0.0,"revaluation_amount":0.0},"description":"Earned 5 number of sec1 (das) as stock right security and 5 number of foo (bar) as bonus shares","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":0,"remaining_balance":-1100},{"action_type":"sale","datetime":"2023-01-04T12:00:00Z","id":"892dccda-12a5-2e8e-8b16-a3d64a9bf3db","details":{"inoperative_price":90,"volume":10,"total_value":900,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Sold 10 number of foo (bar) security for a price of 90 Rials per share for a total of 900 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd402","name":"porfto2"},"balance_change":900,"remaining_balance":-1100},{"action_type":"buy","datetime":"2023-01-03T12:00:00Z","id":"892dccda-12a5-4e8e-8b16-a1d64a9bf3db","details":{"inoperative_price":100,"total_value":2000,"volume":20,"security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}},"description":"Buy 20 number of foo (bar) security for a price of 100 Rials per share for a total of 2,000 Rials.","portfolio":{"uuid":"f9a81ad9-3a66-4a30-879d-d2aaa58bd401","name":"porfto1"},"balance_change":-2000,"remaining_balance":-2000}],"total_pages":1}'
 
 snapshots[
     'TestAllPortfolioManagerActionsAPI.test_portfolioManagerWithAllActionsExists_listAPICalledWithSecurityFilter_correctResponseReturned 2'
@@ -85,7 +85,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80995000,
+            'remaining_balance': -118994800,
         },
         {
             'action_type': 'underwrite_conversion',
@@ -112,7 +112,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80996000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'receivable_transfer',
@@ -135,7 +135,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80996000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'income',
@@ -148,7 +148,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80996000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'option_settlement',
@@ -182,7 +182,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 80995000,
+            'remaining_balance': -118994800,
         },
         {
             'action_type': 'investment_yield',
@@ -203,7 +203,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 280995000,
+            'remaining_balance': 81005200,
         },
         {
             'action_type': 'security_withdrawal',
@@ -226,7 +226,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'security_deposit',
@@ -250,7 +250,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'stock_right_dismissal',
@@ -273,7 +273,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'denied_stock_right_usage',
@@ -301,7 +301,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'stock_right_usage',
@@ -329,7 +329,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'checkout_and_withdrawal',
@@ -352,7 +352,7 @@ snapshots[
                 'name': 'porfto4',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd404',
             },
-            'remaining_balance': 199998000,
+            'remaining_balance': 8200,
         },
         {
             'action_type': 'checkout_and_deposit',
@@ -374,7 +374,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 199998000,
+            'remaining_balance': 8200,
         },
         {
             'action_type': 'dps',
@@ -398,7 +398,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199997400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'capital_raise_registration',
@@ -420,7 +420,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199997400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'financial_cost',
@@ -433,7 +433,7 @@ snapshots[
                 'name': 'porfto3',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
             },
-            'remaining_balance': 199997400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'pm_commission',
@@ -446,7 +446,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 199997450,
+            'remaining_balance': 7650,
         },
         {
             'action_type': 'capital_raise',
@@ -481,7 +481,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199997600,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'sale',
@@ -504,7 +504,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 199997600,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'buy',
@@ -527,7 +527,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199996700,
+            'remaining_balance': 6900,
         },
         {
             'action_type': 'withdrawal',
@@ -540,7 +540,7 @@ snapshots[
                 'name': 'porfto0',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
-            'remaining_balance': 199998700,
+            'remaining_balance': 8900,
         },
         {
             'action_type': 'deposit',
@@ -553,7 +553,7 @@ snapshots[
                 'name': 'porfto0',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
-            'remaining_balance': 199999800,
+            'remaining_balance': 10000,
         },
     ],
     'total_pages': 1,
@@ -585,7 +585,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80995000,
+            'remaining_balance': -118994800,
         },
         {
             'action_type': 'underwrite_conversion',
@@ -612,7 +612,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80996000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'receivable_transfer',
@@ -635,7 +635,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80996000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'income',
@@ -648,7 +648,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80996000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'option_settlement',
@@ -682,7 +682,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 80995000,
+            'remaining_balance': -118994800,
         },
         {
             'action_type': 'investment_yield',
@@ -703,7 +703,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 280995000,
+            'remaining_balance': 81005200,
         },
         {
             'action_type': 'security_withdrawal',
@@ -726,7 +726,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'security_deposit',
@@ -750,7 +750,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'stock_right_dismissal',
@@ -773,7 +773,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'denied_stock_right_usage',
@@ -801,7 +801,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'stock_right_usage',
@@ -829,7 +829,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'checkout_and_withdrawal',
@@ -852,7 +852,7 @@ snapshots[
                 'name': 'porfto4',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd404',
             },
-            'remaining_balance': 199998000,
+            'remaining_balance': 8200,
         },
         {
             'action_type': 'checkout_and_deposit',
@@ -874,7 +874,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 199998000,
+            'remaining_balance': 8200,
         },
         {
             'action_type': 'dps',
@@ -898,7 +898,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199997400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'capital_raise_registration',
@@ -920,7 +920,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199997400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'financial_cost',
@@ -933,7 +933,7 @@ snapshots[
                 'name': 'porfto3',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
             },
-            'remaining_balance': 199997400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'pm_commission',
@@ -946,7 +946,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 199997450,
+            'remaining_balance': 7650,
         },
         {
             'action_type': 'capital_raise',
@@ -981,7 +981,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199997600,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'sale',
@@ -1004,7 +1004,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 199997600,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'buy',
@@ -1027,7 +1027,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199996700,
+            'remaining_balance': 6900,
         },
         {
             'action_type': 'withdrawal',
@@ -1040,7 +1040,7 @@ snapshots[
                 'name': 'porfto0',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
-            'remaining_balance': 199998700,
+            'remaining_balance': 8900,
         },
         {
             'action_type': 'deposit',
@@ -1053,7 +1053,7 @@ snapshots[
                 'name': 'porfto0',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
-            'remaining_balance': 199999800,
+            'remaining_balance': 10000,
         },
     ],
     'total_pages': 1,
@@ -1085,7 +1085,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80995000,
+            'remaining_balance': -118994800,
         },
         {
             'action_type': 'underwrite_conversion',
@@ -1112,7 +1112,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80996000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'receivable_transfer',
@@ -1135,7 +1135,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80996000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'income',
@@ -1148,7 +1148,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80996000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'option_settlement',
@@ -1182,7 +1182,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 80995000,
+            'remaining_balance': -118994800,
         },
         {
             'action_type': 'investment_yield',
@@ -1203,7 +1203,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 280995000,
+            'remaining_balance': 81005200,
         },
         {
             'action_type': 'security_withdrawal',
@@ -1226,7 +1226,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'security_deposit',
@@ -1250,7 +1250,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'stock_right_dismissal',
@@ -1273,7 +1273,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'denied_stock_right_usage',
@@ -1301,7 +1301,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'stock_right_usage',
@@ -1329,7 +1329,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199995000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'checkout_and_withdrawal',
@@ -1352,7 +1352,7 @@ snapshots[
                 'name': 'porfto4',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd404',
             },
-            'remaining_balance': 199998000,
+            'remaining_balance': 8200,
         },
         {
             'action_type': 'checkout_and_deposit',
@@ -1374,7 +1374,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 199998000,
+            'remaining_balance': 8200,
         },
         {
             'action_type': 'dps',
@@ -1398,7 +1398,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199997400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'capital_raise_registration',
@@ -1420,7 +1420,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199997400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'financial_cost',
@@ -1433,7 +1433,7 @@ snapshots[
                 'name': 'porfto3',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
             },
-            'remaining_balance': 199997400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'pm_commission',
@@ -1446,7 +1446,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 199997450,
+            'remaining_balance': 7650,
         },
         {
             'action_type': 'capital_raise',
@@ -1481,7 +1481,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199997600,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'sale',
@@ -1504,7 +1504,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 199997600,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'buy',
@@ -1527,7 +1527,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 199996700,
+            'remaining_balance': 6900,
         },
         {
             'action_type': 'withdrawal',
@@ -1540,7 +1540,7 @@ snapshots[
                 'name': 'porfto0',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
-            'remaining_balance': 199998700,
+            'remaining_balance': 8900,
         },
         {
             'action_type': 'deposit',
@@ -1553,7 +1553,7 @@ snapshots[
                 'name': 'porfto0',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
-            'remaining_balance': 199999800,
+            'remaining_balance': 10000,
         },
     ],
     'total_pages': 1,
@@ -1586,7 +1586,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 80965000,
+            'remaining_balance': -119054800,
         },
         {
             'action_type': 'buy',
@@ -1608,7 +1608,7 @@ snapshots[
                 'name': 'porfto0',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
-            'remaining_balance': 80995000,
+            'remaining_balance': -119024800,
         },
         {
             'action_type': 'cost_amendment',
@@ -1628,7 +1628,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 81025000,
+            'remaining_balance': -118994800,
         },
         {
             'action_type': 'underwrite_conversion',
@@ -1654,7 +1654,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 81026000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'receivable_transfer',
@@ -1676,7 +1676,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 81026000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'income',
@@ -1688,7 +1688,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 81026000,
+            'remaining_balance': -118993800,
         },
         {
             'action_type': 'option_settlement',
@@ -1721,7 +1721,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 81025000,
+            'remaining_balance': -118994800,
         },
         {
             'action_type': 'investment_yield',
@@ -1741,7 +1741,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 281025000,
+            'remaining_balance': 81005200,
         },
         {
             'action_type': 'security_withdrawal',
@@ -1763,7 +1763,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 200025000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'security_deposit',
@@ -1786,7 +1786,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 200025000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'stock_right_dismissal',
@@ -1808,7 +1808,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 200025000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'denied_stock_right_usage',
@@ -1835,7 +1835,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 200025000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'stock_right_usage',
@@ -1862,7 +1862,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 200025000,
+            'remaining_balance': 5200,
         },
         {
             'action_type': 'checkout_and_withdrawal',
@@ -1884,7 +1884,7 @@ snapshots[
                 'name': 'porfto4',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd404',
             },
-            'remaining_balance': 200028000,
+            'remaining_balance': 8200,
         },
         {
             'action_type': 'checkout_and_deposit',
@@ -1905,7 +1905,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 200028000,
+            'remaining_balance': 8200,
         },
         {
             'action_type': 'dps',
@@ -1928,7 +1928,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 200027400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'capital_raise_registration',
@@ -1949,7 +1949,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 200027400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'financial_cost',
@@ -1961,7 +1961,7 @@ snapshots[
                 'name': 'porfto3',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd403',
             },
-            'remaining_balance': 200027400,
+            'remaining_balance': 7600,
         },
         {
             'action_type': 'pm_commission',
@@ -1973,7 +1973,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 200027450,
+            'remaining_balance': 7650,
         },
         {
             'action_type': 'capital_raise',
@@ -2007,7 +2007,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 200027600,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'sale',
@@ -2029,7 +2029,7 @@ snapshots[
                 'name': 'porfto2',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd402',
             },
-            'remaining_balance': 200027600,
+            'remaining_balance': 7800,
         },
         {
             'action_type': 'buy',
@@ -2051,7 +2051,7 @@ snapshots[
                 'name': 'porfto1',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd401',
             },
-            'remaining_balance': 200026700,
+            'remaining_balance': 6900,
         },
         {
             'action_type': 'withdrawal',
@@ -2063,7 +2063,7 @@ snapshots[
                 'name': 'porfto0',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
-            'remaining_balance': 200028700,
+            'remaining_balance': 8900,
         },
         {
             'action_type': 'deposit',
@@ -2075,7 +2075,7 @@ snapshots[
                 'name': 'porfto0',
                 'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd400',
             },
-            'remaining_balance': 200029800,
+            'remaining_balance': 10000,
         },
     ],
     'total_pages': 1,
