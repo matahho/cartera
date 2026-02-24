@@ -13,19 +13,15 @@ from core.utils.time import (
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.analyzer.strategies.mapping import get_performance_strategy_class
 from securities.api.v1.serializers.security_performance import (
-    SecurityPerformanceWithDateAndVolumeSerializer,
+    SecurityPerformanceForValueTrendSerializer,
 )
 from securities.exceptions import InvalidSecurityIDError
 from securities.models import SecurityWithTradeMarket
-from securities.models.security_performance_with_datetime import (
-    SecurityPerformanceWithDateTime,
-)
 from securities.trends.value_trend import SecurityValueTrend
 
 
 class SecurityValueTrendAPIView(BasePortfolioViewMixin, ListAPIView):
-    serializer_class = SecurityPerformanceWithDateAndVolumeSerializer
-    queryset = SecurityPerformanceWithDateTime.objects.all()
+    serializer_class = SecurityPerformanceForValueTrendSerializer
 
     def get_queryset(self):
         security_id = self.kwargs.get('security_id')

@@ -22,9 +22,10 @@ from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
 from notifications.models import PortfolioNotification
-from securities.models import Security, SecurityAggregation
+from securities.models import Security
 from securities.models.security import SecurityTypeChoices
 from securities.models.underwrite_details import UnderwriteDetails
+from securities.security_aggregation import SecurityAggregation
 
 
 @mock.patch(

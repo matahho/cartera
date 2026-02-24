@@ -6,28 +6,40 @@ from django.conf import settings
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.analyzer.repository.base import IPortfolioSecurityAnalyzerRepository
-
+from securities.models import SecurityWithTradeMarket
+from securities.security_performance import SecurityPerformance
 
 logger = logging.getLogger('django')
 
 
 class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerRepository):
-    VERSION = 1.1
-    projection_fields = [
-        'volume',
-        'soldVolume',
-        'soldValue',
-        'cost',
-        'soldValueSinceStart',
-        'soldVolumeSinceStart',
-        'lastOpenedPositionDatetime',
-        'targetDate',
-        'securityEnigmaId',
-        'rehydratedAt',
-        'portfolioId',
-        'dps',
-        'investment_yield',
+    VERSION = 2
+    metadata_fields = [
+        'security_enigma_id',
+        'portfolio_id',
+        'target_date',
+        'rehydrated_at',
     ]
+    security_performance_fields = [
+        'cost',
+        'total_volume',
+        'total_tradable_volume',
+        'total_non_tradable_volume',
+        'bought_volume_since_first_action',
+        'bought_value_since_first_action',
+        'sold_volume',
+        'sold_value',
+        'sold_cost',
+        'sold_volume_since_first_action',
+        'sold_value_since_first_action',
+        'sold_cost_since_first_action',
+        'total_spent_since_first_action',
+        'dps',
+        'dps_since_first_action',
+        'investment_yield',
+        'investment_yield_since_first_action',
+    ]
+    projection_fields = metadata_fields + security_performance_fields
 
     def __init__(self):
         self.mongo_client = pymongo.MongoClient(
@@ -37,92 +49,49 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         self.COLLECTION_NAME = 'securityAnalyzerSnapshots'
         self.collection = self.mongo_client.get_default_database()[self.COLLECTION_NAME]
 
-    def get_latest_snapshot(
-        self, security, max_datetime, min_rehydration_datetime, portfolio
-    ):
-        results = self.collection.find(
-            {
-                '$and': [
-                    {'portfolioId': portfolio.id},
-                    {'targetDate': {'$lte': max_datetime.date().isoformat()}},
-                    {'rehydratedAt': {'$gte': min_rehydration_datetime.isoformat()}},
-                    {'securityEnigmaId': security.enigma_id},
-                    {'version': {'$gte': self.VERSION}},
-                ]
-            }
-        ).sort('targetDatetime', direction=pymongo.DESCENDING)
-        try:
-            result = results[0]
-        except IndexError:
-            return None
-        return self._convert_document_analyzer_to_security_analyzer(result)
-
     def save(self, security_analyzer):
         self.collection.find_one_and_replace(
             filter={
                 '$and': [
-                    {'portfolioId': security_analyzer.portfolio.id},
+                    {'portfolio_id': security_analyzer.portfolio.id},
                     {
-                        'targetDate': security_analyzer.target_datetime.date().isoformat()
+                        'target_date': security_analyzer.target_datetime.date().isoformat()
                     },
-                    {'securityEnigmaId': security_analyzer.security.enigma_id},
+                    {'security_enigma_id': security_analyzer.security.enigma_id},
                 ]
             },
             replacement=self._convert_security_analyzer_to_json(security_analyzer),
             upsert=True,
         )
 
-    def _convert_security_analyzer_to_json(self, security_analyzer):
-        last_open_position_datetime = security_analyzer.last_opened_position_datetime
-        rehydrated_at = security_analyzer.get_rehydrated_at().isoformat()
-        if last_open_position_datetime:
-            last_open_position_datetime = last_open_position_datetime.isoformat()
-        return {
-            'volume': security_analyzer.volume,
-            'soldVolume': security_analyzer.sold_volume,
-            'soldValue': security_analyzer.sold_value,
-            'cost': security_analyzer.cost,
-            'soldValueSinceStart': security_analyzer.sold_value_since_start,
-            'soldVolumeSinceStart': security_analyzer.sold_volume_since_start,
-            'lastOpenedPositionDatetime': last_open_position_datetime,
-            'targetDate': security_analyzer.target_datetime.date().isoformat(),
-            'securityEnigmaId': security_analyzer.security.enigma_id,
-            'rehydratedAt': rehydrated_at,
-            'portfolioId': security_analyzer.portfolio.id,
-            'dps': security_analyzer.dps,
-            'investment_yield': security_analyzer.investment_yield,
-            'version': self.VERSION,
-        }
+    @classmethod
+    def _convert_security_analyzer_to_json(cls, security_analyzer):
+        data = {}
+        performance = security_analyzer.security_performance
+        rehydrated_at = performance.get_rehydrated_at().isoformat()
+        for item in cls.security_performance_fields:
+            data[item] = getattr(performance, item)
+        data['rehydrated_at'] = rehydrated_at
+        data['security_enigma_id'] = performance.security_with_trade_market.enigma_id
+        data['version'] = cls.VERSION
+        data['target_date'] = performance.target_datetime.date().isoformat()
+        data['portfolio_id'] = performance.portfolio.id
+        return data
 
-    def _convert_document_analyzer_to_security_analyzer(self, document_json):
-        from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
-
-        target_date = datetime.date.fromisoformat(document_json['targetDate'])
+    @classmethod
+    def conver_snapshot_document_to_security_performance(
+        cls, document_json, security_with_trade_market, portfolio
+    ):
+        target_date = datetime.date.fromisoformat(document_json['target_date'])
         target_datetime = get_timezone_adjusted_max_datetime_of_a_date(target_date)
-        security_analyzer = PortfolioSecurityAnalyzer(
-            security=None,
+        performance = SecurityPerformance(
+            security_with_trade_market=security_with_trade_market,
             target_datetime=target_datetime,
-            portfolio=None,
-            security_changes=None,
-            base_actions_qs=None,
+            portfolio=portfolio,
         )
-        security_analyzer.sold_volume = document_json['soldVolume']
-        security_analyzer.sold_value = document_json['soldValue']
-        security_analyzer.cost = document_json['cost']
-        security_analyzer.sold_value_since_start = document_json['soldValueSinceStart']
-        security_analyzer.sold_volume_since_start = document_json[
-            'soldVolumeSinceStart'
-        ]
-        security_analyzer.volume = document_json['volume']
-        last_open_position_datetime = document_json['lastOpenedPositionDatetime']
-        if last_open_position_datetime:
-            last_open_position_datetime = datetime.datetime.fromisoformat(
-                last_open_position_datetime
-            )
-        security_analyzer.last_opened_position_datetime = last_open_position_datetime
-        security_analyzer.dps = document_json['dps']
-        security_analyzer.investment_yield = document_json['investment_yield']
-        return security_analyzer
+        for field_name in cls.security_performance_fields:
+            setattr(performance, field_name, document_json[field_name])
+        return performance
 
     def get_all_latest_snapshots_of_a_portfolio(
         self, max_datetime, min_rehydration_datetime, portfolio
@@ -130,15 +99,15 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         results = self.collection.aggregate(
             [
                 {
-                    '$sort': {'targetDate': pymongo.DESCENDING},
+                    '$sort': {'target_date': pymongo.DESCENDING},
                 },
                 {
                     '$match': {
                         '$and': [
-                            {'portfolioId': portfolio.id},
-                            {'targetDate': {'$lte': max_datetime.date().isoformat()}},
+                            {'portfolio_id': portfolio.id},
+                            {'target_date': {'$lte': max_datetime.date().isoformat()}},
                             {
-                                'rehydratedAt': {
+                                'rehydrated_at': {
                                     '$gte': min_rehydration_datetime.isoformat()
                                 }
                             },
@@ -148,7 +117,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
                 },
                 {
                     '$group': {
-                        '_id': {'securityEnigmaId': '$securityEnigmaId'},
+                        '_id': {'security_enigma_id': '$security_enigma_id'},
                         **{
                             field_name: {'$first': f'${field_name}'}
                             for field_name in self.projection_fields
@@ -164,13 +133,20 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
             ]
         )
         results = list(results)
-        security_analyzers = dict()
+        security_performances = dict()
+        securities = SecurityWithTradeMarket.objects.filter(
+            enigma_id__in=[item['security_enigma_id'] for item in results]
+        ).in_bulk(field_name='enigma_id')
         for item in results:
-            security_analyzers[
-                item['securityEnigmaId']
-            ] = self._convert_document_analyzer_to_security_analyzer(item)
+            security_performances[
+                item['security_enigma_id']
+            ] = self.conver_snapshot_document_to_security_performance(
+                item,
+                portfolio=portfolio,
+                security_with_trade_market=securities[item['security_enigma_id']],
+            )
 
-        return security_analyzers
+        return security_performances
 
     def get_all_snapshots_of_a_portfolio(
         self, max_datetime, min_rehydration_datetime, portfolio
@@ -179,19 +155,19 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
             [
                 {
                     '$match': {
-                        'portfolioId': portfolio.id,
-                        'targetDate': {'$lte': max_datetime.date().isoformat()},
-                        'rehydratedAt': {'$gte': min_rehydration_datetime.isoformat()},
+                        'portfolio_id': portfolio.id,
+                        'target_date': {'$lte': max_datetime.date().isoformat()},
+                        'rehydrated_at': {'$gte': min_rehydration_datetime.isoformat()},
                         'version': {'$gte': self.VERSION},
                     }
                 },
                 {
                     '$sort': {
-                        'targetDate': -1,
-                        'securityEnigmaId': 1,
+                        'target_date': -1,
+                        'security_enigma_id': 1,
                     }
                 },
-                {'$group': {'_id': '$targetDate', 'snapshots': {'$push': '$$ROOT'}}},
+                {'$group': {'_id': '$target_date', 'snapshots': {'$push': '$$ROOT'}}},
                 {'$sort': {'_id': -1}},
                 {
                     '$project': {
@@ -214,12 +190,24 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
             ]
         )
         results = list(results)
-        security_analyzers = dict()
+        security_performances = dict()
+        security_ids = []
         for item in results:
-            security_analyzers[item['date']] = dict()
             for snap in item['snapshots']:
-                security_analyzers[item['date']][
-                    snap['securityEnigmaId']
-                ] = self._convert_document_analyzer_to_security_analyzer(snap)
+                security_ids.append(snap['security_enigma_id'])
 
-        return security_analyzers
+        securities = SecurityWithTradeMarket.objects.filter(
+            enigma_id__in=security_ids
+        ).in_bulk(field_name='enigma_id')
+        for item in results:
+            security_performances[item['date']] = dict()
+            for snap in item['snapshots']:
+                security_performances[item['date']][
+                    snap['security_enigma_id']
+                ] = self.conver_snapshot_document_to_security_performance(
+                    snap,
+                    portfolio=portfolio,
+                    security_with_trade_market=securities[snap['security_enigma_id']],
+                )
+
+        return security_performances

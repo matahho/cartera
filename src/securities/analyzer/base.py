@@ -1,10 +1,4 @@
-import datetime
-
-from actions.sales.models import Sale
 from securities.analyzer.strategies.mapping import get_performance_strategy_class
-from securities.models import Security, SecurityChange
-from securities.models.security import SecurityTypeChoices
-from securities.price_v2 import Price
 
 
 class BaseSecurityAnalyzer:
@@ -14,11 +8,7 @@ class BaseSecurityAnalyzer:
         self,
         target_datetime,
         security,
-        sales=None,
-        snapshot=None,
-        security_changes=None,
         base_actions_qs=None,
-        snapshots_rehydrated_at=None,
         update_snapshot=False,
     ):
         self._base_actions_qs = base_actions_qs and list(base_actions_qs)
@@ -26,256 +16,37 @@ class BaseSecurityAnalyzer:
         self.target_datetime = target_datetime
         self.security = security
         self.filter_kwargs = self._create_filter_kwargs()
-        self.snapshot: BaseSecurityAnalyzer | None = snapshot
-        self.snapshots_rehydrated_at = snapshots_rehydrated_at
-        if self.snapshot is not None and self.snapshot is None:
-            raise ValueError(
-                'Cannot instantiate Security analyzer with snapshots without providing snapshots_rehydrated_at'
-            )
-        self._new_open_position_after_snapshot = False
-        self.security_changes = security_changes
-        self.sales = sales
-        self.cost = None
-        self.sold_value = None
-        self.sold_volume = None
-        self.volume = None
-        self.dps = None
-        self.investment_yield = None
-        self._rehydrated_at = None
+        self.security_performance = None
         self._update_snapshot = update_snapshot
-        self.last_opened_position_datetime = None
-        (
-            self.sold_value_since_start,
-            self.sold_volume_since_start,
-        ) = (
-            None,
-            None,
-        )
 
     def calculate_all(self):
-        self._prepare_snapshot()
-        if (
-            self.snapshot.target_datetime
-            and self.snapshot.target_datetime.date() == self.target_datetime.date()
-        ):
-            self.cost = self.snapshot.cost
-            self.sold_volume = self.snapshot.sold_volume
-            self.sold_value = self.snapshot.sold_value
-            self.volume = self.snapshot.volume
-            self.sold_value_since_start = self.snapshot.sold_value_since_start
-            self.sold_volume_since_start = self.snapshot.sold_volume_since_start
-            self.last_opened_position_datetime = (
-                self.snapshot.last_opened_position_datetime
-            )
-            self.dps = self.snapshot.dps
-            self.investment_yield = self.snapshot.investment_yield
-            return
-        self._prepare_security_changes()
-        self._prepare_sales()
+        if self.security_performance:
+            return self.security_performance
         self._prepare_performance_strategy()
-        (
-            sold_value_since_last_snapshot,
-            sold_volume_since_last_snapshot,
-        ) = self._calculate_sold_value_and_volume_since_last_snapshot()
-        self.sold_value_since_start = (
-            self.snapshot.sold_value_since_start + sold_value_since_last_snapshot
-        )
-        self.sold_volume_since_start = (
-            self.snapshot.sold_volume_since_start + sold_volume_since_last_snapshot
-        )
-        self.last_opened_position_datetime = (
-            self._get_last_opened_position_on_security_datetime()
-        )
-        start_datetime = (
-            self.last_opened_position_datetime
-            if self._new_open_position_after_snapshot
-            else self.snapshot.target_datetime
-        )
-        actions = self._security_performance_strategy.get_queryset(
-            start_datetime=start_datetime
-        )
+        actions = self._security_performance_strategy.get_queryset()
         security_performance_visitor = (
             self._security_performance_strategy.get_performance_visitor()
         )
 
-        self._rehydrated_at = self.snapshots_rehydrated_at or datetime.datetime(
-            1970, 1, 1, 12, 0, 0, tzinfo=datetime.timezone.utc
-        )
         for action in actions:
-            if action.modified > self._rehydrated_at:
-                self._rehydrated_at = action.modified
             action.accept(security_performance_visitor)
 
-        self.cost = security_performance_visitor.cost
-        self.sold_volume = security_performance_visitor.sold_volume
-        self.sold_value = security_performance_visitor.sold_value
-        self.volume = security_performance_visitor.volume
-        self.dps = security_performance_visitor.dps
-        self.investment_yield = security_performance_visitor.investment_yield
+        self.security_performance = security_performance_visitor.security_performance
 
-        if not self._new_open_position_after_snapshot:
-            self.cost += self.snapshot.cost
-            self.sold_volume += self.snapshot.sold_volume
-            self.sold_value += self.snapshot.sold_value
-            self.volume += self.snapshot.volume
         if self.repository_class and self._update_snapshot:
             self.repository_class().save(self)
-
-    def _get_last_opened_position_on_security_datetime(self):
-        if self.security.security_type == SecurityTypeChoices.STOCK_RIGHT:
-            return self._get_stock_right_last_opened_position_on_security_datetime()
-
-        last_buy_security_changes = list()
-        owned_shares_count = self.snapshot.volume
-        security_changes = list(
-            sorted([*self.security_changes], key=lambda x: x.datetime)
-        )
-        for security_change in security_changes:
-            if (
-                security_change.security_id != self.security.id
-                or security_change.datetime > self.target_datetime
-                or (
-                    self.snapshot.target_datetime
-                    and security_change.datetime <= self.snapshot.target_datetime
-                )
-            ):
-                continue
-
-            owned_shares_count += security_change.volume_change
-            owned_shares_count = int(owned_shares_count)
-            last_buy_security_changes.append(security_change)
-            if owned_shares_count == 0:
-                self._new_open_position_after_snapshot = True
-                last_buy_security_changes.clear()
-
-        if (
-            not self._new_open_position_after_snapshot
-            and self.snapshot.last_opened_position_datetime
-        ):
-            return self.snapshot.last_opened_position_datetime
-        if not last_buy_security_changes:
-            return None
-        self._new_open_position_after_snapshot = True
-        return last_buy_security_changes[0].datetime
-
-    def _get_stock_right_last_opened_position_on_security_datetime(self):
-        last_buy_security_changes = list()
-        owned_shares_count = self.snapshot.volume
-        security_changes = list(
-            sorted([*self.security_changes], key=lambda x: x.datetime)
-        )
-        for security_change in security_changes:
-            if security_change.datetime > self.target_datetime or (
-                (
-                    self.snapshot.target_datetime
-                    and security_change.datetime <= self.snapshot.target_datetime
-                )
-            ):
-                continue
-
-            if security_change.security_id != self.security.id:
-                continue
-            owned_shares_count += security_change.volume_change
-            last_buy_security_changes.append(security_change)
-            if owned_shares_count == 0:
-                self._new_open_position_after_snapshot = True
-                last_buy_security_changes.clear()
-
-        if (
-            not self._new_open_position_after_snapshot
-            and self.snapshot.last_opened_position_datetime
-        ):
-            return self.snapshot.last_opened_position_datetime
-
-        if not last_buy_security_changes:
-            return
-        self._new_open_position_after_snapshot = True
-        return last_buy_security_changes[0].datetime
-
-    @property
-    def value(self):
-        price = Price()
-        return self.volume * (
-            price.get_price_of_security_for_a_date(
-                self.security.enigma_id, self.target_datetime.date()
-            )
-            or Security.SECURITY_NOMINAL_PRICE
-        )
-
-    def _calculate_sold_value_and_volume_since_last_snapshot(self):
-        sold_value = 0
-        sold_volume = 0
-        for sale in self.sales:
-            if (
-                sale.security_id != self.security.id
-                or sale.datetime > self.target_datetime
-                or (self.snapshot and sale.datetime == self.snapshot.target_datetime)
-            ):
-                continue
-            sold_value += sale.total_value
-            sold_volume += sale.volume
-        return sold_value, sold_volume
-
-    def _prepare_snapshot(self):
-        if not self.snapshot:
-            self.snapshot = self._get_empty_snapshot()
-
-    def _prepare_security_changes(self):
-        if not self.security_changes:
-            self.security_changes = SecurityChange.objects.filter(
-                security=self.security,
-                datetime__lte=self.target_datetime,
-                **self._get_filter_kwargs_after_latest_snapshot(),
-            ).order_by('datetime')
-
-    def _prepare_sales(self):
-        if self.sales is None:
-            self.sales = Sale.objects.filter(
-                security=self.security,
-                datetime__lte=self.target_datetime,
-                **self._get_filter_kwargs_after_latest_snapshot(),
-            ).order_by('datetime')
+        return self.security_performance
 
     def _prepare_performance_strategy(self):
         if not self._security_performance_strategy:
-            if not self.snapshot.target_datetime:
-                base_action_subset = self._base_actions_qs
-            else:
-                base_action_subset = (
-                    list(
-                        filter(
-                            lambda x: x.datetime > self.snapshot.target_datetime,
-                            self._base_actions_qs,
-                        )
-                    )
-                    if self._base_actions_qs
-                    else None
-                )
             self._security_performance_strategy = get_performance_strategy_class(
                 self.security
             )(
-                filter_kwargs=self._get_filter_kwargs_after_latest_snapshot(),
+                filter_kwargs=self.filter_kwargs,
                 target_datetime=self.target_datetime,
                 security=self.security,
-                actions=base_action_subset,
+                actions=self._base_actions_qs,
             )
 
-    def _get_empty_snapshot(self):
-        raise NotImplementedError
-
-    def _get_filter_kwargs_after_latest_snapshot(self):
-        if self.snapshot.target_datetime:
-            return {**self.filter_kwargs, 'datetime__gt': self.snapshot.target_datetime}
-        return self.filter_kwargs
-
     def _create_filter_kwargs(self):
-        raise NotImplementedError
-
-    def get_rehydrated_at(self):
-        if self._rehydrated_at:
-            return self._rehydrated_at
-        else:
-            return self._get_rehydration_from_analyze_source()
-
-    def _get_rehydration_from_analyze_source(self):
         raise NotImplementedError

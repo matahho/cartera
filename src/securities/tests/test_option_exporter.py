@@ -2,7 +2,9 @@ from django.utils import timezone
 import pytest
 from django.db.models import Q
 
-from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
+from securities.api.v1.serializers.option_analyzer import (
+    OptionSecurityPerformanceSerializer,
+)
 from securities.exporters.option_excel_exporter import OptionExcelExporter
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
@@ -53,15 +55,17 @@ class TestOptionExcelExporter:
         for analyzer in option_analyzers:
             analyzer.calculate_all()
 
-        analyzer = PortfolioPerformanceAnalyzer(
+        serializer = OptionSecurityPerformanceSerializer(
+            [analyzer.security_performance for analyzer in option_analyzers], many=True
+        )
+        portfolio_analyzer = PortfolioPerformanceAnalyzer(
             single_portfolio, target_date=target_date
         )
-        qs = option_analyzers
-        serializer = OptionAnalyzerSerializer(qs, many=True)
+
         exporter = OptionExcelExporter(
-            value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
-            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
-            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
+            value_of_stocks_minus_commission=portfolio_analyzer.nav_calculator.value_of_stocks_minus_commission,
+            aum_minus_commission=portfolio_analyzer.nav_calculator.aum_minus_commission,
+            total_nav_minus_commission=portfolio_analyzer.nav_calculator.total_nav_minus_commission,
             serialized_data=serializer.data,
             title='',
         )
@@ -104,16 +108,16 @@ class TestOptionExcelExporter:
         for analyzer in option_analyzers:
             analyzer.calculate_all()
 
-        analyzer = PortfolioPerformanceAnalyzer(
+        serializer = OptionSecurityPerformanceSerializer(
+            [analyzer.security_performance for analyzer in option_analyzers], many=True
+        )
+        portfolio_analyzer = PortfolioPerformanceAnalyzer(
             single_portfolio, target_date=target_date
         )
-
-        qs = option_analyzers
-        serializer = OptionAnalyzerSerializer(qs, many=True)
         exporter = OptionExcelExporter(
-            value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
-            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
-            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
+            value_of_stocks_minus_commission=portfolio_analyzer.nav_calculator.value_of_stocks_minus_commission,
+            aum_minus_commission=portfolio_analyzer.nav_calculator.aum_minus_commission,
+            total_nav_minus_commission=portfolio_analyzer.nav_calculator.total_nav_minus_commission,
             serialized_data=serializer.data,
             title='',
         )

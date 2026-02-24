@@ -6,7 +6,8 @@ from rest_framework.fields import CurrentUserDefault
 from accounts.models import PortfolioManagerStatistics
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.serializers.mixins import DistributionMixin
-from securities.models import SecurityAggregation, SecurityChange
+from securities.models import SecurityChange
+from securities.security_aggregation import SecurityAggregation
 
 
 class PortfolioManagerStatisticsSerializer(

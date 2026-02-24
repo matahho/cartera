@@ -15,7 +15,8 @@ from actions.capital_raise.exceptions import (
 )
 from actions.models import BaseAction, ActionTypeChoice
 from notifications.models import PortfolioNotification
-from securities.models import SecurityAggregation, SecurityChange
+from securities.models import SecurityChange
+from securities.security_aggregation import SecurityAggregation
 
 
 class CapitalRaise(BaseAction):

@@ -1,12 +1,8 @@
-import datetime
+import copy
 
-import pytz
 from django.conf import settings
 
-from securities.models import SecurityChange, SecurityAggregation, Security
-from securities.models.security_performance_with_datetime import (
-    SecurityPerformanceWithDateTime,
-)
+from securities.models import SecurityChange, Security
 from securities.price_v2 import Price
 
 
@@ -44,10 +40,7 @@ class SecurityVolumeTrend:
     def _generate_and_get_actions(self):
         if self._actions is not None:
             return self._actions
-        epoch_time = datetime.datetime(1970, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
-        self._actions = self.performance_strategy.get_queryset(
-            start_datetime=epoch_time
-        )
+        self._actions = self.performance_strategy.get_queryset()
         return self._actions
 
     def get_trend(
@@ -84,23 +77,9 @@ class SecurityVolumeTrend:
 
         trend = []
         for action in actions_since_first_day:
-            volume_before = visitor.volume
+            volume_before = visitor.security_performance.total_volume
             action.accept(visitor)
-            volume_change = visitor.volume - volume_before
-            aggregation = SecurityAggregation(
-                portfolio=self.portfolio,
-                security=self.security_with_trade_market,
-                total_tradable_volume=visitor.volume,
-                total_non_tradable_volume=0,
-            )
-            performance = SecurityPerformanceWithDateTime(
-                cost=visitor.cost,
-                sold_value=visitor.sold_value,
-                sold_volume=visitor.sold_volume,
-                sold_value_since_start=visitor.sold_value_since_first_action,
-                sold_volume_since_start=visitor.sold_volume_since_first_action,
-                security_aggregation=aggregation,
-            )
+            volume_change = visitor.security_performance.total_volume - volume_before
             date = action.datetime.date()
             close_price = (
                 close_price_dict.get(date.strftime(settings.DATE_STR_FORMAT))
@@ -110,20 +89,20 @@ class SecurityVolumeTrend:
                 yesterday_price_dict.get(date.strftime(settings.DATE_STR_FORMAT))
                 or Security.SECURITY_NOMINAL_PRICE
             )
-            performance.set_required_data(
-                action.datetime,
-                close_price=int(close_price),
-                yesterday_price=int(yesterday_price),
-                dps=visitor.dps,
-                investment_yield=visitor.investment_yield,
-            )
-            performance.set_security_with_trade_market(self.security_with_trade_market)
-            performance.set_total_spent(visitor.total_spent_since_first_action)
+
+            performance = copy.deepcopy(visitor.security_performance)
+            performance._close_price = close_price
+            performance._yesterday_price = yesterday_price
+
+            # TODO this is wrong and not needed anymore, remove this after frontend
+            # use datetime field outside of performance
+            performance.target_datetime = action.datetime
             trend.append(
                 {
                     'action': action,
                     'performance': performance,
                     'volume_change': volume_change,
+                    'datetime': action.datetime,
                 }
             )
 

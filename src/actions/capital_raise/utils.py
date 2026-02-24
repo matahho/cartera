@@ -15,8 +15,9 @@ from actions.capital_raise.models import CapitalRaiseRegistration
 from actions.models import ActionTypeChoice
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities import utils as security_util
-from securities.models import Security, SecurityChange, SecurityAggregation
+from securities.models import Security, SecurityChange
 from actions.utils import get_default_time_of_action_type
+from securities.security_aggregation import SecurityAggregation
 
 logger = logging.getLogger('django')
 

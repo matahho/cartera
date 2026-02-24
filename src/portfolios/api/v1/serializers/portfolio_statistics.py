@@ -9,10 +9,10 @@ from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.api.v1.serializers.mixins import DistributionMixin
 from portfolios.models import PortfolioStatistics
 from securities.models import (
-    SecurityAggregation,
     SecurityChange,
     Security,
 )
+from securities.security_aggregation import SecurityAggregation
 
 
 class PortfolioStatisticsSerializer(serializers.ModelSerializer, DistributionMixin):

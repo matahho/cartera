@@ -10,8 +10,9 @@ from core.utils.jalali import jalali_date
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.price_v2 import Price
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
-from securities.models import SecurityChange, SecurityAggregation, Security
+from securities.models import SecurityChange, Security
 from securities.models.security import SecurityTypeChoices
+from securities.security_aggregation import SecurityAggregation
 from securities.utils import get_market_data_of_securities_for_a_date_from_core
 
 
@@ -122,9 +123,9 @@ class PortfolioCodalReportGenerator:
                 'security_name': str(security),
                 'security_nominal_price': Security.SECURITY_NOMINAL_PRICE,
                 'start_share_counts': start_shares_count,
-                'start_cost': start_analyzer.cost,
+                'start_cost': start_analyzer.security_performance.cost,
                 'end_share_counts': end_shares_count,
-                'end_cost': end_analyzer.cost,
+                'end_cost': end_analyzer.security_performance.cost,
                 'ownership_percentage': (
                     end_shares_count / end_capital
                     if end_capital and end_capital > 0
@@ -153,7 +154,9 @@ class PortfolioCodalReportGenerator:
                     or 0
                 ),
                 'end_break_even_price': (
-                    end_analyzer.cost / end_shares_count if end_shares_count > 0 else 0
+                    end_analyzer.security_performance.cost / end_shares_count
+                    if end_shares_count > 0
+                    else 0
                 ),
             }
             securities_data.append(data)

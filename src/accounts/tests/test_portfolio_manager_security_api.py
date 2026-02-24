@@ -127,7 +127,7 @@ class TestPortfolioManagerSecurityAPI:
             volume=1000,
             total_value=1000 * 100,
             security=industry_one_security,
-            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+            datetime=timezone.now() - timezone.timedelta(days=2),
         )
 
         Buy.objects.create_manual(
@@ -144,7 +144,7 @@ class TestPortfolioManagerSecurityAPI:
             volume=1000,
             total_value=1000 * 110,
             security=industry_two_security,
-            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+            datetime=timezone.now() - timezone.timedelta(days=2),
         )
 
         Buy.objects.create_manual(
@@ -161,7 +161,7 @@ class TestPortfolioManagerSecurityAPI:
             volume=500,
             total_value=500 * 80,
             security=industry_one_security,
-            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+            datetime=timezone.now() - timezone.timedelta(days=2),
         )
 
         Buy.objects.create_manual(
@@ -178,7 +178,7 @@ class TestPortfolioManagerSecurityAPI:
             volume=1000,
             total_value=500 * 200,
             security=industry_two_security,
-            datetime=datetime.datetime(2022, 12, 11, 13, 00, 00),
+            datetime=timezone.now() - timezone.timedelta(days=2),
         )
 
         response = api_client_with_auth_header.get(

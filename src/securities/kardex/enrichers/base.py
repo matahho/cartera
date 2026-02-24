@@ -6,6 +6,7 @@ from core.utils.time import (
     get_timezone_adjusted_max_datetime_of_a_date,
 )
 from securities.exceptions import InvalidActionTypeForTargetSecurity
+from securities.security_performance import SecurityPerformance
 
 logger = logging.getLogger('django')
 
@@ -39,7 +40,14 @@ class BaseKardexEntryEnricher:
             action_map[sec.id].append(item)
 
         visitor_map = {
-            sec.id: self.ACTION_VISITOR_CLASS({'portfolio': self.portfolio})
+            sec.id: self.ACTION_VISITOR_CLASS(
+                {'portfolio': self.portfolio},
+                security_performance=SecurityPerformance(
+                    security_with_trade_market=sec,
+                    portfolio=self.portfolio,
+                    target_datetime=self.end_datetime,
+                ),
+            )
             for sec in self.security_list
         }
 
@@ -73,30 +81,30 @@ class BaseKardexEntryEnricher:
                 action.accept(visitor)
 
             kardex = kardex_data_map[sec.id]
-            kardex.start_volume = visitor.volume
-            kardex.start_cost = visitor.cost
+            kardex.start_volume = visitor.security_performance.total_volume
+            kardex.start_cost = visitor.security_performance.cost
 
-            visitor.bought_volume_since_first_action = 0
-            visitor.bought_value_since_first_action = 0
-            visitor.sold_volume_since_first_action = 0
-            visitor.sold_value_since_first_action = 0
-            visitor.sale_pnl_since_first_action = 0
-            visitor.sold_cost_since_first_action = 0
-            visitor.sold_cost = 0
+            visitor.security_performance.bought_volume_since_first_action = 0
+            visitor.security_performance.bought_value_since_first_action = 0
+            visitor.security_performance.sold_volume_since_first_action = 0
+            visitor.security_performance.sold_value_since_first_action = 0
+            visitor.security_performance.sold_cost_since_first_action = 0
+            visitor.security_performance.sold_cost = 0
 
             for action in actions:
                 if action.datetime >= self.start_datetime:
                     action.accept(visitor)
 
             kardex = kardex_data_map[sec.id]
-            kardex.bought_volume = visitor.bought_volume_since_first_action
-            kardex.bought_value = visitor.bought_value_since_first_action
-            kardex.sold_volume = visitor.sold_volume_since_first_action
-            kardex.sold_value = visitor.sold_value_since_first_action
-            kardex.end_volume = visitor.volume
-            kardex.end_cost = visitor.cost
-            kardex.sold_cost = visitor.sold_cost_since_first_action
-            kardex.sale_net_pnl = visitor.sale_pnl_since_first_action
+            performance = visitor.security_performance
+            kardex.bought_volume = performance.bought_volume_since_first_action
+            kardex.bought_value = performance.bought_value_since_first_action
+            kardex.sold_volume = performance.sold_volume_since_first_action
+            kardex.sold_value = performance.sold_value_since_first_action
+            kardex.end_volume = performance.total_volume
+            kardex.end_cost = performance.cost
+            kardex.sold_cost = performance.sold_cost_since_first_action
+            kardex.sale_net_pnl = performance.sale_pnl_since_first_action
 
     def _enrich_with_capital_raise_data(self, kardex_data_map):
         for sec_id, kardex_data in kardex_data_map.items():

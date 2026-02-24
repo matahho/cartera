@@ -1,29 +1,18 @@
 from rest_framework import serializers
+from rest_framework_dataclasses.serializers import DataclassSerializer
 
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.industry_cache import IndustryCache
 from securities.models import (
-    SecurityAggregation,
     Security,
-    SecurityWithTradeMarket,
 )
 from securities.models.security import SecurityTypeChoices
-from securities.models.security_performance_with_datetime import (
-    SecurityPerformanceWithDateTime,
-)
-from securities.price_v2 import Price
+from securities.security_performance import SecurityPerformance
 
 
 class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
-    portfolio = PortfolioMinimalSerializer(source='security_aggregation.portfolio')
-    total_volume = serializers.SerializerMethodField()
-    total_tradable_volume = serializers.FloatField(
-        read_only=True, source='security_aggregation.total_tradable_volume'
-    )
-    total_non_tradable_volume = serializers.FloatField(
-        read_only=True, source='security_aggregation.total_non_tradable_volume'
-    )
+    portfolio = PortfolioMinimalSerializer()
 
     class Meta(SecurityPerformanceSerializer.Meta):
         fields = SecurityPerformanceSerializer.Meta.fields + [
@@ -32,12 +21,6 @@ class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
             'total_tradable_volume',
             'total_non_tradable_volume',
         ]
-
-    def get_total_volume(self, obj) -> float:
-        return (
-            obj.security_aggregation.total_tradable_volume
-            + obj.security_aggregation.total_non_tradable_volume
-        )
 
 
 class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
@@ -73,21 +56,16 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
         return obj.security.enigma_id
 
     def get_total_volume(self, obj) -> int:
-        return sum(
-            performance.security_aggregation.total_volume
-            for performance in obj.performances
-        )
+        return sum(performance.total_volume for performance in obj.performances)
 
     def get_total_tradable_volume(self, obj) -> int:
         return sum(
-            performance.security_aggregation.total_tradable_volume
-            for performance in obj.performances
+            performance.total_tradable_volume for performance in obj.performances
         )
 
     def get_total_non_tradable_volume(self, obj) -> int:
         return sum(
-            performance.security_aggregation.total_non_tradable_volume
-            for performance in obj.performances
+            performance.total_non_tradable_volume for performance in obj.performances
         )
 
     def get_is_stock_right(self, obj) -> bool:
@@ -105,48 +83,39 @@ class SecurityMinimalSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'symbol', 'security_type']
 
 
-class SecuritySummarySerializer(serializers.ModelSerializer):
-    id = serializers.CharField(source='security.enigma_id')
-    symbol = serializers.CharField(source='security.symbol')
+class SecurityPerformanceForSummarySerializer(DataclassSerializer):
+    id = serializers.CharField(source='security_with_trade_market.enigma_id')
+    symbol = serializers.CharField(source='security_with_trade_market.symbol')
     volume = serializers.IntegerField(source='total_volume')
-    value = serializers.SerializerMethodField()
 
     class Meta:
-        model = SecurityAggregation
+        dataclass = SecurityPerformance
         fields = ['id', 'symbol', 'volume', 'value']
-
-    def get_value(self, obj) -> float:
-        performance = obj.security_performance
-        performance.__class__ = SecurityPerformanceWithDateTime
-        performance.set_security_with_trade_market(
-            SecurityWithTradeMarket.objects.prefetch_related(
-                'underwrite_detail',
-            ).get(id=performance.security_aggregation.security.id)
-        )
-        return performance.value
 
 
 class PortfolioSummarySerializer(serializers.Serializer):
     aum = serializers.FloatField()
-    securities = SecuritySummarySerializer(many=True, read_only=True)
+    securities = SecurityPerformanceForSummarySerializer(many=True, read_only=True)
+    name = serializers.CharField()
 
 
-class SecuritySerializer(serializers.ModelSerializer):
-    id = serializers.CharField(source='security.enigma_id')
-    name = serializers.CharField(source='security.name')
-    symbol = serializers.CharField(source='security.symbol')
+class SecuritySerializer(DataclassSerializer):
+    id = serializers.CharField(source='security_with_trade_market.enigma_id')
+    name = serializers.CharField(source='security_with_trade_market.name')
+    symbol = serializers.CharField(source='security_with_trade_market.symbol')
     security_type = serializers.ChoiceField(
-        source='security.security_type', choices=SecurityTypeChoices.choices
+        source='security_with_trade_market.security_type',
+        choices=SecurityTypeChoices.choices,
     )
     performance = serializers.SerializerMethodField()
-    industry_code = serializers.CharField(source='security.industry_code')
+    industry_code = serializers.CharField(
+        source='security_with_trade_market.industry_code'
+    )
     industry_name = serializers.SerializerMethodField()
     is_stock_right = serializers.SerializerMethodField()
-    close_price = serializers.SerializerMethodField()
-    yesterday_price = serializers.SerializerMethodField()
 
     class Meta:
-        model = SecurityAggregation
+        dataclass = SecurityPerformance
         fields = [
             'id',
             'name',
@@ -164,28 +133,17 @@ class SecuritySerializer(serializers.ModelSerializer):
         ]
 
     def get_industry_name(self, obj) -> str:
-        return IndustryCache().get_name(obj.security.industry_code)
+        return IndustryCache().get_name(obj.security_with_trade_market.industry_code)
 
     def get_is_stock_right(self, obj) -> bool:
-        return obj.security.security_type == SecurityTypeChoices.STOCK_RIGHT
+        return (
+            obj.security_with_trade_market.security_type
+            == SecurityTypeChoices.STOCK_RIGHT
+        )
 
     def get_performance(self, obj) -> SecurityPerformanceSerializer:
-        performance = obj.security_performance
-        performance.__class__ = SecurityPerformanceWithDateTime
-        if not hasattr(performance, 'security_with_trade_market'):
-            performance.set_security_with_trade_market(
-                SecurityWithTradeMarket.objects.prefetch_related(
-                    'underwrite_detail',
-                ).get(id=performance.security_aggregation.security.id)
-            )
-        return SecurityPerformanceSerializer(performance).data
-
-    def get_close_price(self, obj):
-        return Price().get_price_of_security_for_a_date(
-            obj.security.enigma_id, self.context['datetime'].date()
-        )
-
-    def get_yesterday_price(self, obj):
-        return Price().get_yesterday_price_of_security_for_a_date(
-            obj.security.enigma_id, self.context['datetime'].date()
-        )
+        data = SecurityPerformanceSerializer(obj).data
+        data.pop('total_volume')
+        data.pop('close_price')
+        data.pop('yesterday_price')
+        return data

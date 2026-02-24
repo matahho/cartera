@@ -1,35 +1,17 @@
-from django.db import models
 from django.db.models import Sum, Q
-from django.utils.translation import gettext_lazy as _
-from model_utils.models import TimeStampedModel
 
 from securities.models import SecurityChange
 from securities.models.security import OPTION_TYPES
 
 
-class SecurityAggregation(TimeStampedModel):
-    portfolio = models.ForeignKey(
-        to='portfolios.Portfolio',
-        verbose_name=_('Portfolio'),
-        on_delete=models.CASCADE,
-        related_name='security_aggregations',
-    )
-    security = models.ForeignKey(
-        to='securities.Security',
-        verbose_name=_('Security'),
-        related_name='+',
-        on_delete=models.PROTECT,
-    )
-    total_tradable_volume = models.IntegerField(_('Total Tradable Volume'))
-    total_non_tradable_volume = models.IntegerField(_('Total non Tradable Volume'))
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=['portfolio', 'security'],
-                name='portfolio_security_unique_constraint',
-            )
-        ]
+class SecurityAggregation:
+    def __init__(
+        self, security, total_tradable_volume, total_non_tradable_volume, portfolio=None
+    ):
+        self.portfolio = portfolio
+        self.security = security
+        self.total_tradable_volume = total_tradable_volume
+        self.total_non_tradable_volume = total_non_tradable_volume
 
     @property
     def total_volume(self):

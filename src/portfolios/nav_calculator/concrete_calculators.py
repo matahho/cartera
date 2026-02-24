@@ -38,22 +38,15 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
         owned_derivatives = self._get_owned_securities_for_a_datetime(
             datetime, self._derivatives_security_changes
         ).values()
-        sales_dict = self._get_sales_dict([item.security for item in owned_derivatives])
         for owned_derivative in owned_derivatives:
             analyzer = PortfolioSecurityAnalyzer(
                 security=owned_derivative.security,
                 target_datetime=datetime,
                 portfolio=self.portfolio,
-                security_changes=self._derivatives_security_changes,
                 base_actions_qs=self._derivative_actions,
-                snapshot=self._all_portfolio_security_snapshots.get(
-                    datetime.date().isoformat(), {}
-                ).get(owned_derivative.security.enigma_id),
-                snapshots_rehydrated_at=self._min_rehydration_datetime,
-                sales=sales_dict.get(owned_derivative.security.id, []),
             )
             analyzer.calculate_all()
-            total_value += analyzer.cost
+            total_value += analyzer.security_performance.cost
         return total_value
 
     @cache
@@ -101,9 +94,8 @@ class PortfolioManagerNAVCalculator(BaseNAVCalculator):
                 security=owned_derivative.security,
                 target_datetime=datetime,
                 portfolio_manager=self.portfolio_manager,
-                security_changes=self._derivatives_security_changes,
                 base_actions_qs=self._derivative_actions,
             )
             analyzer.calculate_all()
-            total_value += analyzer.cost
+            total_value += analyzer.security_performance.cost
         return total_value
