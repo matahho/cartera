@@ -15,15 +15,11 @@ from securities.analyzer.strategies.mapping import get_performance_strategy_clas
 from securities.api.v1.serializers.volume_trend import VolumeTrendSerializer
 from securities.exceptions import InvalidSecurityIDError
 from securities.models import SecurityWithTradeMarket
-from securities.models.security_performance_with_datetime import (
-    SecurityPerformanceWithDateTime,
-)
 from securities.trends.volume_trend import SecurityVolumeTrend
 
 
 class SecurityVolumeTrendAPIView(BasePortfolioViewMixin, ListAPIView):
     serializer_class = VolumeTrendSerializer
-    queryset = SecurityPerformanceWithDateTime.objects.all()
 
     def _get_start_date(self):
         start_date_str = self.request.query_params.get('start_date')

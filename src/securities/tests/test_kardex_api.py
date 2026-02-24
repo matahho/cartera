@@ -12,7 +12,7 @@ class TestKardexAPI:
         new=lambda self, enigma_id, date: date.day * 20,
     )
     @pytest.mark.django_db()
-    def test_allActionsExists_kardexCalculatedForAllSecurityType_correctDataCalculated(
+    def test_allActionsExists_kardexCalculated_correctDataCalculated(
         self,
         api_client_with_auth_header,
         single_portfolio,

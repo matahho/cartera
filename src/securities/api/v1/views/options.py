@@ -18,19 +18,21 @@ from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.analyzer.repository.mongo import (
     PortfolioSecurityAnalyzerMongoRepository,
 )
-from securities.api.v1.serializers.option_analyzer import OptionAnalyzerSerializer
+from securities.api.v1.serializers.option_analyzer import (
+    OptionSecurityPerformanceSerializer,
+)
 from securities.exceptions import InvalidActionTypeForTargetSecurity
 from securities.exporters.option_excel_exporter import OptionExcelExporter
 from securities.exporters.option_pdf_exporter import OptionPDFExporter
 from securities.models import (
-    SecurityAggregation,
     SecurityWithTradeMarket,
 )
 from securities.models.security import SecurityTypeChoices
+from securities.price_v2 import Price
 from securities.query_utils.options_query_utils import (
     OptionQueryUtils,
 )
-from securities.price_v2 import Price
+from securities.security_aggregation import SecurityAggregation
 
 logger = logging.getLogger('django')
 
@@ -41,7 +43,7 @@ class PortfolioOptionsViewSet(
     ListModelMixin,
     GenericViewSet,
 ):
-    serializer_class = OptionAnalyzerSerializer
+    serializer_class = OptionSecurityPerformanceSerializer
     option_filter = Q(
         security__security_type__in=[
             SecurityTypeChoices.OPTION,
@@ -142,21 +144,21 @@ class PortfolioOptionsViewSet(
                 action_map[sec.id].append(item)
             else:
                 action_map[sec.id] = [item]
-        option_analyzers = [
-            PortfolioSecurityAnalyzer(
-                target_datetime=target_datetime,
-                security=option_with_trade_market,
-                portfolio=self.request.portfolio,
-                snapshot=snapshot_dict.get(option_with_trade_market.enigma_id),
-                base_actions_qs=action_map[option_with_trade_market.id],
-                snapshots_rehydrated_at=min_rehydration_datetime,
-                update_snapshot=True,
-            )
-            for option_with_trade_market in owned_options_security_objs
-        ]
-        for analyzer in option_analyzers:
-            analyzer.calculate_all()
-        return option_analyzers
+
+        option_performances = []
+        for option_with_trade_market in owned_options_security_objs:
+            performance = snapshot_dict.get(option_with_trade_market.enigma_id)
+            if not performance:
+                performance = PortfolioSecurityAnalyzer(
+                    target_datetime=target_datetime,
+                    security=option_with_trade_market,
+                    portfolio=self.request.portfolio,
+                    base_actions_qs=action_map[option_with_trade_market.id],
+                    update_snapshot=True,
+                ).calculate_all()
+            option_performances.append(performance)
+
+        return option_performances
 
     def _get_snapshots_and_min_rehydration_datetime(self, target_datetime):
         min_rehydration_datetime = self.request.portfolio.get_min_rehydration_datetime()

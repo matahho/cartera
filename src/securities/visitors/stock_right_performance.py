@@ -8,8 +8,18 @@ from securities.visitors.base import SecurityPerformanceVisitorMixin
 
 class StockRightPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor):
     def visit_capital_raise(self, capital_raise: CapitalRaise):
-        self.volume += capital_raise.get_issued_stock_right_volume()
-        self.volume = int(self.volume)
+        self.security_performance.total_volume += (
+            capital_raise.get_issued_stock_right_volume()
+        )
+        self.security_performance.total_tradable_volume += (
+            capital_raise.get_issued_stock_right_volume()
+        )
+        self.security_performance.total_volume = int(
+            self.security_performance.total_volume
+        )
+        self.security_performance.total_tradable_volume = int(
+            self.security_performance.total_tradable_volume
+        )
 
         from securities.analyzer.concrete_analyzers import (
             PortfolioSecurityAnalyzer,
@@ -43,9 +53,17 @@ class StockRightPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVi
 
         analyzer_after.calculate_all()
         analyzer_before.calculate_all()
-        if analyzer_after.cost and analyzer_before.cost:
-            self.cost += analyzer_before.cost - analyzer_after.cost
-            self.total_spent_since_first_action += analyzer_after.cost
+        if (
+            analyzer_after.security_performance.cost
+            and analyzer_before.security_performance.cost
+        ):
+            self.security_performance.cost += (
+                analyzer_before.security_performance.cost
+                - analyzer_after.security_performance.cost
+            )
+            self.security_performance.total_spent_since_first_action += (
+                analyzer_after.security_performance.cost
+            )
 
     def visit_portfolio_manager_commission(
         self, pm_commission: PortfolioManagerCommission
@@ -68,36 +86,43 @@ class StockRightPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVi
         pass
 
     def visit_stock_right_usage(self, stock_right_usage):
-        self.cost *= (
-            1 - (stock_right_usage.used_volume / self.volume) if self.volume else 1
-        )
-        self.volume -= stock_right_usage.used_volume
-        if self.volume <= 0:
-            self.cost = 0
-            self.sold_volume = 0
-            self.sold_value = 0
-
-    def visit_denied_stock_right_usage(self, denied_stock_right_usage):
-        self.cost *= (
-            1 - (denied_stock_right_usage.used_volume / self.volume)
-            if self.volume
+        self.security_performance.cost *= (
+            1 - (stock_right_usage.used_volume / self.security_performance.total_volume)
+            if self.security_performance.total_volume
             else 1
         )
-        self.volume -= denied_stock_right_usage.used_volume
-        if self.volume <= 0:
-            self.cost = 0
-            self.sold_volume = 0
-            self.sold_value = 0
+        self.security_performance.total_volume -= stock_right_usage.used_volume
+        self.security_performance.total_tradable_volume -= stock_right_usage.used_volume
+        if self.security_performance.total_volume <= 0:
+            self.security_performance.reset_last_open_position_values()
+
+    def visit_denied_stock_right_usage(self, denied_stock_right_usage):
+        self.security_performance.cost *= (
+            1
+            - (
+                denied_stock_right_usage.used_volume
+                / self.security_performance.total_volume
+            )
+            if self.security_performance.total_volume
+            else 1
+        )
+        self.security_performance.total_volume -= denied_stock_right_usage.used_volume
+        self.security_performance.total_tradable_volume -= (
+            denied_stock_right_usage.used_volume
+        )
+        if self.security_performance.total_volume <= 0:
+            self.security_performance.reset_last_open_position_values()
 
     def visit_stock_right_dismissal(self, dismissal):
-        self.cost *= (
-            1 - (dismissal.dismissed_volume / self.volume) if self.volume else 1
+        self.security_performance.cost *= (
+            1 - (dismissal.dismissed_volume / self.security_performance.total_volume)
+            if self.security_performance.total_volume
+            else 1
         )
-        self.volume -= dismissal.dismissed_volume
-        if self.volume <= 0:
-            self.cost = 0
-            self.sold_volume = 0
-            self.sold_value = 0
+        self.security_performance.total_volume -= dismissal.dismissed_volume
+        self.security_performance.total_tradable_volume -= dismissal.dismissed_volume
+        if self.security_performance.total_volume <= 0:
+            self.security_performance.reset_last_open_position_values()
 
     def visit_capital_raise_registration(self, capital_raise_registration):
         pass

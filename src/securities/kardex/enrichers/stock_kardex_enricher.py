@@ -8,6 +8,7 @@ from securities.models import SecurityWithTradeMarket
 from securities.query_utils.stock_query_utils import StockQueryUtils
 from securities.kardex.enrichers.base import BaseKardexEntryEnricher
 from securities.kardex.kardex_entry import KardexEntry
+from securities.security_performance import SecurityPerformance
 from securities.utils import STOCK_RIGHT_SYMBOL_LAST_CHAR
 from securities.visitors import StockPerformanceActionVisitor
 import logging
@@ -36,7 +37,14 @@ class StockKardexEntryEnricher(BaseKardexEntryEnricher):
             stock_action_map[sec.id].append(item)
 
         visitor_map = {
-            sec.id: StockPerformanceActionVisitor({'portfolio': self.portfolio})
+            sec.id: StockPerformanceActionVisitor(
+                {'portfolio': self.portfolio},
+                security_performance=SecurityPerformance(
+                    portfolio=self.portfolio,
+                    security_with_trade_market=sec,
+                    target_datetime=self.end_datetime,
+                ),
+            )
             for sec in stocks
         }
         receivables = (

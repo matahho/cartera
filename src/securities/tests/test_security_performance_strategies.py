@@ -55,9 +55,7 @@ class TestSecurityStrategy:
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio': single_portfolio},
         )
-        actions = security_strategy.get_queryset(
-            start_datetime=timezone.now() - timezone.timedelta(days=100)
-        )
+        actions = security_strategy.get_queryset()
         assert len(actions) == 3
         assert isinstance(actions[0], Sale)
         assert isinstance(actions[1], Buy)
@@ -72,21 +70,7 @@ class TestSecurityStrategy:
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio': single_portfolio},
         )
-        actions = security_strategy.get_queryset(
-            start_datetime=timezone.now() - timezone.timedelta(days=100)
-        )
-        assert actions == []
-
-    @pytest.mark.django_db()
-    def test_someActionsExists_noLastOpenedPositionDateProvided_noActionGotReturned(
-        self, all_actions, single_portfolio, determined_security
-    ):
-        security_strategy = StockStrategy(
-            security=determined_security,
-            target_datetime=timezone.now(),
-            filter_kwargs={'portfolio': single_portfolio},
-        )
-        actions = security_strategy.get_queryset(None)
+        actions = security_strategy.get_queryset()
         assert actions == []
 
 
@@ -131,9 +115,7 @@ class TestOptionStrategy:
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio': single_portfolio},
         )
-        actions = option_strategy.get_queryset(
-            start_datetime=timezone.now() - timezone.timedelta(days=100)
-        )
+        actions = option_strategy.get_queryset()
         assert len(actions) == 3
         assert isinstance(actions[0], Sale)
         assert isinstance(actions[1], Buy)
@@ -148,21 +130,7 @@ class TestOptionStrategy:
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio': single_portfolio},
         )
-        actions = option_strategy.get_queryset(
-            start_datetime=timezone.now() - timezone.timedelta(days=100)
-        )
-        assert actions == []
-
-    @pytest.mark.django_db()
-    def test_someActionsExists_noLastOpenedPositionDateProvided_noActionGotReturned(
-        self, all_actions, single_portfolio, put_security_900
-    ):
-        option_strategy = OptionStrategy(
-            security=put_security_900,
-            target_datetime=timezone.now(),
-            filter_kwargs={'portfolio': single_portfolio},
-        )
-        actions = option_strategy.get_queryset(None)
+        actions = option_strategy.get_queryset()
         assert actions == []
 
 
@@ -231,9 +199,7 @@ class TestStockRightStrategy:
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio': single_portfolio},
         )
-        actions = stock_right_strategy.get_queryset(
-            start_datetime=timezone.now() - timezone.timedelta(days=100)
-        )
+        actions = stock_right_strategy.get_queryset()
         assert len(actions) == 6
         assert isinstance(actions[0], Buy)
         assert isinstance(actions[1], CapitalRaise)
@@ -251,9 +217,7 @@ class TestStockRightStrategy:
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio': single_portfolio},
         )
-        actions = stock_right_strategy.get_queryset(
-            start_datetime=timezone.now() - timezone.timedelta(days=100)
-        )
+        actions = stock_right_strategy.get_queryset()
         assert actions == []
 
     @pytest.mark.django_db()
@@ -265,5 +229,5 @@ class TestStockRightStrategy:
             target_datetime=timezone.now(),
             filter_kwargs={'portfolio': single_portfolio},
         )
-        actions = stock_right_strategy.get_queryset(None)
+        actions = stock_right_strategy.get_queryset()
         assert actions == []

@@ -1,14 +1,11 @@
-import datetime
+import copy
 
-import pytz
 from dateutil.rrule import rrule, DAILY
 from django.conf import settings
 
-from securities.models import SecurityChange, SecurityAggregation, Security
-from securities.models.security_performance_with_datetime import (
-    SecurityPerformanceWithDateTime,
-)
+from securities.models import SecurityChange, Security
 from securities.price_v2 import Price
+from securities.security_performance import SecurityPerformance
 
 
 class SecurityValueTrend:
@@ -45,13 +42,10 @@ class SecurityValueTrend:
     def _generate_and_get_actions(self):
         if self._actions is not None:
             return self._actions
-        epoch_time = datetime.datetime(1970, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
-        self._actions = self.performance_strategy.get_queryset(
-            start_datetime=epoch_time
-        )
+        self._actions = self.performance_strategy.get_queryset()
         return self._actions
 
-    def get_trend(self) -> list[SecurityPerformanceWithDateTime]:
+    def get_trend(self) -> list[SecurityPerformance]:
         if self._trend is not None:
             return self._trend
 
@@ -107,20 +101,7 @@ class SecurityValueTrend:
                     tradable_volume += security_change.volume_change
                 else:
                     non_tradable_volume += security_change.volume_change
-            aggregation = SecurityAggregation(
-                portfolio=self.portfolio,
-                security=self.security_with_trade_market,
-                total_tradable_volume=tradable_volume,
-                total_non_tradable_volume=non_tradable_volume,
-            )
-            performance = SecurityPerformanceWithDateTime(
-                cost=visitor.cost,
-                sold_value=visitor.sold_value,
-                sold_volume=visitor.sold_volume,
-                sold_value_since_start=visitor.sold_value_since_first_action,
-                sold_volume_since_start=visitor.sold_volume_since_first_action,
-                security_aggregation=aggregation,
-            )
+
             close_price = (
                 close_price_dict.get(date.strftime(settings.DATE_STR_FORMAT))
                 or Security.SECURITY_NOMINAL_PRICE
@@ -129,16 +110,10 @@ class SecurityValueTrend:
                 yesterday_price_dict.get(date.strftime(settings.DATE_STR_FORMAT))
                 or Security.SECURITY_NOMINAL_PRICE
             )
-            performance.set_required_data(
-                date_time,
-                close_price=int(close_price),
-                yesterday_price=int(yesterday_price),
-                dps=visitor.dps,
-                investment_yield=visitor.investment_yield,
-            )
-            performance.set_security_with_trade_market(self.security_with_trade_market)
-            performance.set_total_spent(visitor.total_spent_since_first_action)
-
+            performance = copy.deepcopy(visitor.security_performance)
+            performance._close_price = close_price
+            performance._yesterday_price = yesterday_price
+            performance.target_datetime = date_time
             trend.append(performance)
 
         self._trend = trend

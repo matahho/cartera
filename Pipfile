@@ -49,6 +49,7 @@ autopep8 = "*"
 flower = "*"
 python-json-logger = "*"
 pypdf2 = "*"
+djangorestframework-dataclasses = "*"
 
 [dev-packages]
 black = { extras = ["d"], version = "*" }

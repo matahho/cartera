@@ -34,7 +34,7 @@ class Security(TimeStampedModel):
     industry_code = models.CharField(
         max_length=100, null=True, blank=True, default=None
     )
-    enigma_id = models.CharField(max_length=256)
+    enigma_id = models.CharField(max_length=256, unique=True)
     symbol_12chars = models.CharField(
         _('ISIN Sherkat'), max_length=12, null=True, blank=True, default=None
     )

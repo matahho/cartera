@@ -15,8 +15,10 @@ from actions.capital_raise.utils import create_capital_raise_for_respective_port
 from actions.models import ActorChoice
 from notifications.models import PortfolioNotification
 from portfolios.models import Portfolio
-from securities.models import SecurityChange, SecurityAggregation
+from securities.models import SecurityChange
 from django.test import override_settings
+
+from securities.security_aggregation import SecurityAggregation
 
 
 @pytest.fixture

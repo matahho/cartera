@@ -21,10 +21,10 @@ from securities.models import (
     Security,
     SecurityWithTradeMarket,
     SecurityMarketChangeLog,
-    SecurityAggregation,
 )
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
+from securities.security_aggregation import SecurityAggregation
 
 logger = logging.getLogger('django')
 
@@ -160,8 +160,6 @@ class BaseNAVCalculator:
                     )
                 )
             except CommissionDoesNotExists:
-                # logger.error(e, exc_info=True, extra={'combination': e.combination})
-
                 commission_rate = DEFAULT_COMMISSIONS.get(
                     security_with_trade_market_map[enigma_id].security_type,
                     DEFAULT_COMMISSIONS['default'],

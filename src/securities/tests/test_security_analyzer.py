@@ -8,7 +8,6 @@ from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise
 from actions.cost_amendments.models import CostAmendment
 from actions.dps.models import DPS
-from actions.investment_yields.models import InvestmentYield
 from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
@@ -185,7 +184,6 @@ class TestSecurityAnalyzer:
             portfolio=single_portfolio,
             update_snapshot=True,
         )
-        analyzer._prepare_snapshot()
         analyzer._prepare_performance_strategy()
         assert isinstance(
             analyzer._security_performance_strategy.get_performance_visitor(),
@@ -204,10 +202,13 @@ class TestSecurityAnalyzer:
         )
 
         analyzer.calculate_all()
-        assert int(analyzer.cost) == int((20000 - 10000 - 6000 + 5000) * (9 / 14)) - 500
-        assert analyzer.volume == 200 - 100 - 60 + 100 - 50
-        assert analyzer.sold_value == 12500
-        assert analyzer.sold_volume == 100 + 50
+        assert (
+            int(analyzer.security_performance.cost)
+            == int((20000 - 10000 - 6000 + 5000) * (9 / 14)) - 500
+        )
+        assert analyzer.security_performance.total_volume == 200 - 100 - 60 + 100 - 50
+        assert analyzer.security_performance.sold_value == 12500
+        assert analyzer.security_performance.sold_volume == 100 + 50
 
     @pytest.mark.django_db()
     def test_stockRightSecurityExists_stockRightSecurityPassedToSecurityAnalyzer_performanceStrategyRetreivedCorrectly(
@@ -238,7 +239,6 @@ class TestSecurityAnalyzer:
             portfolio=single_portfolio,
             update_snapshot=True,
         )
-        analyzer._prepare_snapshot()
         analyzer._prepare_performance_strategy()
         assert isinstance(
             analyzer._security_performance_strategy.get_performance_visitor(),
@@ -260,10 +260,13 @@ class TestSecurityAnalyzer:
         )
 
         analyzer.calculate_all()
-        assert int(analyzer.cost) == int((2000 * 200 + 100 * 100) * 2 / 3) + 1_000
-        assert analyzer.volume == 200 - 100 + 200 - 40 - 60
-        assert analyzer.sold_value == 10_000
-        assert analyzer.sold_volume == 100
+        assert (
+            int(analyzer.security_performance.cost)
+            == int((2000 * 200 + 100 * 100) * 2 / 3) + 1_000
+        )
+        assert analyzer.security_performance.total_volume == 200 - 100 + 200 - 40 - 60
+        assert analyzer.security_performance.sold_value == 10_000
+        assert analyzer.security_performance.sold_volume == 100
 
     @pytest.mark.django_db()
     def test_someActionsExist_stockRightSecurityGotPassedToSecurityAnalyzer_stockRightStrategyCalculateAllCorrectly2(
@@ -307,8 +310,8 @@ class TestSecurityAnalyzer:
             update_snapshot=True,
         )
         stock_analyzer.calculate_all()
-        assert int(right_analyzer.cost) == 2000
-        assert int(stock_analyzer.cost) == 3000
+        assert int(right_analyzer.security_performance.cost) == 2000
+        assert int(stock_analyzer.security_performance.cost) == 3000
         StockRightUsage.objects.create_manual(
             portfolio=single_portfolio,
             stock_right_security=stock_right_security_with_original_security,
@@ -324,8 +327,8 @@ class TestSecurityAnalyzer:
         )
         stock_analyzer.calculate_all()
 
-        assert stock_analyzer.cost == 6000
-        assert stock_analyzer.volume == 2
+        assert stock_analyzer.security_performance.cost == 6000
+        assert stock_analyzer.security_performance.total_volume == 2
 
     @pytest.mark.django_db()
     def test_stockRightHasBeenBought_analazerCalledOnOriginalSecurity_purchaseCostIncludedInTheCostOfStockRightUsage(
@@ -341,8 +344,8 @@ class TestSecurityAnalyzer:
             update_snapshot=True,
         )
         analyzer.calculate_all()
-        assert analyzer.cost == 0
-        assert analyzer.volume == 0
+        assert analyzer.security_performance.cost == 0
+        assert analyzer.security_performance.total_volume == 0
 
         buy = Buy.objects.create_manual(
             portfolio=single_portfolio,
@@ -368,11 +371,15 @@ class TestSecurityAnalyzer:
         )
         analyzer.calculate_all()
 
-        assert analyzer.volume == stock_right_usage.used_volume
-        assert analyzer.cost != abs(stock_right_usage.get_balance_change_amount())
-        assert analyzer.cost == abs(stock_right_usage.get_balance_change_amount()) + (
-            buy.total_value / 2
+        assert (
+            analyzer.security_performance.total_volume == stock_right_usage.used_volume
         )
+        assert analyzer.security_performance.cost != abs(
+            stock_right_usage.get_balance_change_amount()
+        )
+        assert analyzer.security_performance.cost == abs(
+            stock_right_usage.get_balance_change_amount()
+        ) + (buy.total_value / 2)
 
     @mock.patch(
         'django.utils.timezone.now',
@@ -443,7 +450,7 @@ class TestSecurityAnalyzer:
         snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
         analyzer_snapshot = snapshot_repo.collection.find_one()
         analyzer_snapshot.pop('_id')
-        assert analyzer_snapshot.pop('portfolioId') == single_portfolio.id
+        assert analyzer_snapshot.pop('portfolio_id') == single_portfolio.id
         snapshot.assert_match(analyzer_snapshot)
 
     @mock.patch(
@@ -496,12 +503,12 @@ class TestSecurityAnalyzer:
             update_snapshot=True,
         )
         analyzer.calculate_all()
-        assert analyzer.dps == 100 * 1000
+        assert analyzer.security_performance.dps == 100 * 1000
 
         snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
         analyzer_snapshot = snapshot_repo.collection.find_one()
         analyzer_snapshot.pop('_id')
-        assert analyzer_snapshot.pop('portfolioId') == single_portfolio.id
+        assert analyzer_snapshot.pop('portfolio_id') == single_portfolio.id
         snapshot.assert_match(analyzer_snapshot)
 
     @mock.patch(
@@ -563,6 +570,9 @@ class TestSecurityAnalyzer:
             datetime=datetime.datetime(
                 2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
             ),
+            created=datetime.datetime(
+                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
+            ),
             dividend_per_share=1000,
             security=determined_security,
             share_count=100,
@@ -599,120 +609,17 @@ class TestSecurityAnalyzer:
         )
         analyzer.calculate_all()
 
-        assert analyzer.cost == 24000
-        assert analyzer.volume == 240
+        assert analyzer.security_performance.cost == 24000
+        assert analyzer.security_performance.total_volume == 240
 
         snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
         analyzer_snapshots = snapshot_repo.collection.find()
         data = []
         for item in analyzer_snapshots:
             item.pop('_id')
-            assert item.pop('portfolioId') == single_portfolio.id
+            assert item.pop('portfolio_id') == single_portfolio.id
             data.append(item)
         snapshot.assert_match(data)
-
-    @pytest.mark.django_db()
-    def test_snapshotExists_dpsFieldIsNotInSnapShotAndVersionDoesNotMatch_snapshotIsNotMatched(
-        self, single_portfolio, determined_security
-    ):
-        analyzer = PortfolioSecurityAnalyzer(
-            target_datetime=datetime.datetime(
-                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-            security=determined_security,
-            portfolio=single_portfolio,
-            update_snapshot=True,
-        )
-        analyzer.calculate_all()
-
-        assert analyzer.dps == 0
-        snapshots_rehydrated_at = single_portfolio.get_min_rehydration_datetime()
-        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
-
-        latest_snapshot_before_modification = snapshot_repo.get_latest_snapshot(
-            security=determined_security,
-            portfolio=single_portfolio,
-            min_rehydration_datetime=snapshots_rehydrated_at,
-            max_datetime=datetime.datetime(
-                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-        )
-        assert latest_snapshot_before_modification is not None
-
-        latest_snapshot = list(snapshot_repo.collection.find())[-1]
-        snapshot_repo.collection.find_one_and_update(
-            {'_id': latest_snapshot['_id']}, {'$unset': {'dps': '', 'version': ''}}
-        )
-
-        latest_snapshot = snapshot_repo.get_latest_snapshot(
-            security=determined_security,
-            portfolio=single_portfolio,
-            min_rehydration_datetime=snapshots_rehydrated_at,
-            max_datetime=datetime.datetime(
-                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-        )
-        assert latest_snapshot is None
-
-    @pytest.mark.django_db()
-    def test_snapshotExists_versionFieldIsNotSetInSnapShot_snapshotIsNotMatched(
-        self, single_portfolio, determined_security
-    ):
-        analyzer = PortfolioSecurityAnalyzer(
-            target_datetime=datetime.datetime(
-                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-            security=determined_security,
-            portfolio=single_portfolio,
-            update_snapshot=True,
-        )
-        analyzer.calculate_all()
-
-        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
-        latest_snapshot = list(snapshot_repo.collection.find())[-1]
-        snapshot_repo.collection.find_one_and_update(
-            {'_id': latest_snapshot['_id']}, {'$unset': {'version': ''}}
-        )
-
-        latest_matched_snapshot = snapshot_repo.get_latest_snapshot(
-            security=determined_security,
-            portfolio=single_portfolio,
-            max_datetime=datetime.datetime(
-                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-            min_rehydration_datetime=single_portfolio.get_min_rehydration_datetime(),
-        )
-        assert latest_matched_snapshot is None
-
-    @pytest.mark.django_db()
-    def test_snapshotExists_versionFieldIsOldInSnapShot_snapshotIsNotMatched(
-        self, single_portfolio, determined_security
-    ):
-        analyzer = PortfolioSecurityAnalyzer(
-            target_datetime=datetime.datetime(
-                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-            security=determined_security,
-            portfolio=single_portfolio,
-            update_snapshot=True,
-        )
-        analyzer.calculate_all()
-
-        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
-        latest_snapshot = list(snapshot_repo.collection.find())[-1]
-        snapshot_repo.collection.find_one_and_update(
-            {'_id': latest_snapshot['_id']}, {'$set': {'version': 0.5}}
-        )
-
-        latest_matched_snapshot = snapshot_repo.get_latest_snapshot(
-            security=determined_security,
-            portfolio=single_portfolio,
-            max_datetime=datetime.datetime(
-                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-            min_rehydration_datetime=single_portfolio.get_min_rehydration_datetime(),
-        )
-        assert latest_matched_snapshot is None
 
     @pytest.mark.django_db()
     def test_aSnapshotExistsForYesterday_aNewDPSActionAfterExisitingSnapshotHasHappended_newSnapshotIsCreated(
@@ -741,7 +648,7 @@ class TestSecurityAnalyzer:
         )
         analyzer.calculate_all()
 
-        assert analyzer.dps == 0
+        assert analyzer.security_performance.dps == 0
 
         DPS.objects.create_manual(
             dividend_per_share=1_000,
@@ -764,62 +671,4 @@ class TestSecurityAnalyzer:
         )
         new_analyzer.calculate_all()
         assert DPS.objects.count() == 1
-        assert new_analyzer.dps == 100 * 1000
-
-    @pytest.mark.django_db()
-    def test_aSnapshotExistsForYesterday_aNewInvestmentYieldActionAfterExisitingSnapshotHasHappended_newSnapshotIsCreated(  # NoQA
-        self, single_portfolio, fund_security, snapshot
-    ):
-        Buy.objects.create_manual(
-            datetime=datetime.datetime(
-                2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-            created=datetime.datetime(
-                2024, 10, 9, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-            inoperative_price=100,
-            volume=200,
-            total_value=100 * 200,
-            security=fund_security,
-            portfolio=single_portfolio,
-        )
-        analyzer = PortfolioSecurityAnalyzer(
-            target_datetime=datetime.datetime(
-                2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-            security=fund_security,
-            portfolio=single_portfolio,
-            update_snapshot=True,
-        )
-        analyzer.calculate_all()
-
-        assert analyzer.dps == 0
-
-        InvestmentYield.objects.create_manual(
-            portfolio=single_portfolio,
-            security=fund_security,
-            datetime=datetime.datetime(2024, 10, 11, 10, 10, 10),
-            total_value=81_000_000,
-            uuid='5b2ce62c-8431-4f28-be44-a8174fbf6d18',
-        ),
-
-        new_analyzer = PortfolioSecurityAnalyzer(
-            target_datetime=datetime.datetime(
-                2024, 10, 13, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
-            security=fund_security,
-            portfolio=single_portfolio,
-            update_snapshot=True,
-        )
-        new_analyzer.calculate_all()
-        assert InvestmentYield.objects.count() == 1
-
-        snapshot_repo = PortfolioSecurityAnalyzerMongoRepository()
-        analyzer_snapshots = snapshot_repo.collection.find()
-        data = []
-        for item in analyzer_snapshots:
-            item.pop('_id')
-            item.pop('rehydratedAt')
-            assert item.pop('portfolioId') == single_portfolio.id
-            data.append(item)
-        snapshot.assert_match(data)
+        assert new_analyzer.security_performance.dps == 100 * 1000

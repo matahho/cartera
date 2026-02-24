@@ -65,7 +65,7 @@ class TestSecurityVolumeTrend:
         action = trend[0]['action']
         performance = trend[0]['performance']
         volume_change = trend[0]['volume_change']
-        assert performance.security_aggregation.total_volume == 4 * 100
+        assert performance.total_volume == 4 * 100
         assert performance.cost == 4 * 100 * 900
         assert volume_change == 400
         assert action.action_type == 'buy'

@@ -50,6 +50,9 @@ class TestSecurityValueTrend:
             ),
         )
         trend = val_trend.get_trend()
-        for item in trend:
-            assert item.cost == 90_000
-            assert item.value == (1_000 + (item.datetime.date().day * 100)) * 100
+        for performance in trend:
+            assert performance.cost == 90_000
+            assert (
+                performance.value
+                == (1_000 + (performance.target_datetime.date().day * 100)) * 100
+            )
