@@ -90,7 +90,7 @@ class SecurityPerformance:
 
     @property
     def value_minus_commission(self) -> int:
-        return self.value * int(1 - self._get_sale_commission_rate())
+        return int(self.value * 1 - self._get_sale_commission_rate())
 
     @property
     def value(self) -> int:
