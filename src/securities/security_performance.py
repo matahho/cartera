@@ -90,11 +90,11 @@ class SecurityPerformance:
 
     @property
     def value_minus_commission(self) -> int:
-        return self.value * int(1 - self._get_sale_commission_rate())
+        return self.value * (1 - self._get_sale_commission_rate())
 
     @property
     def value(self) -> int:
-        return int(self.total_volume * self.close_price)
+        return self.total_volume * self.close_price
 
     @property
     def break_even_price(self) -> int:
