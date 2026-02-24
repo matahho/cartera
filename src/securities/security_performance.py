@@ -94,7 +94,7 @@ class SecurityPerformance:
 
     @property
     def value(self) -> int:
-        return self.total_volume * self.close_price
+        return int(self.total_volume * self.close_price)
 
     @property
     def break_even_price(self) -> int:
