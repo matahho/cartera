@@ -1,8 +1,9 @@
+import copy
+
 from django.conf import settings
 
 from securities.models import SecurityChange, Security
 from securities.price_v2 import Price
-from securities.security_performance import SecurityPerformance
 
 
 class SecurityVolumeTrend:
@@ -89,30 +90,13 @@ class SecurityVolumeTrend:
                 or Security.SECURITY_NOMINAL_PRICE
             )
 
-            performance = SecurityPerformance(
-                portfolio=visitor.security_performance.portfolio,
-                security_with_trade_market=visitor.security_performance.security_with_trade_market,
-                target_datetime=action.datetime,
-                cost=visitor.security_performance.cost,
-                total_volume=visitor.security_performance.total_volume,
-                total_tradable_volume=visitor.security_performance.total_tradable_volume,
-                total_non_tradable_volume=visitor.security_performance.total_non_tradable_volume,
-                bought_volume_since_first_action=visitor.security_performance.bought_volume_since_first_action,
-                bought_value_since_first_action=visitor.security_performance.bought_value_since_first_action,
-                sold_volume=visitor.security_performance.sold_volume,
-                sold_value=visitor.security_performance.sold_value,
-                sold_cost=visitor.security_performance.sold_cost,
-                sold_volume_since_first_action=visitor.security_performance.sold_volume_since_first_action,
-                sold_value_since_first_action=visitor.security_performance.sold_value_since_first_action,
-                sold_cost_since_first_action=visitor.security_performance.sold_cost_since_first_action,
-                total_spent_since_first_action=visitor.security_performance.total_spent_since_first_action,
-                dps=visitor.security_performance.dps,
-                dps_since_first_action=visitor.security_performance.dps_since_first_action,
-                investment_yield=visitor.security_performance.investment_yield,
-                investment_yield_since_first_action=visitor.security_performance.investment_yield_since_first_action,
-                _close_price=close_price,
-                _yesterday_price=yesterday_price,
-            )
+            performance = copy.deepcopy(visitor.security_performance)
+            performance._close_price = close_price
+            performance._yesterday_price = yesterday_price
+
+            # TODO this is wrong and not needed anymore, remove this after frontend
+            # use datetime field outside of performance
+            performance.target_datetime = action.datetime
             trend.append(
                 {
                     'action': action,
