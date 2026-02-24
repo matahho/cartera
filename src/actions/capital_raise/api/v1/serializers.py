@@ -25,6 +25,8 @@ class CapitalRaiseSerializer(ManualActionModelSerializer):
             'id',
             'tracing_number',
             'actor',
+            'issued_stock_rights',
+            'issued_bonus_shares',
         )
 
 

@@ -8,6 +8,7 @@ from actions.buys.models import Buy
 from actions.capital_raise.exceptions import (
     CapitalRaiseAlreadyExistsError,
     CapitalRaiseRegistrationAlreadyExistsError,
+    CapitalRaiseWithInvalidCapitalBeforeRaiseError,
 )
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.capital_raise.utils import create_capital_raise_for_respective_portfolios
@@ -208,7 +209,7 @@ class TestCapitalRaiseModel:
     def test_userOwnASecurity_capitalRaiseWithInvalidCapitalBeforeRaiseCreated_errorReturned(
         self, user, determined_security, portfolio_with_security
     ):
-        try:
+        with pytest.raises(CapitalRaiseWithInvalidCapitalBeforeRaiseError):
             CapitalRaise.objects.create_manual(
                 security=determined_security,
                 portfolio=portfolio_with_security,
@@ -218,8 +219,6 @@ class TestCapitalRaiseModel:
                 share_premium_amount=5_000_000_000,
                 owned_shares_count_before_raise=500,
             )
-        except IntegrityError as e:
-            assert 'capital_before_raise_not_zero_constraint' in str(e)
 
     @pytest.mark.django_db()
     def test_userOwnASecurity_capitalRaiseWithInvalidMarketCapBeforeRaiseCreated_errorReturned(
@@ -495,6 +494,38 @@ class TestCapitalRaiseModel:
 
         notifications = PortfolioNotification.objects.first()
         snapshot.assert_match(notifications.content)
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_capitalRaiseIsCreatedWithoutPassingIssuedStockRights_issuedStockRightsHasAValidValue(
+        self,
+        user,
+        determined_security,
+        portfolio_with_security,
+        stock_right_security_with_original_security,
+    ):
+        Buy.objects.create_manual(
+            portfolio=portfolio_with_security,
+            security=determined_security,
+            volume=20,
+            inoperative_price=100,
+            total_value=20 * 100,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        ),
+
+        CapitalRaise.objects.create_manual(
+            security=determined_security,
+            portfolio=portfolio_with_security,
+            stock_right_security=stock_right_security_with_original_security,
+            datetime=datetime.datetime(2023, 1, 3, 13, 00, 00),
+            capital_before_raise=20,
+            market_cap_before_raise=120,
+            share_premium_amount=5_000,
+            outsiders_equity_amount=5_000,
+            owned_shares_count_before_raise=30,
+        )
+        capital_raise = CapitalRaise.objects.first()
+        assert capital_raise.issued_stock_rights == 7_500
+        assert capital_raise.issued_bonus_shares == 7_500
 
 
 class TestCapitalRaiseRegistrationModel:

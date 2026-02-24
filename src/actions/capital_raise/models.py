@@ -11,6 +11,7 @@ from django.utils.translation import gettext
 from actions.capital_raise.exceptions import (
     CapitalRaiseAlreadyExistsError,
     CapitalRaiseRegistrationAlreadyExistsError,
+    CapitalRaiseWithInvalidCapitalBeforeRaiseError,
 )
 from actions.models import BaseAction, ActionTypeChoice
 from notifications.models import PortfolioNotification
@@ -45,6 +46,12 @@ class CapitalRaise(BaseAction):
         related_name='+',
         null=True,
         blank=True,
+    )
+    issued_stock_rights = models.BigIntegerField(
+        verbose_name=_('Issued Stock Rights'), default=0
+    )
+    issued_bonus_shares = models.BigIntegerField(
+        verbose_name=_('Issued Bonus Shares'), default=0
     )
 
     def _apply_changes(self):
@@ -177,6 +184,9 @@ class CapitalRaise(BaseAction):
         )
 
     def clean(self):
+        if self.capital_before_raise == 0:
+            raise CapitalRaiseWithInvalidCapitalBeforeRaiseError()
+
         if type(self.datetime) is str:
             date = datetime.datetime.strptime(
                 self.datetime, settings.DATE_STR_FORMAT
@@ -187,6 +197,10 @@ class CapitalRaise(BaseAction):
             portfolio=self.portfolio, datetime__date=date, security=self.security
         ).exists():
             raise CapitalRaiseAlreadyExistsError
+        if not self.issued_bonus_shares:
+            self.issued_bonus_shares = self.get_issued_bonus_share_volume()
+        if not self.issued_stock_rights:
+            self.issued_stock_rights = self.get_issued_stock_right_volume()
 
 
 class CapitalRaiseRegistration(BaseAction):
