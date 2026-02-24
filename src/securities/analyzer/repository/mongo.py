@@ -94,7 +94,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         return performance
 
     def get_all_latest_snapshots_of_a_portfolio(
-        self, max_datetime, min_rehydration_datetime, portfolio
+        self, target_date, min_rehydration_datetime, portfolio
     ):
         results = self.collection.aggregate(
             [
@@ -105,7 +105,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
                     '$match': {
                         '$and': [
                             {'portfolio_id': portfolio.id},
-                            {'target_date': {'$lte': max_datetime.date().isoformat()}},
+                            {'target_date': target_date.isoformat()},
                             {
                                 'rehydrated_at': {
                                     '$gte': min_rehydration_datetime.isoformat()

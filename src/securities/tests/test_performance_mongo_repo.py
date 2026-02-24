@@ -31,9 +31,9 @@ class TestSecurityPerformanceMongoRepository:
             snapshot_repo.get_all_latest_snapshots_of_a_portfolio(
                 portfolio=single_portfolio,
                 min_rehydration_datetime=snapshots_rehydrated_at,
-                max_datetime=datetime.datetime(
+                target_date=datetime.datetime(
                     2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-                ),
+                ).date(),
             )
         )
         assert latest_snapshot_before_modification is not None
@@ -46,9 +46,9 @@ class TestSecurityPerformanceMongoRepository:
         latest_snapshot = snapshot_repo.get_all_latest_snapshots_of_a_portfolio(
             portfolio=single_portfolio,
             min_rehydration_datetime=snapshots_rehydrated_at,
-            max_datetime=datetime.datetime(
+            target_date=datetime.datetime(
                 2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
+            ).date(),
         )
         assert not latest_snapshot
 
@@ -74,9 +74,9 @@ class TestSecurityPerformanceMongoRepository:
 
         latest_matched_snapshot = snapshot_repo.get_all_latest_snapshots_of_a_portfolio(
             portfolio=single_portfolio,
-            max_datetime=datetime.datetime(
+            target_date=datetime.datetime(
                 2024, 10, 10, 10, 10, 10, tzinfo=datetime.timezone.utc
-            ),
+            ).date(),
             min_rehydration_datetime=single_portfolio.get_min_rehydration_datetime(),
         )
         assert not latest_matched_snapshot
