@@ -102,11 +102,11 @@ class SecurityValueTrend:
                 else:
                     non_tradable_volume += security_change.volume_change
 
-            close_price = (
+            close_price = int(
                 close_price_dict.get(date.strftime(settings.DATE_STR_FORMAT))
                 or Security.SECURITY_NOMINAL_PRICE
             )
-            yesterday_price = (
+            yesterday_price = int(
                 yesterday_price_dict.get(date.strftime(settings.DATE_STR_FORMAT))
                 or Security.SECURITY_NOMINAL_PRICE
             )
