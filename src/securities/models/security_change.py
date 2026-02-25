@@ -26,7 +26,7 @@ class SecurityChange(TimeStampedModel):
         related_name='security_changes',
         editable=False,
     )
-    volume_change = models.IntegerField(
+    volume_change = models.BigIntegerField(
         _('Volume Change'),
     )
     is_tradable = models.BooleanField(_('Is Tradable'), default=True)
