@@ -5,9 +5,7 @@ from functools import cached_property
 from actions.models import ActionTypeChoice
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
-    DEFAULT_COMMISSIONS,
 )
-from securities.exceptions import CommissionDoesNotExists
 from securities.models import SecurityWithTradeMarket, Security
 from securities.price_v2 import Price
 
@@ -54,17 +52,12 @@ class KardexEntry:
     @cached_property
     def start_net_value(self):
         commission_calc = CommissionCalculatorWithCache()
-        try:
-            commission_rate = commission_calc.get_commission_absolute_rate(
-                self.security,
-                ActionTypeChoice.SALE,
-                self.start_date,
-            )
-        except CommissionDoesNotExists:
-            commission_rate = DEFAULT_COMMISSIONS.get(
-                self.security,
-                DEFAULT_COMMISSIONS['default'],
-            )[ActionTypeChoice.SALE]
+
+        commission_rate = commission_calc.calculate_commission_absolute_rate(
+            self.security,
+            ActionTypeChoice.SALE,
+            self.start_date,
+        )
         return self.start_gross_value * (1 - commission_rate)
 
     @cached_property
@@ -80,17 +73,12 @@ class KardexEntry:
     @cached_property
     def end_net_value(self):
         commission_calc = CommissionCalculatorWithCache()
-        try:
-            commission_rate = commission_calc.get_commission_absolute_rate(
-                self.security,
-                ActionTypeChoice.SALE,
-                self.end_date,
-            )
-        except CommissionDoesNotExists:
-            commission_rate = DEFAULT_COMMISSIONS.get(
-                self.security,
-                DEFAULT_COMMISSIONS['default'],
-            )[ActionTypeChoice.SALE]
+
+        commission_rate = commission_calc.calculate_commission_absolute_rate(
+            self.security,
+            ActionTypeChoice.SALE,
+            self.end_date,
+        )
         return self.end_gross_value * (1 - commission_rate)
 
     @property

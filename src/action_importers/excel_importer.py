@@ -2,13 +2,8 @@ from typing import Dict, List, Set
 from django.db.models import Q
 import logging
 from action_importers.ddn.models import SecuritySymbolAlias
-from actions.models import ActionTypeChoice, BaseAction
-from commissions.commission_calculator import (
-    CommissionCalculatorWithCache,
-    DEFAULT_COMMISSIONS,
-)
+from actions.models import BaseAction
 from core.utils.persian import str_permutations
-from securities.exceptions import CommissionDoesNotExists
 from securities.models import SecurityWithTradeMarket
 
 from action_importers.exceptions import (
@@ -40,7 +35,6 @@ class _SecurityCache:
         self.preloaded_security_map = self._preload_relevant_securities(
             symbols, symbol_12chars
         )
-        self._commission_cache = CommissionCalculatorWithCache()
 
     def _preload_relevant_securities(
         self, symbols: set[str], symbol_12chars: set[str]
@@ -82,31 +76,6 @@ class _SecurityCache:
                 securities_dict[security.symbol_12chars] = security
             securities_dict[security.symbol] = security
         return securities_dict
-
-    def get_commission(
-        self,
-        security_with_market,
-        action_type,
-        date,
-        trade_value,
-    ):
-        try:
-            return self._commission_cache.get_commission_amount_with_sign(
-                security_with_market,
-                action_type,
-                date,
-                trade_value=trade_value,
-            )
-        except CommissionDoesNotExists:
-            # logger.error(e)
-            commission_rate = DEFAULT_COMMISSIONS.get(
-                security_with_market.security_type, DEFAULT_COMMISSIONS['default']
-            )
-            return (
-                trade_value
-                * commission_rate.get(action_type, 0)
-                * (-1 if action_type == ActionTypeChoice.SALE else 1)
-            )
 
     def get_security(self, symbol_or_symbol_12chars) -> tuple:
         all_possible_symbols = self.all_possible_normalized_symbol(

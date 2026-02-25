@@ -75,7 +75,7 @@ class SecurityPerformance:
         commission_calculator = CommissionCalculatorWithCache()
         try:
             self._cached_commission_rate = (
-                commission_calculator.get_commission_absolute_rate(
+                commission_calculator.calculate_commission_absolute_rate(
                     security_with_trade_market=self.security_with_trade_market,
                     action_type=ActionTypeChoice.SALE,
                     date=self.target_datetime.date(),

@@ -6,10 +6,19 @@ from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 
 from brokers.models import Broker
+from commissions.models.commission_amount_model_mixin import (
+    CommissionAmountAbstractModel,
+)
+from commissions.models.commission_rate_model_mixin import CommissionRateAbstractModel
 from securities.models import Security, SecurityChange
 
 
-class Sale(BaseAction, ActionModelWithMeetingSideEffectMixin):
+class Sale(
+    BaseAction,
+    CommissionRateAbstractModel,
+    CommissionAmountAbstractModel,
+    ActionModelWithMeetingSideEffectMixin,
+):
     volume = models.PositiveBigIntegerField(verbose_name=_('Volume'))
     total_value = models.PositiveBigIntegerField(verbose_name=_('Total Value'))
     inoperative_price = models.PositiveBigIntegerField(

@@ -14,9 +14,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.withdrawals.models import Withdrawal
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
-    DEFAULT_COMMISSIONS,
 )
-from securities.exceptions import CommissionDoesNotExists
 from securities.models import (
     Security,
     SecurityWithTradeMarket,
@@ -149,21 +147,16 @@ class BaseNAVCalculator:
                 price.get_price_of_security_for_a_date(enigma_id, datetime.date())
                 or Security.SECURITY_NOMINAL_PRICE
             ) * owned_security.volume
-            try:
-                commission_rate = (
-                    self.commission_calculator.get_commission_absolute_rate(
-                        security_with_trade_market=security_with_trade_market_map[
-                            enigma_id
-                        ],
-                        action_type=ActionTypeChoice.SALE,
-                        date=datetime.date(),
-                    )
+
+            commission_rate = (
+                self.commission_calculator.calculate_commission_absolute_rate(
+                    security_with_trade_market=security_with_trade_market_map[
+                        enigma_id
+                    ],
+                    action_type=ActionTypeChoice.SALE,
+                    date=datetime.date(),
                 )
-            except CommissionDoesNotExists:
-                commission_rate = DEFAULT_COMMISSIONS.get(
-                    security_with_trade_market_map[enigma_id].security_type,
-                    DEFAULT_COMMISSIONS['default'],
-                )[ActionTypeChoice.SALE]
+            )
             total += value * (1 - commission_rate)
         return total
 

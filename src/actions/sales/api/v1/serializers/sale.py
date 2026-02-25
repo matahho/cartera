@@ -15,6 +15,7 @@ class SaleCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     security_id = serializers.CharField(write_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
     security = SecurityMinimalSerializer(read_only=True)
+    commissions = serializers.SerializerMethodField(method_name='get_commissions')
 
     class Meta:
         model = Sale
@@ -27,6 +28,7 @@ class SaleCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             'datetime',
             'portfolio',
             'security',
+            'commissions',
         ]
 
     def validate_security_id(self, value):
@@ -35,6 +37,10 @@ class SaleCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             raise ValidationError(_('Security does not exist'))
 
         return security.id
+
+    def get_commissions(self, obj: Sale):
+        amount_breakdown = obj.retrieve_commission_amount_breakdown_from_db()
+        return amount_breakdown
 
 
 class SaleUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):

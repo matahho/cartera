@@ -1,5 +1,5 @@
 import zoneinfo
-from datetime import datetime
+from datetime import datetime, date
 from unittest import mock
 
 import jdatetime
@@ -22,7 +22,7 @@ from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
 from notifications.models import PortfolioNotification
-from securities.models import Security
+from securities.models import Security, SecurityWithTradeMarket
 from securities.models.security import SecurityTypeChoices
 from securities.models.underwrite_details import UnderwriteDetails
 from securities.security_aggregation import SecurityAggregation
@@ -564,7 +564,7 @@ class TestDDNExcelImporter:
         action = Buy.objects.first()
         assert action.security == determined_security_with_market
         commission_calculator = CommissionCalculatorWithCache()
-        commission = commission_calculator.get_commission_amount_with_sign(
+        commission = commission_calculator.calculate_commission_amount_with_sign(
             determined_security_with_market,
             ActionTypeChoice.BUY,
             action_date,
@@ -602,7 +602,7 @@ class TestDDNExcelImporter:
         action = Sale.objects.first()
         assert action.security == determined_security_with_market
         commission_calculator = CommissionCalculatorWithCache()
-        commission = commission_calculator.get_commission_amount_with_sign(
+        commission = commission_calculator.calculate_commission_amount_with_sign(
             determined_security_with_market,
             ActionTypeChoice.SALE,
             action_date,
@@ -853,3 +853,193 @@ class TestDDNExcelImporter:
         assert CapitalRaise.objects.count() == 0
         assert CapitalRaiseRegistration.objects.count() == 0
         assert DPS.objects.count() == 0
+
+    @mock.patch('action_importers.excel_importer._SecurityCache.get_security')
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNForStockSecurityInBourseMarket_commissionRateBreakdownSavedCorrectly(
+        self,
+        mocked_security,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        commissions,
+        determined_security_with_market,
+        underwrite_security,
+    ):
+        object_date = date(2019, 8, 17)
+        mocked_security.return_value = (
+            determined_security_with_market,
+            determined_security_with_market.get_trade_market(object_date),
+        )
+        mocked_records.return_value = [
+            {
+                'security_symbol': determined_security_with_market.symbol,
+                'security_symbol_12chars': determined_security_with_market.symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 1_000,
+                'sale_volume': 0,
+                'buy_average_price': 10_000,
+                'sale_average_price': 0,
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).execute()
+        assert Buy.objects.count() == 1
+
+        commission_calculator = CommissionCalculatorWithCache()
+        total_commission_absolute_rate = (
+            commission_calculator.calculate_commission_absolute_rate(
+                determined_security_with_market,
+                ActionTypeChoice.BUY,
+                object_date,
+            )
+        )
+        commission_rate_breakdown = commission_calculator.get_commission_rate_breakdown(
+            determined_security_with_market,
+            ActionTypeChoice.BUY,
+            object_date,
+        )
+
+        buy_instance = Buy.objects.first()
+        total_saved_commission_rate_in_instance = 0
+        for key, value in commission_rate_breakdown.items():
+            assert getattr(buy_instance, key) == value
+            total_saved_commission_rate_in_instance += value
+
+        assert total_commission_absolute_rate == float(
+            total_saved_commission_rate_in_instance
+        )
+
+    @mock.patch('action_importers.excel_importer._SecurityCache.get_security')
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionByDDNForUnderwriteSecurityInBourseMarket_commissionRateBreakdownSavedCorrectly(
+        self,
+        mocked_security,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        commissions,
+        underwrite_security,
+    ):
+        object_date = date(2019, 8, 17)
+
+        underwrite_security_with_market = SecurityWithTradeMarket.objects.get(
+            id=underwrite_security.id
+        )
+
+        mocked_security.return_value = (
+            underwrite_security_with_market,
+            underwrite_security_with_market.get_trade_market(object_date),
+        )
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': underwrite_security_with_market.symbol,
+                'security_symbol_12chars': underwrite_security_with_market.symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 1_000,
+                'sale_volume': 0,
+                'buy_average_price': 10_000,
+                'sale_average_price': 0,
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).execute()
+        assert Buy.objects.count() == 1
+
+        commission_calculator = CommissionCalculatorWithCache()
+        total_commission_absolute_rate = (
+            commission_calculator.calculate_commission_absolute_rate(
+                underwrite_security_with_market,
+                ActionTypeChoice.BUY,
+                object_date,
+            )
+        )
+        commission_rate_breakdown = commission_calculator.get_commission_rate_breakdown(
+            underwrite_security_with_market,
+            ActionTypeChoice.BUY,
+            object_date,
+        )
+
+        buy_instance = Buy.objects.first()
+        total_saved_commission_rate_in_instance = 0
+        for key, value in commission_rate_breakdown.items():
+            assert getattr(buy_instance, key) == value
+            total_saved_commission_rate_in_instance += value
+
+        assert total_commission_absolute_rate == float(
+            total_saved_commission_rate_in_instance
+        )
+
+    @mock.patch('action_importers.excel_importer._SecurityCache.get_security')
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNForStockSecurityInBourseMarket_commissionAmountBreakdownSavedCorrectly(
+        self,
+        mocked_security,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        commissions,
+        determined_security_with_market,
+        underwrite_security,
+    ):
+        object_date = date(2019, 8, 17)
+        mocked_security.return_value = (
+            determined_security_with_market,
+            determined_security_with_market.get_trade_market(object_date),
+        )
+        mocked_records.return_value = [
+            {
+                'security_symbol': determined_security_with_market.symbol,
+                'security_symbol_12chars': determined_security_with_market.symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 1_000,
+                'sale_volume': 0,
+                'buy_average_price': 1_000,
+                'sale_average_price': 0,
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).execute()
+        assert Buy.objects.count() == 1
+
+        commission_calculator = CommissionCalculatorWithCache()
+        total_commission_amount = (
+            commission_calculator.calculate_commission_amount_with_sign(
+                determined_security_with_market,
+                ActionTypeChoice.BUY,
+                object_date,
+                trade_value=1_000 * 1_000,
+            )
+        )
+        commission_amount_breakdown = (
+            commission_calculator.get_commission_amount_breakdown_with_sign(
+                determined_security_with_market,
+                ActionTypeChoice.BUY,
+                object_date,
+                total_traded_value=1_000 * 1_000,
+            )
+        )
+
+        buy_instance = Buy.objects.first()
+
+        total_saved_commission_amount_in_instance = 0
+        for key, value in commission_amount_breakdown.items():
+            assert getattr(buy_instance, key) == value
+            total_saved_commission_amount_in_instance += value
+
+        assert total_commission_amount == float(
+            total_saved_commission_amount_in_instance
+        )
+
+        assert (
+            buy_instance.total_value
+            == 1003712
+            == 1_000_000 + total_saved_commission_amount_in_instance
+        )

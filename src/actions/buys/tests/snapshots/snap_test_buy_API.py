@@ -35,7 +35,7 @@ snapshots[
 
 snapshots[
     'TestBuyActionAPI.test_updateBuy_checkIfUpdated_allOK 1'
-] = b'{"uuid":"19a81ad9-3a66-4a30-879d-d2aaa58bd3ff","inoperative_price":100,"total_value":20000,"volume":200,"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}}'
+] = b'{"uuid":"19a81ad9-3a66-4a30-879d-d2aaa58bd3ff","inoperative_price":100,"total_value":20000,"volume":200,"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"commissions":{"brokers_commission_amount":0,"bourse_retail_trades_commission_amount":0,"central_depository_commission_amount":0,"IT_management_commission_amount":0,"bourse_supervision_commission_amount":0,"rayan_commission_amount":0,"tax_commission_amount":0}}'
 
 snapshots[
     'TestBuyActionAPI.test_updateBuy_portfolioIDIncorrectButBelongToManager_NotFound 1'

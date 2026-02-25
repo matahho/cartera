@@ -1,59 +1,25 @@
 import logging
 
 from actions.models import ActionTypeChoice, TradeTypeChoices
+from commissions.default_commissions import DEFAULT_COMMISSIONS
 from commissions.models import (
     TradeCommission,
     EnergyMarketCommodityChoices,
     CommodityMarketCommodityChoices,
     underwrite_asset_type,
 )
+from commissions.models.trade_commission import COMMISSION_FIELDS
 from core.singleton import SingletonMetaClass
-from securities.exceptions import NotTradeError, CommissionDoesNotExists
+from securities.exceptions import (
+    NotTradeError,
+    CommissionDoesNotExists,
+)
 from securities.models import SecurityWithTradeMarket
 from securities.models.fund_details import FundTypeChoices, FundDetail
 from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices, OPTION_TYPES
 
 logger = logging.getLogger('django')
-DEFAULT_COMMISSIONS = {
-    SecurityTypeChoices.STOCK: {
-        ActionTypeChoice.BUY: 0.003712,
-        ActionTypeChoice.SALE: 0.0088,
-    },
-    SecurityTypeChoices.STOCK_RIGHT: {
-        ActionTypeChoice.BUY: 0.003712,
-        ActionTypeChoice.SALE: 0.0088,
-    },
-    SecurityTypeChoices.FUND: {
-        ActionTypeChoice.BUY: 0.00116,
-        ActionTypeChoice.SALE: 0.0011875,
-    },
-    SecurityTypeChoices.OPTION: {
-        ActionTypeChoice.BUY: 0.00103,
-        ActionTypeChoice.SALE: 0.00103,
-    },
-    SecurityTypeChoices.INSURER_OPTION: {
-        ActionTypeChoice.BUY: 0.00103,
-        ActionTypeChoice.SALE: 0.00103,
-    },
-    SecurityTypeChoices.FUTURE: {
-        ActionTypeChoice.BUY: 0.00108,
-        ActionTypeChoice.SALE: 0.00108,
-    },
-    SecurityTypeChoices.COMMODITY: {
-        ActionTypeChoice.BUY: 0.0024,
-        ActionTypeChoice.SALE: 0.00024,
-    },
-    SecurityTypeChoices.BOND: {
-        ActionTypeChoice.BUY: 0.000725,
-        ActionTypeChoice.SALE: 0.000725,
-    },
-    SecurityTypeChoices.LOAN: {
-        ActionTypeChoice.BUY: 0.0049,
-        ActionTypeChoice.SALE: 0.0024,
-    },
-    'default': {ActionTypeChoice.BUY: 0.003712, ActionTypeChoice.SALE: 0.0088},
-}
 
 CAPACITY_SYMBOL_KEYWORD = 'ظرفیت'
 GOLD_COIN_SYMBOL_KEYWORD = 'سکه'
@@ -65,39 +31,98 @@ class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
             TradeCommission.objects.all().order_by('-start_date')
         )
 
-    def get_commission_amount_with_sign(
+    def get_commission_rate_breakdown(
+        self,
+        security_with_trade_market: SecurityWithTradeMarket,
+        action_type: ActionTypeChoice | TradeTypeChoices,
+        date,
+    ):
+        try:
+            trade_commission = self._get_trade_commission_object(
+                security_with_trade_market, action_type, date
+            )
+        except CommissionDoesNotExists:
+            # logger.error(e, exc_info=True, extra={'combination': e.combination})
+            trade_commission = DEFAULT_COMMISSIONS.get(
+                security_with_trade_market.security_type, DEFAULT_COMMISSIONS['default']
+            )[action_type]
+
+        return trade_commission.retrieve_commission_rate_breakdown_from_db()
+
+    def get_commission_amount_breakdown_with_sign(
+        self,
+        security_with_trade_market: SecurityWithTradeMarket,
+        action_type: ActionTypeChoice | TradeTypeChoices,
+        date,
+        total_traded_value,
+    ):
+        try:
+            trade_commission = self._get_trade_commission_object(
+                security_with_trade_market, action_type, date
+            )
+        except CommissionDoesNotExists:
+            # logger.error(e, exc_info=True, extra={'combination': e.combination})
+            trade_commission = DEFAULT_COMMISSIONS.get(
+                security_with_trade_market.security_type, DEFAULT_COMMISSIONS['default']
+            )[action_type]
+
+        amount_breakdown_without_sign = self._calculate_amount_breakdown(
+            trade_commission=trade_commission, total_traded_value=total_traded_value
+        )
+
+        sign = -1 if action_type == ActionTypeChoice.SALE else 1
+
+        return {
+            key: sign * value for key, value in amount_breakdown_without_sign.items()
+        }
+
+    def calculate_commission_amount_with_sign(
         self,
         security_with_trade_market: SecurityWithTradeMarket,
         action_type: ActionTypeChoice | TradeTypeChoices,
         date,
         trade_value,
     ):
-        trade_commission = self._get_trade_commission_object(
-            security_with_trade_market, action_type, date
+        commission_amount_breakdown = self.get_commission_amount_breakdown_with_sign(
+            security_with_trade_market, action_type, date, trade_value
         )
+        return float(sum(commission_amount_breakdown.values()))
 
-        return trade_commission.get_total_commission_amount(trade_value) * (
-            -1 if action_type == ActionTypeChoice.SALE else 1
-        )
-
-    def get_commission_absolute_rate(
+    def calculate_commission_absolute_rate(
         self,
         security_with_trade_market: SecurityWithTradeMarket,
         action_type: ActionTypeChoice | TradeTypeChoices,
         date,
     ):
-        trade_commission = self._get_trade_commission_object(
+        commission_rate_breakdown = self.get_commission_rate_breakdown(
             security_with_trade_market, action_type, date
         )
+        return float(abs(sum(commission_rate_breakdown.values())))
 
-        return trade_commission.get_total_rate()
+    def _calculate_amount_breakdown(
+        self, trade_commission: TradeCommission, total_traded_value
+    ):
+        total_traded_value = abs(total_traded_value)
+        amount_breakdown = {}
+
+        for item in COMMISSION_FIELDS:
+            rate = getattr(trade_commission, f'{item}_rate')
+            cap = getattr(trade_commission, f'{item}_cap')
+            amount_breakdown[f'{item}_commission_amount'] = int(
+                min(total_traded_value * rate, cap)
+            )
+
+        amount_breakdown['tax_commission_amount'] = int(
+            total_traded_value * trade_commission.tax_rate
+        )
+        return amount_breakdown
 
     def _get_trade_commission_object(
         self,
         security_with_trade_market: SecurityWithTradeMarket,
         action_type: ActionTypeChoice | TradeTypeChoices,
         date,
-    ):
+    ) -> TradeCommission:
         if action_type not in [ActionTypeChoice.BUY, ActionTypeChoice.SALE]:
             raise NotTradeError
         market = self._validate_market(

@@ -1,4 +1,4 @@
-from commissions.api.v1.views import TradeCommissionViewSet
+from commissions.api.v1.views.views import TradeCommissionViewSet
 from core.routers import NoPutRouter
 
 app_name = 'v1.commissions'

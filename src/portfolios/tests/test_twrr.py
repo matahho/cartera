@@ -17,7 +17,7 @@ price_map_scenario_2 = {
 
 
 @mock.patch(
-    'commissions.commission_calculator.CommissionCalculatorWithCache.get_commission_absolute_rate',
+    'commissions.commission_calculator.CommissionCalculatorWithCache.calculate_commission_absolute_rate',
     new=lambda *args, **kwargs: 0,
 )
 class TestTWRR:
