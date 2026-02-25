@@ -21,7 +21,7 @@ class DPS(BaseAction, ReceivableCausalActionMixin):
         null=True,
         blank=True,
     )
-    share_count = models.IntegerField(_lazy('Owned Shares Count'))
+    share_count = models.BigIntegerField(_lazy('Owned Shares Count'))
 
     def get_total_amount(self):
         return self.dividend_per_share * self.share_count

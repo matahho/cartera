@@ -211,7 +211,7 @@ class CapitalRaiseRegistration(BaseAction):
         verbose_name=_('Security'),
         related_name='capital_raise_registrations',
     )
-    registered_bonus_shares_count = models.IntegerField(_('Registered Shares Count'))
+    registered_bonus_shares_count = models.BigIntegerField(_('Registered Shares Count'))
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.CAPITAL_RAISE_REGISTRATION
