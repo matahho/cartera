@@ -3,7 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
 from actions.models import TradeTypeChoices
-from securities.exceptions import NegativeTradeValue
+from commissions.models.commission_rate_model_mixin import CommissionRateAbstractModel
 from securities.models.fund_details import FundTypeChoices
 from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices
@@ -29,16 +29,17 @@ CommissionChoices = [
     underwrite_asset_type,
 ]
 
+COMMISSION_FIELDS = [
+    'brokers',
+    'bourse_retail_trades',
+    'central_depository',
+    'IT_management',
+    'bourse_supervision',
+    'rayan',
+]
 
-class TradeCommission(TimeStampedModel):
-    commission_rate_fields = [
-        'brokers',
-        'bourse_retail_trades',
-        'central_depository',
-        'IT_management',
-        'bourse_supervision',
-        'rayan',
-    ]
+
+class TradeCommission(TimeStampedModel, CommissionRateAbstractModel):
     trade_type = models.CharField(
         _('Trade Type'),
         choices=TradeTypeChoices.choices,
@@ -52,9 +53,6 @@ class TradeCommission(TimeStampedModel):
         max_length=30,
     )
 
-    brokers_rate = models.DecimalField(
-        _('Brokers Rate'), max_digits=12, decimal_places=10
-    )
     brokers_cap = models.BigIntegerField(
         _('Brokers Commission Cap'),
         help_text=_(
@@ -62,9 +60,6 @@ class TradeCommission(TimeStampedModel):
         ),
     )
 
-    bourse_retail_trades_rate = models.DecimalField(
-        'Bourse Retail Trades Rate', max_digits=12, decimal_places=10
-    )
     bourse_retail_trades_cap = models.BigIntegerField(
         'Bourse Retail Trades Commission Cap',
         help_text=_(
@@ -72,9 +67,6 @@ class TradeCommission(TimeStampedModel):
         ),
     )
 
-    central_depository_rate = models.DecimalField(
-        _('Central Depository Rate'), max_digits=12, decimal_places=10
-    )
     central_depository_cap = models.BigIntegerField(
         _('Central Depository Commission Cap'),
         help_text=_(
@@ -82,9 +74,6 @@ class TradeCommission(TimeStampedModel):
         ),
     )
 
-    IT_management_rate = models.DecimalField(
-        _('IT Management Rate'), max_digits=12, decimal_places=10
-    )
     IT_management_cap = models.BigIntegerField(
         _('IT Management Commission Cap'),
         help_text=_(
@@ -92,9 +81,6 @@ class TradeCommission(TimeStampedModel):
         ),
     )
 
-    bourse_supervision_rate = models.DecimalField(
-        _('Bourse Supervision Rate'), max_digits=12, decimal_places=10
-    )
     bourse_supervision_cap = models.BigIntegerField(
         _('Bourse Supervision Commission Cap'),
         help_text=_(
@@ -102,7 +88,6 @@ class TradeCommission(TimeStampedModel):
         ),
     )
 
-    rayan_rate = models.DecimalField(_('Rayan Rate'), max_digits=12, decimal_places=10)
     rayan_cap = models.BigIntegerField(
         _('Rayan Cap'),
         help_text=_(
@@ -110,26 +95,13 @@ class TradeCommission(TimeStampedModel):
         ),
     )
 
-    tax_rate = models.DecimalField(_('Tax Rate'), max_digits=12, decimal_places=10)
-
-    def get_total_commission_amount(self, trade_total_value):
-        total_commission = 0
-        if trade_total_value < 0:
-            raise NegativeTradeValue
-
-        for rate, cap in self._get_rate_and_caps():
-            total_commission += int(min(trade_total_value * rate, cap))
-
-        total_commission += trade_total_value * self.tax_rate
-        return int(total_commission)
-
     def get_total_rate(self):
         return float(sum(rate for rate, _ in self._get_rate_and_caps()) + self.tax_rate)
 
     def _get_rate_and_caps(self):
         return [
             (getattr(self, f'{item}_rate'), getattr(self, f'{item}_cap'))
-            for item in self.commission_rate_fields
+            for item in COMMISSION_FIELDS
         ]
 
     def save(self, *args, **kwargs):

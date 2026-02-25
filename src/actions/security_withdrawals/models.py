@@ -8,9 +8,7 @@ from actions.mixins import BaseCashFlowAction, ActionModelWithMeetingSideEffectM
 from actions.models import BaseAction, ActionTypeChoice
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
-    DEFAULT_COMMISSIONS,
 )
-from securities.exceptions import CommissionDoesNotExists
 from securities.models import SecurityChange, SecurityWithTradeMarket
 from securities.price_v2 import Price
 from units.models import UnitsChange
@@ -65,23 +63,15 @@ class SecurityWithdrawal(
         security_with_trade_market = SecurityWithTradeMarket.objects.get(
             id=self.security.id
         )
-        try:
-            commission_amount_with_sign = (
-                CommissionCalculatorWithCache().get_commission_amount_with_sign(
-                    security_with_trade_market,
-                    action_type=ActionTypeChoice.SALE,
-                    date=self.datetime.date(),
-                    trade_value=gross_value,
-                )
+
+        commission_amount_with_sign = (
+            CommissionCalculatorWithCache().calculate_commission_amount_with_sign(
+                security_with_trade_market,
+                action_type=ActionTypeChoice.SALE,
+                date=self.datetime.date(),
+                trade_value=gross_value,
             )
-        except CommissionDoesNotExists:
-            # logger.error(e, exc_info=True, extra={'combination': e.combination})
-            commission_rate = DEFAULT_COMMISSIONS.get(
-                security_with_trade_market.security_type, DEFAULT_COMMISSIONS['default']
-            )
-            return (
-                gross_value * (1 - commission_rate.get(ActionTypeChoice.SALE, 0)) * -1
-            )
+        )
         return (gross_value + commission_amount_with_sign) * -1
 
     def get_affected_security(self):

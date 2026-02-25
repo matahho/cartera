@@ -17,7 +17,7 @@ class TestCommissionUtils:
         )
         commission_calculator = CommissionCalculatorWithCache()
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2021, 12, 1),
@@ -27,7 +27,7 @@ class TestCommissionUtils:
         )
 
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.SALE,
                 datetime.date(2021, 12, 1),
@@ -45,7 +45,7 @@ class TestCommissionUtils:
         )
         commission_calculator = CommissionCalculatorWithCache()
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2021, 12, 1),
@@ -55,7 +55,7 @@ class TestCommissionUtils:
         )
 
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2021, 12, 1),
@@ -63,7 +63,7 @@ class TestCommissionUtils:
             )
             == 940000000
         )
-        assert commission_calculator.get_commission_amount_with_sign(
+        assert commission_calculator.calculate_commission_amount_with_sign(
             security,
             TradeTypeChoices.SALE,
             datetime.date(2021, 12, 1),
@@ -80,7 +80,7 @@ class TestCommissionUtils:
         security = SecurityWithTradeMarket.objects.get(id=underwrite_security.id)
         commission_calculator = CommissionCalculatorWithCache()
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2024, 7, 1),
@@ -90,7 +90,7 @@ class TestCommissionUtils:
         )
 
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2024, 5, 1),

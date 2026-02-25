@@ -54,6 +54,23 @@ class AggregatedTradeListModelMixin:
                 ),
                 annotated_uuid=Cast(Value('0'), output_field=CharField()),
                 annotated_created=Max('created'),
+                annotated_brokers_commission_amount=Sum(
+                    'sale__brokers_commission_amount'
+                ),
+                annotated_bourse_retail_trades_commission_amount=Sum(
+                    'sale__bourse_retail_trades_commission_amount'
+                ),
+                annotated_central_depository_commission_amount=Sum(
+                    'sale__central_depository_commission_amount'
+                ),
+                annotated_IT_management_commission_amount=Sum(
+                    'sale__IT_management_commission_amount'
+                ),
+                annotated_bourse_supervision_commission_amount=Sum(
+                    'sale__bourse_supervision_commission_amount'
+                ),
+                annotated_rayan_commission_amount=Sum('sale__rayan_commission_amount'),
+                annotated_tax_commission_amount=Sum('sale__tax_commission_amount'),
             )
             .order_by()
             .annotate(
@@ -90,6 +107,23 @@ class AggregatedTradeListModelMixin:
                 ),
                 annotated_uuid=Cast(Value('0'), output_field=CharField()),
                 annotated_created=Max('created'),
+                annotated_brokers_commission_amount=Sum(
+                    'buy__brokers_commission_amount'
+                ),
+                annotated_bourse_retail_trades_commission_amount=Sum(
+                    'buy__bourse_retail_trades_commission_amount'
+                ),
+                annotated_central_depository_commission_amount=Sum(
+                    'buy__central_depository_commission_amount'
+                ),
+                annotated_IT_management_commission_amount=Sum(
+                    'buy__IT_management_commission_amount'
+                ),
+                annotated_bourse_supervision_commission_amount=Sum(
+                    'buy__bourse_supervision_commission_amount'
+                ),
+                annotated_rayan_commission_amount=Sum('buy__rayan_commission_amount'),
+                annotated_tax_commission_amount=Sum('buy__tax_commission_amount'),
             )
             .order_by()
             .annotate(
@@ -114,6 +148,25 @@ class AggregatedTradeListModelMixin:
                 annotated_action_type=F('action_type'),
                 annotated_uuid=Cast(F('uuid'), output_field=CharField()),
                 annotated_created=F('created'),
+                annotated_brokers_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_bourse_retail_trades_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_central_depository_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_IT_management_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_bourse_supervision_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_rayan_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_tax_commission_amount=Value('0', output_field=IntegerField()),
             ).values(
                 'security',
                 'annotated_datetime',
@@ -124,6 +177,13 @@ class AggregatedTradeListModelMixin:
                 'annotated_action_type',
                 'annotated_uuid',
                 'annotated_created',
+                'annotated_brokers_commission_amount',
+                'annotated_bourse_retail_trades_commission_amount',
+                'annotated_central_depository_commission_amount',
+                'annotated_IT_management_commission_amount',
+                'annotated_bourse_supervision_commission_amount',
+                'annotated_rayan_commission_amount',
+                'annotated_tax_commission_amount',
             )
         ).annotate(balance_change=Value(0, output_field=FloatField()))
         return (
@@ -170,6 +230,23 @@ class AggregatedTradeListModelMixin:
                     action_type=TradeTypeChoices.BUY,
                     created=item['annotated_created'],
                     portfolio_id=item['annotated_portfolio'],
+                    brokers_commission_amount=item[
+                        'annotated_brokers_commission_amount'
+                    ],
+                    bourse_retail_trades_commission_amount=item[
+                        'annotated_bourse_retail_trades_commission_amount'
+                    ],
+                    central_depository_commission_amount=item[
+                        'annotated_central_depository_commission_amount'
+                    ],
+                    IT_management_commission_amount=item[
+                        'annotated_IT_management_commission_amount'
+                    ],
+                    bourse_supervision_commission_amount=item[
+                        'annotated_bourse_supervision_commission_amount'
+                    ],
+                    rayan_commission_amount=item['annotated_rayan_commission_amount'],
+                    tax_commission_amount=item['annotated_tax_commission_amount'],
                 )
             if item['annotated_action_type'] == TradeTypeChoices.SALE:
                 base_action.sale = Sale(
@@ -182,6 +259,23 @@ class AggregatedTradeListModelMixin:
                     action_type=TradeTypeChoices.SALE,
                     created=item['annotated_created'],
                     portfolio_id=item['annotated_portfolio'],
+                    brokers_commission_amount=item[
+                        'annotated_brokers_commission_amount'
+                    ],
+                    bourse_retail_trades_commission_amount=item[
+                        'annotated_bourse_retail_trades_commission_amount'
+                    ],
+                    central_depository_commission_amount=item[
+                        'annotated_central_depository_commission_amount'
+                    ],
+                    IT_management_commission_amount=item[
+                        'annotated_IT_management_commission_amount'
+                    ],
+                    bourse_supervision_commission_amount=item[
+                        'annotated_bourse_supervision_commission_amount'
+                    ],
+                    rayan_commission_amount=item['annotated_rayan_commission_amount'],
+                    tax_commission_amount=item['annotated_tax_commission_amount'],
                 )
 
             trades.append(base_action)

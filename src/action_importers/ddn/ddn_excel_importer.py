@@ -20,6 +20,7 @@ from actions.models import ActionTypeChoice
 from actions.models import ActorChoice
 from actions.sales.models import Sale
 from actions.utils import get_default_time_of_action_type
+from commissions.commission_calculator import CommissionCalculatorWithCache
 from securities.models.security import OPTION_TYPES
 
 logger = logging.getLogger('django')
@@ -41,6 +42,7 @@ class _TradeRow:
         ddn_import_request: DDNImportRequest,
         security_cache: _SecurityCache,
     ):
+        self.commission_calculator = CommissionCalculatorWithCache()
         self.volume = None
         self.price = None
         self.gross_value = None
@@ -92,16 +94,27 @@ class _TradeRow:
             raise DDNRowTradeTypeError()
 
     def create_corresponding_action_in_memory(self):
-        action_type = self.Action_type_mapping.get(self.action_class)
-        commission_with_sign = self.security_cache.get_commission(
-            self.security,
-            action_type,
-            self.date,
-            trade_value=self.gross_value,
-        )
         action_type = (
             ActionTypeChoice.BUY if self.action_class == Buy else ActionTypeChoice.SALE
         )
+
+        commission_rate_breakdown = (
+            self.commission_calculator.get_commission_rate_breakdown(
+                self.security,
+                action_type,
+                self.date,
+            )
+        )
+        commission_amount_breakdown = (
+            self.commission_calculator.get_commission_amount_breakdown_with_sign(
+                self.security,
+                action_type,
+                self.date,
+                total_traded_value=self.gross_value,
+            )
+        )
+        commission_with_sign = float(sum(commission_amount_breakdown.values()))
+
         trade = self.action_class(
             volume=self.volume,
             inoperative_price=self.price,
@@ -113,6 +126,8 @@ class _TradeRow:
             ),
             portfolio=self.ddn_import_request.portfolio,
             tracing_number=self.ddn_import_request.uuid,
+            **commission_amount_breakdown,
+            **commission_rate_breakdown,
         )
         trade.set_actor(ActorChoice.DDN_IMPORTER)
 

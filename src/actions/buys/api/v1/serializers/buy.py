@@ -17,6 +17,7 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     security_id = serializers.CharField(write_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
     security = SecurityMinimalSerializer(read_only=True)
+    commissions = serializers.SerializerMethodField(method_name='get_commissions')
 
     class Meta:
         model = Buy
@@ -28,7 +29,9 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             'security_id',
             'datetime',
             'security',
+            'commissions',
         ]
+
         read_only_fields = [
             'uuid',
         ]
@@ -46,9 +49,14 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             reapply_underwrites_side_effect(instance)
             return instance
 
+    def get_commissions(self, obj: Buy):
+        amount_breakdown = obj.retrieve_commission_amount_breakdown_from_db()
+        return amount_breakdown
+
 
 class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     security = SecurityMinimalSerializer(read_only=True)
+    commissions = serializers.SerializerMethodField(method_name='get_commissions')
 
     class Meta:
         model = Buy
@@ -59,6 +67,7 @@ class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             'volume',
             'datetime',
             'security',
+            'commissions',
         ]
         read_only_fields = ['uuid']
 
@@ -67,3 +76,7 @@ class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             instance = super().update(instance, validated_data)
             reapply_underwrites_side_effect(instance)
             return instance
+
+    def get_commissions(self, obj: Buy):
+        amount_breakdown = obj.retrieve_commission_amount_breakdown_from_db()
+        return amount_breakdown

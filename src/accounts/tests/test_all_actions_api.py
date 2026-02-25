@@ -6,6 +6,7 @@ from rest_framework.reverse import reverse
 
 from actions.buys.models import Buy
 from actions.models import BaseAction, ActionTypeChoice
+from actions.sales.models import Sale
 from securities.models.security import SecurityTypeChoices
 
 
@@ -244,4 +245,134 @@ class TestAllPortfolioManagerActionsAPI:
         for item in response_json['results']:
             item.pop('id')
         assert response.json()['count'] == 2 + len(all_portfolio_manager_actions)
+        snapshot.assert_match(response_json)
+
+    @pytest.mark.django_db()
+    def test_someTradesExistsInDifferentPortfolios_tryToAggregateThem_tradeCommissionsAreAggregatedAsWell(
+        self,
+        snapshot,
+        portfolios,
+        api_client_with_auth_header,
+        securities,
+    ):
+        # Section 1
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            security=securities[0],
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+            brokers_commission_amount=1,
+            bourse_retail_trades_commission_amount=1,
+            central_depository_commission_amount=1,
+            IT_management_commission_amount=1,
+            bourse_supervision_commission_amount=1,
+            rayan_commission_amount=1,
+            tax_commission_amount=1,
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[0],
+            security=securities[0],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+            brokers_commission_amount=1,
+            bourse_retail_trades_commission_amount=1,
+            central_depository_commission_amount=1,
+            IT_management_commission_amount=1,
+            bourse_supervision_commission_amount=1,
+            rayan_commission_amount=1,
+            tax_commission_amount=1,
+        )
+        # Section 2
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            security=securities[1],
+            inoperative_price=100,
+            volume=400,
+            total_value=100 * 400,
+            datetime=datetime.datetime(2025, 1, 11, 12, 0, 0),
+            brokers_commission_amount=1,
+            bourse_retail_trades_commission_amount=1,
+            central_depository_commission_amount=1,
+            IT_management_commission_amount=1,
+            bourse_supervision_commission_amount=1,
+            rayan_commission_amount=1,
+            tax_commission_amount=1,
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            security=securities[1],
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 11, 12, 0, 0),
+            brokers_commission_amount=1,
+            bourse_retail_trades_commission_amount=1,
+            central_depository_commission_amount=1,
+            IT_management_commission_amount=1,
+            bourse_supervision_commission_amount=1,
+            rayan_commission_amount=1,
+            tax_commission_amount=1,
+        )
+        Buy.objects.create_manual(
+            portfolio=portfolios[1],
+            security=securities[1],
+            inoperative_price=100,
+            volume=50,
+            total_value=100 * 50,
+            datetime=datetime.datetime(2025, 1, 11, 12, 0, 0),
+            brokers_commission_amount=1,
+            bourse_retail_trades_commission_amount=1,
+            central_depository_commission_amount=1,
+            IT_management_commission_amount=1,
+            bourse_supervision_commission_amount=1,
+            rayan_commission_amount=1,
+            tax_commission_amount=1,
+        )
+        # Section 3
+        Sale.objects.create_manual(
+            portfolio=portfolios[2],
+            security=securities[1],
+            inoperative_price=100,
+            volume=400,
+            total_value=100 * 400,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+            brokers_commission_amount=2,
+            bourse_retail_trades_commission_amount=2,
+            central_depository_commission_amount=2,
+            IT_management_commission_amount=2,
+            bourse_supervision_commission_amount=2,
+            rayan_commission_amount=2,
+            tax_commission_amount=2,
+        )
+        Sale.objects.create_manual(
+            portfolio=portfolios[2],
+            security=securities[1],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+            brokers_commission_amount=2,
+            bourse_retail_trades_commission_amount=2,
+            central_depository_commission_amount=2,
+            IT_management_commission_amount=2,
+            bourse_supervision_commission_amount=2,
+            rayan_commission_amount=2,
+            tax_commission_amount=2,
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'accounts:actions-list',
+            ),
+            data={'aggregate_trades': 'true'},
+        )
+
+        assert response.data['count'] == 3
+        response_json = response.json()
+        for item in response_json['results']:
+            item.pop('id')
         snapshot.assert_match(response_json)

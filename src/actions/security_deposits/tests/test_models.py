@@ -133,12 +133,11 @@ class TestSecurityDepositModel:
             security=determined_security,
             portfolio=portfolio_with_change_data,
         )
-        commission_rate = DEFAULT_COMMISSIONS.get(
+        commission_obj = DEFAULT_COMMISSIONS.get(
             determined_security.security_type, DEFAULT_COMMISSIONS['default']
         )
-        net_cash_flow = (
-            200 * 2_000 * (1 - commission_rate.get(ActionTypeChoice.SALE, 0))
-        )
+        commission_rate = commission_obj.get(ActionTypeChoice.SALE, 0).get_total_rate()
+        net_cash_flow = 200 * 2_000 * (1 - commission_rate)
         assert security_deposit.net_cash_flow == pytest.approx(net_cash_flow, abs=1)
 
     @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
@@ -156,10 +155,9 @@ class TestSecurityDepositModel:
             security=determined_security,
             portfolio=portfolio_with_change_data,
         )
-        commission_rate = DEFAULT_COMMISSIONS.get(
+        commission_obj = DEFAULT_COMMISSIONS.get(
             determined_security.security_type, DEFAULT_COMMISSIONS['default']
         )
-        net_cash_flow = (
-            200 * 2_000 * (1 + commission_rate.get(ActionTypeChoice.SALE, 0))
-        ) * -1
+        commission_rate = commission_obj.get(ActionTypeChoice.SALE, 0).get_total_rate()
+        net_cash_flow = (200 * 2_000 * (1 + commission_rate)) * -1
         assert security_deposit.net_cash_flow == pytest.approx(net_cash_flow, abs=1)
