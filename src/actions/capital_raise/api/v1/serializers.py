@@ -1,7 +1,10 @@
 from rest_framework import serializers
 
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
-from actions.serializers import ManualActionModelSerializer
+from actions.serializers import (
+    ManualActionModelSerializer,
+    ManualActionWithMeetingSideEffectModelSerializer,
+)
 from securities.api.v1.serializers import SecurityMinimalSerializer
 
 
@@ -25,6 +28,15 @@ class CapitalRaiseSerializer(ManualActionModelSerializer):
             'id',
             'tracing_number',
             'actor',
+            'issued_stock_rights',
+            'issued_bonus_shares',
+        )
+
+
+class CapitalRaiseUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
+    class Meta:
+        model = CapitalRaise
+        fields = (
             'issued_stock_rights',
             'issued_bonus_shares',
         )

@@ -13,13 +13,14 @@ from actions.capital_raise.exceptions import (
     CapitalRaiseRegistrationAlreadyExistsError,
     CapitalRaiseWithInvalidCapitalBeforeRaiseError,
 )
+from actions.mixins import ActionModelWithMeetingSideEffectMixin
 from actions.models import BaseAction, ActionTypeChoice
 from notifications.models import PortfolioNotification
 from securities.models import SecurityChange
 from securities.security_aggregation import SecurityAggregation
 
 
-class CapitalRaise(BaseAction):
+class CapitalRaise(ActionModelWithMeetingSideEffectMixin, BaseAction):
     capital_before_raise = models.FloatField(
         _('Capital Before Raise'),
     )
@@ -48,35 +49,29 @@ class CapitalRaise(BaseAction):
         null=True,
         blank=True,
     )
-    issued_stock_rights = models.BigIntegerField(
-        verbose_name=_('Issued Stock Rights'), default=0
-    )
-    issued_bonus_shares = models.BigIntegerField(
-        verbose_name=_('Issued Bonus Shares'), default=0
-    )
+    issued_stock_rights = models.BigIntegerField(verbose_name=_('Issued Stock Rights'))
+    issued_bonus_shares = models.BigIntegerField(verbose_name=_('Issued Bonus Shares'))
 
     def _apply_changes(self):
         self._issue_stock_rights()
         self._issue_bonus_shares()
 
     def _issue_stock_rights(self):
-        issued_stock_right_count = self.get_issued_stock_right_volume()
-        if issued_stock_right_count > 0:
+        if self.issued_stock_rights > 0:
             SecurityChange.objects.create(
                 security=self.stock_right_security,
                 portfolio=self.portfolio,
-                volume_change=issued_stock_right_count,
+                volume_change=self.issued_stock_rights,
                 datetime=self.datetime,
                 action=self,
             )
 
     def _issue_bonus_shares(self):
-        issued_bonus_share_volume = self.get_issued_bonus_share_volume()
-        if issued_bonus_share_volume > 0:
+        if self.issued_bonus_shares > 0:
             SecurityChange.objects.create(
                 security=self.security,
                 portfolio=self.portfolio,
-                volume_change=issued_bonus_share_volume,
+                volume_change=self.issued_bonus_shares,
                 is_tradable=False,
                 datetime=self.datetime,
                 action=self,
@@ -87,6 +82,9 @@ class CapitalRaise(BaseAction):
 
     def get_external_capital_raise_rate(self) -> Decimal:
         return Decimal(str(self.outsiders_equity_amount / self.capital_before_raise))
+
+    def get_reapply_date(self):
+        return super().get_reapply_date() + datetime.timedelta(days=1)
 
     def get_internal_capital_raise_rate(self) -> Decimal:
         return Decimal(
@@ -101,41 +99,41 @@ class CapitalRaise(BaseAction):
             )
         )
 
-    def get_issued_stock_right_volume(self):
+    def _calculate_issued_stock_rights_from_inputs(self):
         return math.floor(
             self.owned_shares_count_before_raise
             * self.get_external_capital_raise_rate()
         )
 
-    def get_issued_bonus_share_volume(self):
+    def get_affected_security(self):
+        return self.security
+
+    def _calculate_issued_bonus_shares_from_inputs(self):
         return math.floor(
             self.owned_shares_count_before_raise
             * self.get_internal_capital_raise_rate()
         )
 
     def notify_user_of_event_publisher_created_action(self):
-        if (
-            self.get_issued_stock_right_volume() == 0
-            and self.get_issued_bonus_share_volume() == 0
-        ):
+        if self.issued_stock_rights == 0 and self.issued_bonus_shares == 0:
             content = gettext(
                 'Capital raise of security {name} but in this capital raise no bonus'
                 ' share or stock right issued due to having less than minimum threshold share count'
             ).format(name=str(self.security))
         stock_right_description = (
             gettext('{volume} number of {name} as stock right security').format(
-                volume='{:,}'.format(int(self.get_issued_stock_right_volume())),
+                volume='{:,}'.format(int(self.issued_stock_rights)),
                 name=str(self.stock_right_security),
             )
-            if self.get_issued_stock_right_volume() > 0
+            if self.issued_stock_rights > 0
             else ''
         )
         bonus_share_description = (
             gettext('{volume} number of {name} as bonus shares').format(
-                volume='{:,}'.format(int(self.get_issued_bonus_share_volume())),
+                volume='{:,}'.format(int(self.issued_bonus_shares)),
                 name=str(self.security),
             )
-            if self.get_issued_bonus_share_volume() > 0
+            if self.issued_bonus_shares > 0
             else ''
         )
         description = []
@@ -199,9 +197,15 @@ class CapitalRaise(BaseAction):
         ).exists():
             raise CapitalRaiseAlreadyExistsError
         if not self.issued_bonus_shares:
-            self.issued_bonus_shares = self.get_issued_bonus_share_volume()
+            self.issued_bonus_shares = self._calculate_issued_bonus_shares_from_inputs()
         if not self.issued_stock_rights:
-            self.issued_stock_rights = self.get_issued_stock_right_volume()
+            self.issued_stock_rights = self._calculate_issued_stock_rights_from_inputs()
+
+    def full_clean(self, *args, **kwargs):
+        exclude = kwargs.get('exclude', [])
+        exclude.extend(['issued_stock_rights', 'issued_bonus_shares'])
+        kwargs.update({'exclude': exclude})
+        return super().full_clean(*args, **kwargs)
 
 
 class CapitalRaiseRegistration(BaseAction):

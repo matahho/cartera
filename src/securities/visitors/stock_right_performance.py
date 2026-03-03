@@ -8,11 +8,9 @@ from securities.visitors.base import SecurityPerformanceVisitorMixin
 
 class StockRightPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor):
     def visit_capital_raise(self, capital_raise: CapitalRaise):
-        self.security_performance.total_volume += (
-            capital_raise.get_issued_stock_right_volume()
-        )
+        self.security_performance.total_volume += capital_raise.issued_stock_rights
         self.security_performance.total_tradable_volume += (
-            capital_raise.get_issued_stock_right_volume()
+            capital_raise.issued_stock_rights
         )
         self.security_performance.total_volume = int(
             self.security_performance.total_volume

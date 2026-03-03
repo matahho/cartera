@@ -28,7 +28,7 @@ def reapply_meetings_side_effect(action):
         securities=[action.get_affected_security()],
         tracing_number=action.uuid,
         actor=ActorChoice.ANOTHER_ACTION_SIDE_EFFECT,
-        start_date=action.datetime.date(),
+        start_date=action.get_reapply_date(),
     )
 
 

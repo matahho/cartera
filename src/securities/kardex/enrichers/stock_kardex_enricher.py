@@ -130,9 +130,7 @@ class StockKardexEntryEnricher(BaseKardexEntryEnricher):
     def _enrich_with_received_stock_rights(self, capital_raises, kardex_data_map):
         received_stock_rights_map = defaultdict(int)
         for cap in capital_raises:
-            received_stock_rights_map[
-                cap.security_id
-            ] += cap.get_issued_stock_right_volume()
+            received_stock_rights_map[cap.security_id] += cap.issued_stock_rights
 
         for sec_id, kardex_data in kardex_data_map.items():
             kardex_data.received_stock_rights = received_stock_rights_map[sec_id]
@@ -140,7 +138,7 @@ class StockKardexEntryEnricher(BaseKardexEntryEnricher):
     def _enrich_with_bonus_shares(self, kardex_data_map, capital_raises):
         bonus_shares_map = defaultdict(int)
         for cap in capital_raises:
-            bonus_shares_map[cap.security_id] += cap.get_issued_bonus_share_volume()
+            bonus_shares_map[cap.security_id] += cap.issued_bonus_shares
         for sec_id, kardex_data in kardex_data_map.items():
             kardex_data.bonus_shares = bonus_shares_map[sec_id]
 

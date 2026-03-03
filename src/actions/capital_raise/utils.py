@@ -58,7 +58,9 @@ def create_capital_raise_for_respective_portfolios(
         logger.exception(e)
         return
     security = Security.objects.get(enigma_id=capital_raise_data['security_id'])
-    stock_right_security = None
+    stock_right_security = Security.objects.filter(
+        symbol=security.symbol + security_util.STOCK_RIGHT_SYMBOL_LAST_CHAR
+    ).first()
     decision_date = datetime.datetime.strptime(
         capital_raise_data['decision_date'], settings.DATE_STR_FORMAT
     )
@@ -89,10 +91,6 @@ def create_capital_raise_for_respective_portfolios(
         + capital_raise_data['outsiders_equity_with_stock_right_denial_amount']
     )
 
-    if outsider_amount > 0:
-        stock_right_security = Security.objects.filter(
-            symbol=security.symbol + security_util.STOCK_RIGHT_SYMBOL_LAST_CHAR
-        ).first()
     with transaction.atomic():
         if bool(capital_raise_data['is_revised']):
             CapitalRaise.objects.filter(

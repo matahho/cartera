@@ -21,6 +21,9 @@ class ActionModelWithMeetingSideEffectMixin:
     def get_affected_security(self):
         raise NotImplementedError
 
+    def get_reapply_date(self):
+        return self.datetime.date()
+
 
 class ActionModelWithMeetingSideEffectProtocol(Protocol):
     def get_affected_security(self):
@@ -38,6 +41,9 @@ class ActionModelWithMeetingSideEffectProtocol(Protocol):
     def datetime(self) -> datetime.datetime:
         pass
 
+    def get_reapply_date(self):
+        return self.datetime.date()
+
 
 class DestroyActionWithMeetingSideEffectModelMixin(DestroyModelMixin):
     def perform_destroy(self, instance: ActionModelWithMeetingSideEffectProtocol):
@@ -50,5 +56,5 @@ class DestroyActionWithMeetingSideEffectModelMixin(DestroyModelMixin):
                 securities=[instance.get_affected_security()],
                 actor=ActorChoice.ANOTHER_ACTION_SIDE_EFFECT,
                 tracing_number=instance.uuid,
-                start_date=instance.datetime.date(),
+                start_date=instance.get_reapply_date(),
             )
