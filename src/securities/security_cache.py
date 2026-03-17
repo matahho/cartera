@@ -6,7 +6,11 @@ from xtra.ttl_cache import ttl_cache
 class SecurityRepository(metaclass=SingletonMetaClass):
     @ttl_cache(ttl_in_seconds=60 * 10)
     def _get_security_cache(self):
-        return list(SecurityWithTradeMarket.objects.all())
+        return list(
+            SecurityWithTradeMarket.objects.all().select_related(
+                'underwrite_detail', 'fund_detail', 'option_detail'
+            )
+        )
 
     @ttl_cache(ttl_in_seconds=60 * 10)
     def get_security_cache_map_by_id(self):
