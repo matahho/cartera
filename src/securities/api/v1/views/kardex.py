@@ -8,7 +8,7 @@ from rest_framework.generics import ListAPIView
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.api.v1.serializers.kardex import KardexEntrySerializer
 from securities.kardex.kardex import Kardex
-from securities.models import SecurityWithTradeMarket
+from securities.security_cache import SecurityRepository
 
 
 @extend_schema(
@@ -59,9 +59,7 @@ class KardexAPIView(BasePortfolioViewMixin, ListAPIView):
             raise ValidationError({'end_date': 'This field is required.'})
         end_date = datetime.datetime.strptime(end_date, settings.DATE_STR_FORMAT).date()
 
-        securities = SecurityWithTradeMarket.objects.filter(
-            enigma_id__in=security_enigma_ids
-        )
+        securities = SecurityRepository().get_many_by_enigma_id(security_enigma_ids)
         kardex = Kardex(
             portfolio=self.request.portfolio,
             start_date=start_date,

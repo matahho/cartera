@@ -9,8 +9,9 @@ from actions.models import BaseAction, ActionTypeChoice
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
-from securities.models import SecurityChange, SecurityWithTradeMarket
+from securities.models import SecurityChange
 from securities.price_v2 import Price
+from securities.security_cache import SecurityRepository
 from units.models import UnitsChange
 
 logger = logging.getLogger('django')
@@ -60,9 +61,7 @@ class SecurityWithdrawal(
             )
             or self.withdrawal_price
         )
-        security_with_trade_market = SecurityWithTradeMarket.objects.get(
-            id=self.security.id
-        )
+        security_with_trade_market = SecurityRepository().get_by_id(self.security_id)
 
         commission_amount_with_sign = (
             CommissionCalculatorWithCache().calculate_commission_amount_with_sign(

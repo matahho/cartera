@@ -2,27 +2,21 @@ import logging
 from dataclasses import dataclass
 from functools import cache
 
-from django.db.models import F, BigIntegerField, Q, Prefetch
-from django.db.models.functions import Cast
+from django.db.models import Q
 from django.utils import timezone
 
-from actions.checkouts.models import CheckoutAndWithdrawal
-from actions.deposits.models import Deposit
 from actions.models import ActionTypeChoice
-from actions.security_deposits.models import SecurityDeposit
-from actions.security_withdrawals.models import SecurityWithdrawal
-from actions.withdrawals.models import Withdrawal
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
+from portfolios.portfolio_calculation_context import CalculationContext
 from securities.models import (
     Security,
-    SecurityWithTradeMarket,
-    SecurityMarketChangeLog,
 )
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
 from securities.security_aggregation import SecurityAggregation
+from securities.security_cache import SecurityRepository
 
 logger = logging.getLogger('django')
 
@@ -38,19 +32,11 @@ class BaseNAVCalculator:
 
     def __init__(
         self,
-        receivables,
-        derivative_changes,
-        unit_changes,
-        balance_changes,
-        stock_security_changes,
-        derivatives_actions,
-        cash_flow_actions,
-        target_datetime=timezone.now(),
-        security_sales_dict=None,
-        all_owned_securities_dict=None,
+        target_datetime=None,
+        calculation_context: CalculationContext = None,
     ):
         self.filter_of_changes = self._create_filter_of_changes()
-        self.target_datetime = target_datetime
+        self.target_datetime = target_datetime or timezone.now()
         self.units = None
         self.balance = None
         self.value_of_receivables = None
@@ -62,18 +48,7 @@ class BaseNAVCalculator:
         self.aum = None
         self.aum_minus_commission = None
         self.commission_calculator = CommissionCalculatorWithCache()
-
-        self._cash_flow_actions = cash_flow_actions and list(cash_flow_actions)
-        self._receivables = list(receivables)
-        self._balance_changes = balance_changes
-        self._unit_changes = list(unit_changes)
-        self._stock_security_changes = stock_security_changes
-        self._all_owned_securities_map = (
-            all_owned_securities_dict or self._initialize_owned_securities_dict()
-        )
-        self._derivatives_security_changes = list(derivative_changes)
-        self._derivative_actions = derivatives_actions
-        self.security_sales_dict = security_sales_dict
+        self.calculation_context = calculation_context
 
     def _initialize_owned_securities_dict(self):
         owned_securities_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
@@ -81,16 +56,17 @@ class BaseNAVCalculator:
             filter_kwargs=self.filter_of_changes,
             include_sold=True,
         )
-        owned_securities = SecurityWithTradeMarket.objects.filter(
-            enigma_id__in=owned_securities_dict.keys()
-        ).prefetch_related('underwrite_detail', 'fund_detail')
+        owned_securities = SecurityRepository().get_many_by_enigma_id(
+            owned_securities_dict.keys()
+        )
         return {sec.enigma_id: sec for sec in owned_securities}
 
     def _get_units_for_a_datetime(self, datetime):
         return sum(
             u_change.volume_change
             for u_change in filter(
-                lambda unit_change: unit_change.datetime <= datetime, self._unit_changes
+                lambda unit_change: unit_change.datetime <= datetime,
+                self.calculation_context.unit_changes,
             )
         )
 
@@ -100,14 +76,16 @@ class BaseNAVCalculator:
             b_change.change_amount
             for b_change in filter(
                 lambda balance_change: balance_change.datetime <= datetime,
-                self._balance_changes,
+                self.calculation_context.balance_changes,
             )
         )
 
     @cache
     def _get_receivables_total_value_for_a_datetime(self, datetime):
         target_receivables = list(
-            filter(lambda x: x.datetime <= datetime, self._receivables)
+            filter(
+                lambda x: x.datetime <= datetime, self.calculation_context.receivables
+            )
         )
         return sum(
             receivable.get_discounted_value(datetime.date())
@@ -117,7 +95,7 @@ class BaseNAVCalculator:
     @cache
     def _get_value_of_stocks_for_a_datetime(self, datetime):
         owned_stocks_dict = self._get_owned_securities_for_a_datetime(
-            datetime, self._stock_security_changes
+            datetime, self.calculation_context.stocks_security_changes
         )
         price = Price()
         return sum(
@@ -132,13 +110,13 @@ class BaseNAVCalculator:
     @cache
     def _get_value_of_stocks_minus_commission_for_a_datetime(self, datetime):
         owned_stocks_dict = self._get_owned_securities_for_a_datetime(
-            datetime, self._stock_security_changes
+            datetime, self.calculation_context.stocks_security_changes
         )
         owned_stocks_enigma_ids = list(owned_stocks_dict.keys())
         security_with_trade_market_map = {
-            enigma_id: security_with_trade_market
-            for enigma_id, security_with_trade_market in self._all_owned_securities_map.items()
-            if enigma_id in owned_stocks_enigma_ids
+            security_with_trade_market.enigma_id: security_with_trade_market
+            for security_with_trade_market in self.calculation_context.owned_securities
+            if security_with_trade_market.enigma_id in owned_stocks_enigma_ids
         }
         price = Price()
         total = 0
@@ -219,77 +197,14 @@ class BaseNAVCalculator:
         return aum
 
     def get_total_net_cash_flow(self, start_datetime):
-        if self._cash_flow_actions is None:
-            return self._get_total_net_cash_flow_from_db(start_datetime)
-        return self._get_total_net_cash_flow_from_cached_qs(start_datetime)
-
-    def _get_total_net_cash_flow_from_cached_qs(self, start_datetime):
         target_actions = filter(
             lambda x: start_datetime < x.datetime <= self.target_datetime,
-            self._cash_flow_actions,
+            self.calculation_context.cash_flow_actions,
         )
         to_return = 0
         for item in target_actions:
             to_return += item.get_subclass_related_instance().get_net_cash_flow()
         return to_return
-
-    def _get_total_net_cash_flow_from_db(self, start_datetime):
-        withdrawals = Withdrawal.objects.filter(
-            datetime__gt=start_datetime,
-            datetime__lte=self.target_datetime,
-            **self.filter_of_changes
-        ).annotate(total=F('redemption_nav_per_unit') * F('redeemed_units'))
-        checkout_and_withdrawals = CheckoutAndWithdrawal.objects.filter(
-            datetime__gt=start_datetime,
-            datetime__lte=self.target_datetime,
-            **self.filter_of_changes
-        ).annotate(total=F('receivable__amount'))
-        deposits = Deposit.objects.filter(
-            datetime__gt=start_datetime,
-            datetime__lte=self.target_datetime,
-            **self.filter_of_changes
-        ).annotate(total=F('issuance_nav_per_unit') * F('issued_units'))
-        security_withdrawals = SecurityWithdrawal.objects.filter(
-            datetime__gt=start_datetime,
-            datetime__lte=self.target_datetime,
-            **self.filter_of_changes
-        ).annotate(
-            total=Cast('withdrawal_volume', output_field=BigIntegerField())
-            * Cast('withdrawal_price', output_field=BigIntegerField())
-        )
-        security_deposits = (
-            SecurityDeposit.objects.filter(
-                datetime__gt=start_datetime,
-                datetime__lte=self.target_datetime,
-                **self.filter_of_changes
-            )
-            .annotate(
-                total=Cast('deposit_volume', output_field=BigIntegerField())
-                * Cast('deposit_price', output_field=BigIntegerField())
-            )
-            .select_related('security')
-            .prefetch_related(
-                'security__fund_detail',
-                'security__underwrite_detail',
-                Prefetch(
-                    'security__market_change_logs',
-                    queryset=SecurityMarketChangeLog.objects.order_by(
-                        'security_id', '-date'
-                    ),
-                    to_attr='security__trade_markets',
-                ),
-            )
-        )
-        for sec_depo in security_deposits:
-            sec_depo.security.__class__ = SecurityWithTradeMarket
-        return sum(
-            deposit.total for deposit in list(deposits) + list(security_deposits)
-        ) - sum(
-            withdrawal.total
-            for withdrawal in list(withdrawals)
-            + list(security_withdrawals)
-            + list(checkout_and_withdrawals)
-        )
 
     def calculate_all(self):
         assert (
