@@ -124,43 +124,48 @@ class SecurityViewSet(
             snapshot_dict,
             snapshots_rehydrated_at,
         ) = self._get_snapshots_and_min_rehydration_datetime(target_datetime)
-        stock_action_map = self._get_stock_action_map(
-            [
-                sec
-                for sec in owned_security_list
-                if sec.security_type != SecurityTypeChoices.STOCK_RIGHT
-            ],
-            target_datetime,
-        )
-
-        stock_right_action_map = self._get_stock_right_action_map(
-            [
-                sec
-                for sec in owned_security_list
-                if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
-            ],
-            target_datetime,
-        )
 
         security_performances = []
+        securities_without_up_to_date_snapshot_map = {}
         for enigma_id, security in owned_security_objs.items():
+            snapshot = snapshot_dict.get(enigma_id)
+            if not snapshot:
+                securities_without_up_to_date_snapshot_map[enigma_id] = security
+            else:
+                performance = snapshot
+                security_performances.append(performance)
+
+        if securities_without_up_to_date_snapshot_map:
+            stock_action_map = self._get_stock_action_map(
+                [
+                    sec
+                    for sec in securities_without_up_to_date_snapshot_map.values()
+                    if sec.security_type != SecurityTypeChoices.STOCK_RIGHT
+                ],
+                target_datetime,
+            )
+
+            stock_right_action_map = self._get_stock_right_action_map(
+                [
+                    sec
+                    for sec in securities_without_up_to_date_snapshot_map.values()
+                    if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
+                ],
+                target_datetime,
+            )
+        for enigma_id, security in securities_without_up_to_date_snapshot_map.items():
             if security.security_type == SecurityTypeChoices.STOCK_RIGHT:
                 actions_qs = stock_right_action_map.get(security.id)
             else:
                 actions_qs = stock_action_map.get(security.id)
-
-            snapshot = snapshot_dict.get(enigma_id)
-            if not snapshot:
-                analyzer = PortfolioSecurityAnalyzer(
-                    target_datetime=target_datetime,
-                    security=security,
-                    portfolio=self.request.portfolio,
-                    base_actions_qs=actions_qs,
-                    update_snapshot=True,
-                )
-                performance = analyzer.calculate_all()
-            else:
-                performance = snapshot
+            analyzer = PortfolioSecurityAnalyzer(
+                target_datetime=target_datetime,
+                security=security,
+                portfolio=self.request.portfolio,
+                base_actions_qs=actions_qs,
+                update_snapshot=True,
+            )
+            performance = analyzer.calculate_all()
             security_performances.append(performance)
 
         return security_performances

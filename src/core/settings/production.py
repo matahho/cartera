@@ -97,11 +97,3 @@ if SENTRY_DSN:
         environment=SENTRY_ENVIRONMENT_NAME,
         send_default_pii=True,
     )
-
-INSTALLED_APPS += [
-    'debug_toolbar',
-]
-
-MIDDLEWARE += [
-    'debug_toolbar.middleware.DebugToolbarMiddleware',
-]
