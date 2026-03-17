@@ -47,7 +47,7 @@ class _SecurityCache:
 
         symbols_or_symbol_12chars = normalized_symbols.union(symbol_12chars)
 
-        securities = SecurityWithTradeMarket.objects.filter(
+        securities = SecurityWithTradeMarket.prefetched_markets_objects.filter(
             Q(symbol_12chars__in=symbols_or_symbol_12chars)
             | Q(symbol__in=symbols_or_symbol_12chars)
             | Q(

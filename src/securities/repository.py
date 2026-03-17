@@ -1,24 +1,30 @@
 from core.singleton import SingletonMetaClass
-from securities.models import SecurityWithTradeMarket
+from securities.models import SecurityWithTradeMarket, SecurityMarketChangeLog
 from xtra.ttl_cache import ttl_cache
 
 
 class SecurityRepository(metaclass=SingletonMetaClass):
     @ttl_cache(ttl_in_seconds=60 * 10)
-    def _get_security_cache(self):
-        return list(
-            SecurityWithTradeMarket.objects.all().select_related(
-                'underwrite_detail', 'fund_detail', 'option_detail'
-            )
+    def get_security_cache_map_by_id(self):
+        security_map = (
+            SecurityWithTradeMarket.objects.all()
+            .select_related('underwrite_detail', 'fund_detail', 'option_detail')
+            .in_bulk(field_name='id')
         )
 
-    @ttl_cache(ttl_in_seconds=60 * 10)
-    def get_security_cache_map_by_id(self):
-        return {security.id: security for security in self._get_security_cache()}
+        markets = SecurityMarketChangeLog.objects.all().order_by('security_id', '-date')
+        for market in markets:
+            sec = security_map[market.security_id]
+            if hasattr(sec, 'trade_markets'):
+                sec.trade_markets.append(market)
+            else:
+                sec.trade_markets = [market]
+        return security_map
 
     @ttl_cache(ttl_in_seconds=60 * 10)
     def get_security_cache_map_by_enigma_id(self):
-        return {security.enigma_id: security for security in self._get_security_cache()}
+        sec_map_by_id = self.get_security_cache_map_by_id()
+        return {security.enigma_id: security for security in sec_map_by_id.values()}
 
     def get_by_id(self, security_id):
         return self.get_security_cache_map_by_id().get(security_id)

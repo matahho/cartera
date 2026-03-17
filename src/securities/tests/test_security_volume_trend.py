@@ -8,7 +8,7 @@ from django.conf import settings
 
 from actions.buys.models import Buy
 from securities.analyzer.strategies.security_strategy import StockStrategy
-from securities.models import SecurityWithTradeMarket
+from securities.repository import SecurityRepository
 from securities.trends.volume_trend import SecurityVolumeTrend
 
 
@@ -47,8 +47,8 @@ class TestSecurityVolumeTrend:
                 portfolio=single_portfolio,
             )
 
-        security_with_trade_market = SecurityWithTradeMarket.objects.get(
-            id=determined_security.id,
+        security_with_trade_market = SecurityRepository().get_by_id(
+            determined_security.id
         )
         val_trend = SecurityVolumeTrend(
             portfolio=single_portfolio,

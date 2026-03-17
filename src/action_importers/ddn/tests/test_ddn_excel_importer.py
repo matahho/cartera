@@ -8,11 +8,11 @@ from django.db.models import Sum
 from model_bakery import baker
 
 from action_importers.ddn.ddn_handler import DDNHandler
+from action_importers.ddn.models import ImportStatusChoices
 from action_importers.exceptions import (
     DuplicateImportRequestError,
     ImporterUnknownError,
 )
-from action_importers.ddn.models import ImportStatusChoices
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.dps.models import DPS
@@ -22,9 +22,10 @@ from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
 from notifications.models import PortfolioNotification
-from securities.models import Security, SecurityWithTradeMarket
+from securities.models import Security
 from securities.models.security import SecurityTypeChoices
 from securities.models.underwrite_details import UnderwriteDetails
+from securities.repository import SecurityRepository
 from securities.security_aggregation import SecurityAggregation
 
 
@@ -926,8 +927,8 @@ class TestDDNExcelImporter:
     ):
         object_date = date(2019, 8, 17)
 
-        underwrite_security_with_market = SecurityWithTradeMarket.objects.get(
-            id=underwrite_security.id
+        underwrite_security_with_market = SecurityRepository().get_by_id(
+            underwrite_security.id
         )
 
         mocked_security.return_value = (

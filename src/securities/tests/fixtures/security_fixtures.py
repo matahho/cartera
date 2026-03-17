@@ -4,11 +4,11 @@ import pytest
 from model_bakery import baker
 
 from securities import utils as security_utils
-from securities.models import SecurityWithTradeMarket, SecurityMarketChangeLog
+from securities.models import SecurityMarketChangeLog
 from securities.models.market_change_log import MarketChoice
 from securities.models.option_details import OptionTypeChoices
 from securities.models.security import SecurityTypeChoices
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 
 
 @pytest.fixture(autouse=True)
@@ -75,7 +75,7 @@ def commodity_security():
 
 @pytest.fixture
 def determined_security_with_market(determined_security):
-    return SecurityWithTradeMarket.objects.get(id=determined_security.id)
+    return SecurityRepository().get_by_id(determined_security.id)
 
 
 @pytest.fixture

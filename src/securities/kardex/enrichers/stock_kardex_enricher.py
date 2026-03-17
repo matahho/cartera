@@ -104,7 +104,7 @@ class StockKardexEntryEnricher(BaseKardexEntryEnricher):
             ).order_by('datetime')
         )
 
-        stock_rights = SecurityWithTradeMarket.objects.filter(
+        stock_rights = SecurityWithTradeMarket.prefetched_markets_objects.filter(
             symbol__in=[stock.symbol + STOCK_RIGHT_SYMBOL_LAST_CHAR for stock in stocks]
         )
 

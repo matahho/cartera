@@ -30,7 +30,7 @@ from securities.query_utils.options_query_utils import (
     OptionQueryUtils,
 )
 from securities.security_aggregation import SecurityAggregation
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 
 logger = logging.getLogger('django')
 

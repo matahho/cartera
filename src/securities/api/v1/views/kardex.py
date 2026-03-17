@@ -8,7 +8,7 @@ from rest_framework.generics import ListAPIView
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.api.v1.serializers.kardex import KardexEntrySerializer
 from securities.kardex.kardex import Kardex
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 
 
 @extend_schema(

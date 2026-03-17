@@ -6,7 +6,7 @@ from django.conf import settings
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.analyzer.repository.base import IPortfolioSecurityAnalyzerRepository
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 from securities.security_performance import SecurityPerformance
 
 logger = logging.getLogger('django')

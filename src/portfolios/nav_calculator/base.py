@@ -16,7 +16,7 @@ from securities.models import (
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
 from securities.security_aggregation import SecurityAggregation
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 
 logger = logging.getLogger('django')
 

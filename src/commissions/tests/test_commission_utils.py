@@ -4,7 +4,7 @@ import pytest
 
 from actions.models import TradeTypeChoices
 from commissions.commission_calculator import CommissionCalculatorWithCache
-from securities.models import SecurityWithTradeMarket
+from securities.repository import SecurityRepository
 
 
 class TestCommissionUtils:
@@ -12,8 +12,8 @@ class TestCommissionUtils:
     def test_securityWithMarketExists_getCommissionCalled_correctAmountReturned(
         self, security_with_multiple_market_change, commissions
     ):
-        security = SecurityWithTradeMarket.objects.get(
-            id=security_with_multiple_market_change.id
+        security = SecurityRepository().get_by_id(
+            security_with_multiple_market_change.id
         )
         commission_calculator = CommissionCalculatorWithCache()
         assert (
@@ -40,8 +40,8 @@ class TestCommissionUtils:
     def test_commissionCapReached_calculateCommissionCalled_correctAmountReturned(
         self, security_with_multiple_market_change, commissions
     ):
-        security = SecurityWithTradeMarket.objects.get(
-            id=security_with_multiple_market_change.id
+        security = SecurityRepository().get_by_id(
+            security_with_multiple_market_change.id
         )
         commission_calculator = CommissionCalculatorWithCache()
         assert (
@@ -77,7 +77,7 @@ class TestCommissionUtils:
         underwrite_security.security = determined_security
         underwrite_security.save()
 
-        security = SecurityWithTradeMarket.objects.get(id=underwrite_security.id)
+        security = SecurityRepository().get_by_id(underwrite_security.id)
         commission_calculator = CommissionCalculatorWithCache()
         assert (
             commission_calculator.calculate_commission_amount_with_sign(

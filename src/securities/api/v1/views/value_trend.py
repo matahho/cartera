@@ -15,7 +15,7 @@ from securities.api.v1.serializers.security_performance import (
     SecurityPerformanceForValueTrendSerializer,
 )
 from securities.exceptions import InvalidSecurityIDError
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 from securities.trends.value_trend import SecurityValueTrend
 
 

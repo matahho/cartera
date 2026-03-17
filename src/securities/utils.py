@@ -11,7 +11,7 @@ from securities.exceptions import (
 from securities.models import Security
 from securities.models.security import SecurityTypeChoices
 from securities.models.underwrite_details import UnderwriteDetails
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 
 STOCK_RIGHT_SYMBOL_LAST_CHAR = 'ح'
 

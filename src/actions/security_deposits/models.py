@@ -11,7 +11,7 @@ from commissions.commission_calculator import (
 )
 from securities.models import SecurityChange
 from securities.price_v2 import Price
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 from units.models import UnitsChange
 
 logger = logging.getLogger('django')

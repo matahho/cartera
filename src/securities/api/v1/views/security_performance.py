@@ -36,7 +36,7 @@ from securities.models.security import SecurityTypeChoices
 from securities.query_utils.stock_query_utils import StockQueryUtils
 from securities.query_utils.stock_right_query_utils import StockRightQueryUtils
 from securities.security_aggregation import SecurityAggregation
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 
 logger = logging.getLogger('django')
 

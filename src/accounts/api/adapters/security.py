@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.models import SecurityChange
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 
 
 class PortfolioManagerSecurityAdapter:

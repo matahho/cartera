@@ -19,7 +19,7 @@ from securities.models import (
 )
 from securities.models.security import OPTION_TYPES
 from securities.security_aggregation import SecurityAggregation
-from securities.security_cache import SecurityRepository
+from securities.repository import SecurityRepository
 from securities.utils import get_security_sales_dict_of_a_portfolio
 from units.models import UnitsChange
 

@@ -39,8 +39,6 @@ class Security(TimeStampedModel):
         _('ISIN Sherkat'), max_length=12, null=True, blank=True, default=None
     )
 
-    objects = models.Manager()
-
     def __str__(self):
         return f'{self.name} ({self.symbol})'
 
