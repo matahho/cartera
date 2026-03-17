@@ -2,20 +2,15 @@ import datetime
 import logging
 
 from django.conf import settings
-from django.db.models import Prefetch
 from django.utils import timezone
 
-from actions.models import BaseAction, ActionTypeChoice
-from balance.models import BalanceChange
+from actions.models import BaseAction
 from core.celery_config import app
 from core.redis import redis_db
 from portfolios import statistics_management
-from portfolios.functions import get_portfolio_derivative_actions
 from portfolios.models import PortfolioStatistics, Portfolio
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
-from receivables.models import Receivable
-from securities.models import SecurityChange, SecurityMarketChangeLog
-from units.models import UnitsChange
+from portfolios.portfolio_calculation_context import CalculationContext
 
 logger = logging.getLogger('django')
 
@@ -92,9 +87,6 @@ def update_all_portfolio_statistics():
     soft_time_limit=30 * 60,
 )
 def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
-    from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
-    from securities.utils import get_security_sales_dict_of_a_portfolio
-
     portfolio = Portfolio.objects.get(id=portfolio_id)
     first_action = (
         BaseAction.objects.filter(portfolio_id=portfolio.id)
@@ -114,126 +106,16 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
     ).date()
     day = start_date
     today = timezone.now().date()
-    derivative_actions_all = get_portfolio_derivative_actions(portfolio)
-    all_receivables = Receivable.objects.filter(portfolio=portfolio).select_related(
-        'checkout_and_deposit', 'checkout_and_withdrawal'
-    )
-    sales_dict = get_security_sales_dict_of_a_portfolio(
+    calculation_context = CalculationContext(
         portfolio=portfolio,
-        target_datetime=timezone.now(),
+        target_datetime=today,
     )
-    all_derivatives_security_changes = list(
-        SecurityChange.objects.filter(
-            PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
-            portfolio=portfolio,
-        )
-        .select_related('security')
-        .order_by('datetime')
-    )
-    all_stock_security_changes = list(
-        SecurityChange.objects.exclude(PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER)
-        .filter(portfolio=portfolio)
-        .select_related('security')
-        .order_by('datetime')
-    )
-    cash_flow_actions = list(
-        BaseAction.objects.filter(
-            portfolio=portfolio,
-            action_type__in=[
-                ActionTypeChoice.WITHDRAWAL,
-                ActionTypeChoice.DEPOSIT,
-                ActionTypeChoice.SECURITY_WITHDRAWAL,
-                ActionTypeChoice.SECURITY_DEPOSIT,
-                ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
-            ],
-        )
-        .select_related(
-            'withdrawal',
-            'deposit',
-            'securitywithdrawal',
-            'securitywithdrawal__security',
-            'securitywithdrawal__security__fund_detail',
-            'securitywithdrawal__security__underwrite_detail',
-            'securitydeposit',
-            'securitydeposit__security',
-            'securitydeposit__security__fund_detail',
-            'securitydeposit__security__underwrite_detail',
-            'checkoutandwithdrawal',
-            'checkoutandwithdrawal__receivable',
-            'checkoutandwithdrawal__receivable__causal_action',
-            'checkoutandwithdrawal__receivable__causal_action__dps',
-            'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
-        )
-        .prefetch_related(
-            Prefetch(
-                'securitydeposit__security__market_change_logs',
-                queryset=SecurityMarketChangeLog.objects.order_by(
-                    'security_id', '-date'
-                ),
-                to_attr='trade_markets',
-            ),
-            Prefetch(
-                'securitywithdrawal__security__market_change_logs',
-                queryset=SecurityMarketChangeLog.objects.order_by(
-                    'security_id', '-date'
-                ),
-                to_attr='trade_markets',
-            ),
-        )
-    )
-    all_cash_flow_actions = list(cash_flow_actions)
-    all_balance_changes = list(
-        BalanceChange.objects.filter(portfolio=portfolio).order_by()
-    )
-    all_unit_changes = list(UnitsChange.objects.filter(portfolio=portfolio))
-
     while day <= today:
         logger.info((today - day).days)
-        target_dt = get_timezone_adjusted_max_datetime_of_a_date(day)
-
-        derivative_actions_for_day = [
-            derivative_action
-            for derivative_action in derivative_actions_all
-            if derivative_action.datetime <= target_dt
-        ]
-        receivables_for_day = [r for r in all_receivables if r.datetime <= target_dt]
-        derivatives_security_changes_for_day = [
-            derivative_security_change
-            for derivative_security_change in all_derivatives_security_changes
-            if derivative_security_change.datetime <= target_dt
-        ]
-        stock_security_changes_for_day = [
-            stock_security_change
-            for stock_security_change in all_stock_security_changes
-            if stock_security_change.datetime <= target_dt
-        ]
-        cash_flow_actions_for_day = [
-            cash_flow_action
-            for cash_flow_action in all_cash_flow_actions
-            if cash_flow_action.datetime <= target_dt
-        ]
-        balance_changes_for_day = [
-            balance_change
-            for balance_change in all_balance_changes
-            if balance_change.datetime <= target_dt
-        ]
-        unit_changes_for_day = [
-            unit_change
-            for unit_change in all_unit_changes
-            if unit_change.datetime <= target_dt
-        ]
-
         analyzer = PortfolioPerformanceAnalyzer(
             portfolio,
             day,
-            derivative_actions=derivative_actions_for_day,
-            receivables=receivables_for_day,
-            derivatives_security_changes=derivatives_security_changes_for_day,
-            stock_security_changes=stock_security_changes_for_day,
-            balance_changes=balance_changes_for_day,
-            unit_changes=unit_changes_for_day,
-            cash_flow_actions=cash_flow_actions_for_day,
-            security_sales_dict=sales_dict,
+            calculation_context,
         )
         PortfolioStatistics.objects.update_or_create(
             portfolio=analyzer.portfolio,

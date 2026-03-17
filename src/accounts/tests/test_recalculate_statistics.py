@@ -1,4 +1,5 @@
 import datetime
+import zoneinfo
 from unittest import mock
 
 import pytest
@@ -37,7 +38,9 @@ class TestPortfolioManagerStatisticsRecalculation:
     def test_recalculationDateExists_recalculationTaskRun_statisticsCalculatedCorrectly(
         self, mocked_timezone, single_portfolio, dummy_action
     ):
-        mocked_timezone.return_value = datetime.datetime(2023, 1, 5, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 1, 5, 12, 0, 0, tzinfo=zoneinfo.ZoneInfo('UTC')
+        )
         assert PortfolioManagerStatistics.objects.count() == 0
         recalculate_all_portfolio_managers_statistics.run()
         assert PortfolioManagerStatistics.objects.count() == 5
@@ -94,7 +97,9 @@ class TestPortfolioManagerStatisticsRecalculation:
         portfolio_manager_with_a_lot_of_statistics_data,
         all_actions,
     ):
-        mocked_timezone.return_value = datetime.datetime(2023, 1, 5, 12, 0, 0)
+        mocked_timezone.return_value = datetime.datetime(
+            2023, 1, 5, 12, 0, 0, tzinfo=zoneinfo.ZoneInfo('UTC')
+        )
 
         first_action = BaseAction.objects.all().first()
         assert (

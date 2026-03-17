@@ -1,9 +1,8 @@
 import datetime
 
 from django.conf import settings
-from django.http import Http404
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import ListAPIView, get_object_or_404
+from rest_framework.generics import ListAPIView
 
 from core.exceptions import InvalidDateFormatError
 from core.utils.time import (
@@ -14,7 +13,7 @@ from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.analyzer.strategies.mapping import get_performance_strategy_class
 from securities.api.v1.serializers.volume_trend import VolumeTrendSerializer
 from securities.exceptions import InvalidSecurityIDError
-from securities.models import SecurityWithTradeMarket
+from securities.security_cache import SecurityRepository
 from securities.trends.volume_trend import SecurityVolumeTrend
 
 
@@ -49,11 +48,8 @@ class SecurityVolumeTrendAPIView(BasePortfolioViewMixin, ListAPIView):
         start_date = self._get_start_date()
         end_date = self._get_end_date()
 
-        try:
-            security_with_trade_market = get_object_or_404(
-                SecurityWithTradeMarket.objects.all(), enigma_id=security_id
-            )
-        except Http404:
+        security_with_trade_market = SecurityRepository().get_by_enigma_id(security_id)
+        if not security_with_trade_market:
             raise InvalidSecurityIDError
 
         start_datetime = get_timezone_adjusted_min_datetime_of_a_date(start_date)

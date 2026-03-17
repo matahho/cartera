@@ -6,7 +6,7 @@ from django.conf import settings
 
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities.analyzer.repository.base import IPortfolioSecurityAnalyzerRepository
-from securities.models import SecurityWithTradeMarket
+from securities.security_cache import SecurityRepository
 from securities.security_performance import SecurityPerformance
 
 logger = logging.getLogger('django')
@@ -134,16 +134,15 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         )
         results = list(results)
         security_performances = dict()
-        securities = SecurityWithTradeMarket.objects.filter(
-            enigma_id__in=[item['security_enigma_id'] for item in results]
-        ).in_bulk(field_name='enigma_id')
         for item in results:
             security_performances[
                 item['security_enigma_id']
             ] = self.conver_snapshot_document_to_security_performance(
                 item,
                 portfolio=portfolio,
-                security_with_trade_market=securities[item['security_enigma_id']],
+                security_with_trade_market=SecurityRepository().get_by_enigma_id(
+                    item['security_enigma_id']
+                ),
             )
 
         return security_performances
@@ -196,9 +195,6 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
             for snap in item['snapshots']:
                 security_ids.append(snap['security_enigma_id'])
 
-        securities = SecurityWithTradeMarket.objects.filter(
-            enigma_id__in=security_ids
-        ).in_bulk(field_name='enigma_id')
         for item in results:
             security_performances[item['date']] = dict()
             for snap in item['snapshots']:
@@ -207,7 +203,9 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
                 ] = self.conver_snapshot_document_to_security_performance(
                     snap,
                     portfolio=portfolio,
-                    security_with_trade_market=securities[snap['security_enigma_id']],
+                    security_with_trade_market=SecurityRepository().get_by_enigma_id(
+                        snap['security_enigma_id']
+                    ),
                 )
 
         return security_performances

@@ -7,19 +7,16 @@ from django.db.models import Q
 from django.utils import timezone
 
 from actions.buys.models import Buy
-from actions.models import BaseAction, ActionTypeChoice
+from actions.models import BaseAction
 from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
-from balance.models import BalanceChange
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.cash_flow_interval import DateTimeAccurateCashFlowInterval
 from portfolios.nav_calculator.concrete_calculators import PortfolioManagerNAVCalculator
-from receivables.models import Receivable
-from securities.models import SecurityChange
+from portfolios.portfolio_calculation_context import CalculationContext
 from securities.models.security import OPTION_TYPES
-from units.models import UnitsChange
 
 
 class PortfolioManagerPerformanceAnalyzer:
@@ -36,69 +33,13 @@ class PortfolioManagerPerformanceAnalyzer:
         self.daily_twrr = None
         self.monthly_twrr = None
         self.annual_twrr = None
-        self._cash_flows = list(
-            BaseAction.objects.filter(
-                portfolio__portfolio_manager=self.portfolio_manager,
-                datetime__date__lte=self.target_datetime,
-                action_type__in=[
-                    ActionTypeChoice.WITHDRAWAL,
-                    ActionTypeChoice.DEPOSIT,
-                    ActionTypeChoice.SECURITY_WITHDRAWAL,
-                    ActionTypeChoice.SECURITY_DEPOSIT,
-                    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
-                ],
-            ).select_related(
-                'withdrawal',
-                'deposit',
-                'securitywithdrawal',
-                'securitywithdrawal__security',
-                'securitydeposit',
-                'securitydeposit__security',
-                'checkoutandwithdrawal',
-                'checkoutandwithdrawal__receivable',
-            )
+        self._calculation_context = CalculationContext(
+            target_datetime=self.target_datetime,
+            portfolio_manager=self.portfolio_manager,
         )
-        receivables = Receivable.objects.filter(
-            portfolio__portfolio_manager=self.portfolio_manager,
-            datetime__date__lte=self.target_datetime,
-        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
-        derivatives_security_changes = (
-            SecurityChange.objects.filter(
-                self.OPTION_QUERY_FILTER,
-                portfolio__portfolio_manager=self.portfolio_manager,
-                datetime__date__lte=self.target_datetime,
-            )
-            .select_related('security')
-            .order_by('datetime')
-        )
-        stock_security_changes = (
-            SecurityChange.objects.exclude(self.OPTION_QUERY_FILTER)
-            .filter(
-                portfolio__portfolio_manager=self.portfolio_manager,
-                datetime__date__lte=self.target_datetime,
-            )
-            .select_related('security')
-            .order_by('datetime')
-        )
-        balance_changes = BalanceChange.objects.filter(
-            portfolio__portfolio_manager=self.portfolio_manager,
-            datetime__date__lte=self.target_datetime,
-        )
-        unit_changes = UnitsChange.objects.filter(
-            portfolio__portfolio_manager=self.portfolio_manager,
-            datetime__date__lte=self.target_datetime,
-        )
-        derivatives_actions = self._get_derivative_actions()
         self.nav_calculator = PortfolioManagerNAVCalculator(
             portfolio_manager=self.portfolio_manager,
-            receivables=receivables,
-            stock_security_changes=stock_security_changes,
-            derivative_changes=derivatives_security_changes,
-            unit_changes=unit_changes,
-            balance_changes=balance_changes,
-            target_datetime=self.target_datetime,
-            cash_flow_actions=self._cash_flows,
-            derivatives_actions=derivatives_actions,
+            calculation_context=self._calculation_context,
         )
         self.gain = None
         self.daily_gain = None
@@ -205,7 +146,10 @@ class PortfolioManagerPerformanceAnalyzer:
     @cache
     def _get_cash_flow_intervals(self, start_datetime):
         cash_flow_actions = list(
-            filter(lambda x: x.datetime >= start_datetime, self._cash_flows)
+            filter(
+                lambda x: x.datetime >= start_datetime,
+                self._calculation_context.cash_flow_actions,
+            )
         )
         merged_cash_flow_actions = []
         for item in cash_flow_actions:

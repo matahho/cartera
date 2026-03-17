@@ -8,6 +8,12 @@ from securities.models import SecurityWithTradeMarket, SecurityMarketChangeLog
 from securities.models.market_change_log import MarketChoice
 from securities.models.option_details import OptionTypeChoices
 from securities.models.security import SecurityTypeChoices
+from securities.security_cache import SecurityRepository
+
+
+@pytest.fixture(autouse=True)
+def clear_security_repo():
+    SecurityRepository._instances = {}
 
 
 @pytest.fixture

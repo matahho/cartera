@@ -24,15 +24,13 @@ from securities.api.v1.serializers.option_analyzer import (
 from securities.exceptions import InvalidActionTypeForTargetSecurity
 from securities.exporters.option_excel_exporter import OptionExcelExporter
 from securities.exporters.option_pdf_exporter import OptionPDFExporter
-from securities.models import (
-    SecurityWithTradeMarket,
-)
 from securities.models.security import SecurityTypeChoices
 from securities.price_v2 import Price
 from securities.query_utils.options_query_utils import (
     OptionQueryUtils,
 )
 from securities.security_aggregation import SecurityAggregation
+from securities.security_cache import SecurityRepository
 
 logger = logging.getLogger('django')
 
@@ -120,8 +118,8 @@ class PortfolioOptionsViewSet(
             )
         )
 
-        owned_options_security_objs = SecurityWithTradeMarket.objects.filter(
-            id__in=owned_stocks_dict.keys()
+        owned_options_security_objs = SecurityRepository().get_many_by_id(
+            owned_stocks_dict.keys()
         )
 
         (

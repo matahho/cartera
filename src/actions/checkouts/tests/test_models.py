@@ -5,13 +5,10 @@ from django.db import IntegrityError
 from django.utils import timezone
 
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
-from actions.models import ActorChoice, BaseAction, ActionTypeChoice
+from actions.models import ActorChoice
 from balance.models import BalanceChange
 from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
-from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from receivables.api.exceptions import AlreadyCheckedOutError
-from receivables.models import Receivable
-from securities.models import SecurityChange
 from units.models import UnitsChange
 
 
@@ -41,74 +38,8 @@ class TestCheckoutAndDepositModel:
     ):
         checkout_and_deposit.delete()
         assert BalanceChange.objects.count() == 2
-        _cash_flows = list(
-            BaseAction.objects.filter(
-                portfolio=single_portfolio,
-                action_type__in=[
-                    ActionTypeChoice.WITHDRAWAL,
-                    ActionTypeChoice.DEPOSIT,
-                    ActionTypeChoice.SECURITY_WITHDRAWAL,
-                    ActionTypeChoice.SECURITY_DEPOSIT,
-                    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
-                ],
-            ).select_related(
-                'withdrawal',
-                'deposit',
-                'securitywithdrawal',
-                'securitydeposit',
-                'checkoutandwithdrawal',
-                'checkoutandwithdrawal__receivable',
-            )
-        )
-        derivative_actions = list(
-            BaseAction.objects.filter(
-                portfolio=single_portfolio,
-                action_type__in=[
-                    ActionTypeChoice.BUY,
-                    ActionTypeChoice.SALE,
-                    ActionTypeChoice.SECURITY_WITHDRAWAL,
-                    ActionTypeChoice.SECURITY_DEPOSIT,
-                    ActionTypeChoice.OPTION_SETTLEMENT,
-                ],
-            ).select_related(
-                'buy',
-                'sale',
-                'securitywithdrawal',
-                'securitydeposit',
-                'optionsettlement',
-            )
-        )
-        _receivables = Receivable.objects.filter(
-            portfolio=single_portfolio,
-        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
-        _derivatives_security_changes = SecurityChange.objects.filter(
-            PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
-            portfolio=single_portfolio,
-        ).select_related('security')
-        _stock_security_changes = (
-            SecurityChange.objects.exclude(
-                PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER
-            )
-            .filter(
-                portfolio=single_portfolio,
-            )
-            .select_related('security')
-        )
-        _balance_changes = BalanceChange.objects.filter(
-            portfolio=single_portfolio,
-        )
-        _unit_changes = UnitsChange.objects.filter(
-            portfolio=single_portfolio,
-        )
         calculator = PortfolioNAVCalculator(
             portfolio=single_portfolio,
-            derivative_changes=_derivatives_security_changes,
-            stock_security_changes=_stock_security_changes,
-            unit_changes=_unit_changes,
-            balance_changes=_balance_changes,
-            receivables=_receivables,
-            cash_flow_actions=_cash_flows,
-            derivatives_actions=derivative_actions,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables == receivable.get_amount()
@@ -123,74 +54,8 @@ class TestCheckoutAndWithdrawalModel:
     ):
         checkout_and_withdraw.delete()
         assert BalanceChange.objects.count() == 2
-        _cash_flows = list(
-            BaseAction.objects.filter(
-                portfolio=single_portfolio,
-                action_type__in=[
-                    ActionTypeChoice.WITHDRAWAL,
-                    ActionTypeChoice.DEPOSIT,
-                    ActionTypeChoice.SECURITY_WITHDRAWAL,
-                    ActionTypeChoice.SECURITY_DEPOSIT,
-                    ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
-                ],
-            ).select_related(
-                'withdrawal',
-                'deposit',
-                'securitywithdrawal',
-                'securitydeposit',
-                'checkoutandwithdrawal',
-                'checkoutandwithdrawal__receivable',
-            )
-        )
-        derivative_actions = list(
-            BaseAction.objects.filter(
-                portfolio=single_portfolio,
-                action_type__in=[
-                    ActionTypeChoice.BUY,
-                    ActionTypeChoice.SALE,
-                    ActionTypeChoice.SECURITY_WITHDRAWAL,
-                    ActionTypeChoice.SECURITY_DEPOSIT,
-                    ActionTypeChoice.OPTION_SETTLEMENT,
-                ],
-            ).select_related(
-                'buy',
-                'sale',
-                'securitywithdrawal',
-                'securitydeposit',
-                'optionsettlement',
-            )
-        )
-        _receivables = Receivable.objects.filter(
-            portfolio=single_portfolio,
-        ).select_related('checkout_and_deposit', 'checkout_and_withdrawal')
-        _derivatives_security_changes = SecurityChange.objects.filter(
-            PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER,
-            portfolio=single_portfolio,
-        ).select_related('security')
-        _stock_security_changes = (
-            SecurityChange.objects.exclude(
-                PortfolioPerformanceAnalyzer.OPTION_QUERY_FILTER
-            )
-            .filter(
-                portfolio=single_portfolio,
-            )
-            .select_related('security')
-        )
-        _balance_changes = BalanceChange.objects.filter(
-            portfolio=single_portfolio,
-        )
-        _unit_changes = UnitsChange.objects.filter(
-            portfolio=single_portfolio,
-        )
         calculator = PortfolioNAVCalculator(
             portfolio=single_portfolio,
-            derivative_changes=_derivatives_security_changes,
-            stock_security_changes=_stock_security_changes,
-            unit_changes=_unit_changes,
-            balance_changes=_balance_changes,
-            receivables=_receivables,
-            cash_flow_actions=_cash_flows,
-            derivatives_actions=derivative_actions,
         )
         calculator.calculate_all()
         assert calculator.value_of_receivables == receivable.get_amount()

@@ -296,7 +296,9 @@ class TestPortfolioAnalyzer:
             share_count=1,
         )
 
-        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer = PortfolioPerformanceAnalyzer(
+            single_portfolio, target_date=datetime.date(2023, 1, 2)
+        )
         assert analyzer.nav_calculator.value_of_receivables == 4_800_000
 
     @pytest.mark.django_db()

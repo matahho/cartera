@@ -9,8 +9,9 @@ from actions.models import BaseAction, ActionTypeChoice
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
-from securities.models import SecurityChange, SecurityWithTradeMarket
+from securities.models import SecurityChange
 from securities.price_v2 import Price
+from securities.security_cache import SecurityRepository
 from units.models import UnitsChange
 
 logger = logging.getLogger('django')
@@ -72,14 +73,8 @@ class SecurityDeposit(
                 or self.deposit_price
             )
         )
-        if not isinstance(self.security, SecurityWithTradeMarket):
-            security_with_trade_market = (
-                SecurityWithTradeMarket.objects.prefetch_related(
-                    'underwrite_detail', 'fund_detail'
-                ).get(id=self.security.id)
-            )
-        else:
-            security_with_trade_market = self.security
+
+        security_with_trade_market = SecurityRepository().get_by_id(self.security_id)
 
         commission_amount_with_sign = (
             CommissionCalculatorWithCache().calculate_commission_amount_with_sign(

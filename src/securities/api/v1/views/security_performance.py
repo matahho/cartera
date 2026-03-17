@@ -32,13 +32,11 @@ from securities.api.v1.serializers.security import (
 from securities.exceptions import InvalidActionTypeForTargetSecurity
 from securities.exporters.security_excel_exporter import SecurityExcelExporter
 from securities.exporters.security_pdf_exporter import SecurityPDFExporter
-from securities.models import (
-    SecurityWithTradeMarket,
-)
 from securities.models.security import SecurityTypeChoices
 from securities.query_utils.stock_query_utils import StockQueryUtils
 from securities.query_utils.stock_right_query_utils import StockRightQueryUtils
 from securities.security_aggregation import SecurityAggregation
+from securities.security_cache import SecurityRepository
 
 logger = logging.getLogger('django')
 
@@ -117,10 +115,9 @@ class SecurityViewSet(
             portfolio=self.request.portfolio,
             include_sold=self._include_sold(),
         )
-
-        owned_security_list = SecurityWithTradeMarket.objects.filter(
-            id__in=owned_stocks_dict.keys()
-        ).prefetch_related('underwrite_detail', 'fund_detail')
+        owned_security_list = SecurityRepository().get_many_by_id(
+            owned_stocks_dict.keys()
+        )
 
         owned_security_objs = {item.enigma_id: item for item in owned_security_list}
         (

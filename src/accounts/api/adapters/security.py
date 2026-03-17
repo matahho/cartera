@@ -3,7 +3,8 @@ from functools import cached_property
 from django.utils import timezone
 
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
-from securities.models import SecurityChange, SecurityWithTradeMarket
+from securities.models import SecurityChange
+from securities.security_cache import SecurityRepository
 
 
 class PortfolioManagerSecurityAdapter:
@@ -24,13 +25,7 @@ class PortfolioManagerSecurityAdapter:
             portfolio__portfolio_manager=self.portfolio_manager,
             security=self.security,
         ).distinct('security', 'portfolio')
-        sec_map = (
-            SecurityWithTradeMarket.objects.filter(
-                id__in=[item.security_id for item in security_changes],
-            )
-            .select_related('underwrite_detail', 'fund_detail')
-            .in_bulk(field_name='id')
-        )
+        sec_map = SecurityRepository().get_security_cache_map_by_id()
 
         return [
             PortfolioSecurityAnalyzer(
