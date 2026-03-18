@@ -38,6 +38,7 @@ class OptionSecurityPerformanceSerializer(DataclassSerializer):
             'strike_price',
             'expiration_date',
             'underlying_asset',
+            'close_price',
         ]
         dataclass = SecurityPerformance
 

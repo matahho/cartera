@@ -19,24 +19,17 @@ from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from portfolios.models import Portfolio
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.view_mixins import BasePortfolioViewMixin
-from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
-from securities.analyzer.repository.mongo import (
-    PortfolioSecurityAnalyzerMongoRepository,
-)
 from securities.api.v1.serializers import (
     SecuritySerializer,
 )
 from securities.api.v1.serializers.security import (
     PortfolioSummarySerializer,
 )
-from securities.exceptions import InvalidActionTypeForTargetSecurity
 from securities.exporters.security_excel_exporter import SecurityExcelExporter
 from securities.exporters.security_pdf_exporter import SecurityPDFExporter
-from securities.models.security import SecurityTypeChoices
-from securities.query_utils.stock_query_utils import StockQueryUtils
-from securities.query_utils.stock_right_query_utils import StockRightQueryUtils
-from securities.security_aggregation import SecurityAggregation
-from securities.repository import SecurityRepository
+from securities.security_performance_list import (
+    get_all_security_performances_of_a_portfolio,
+)
 
 logger = logging.getLogger('django')
 
@@ -63,14 +56,6 @@ class SecurityViewSet(
         else:
             date = datetime.strptime(date, settings.DATE_STR_FORMAT).date()
         return date
-
-    def _get_datetime(self):
-        date = self.request.GET.get(self.target_date_kwarg, None)
-        if date is None or date == timezone.now().date():
-            target_datetime = timezone.now()
-        else:
-            target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
-        return target_datetime
 
     @extend_schema(
         parameters=[
@@ -105,70 +90,11 @@ class SecurityViewSet(
         return Response(response_data)
 
     def get_queryset(self):
-        if self.target_date_kwarg in self.request.GET:
-            return self._get_queryset_for_a_date(self._get_datetime())
-        return self._get_queryset_for_a_date(timezone.now())
-
-    def _get_queryset_for_a_date(self, target_datetime):
-        owned_stocks_dict = SecurityAggregation.get_tradable_and_non_tradable_stocks_of_a_portfolio_for_a_datetime(
-            datetime=target_datetime,
+        return get_all_security_performances_of_a_portfolio(
             portfolio=self.request.portfolio,
+            target_datetime=self._get_target_datetime(),
             include_sold=self._include_sold(),
         )
-        owned_security_list = SecurityRepository().get_many_by_id(
-            owned_stocks_dict.keys()
-        )
-
-        owned_security_objs = {item.enigma_id: item for item in owned_security_list}
-        (
-            snapshot_dict,
-            snapshots_rehydrated_at,
-        ) = self._get_snapshots_and_min_rehydration_datetime(target_datetime)
-
-        security_performances = []
-        securities_without_up_to_date_snapshot_map = {}
-        for enigma_id, security in owned_security_objs.items():
-            snapshot = snapshot_dict.get(enigma_id)
-            if not snapshot:
-                securities_without_up_to_date_snapshot_map[enigma_id] = security
-            else:
-                performance = snapshot
-                security_performances.append(performance)
-
-        if securities_without_up_to_date_snapshot_map:
-            stock_action_map = self._get_stock_action_map(
-                [
-                    sec
-                    for sec in securities_without_up_to_date_snapshot_map.values()
-                    if sec.security_type != SecurityTypeChoices.STOCK_RIGHT
-                ],
-                target_datetime,
-            )
-
-            stock_right_action_map = self._get_stock_right_action_map(
-                [
-                    sec
-                    for sec in securities_without_up_to_date_snapshot_map.values()
-                    if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
-                ],
-                target_datetime,
-            )
-        for enigma_id, security in securities_without_up_to_date_snapshot_map.items():
-            if security.security_type == SecurityTypeChoices.STOCK_RIGHT:
-                actions_qs = stock_right_action_map.get(security.id)
-            else:
-                actions_qs = stock_action_map.get(security.id)
-            analyzer = PortfolioSecurityAnalyzer(
-                target_datetime=target_datetime,
-                security=security,
-                portfolio=self.request.portfolio,
-                base_actions_qs=actions_qs,
-                update_snapshot=True,
-            )
-            performance = analyzer.calculate_all()
-            security_performances.append(performance)
-
-        return security_performances
 
     def _include_sold(self):
         return (
@@ -180,66 +106,8 @@ class SecurityViewSet(
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
-        context.update({'datetime': self._get_datetime()})
+        context.update({'datetime': self._get_target_datetime()})
         return context
-
-    def _get_snapshots_and_min_rehydration_datetime(self, target_datetime):
-        snapshots_rehydrated_at = self.request.portfolio.get_min_rehydration_datetime()
-        snapshots_dict = PortfolioSecurityAnalyzerMongoRepository().get_all_latest_snapshots_of_a_portfolio(
-            target_date=target_datetime.date(),
-            min_rehydration_datetime=snapshots_rehydrated_at,
-            portfolio=self.request.portfolio,
-        )
-
-        return snapshots_dict, snapshots_rehydrated_at
-
-    def _get_stock_action_map(self, stocks, target_datetime):
-        stock_actions = StockQueryUtils.get_related_actions_for_a_portfolio(
-            portfolio=self.request.portfolio,
-            securities_with_trade_market=[
-                sec
-                for sec in stocks
-                if sec.security_type != SecurityTypeChoices.STOCK_RIGHT
-            ],
-            target_datetime=target_datetime,
-        )
-
-        stock_action_map = dict()
-        for item in stock_actions:
-            try:
-                sec = StockQueryUtils.get_related_security_of_action(item)
-            except InvalidActionTypeForTargetSecurity:
-                logger.warning("Invalid action for stock '%s'", item)
-                continue
-            if sec.id in stock_action_map:
-                stock_action_map[sec.id].append(item)
-            else:
-                stock_action_map[sec.id] = [item]
-        return stock_action_map
-
-    def _get_stock_right_action_map(self, stock_rights, target_datetime):
-        stock_right_actions = StockRightQueryUtils.get_related_actions_for_a_portfolio(
-            portfolio=self.request.portfolio,
-            securities_with_trade_market=[
-                sec
-                for sec in stock_rights
-                if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
-            ],
-            target_datetime=target_datetime,
-        )
-
-        stock_right_action_map = dict()
-        for item in stock_right_actions:
-            try:
-                sec = StockRightQueryUtils.get_related_security_of_action(item)
-            except InvalidActionTypeForTargetSecurity:
-                logger.warning(f'Invalid action for stock right {item}')
-                continue
-            if sec.id in stock_right_action_map:
-                stock_right_action_map[sec.id].append(item)
-            else:
-                stock_right_action_map[sec.id] = [item]
-        return stock_right_action_map
 
     def get_target_date_str(self):
         if (
@@ -250,10 +118,12 @@ class SecurityViewSet(
         return None
 
     def _get_target_datetime(self):
-        target_date_str = self.get_target_date_str()
-        if target_date_str:
-            return get_timezone_adjusted_max_datetime_of_a_date(target_date_str)
-        return timezone.now()
+        date = self.request.GET.get(self.target_date_kwarg, None)
+        if date is None or date == timezone.now().date():
+            target_datetime = timezone.now()
+        else:
+            target_datetime = get_timezone_adjusted_max_datetime_of_a_date(date)
+        return target_datetime
 
     def get_exporter_extra_kwargs(self) -> dict:
         analyzer = PortfolioPerformanceAnalyzer(
@@ -287,7 +157,7 @@ class SecurityViewSet(
         portfolio_uuid = kwargs.get('portfolio_uuid')
         request.portfolio = get_object_or_404(Portfolio, uuid=portfolio_uuid)
         target_datetime = self._get_target_datetime()
-        performances = self._get_queryset_for_a_date(target_datetime)
+        performances = self.get_queryset()
         portfolio_performance_analyzer = PortfolioPerformanceAnalyzer(
             request.portfolio, target_date=target_datetime
         )
