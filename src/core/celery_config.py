@@ -14,10 +14,6 @@ class CarteraCeleryRouter:
         if name in CarteraCeleryRouter._cache:
             return CarteraCeleryRouter._cache[name]
 
-        route_info = {
-            'routing_key': settings.DEFAULT_ROUTING_KEY,
-            'queue': settings.CELERY_TASK_DEFAULT_QUEUE,
-        }
         defined_rk = options.get('routing_key')
         if defined_rk:
             for queue in settings.CELERY_TASK_QUEUES:
@@ -26,8 +22,12 @@ class CarteraCeleryRouter:
                     CarteraCeleryRouter._cache[name] = route_info
                     return route_info
 
-        CarteraCeleryRouter._cache[name] = route_info
-        return route_info
+        default_route_info = {
+            'routing_key': settings.DEFAULT_ROUTING_KEY,
+            'queue': settings.DEFAULT_ROUTING_KEY,
+        }
+        CarteraCeleryRouter._cache[name] = default_route_info
+        return default_route_info
 
 
 # Using a string here means the worker doesn't have to serialize
