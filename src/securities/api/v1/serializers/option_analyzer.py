@@ -1,3 +1,5 @@
+from typing import Literal
+
 from rest_framework import serializers
 from rest_framework_dataclasses.serializers import DataclassSerializer
 
@@ -42,13 +44,13 @@ class OptionSecurityPerformanceSerializer(DataclassSerializer):
         ]
         dataclass = SecurityPerformance
 
-    def get_option_type(self, obj) -> OptionTypeChoices:
+    def get_option_type(self, obj) -> Literal[OptionTypeChoices.values]:
         return security_utils.get_option_type(obj.security_with_trade_market)
 
     def get_cost_per_share(self, obj):
         return obj.cost / obj.total_volume if obj.total_volume else 0
 
-    def get_position(self, obj) -> OptionPositionChoices.choices:
+    def get_position(self, obj) -> Literal[OptionPositionChoices.values]:
         if obj.total_volume < 0:
             return OptionPositionChoices.Short
         return OptionPositionChoices.Long

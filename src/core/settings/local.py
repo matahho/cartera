@@ -54,7 +54,7 @@ LOGGING = {
         'stdout': {
             'class': 'logging.StreamHandler',
             'stream': sys.stdout,
-            'formatter': 'json',
+            'formatter': 'verbose',
         },
     },
     'loggers': {

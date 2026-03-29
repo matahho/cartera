@@ -134,46 +134,46 @@ class PortfolioAUMSummarySerializer(serializers.Serializer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.prev_date_aum = self.context['prev_date_aum']
-        self.target_date_free_usd = self.context['target_date_free_usd']
-        self.target_date_nima_usd = self.context['target_date_nima_usd']
-        self.prev_date_free_usd = self.context['prev_date_free_usd']
-        self.prev_date_nima_usd = self.context['prev_date_nima_usd']
+        self.prev_date_aum = self.context.get('prev_date_aum')
+        self.target_date_free_usd = self.context.get('target_date_free_usd')
+        self.target_date_nima_usd = self.context.get('target_date_nima_usd')
+        self.prev_date_free_usd = self.context.get('prev_date_free_usd')
+        self.prev_date_nima_usd = self.context.get('prev_date_nima_usd')
 
-    def get_aum_changes(self, obj):
+    def get_aum_changes(self, obj) -> int:
         return int(self._calculate_changes(obj.aum, self.prev_date_aum))
 
-    def get_aum_changes_percentage(self, obj):
+    def get_aum_changes_percentage(self, obj) -> float:
         return self._calculate_changes_percentage(obj.aum, self.prev_date_aum)
 
-    def get_free_usd_aum(self, obj):
+    def get_free_usd_aum(self, obj) -> float:
         return self._calculate_in_currency(obj.aum, self.target_date_free_usd)
 
-    def get_free_usd_aum_changes(self, obj):
+    def get_free_usd_aum_changes(self, obj) -> float:
         prev_val = self._calculate_in_currency(
             self.prev_date_aum, self.prev_date_free_usd
         )
         current_val = self.get_free_usd_aum(obj)
         return self._calculate_changes(current_val, prev_val)
 
-    def get_free_usd_aum_changes_percentage(self, obj):
+    def get_free_usd_aum_changes_percentage(self, obj) -> float:
         prev_val = self._calculate_in_currency(
             self.prev_date_aum, self.prev_date_free_usd
         )
         current_val = self.get_free_usd_aum(obj)
         return self._calculate_changes_percentage(current_val, prev_val)
 
-    def get_nima_usd_aum(self, obj):
+    def get_nima_usd_aum(self, obj) -> float:
         return self._calculate_in_currency(obj.aum, self.target_date_nima_usd)
 
-    def get_nima_usd_aum_changes(self, obj):
+    def get_nima_usd_aum_changes(self, obj) -> float:
         prev_val = self._calculate_in_currency(
             self.prev_date_aum, self.prev_date_nima_usd
         )
         current_val = self.get_nima_usd_aum(obj)
         return self._calculate_changes(current_val, prev_val)
 
-    def get_nima_usd_aum_changes_percentage(self, obj):
+    def get_nima_usd_aum_changes_percentage(self, obj) -> float:
         prev_val = self._calculate_in_currency(
             self.prev_date_aum, self.prev_date_nima_usd
         )
