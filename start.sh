@@ -30,7 +30,7 @@ elif [[ "$PROCESS_TYPE" = "portfolio_worker" ]]; then
 elif [[ "$PROCESS_TYPE" = "accounts_worker" ]]; then
     cd /app2/src && /app2/src/manage.py compilemessages && celery -A core worker -Q accounts --loglevel INFO --events
 elif [[ "$PROCESS_TYPE" = "securities_worker" ]]; then
-    cd /app2/src && /app2/src/manage.py compilemessages && celery -A core worker -Q accounts --loglevel INFO --events
+    cd /app2/src && /app2/src/manage.py compilemessages && celery -A core worker -Q securities --loglevel INFO --events
 elif [ "$PROCESS_TYPE" = "dps_consumer" ]; then
     cd /app2/src && python manage.py consume_dps
 elif [ "$PROCESS_TYPE" = "capital_raise_consumer" ]; then
