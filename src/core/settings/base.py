@@ -252,25 +252,19 @@ CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_SOFT_TIME_LIMIT = 5 * 60
 
-DEFAULT_ROUTING_KEY = 'cartera.default'
-CELERY_TASK_DEFAULT_QUEUE = 'cartera_default'
+DEFAULT_ROUTING_KEY = 'default'
 
-SECURITY_AGGREGATION_ROUTING_KEY = 'security_aggregation'
-SECURITY_PERFORMANCE_ROUTING_KEY = 'security_performance'
 SECURITIES_ROUTING_KEY = 'securities'
 PORTFOLIO_ROUTING_KEY = 'portfolio'
 ACCOUNTS_ROUTING_KEY = 'accounts'
 IMPORTERS_ROUTING_KEY = 'importers'
-ACTIONS_ROUTING_KEY = 'actions'
 
 CELERY_TASK_QUEUES = (
-    Queue('cartera_default', routing_key=DEFAULT_ROUTING_KEY),
-    Queue('accounts', routing_key=ACCOUNTS_ROUTING_KEY),
-    Queue('security_aggregation', routing_key=SECURITY_AGGREGATION_ROUTING_KEY),
-    Queue('securities', routing_key=SECURITIES_ROUTING_KEY),
-    Queue('portfolio', routing_key=PORTFOLIO_ROUTING_KEY),
-    Queue('importers', routing_key=IMPORTERS_ROUTING_KEY),
-    Queue('actions', routing_key=ACTIONS_ROUTING_KEY),
+    Queue(name=DEFAULT_ROUTING_KEY, routing_key=DEFAULT_ROUTING_KEY),
+    Queue(name=ACCOUNTS_ROUTING_KEY, routing_key=ACCOUNTS_ROUTING_KEY),
+    Queue(name=PORTFOLIO_ROUTING_KEY, routing_key=PORTFOLIO_ROUTING_KEY),
+    Queue(name=IMPORTERS_ROUTING_KEY, routing_key=IMPORTERS_ROUTING_KEY),
+    Queue(name=SECURITIES_ROUTING_KEY, routing_key=SECURITIES_ROUTING_KEY),
 )
 
 FLOWER_USER = environ.get('FLOWER_USER', 'cartera')
