@@ -241,9 +241,12 @@ class CalculationContext:
         def compute_property(name: str):
             close_old_connections()
             try:
-                prop_value = getattr(self, name)
+                descriptor = getattr(type(self), name)
+                compute_func = descriptor.func
 
+                prop_value = compute_func(self)
                 return name, prop_value
+
             finally:
                 connection.close()
 

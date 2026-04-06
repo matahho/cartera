@@ -34,7 +34,6 @@ class PortfolioPerformanceAnalyzer:
         self._calculation_context = calculation_context or CalculationContext(
             portfolio=self.portfolio, target_datetime=self.target_datetime
         )
-
         self.nav_calculator = PortfolioNAVCalculator(
             portfolio=self.portfolio,
             target_datetime=self.target_datetime,
