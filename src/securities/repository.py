@@ -4,7 +4,7 @@ from xtra.ttl_cache import ttl_cache
 
 
 class SecurityRepository(metaclass=SingletonMetaClass):
-    @ttl_cache(ttl_in_seconds=60 * 10)
+    @ttl_cache(ttl_in_seconds=60 * 60)
     def get_security_cache_map_by_id(self):
         security_map = (
             SecurityWithTradeMarket.objects.all()
@@ -21,7 +21,7 @@ class SecurityRepository(metaclass=SingletonMetaClass):
                 sec.trade_markets = [market]
         return security_map
 
-    @ttl_cache(ttl_in_seconds=60 * 10)
+    @ttl_cache(ttl_in_seconds=60 * 60)
     def get_security_cache_map_by_enigma_id(self):
         sec_map_by_id = self.get_security_cache_map_by_id()
         return {security.enigma_id: security for security in sec_map_by_id.values()}

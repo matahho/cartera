@@ -1,9 +1,12 @@
-from functools import cached_property
+import inspect
+from concurrent.futures import ThreadPoolExecutor
 from itertools import chain
 from operator import attrgetter
 
+from django.db import close_old_connections, connection
 from django.db.models import Q, Sum, Min
 from django.db.models.functions import TruncMinute
+from django.utils.functional import cached_property
 
 from actions.buys.models import Buy
 from actions.models import ActionTypeChoice
@@ -18,8 +21,8 @@ from securities.models import (
     SecurityChange,
 )
 from securities.models.security import OPTION_TYPES
-from securities.security_aggregation import SecurityAggregation
 from securities.repository import SecurityRepository
+from securities.security_aggregation import SecurityAggregation
 from securities.utils import get_security_sales_dict_of_a_portfolio
 from units.models import UnitsChange
 
@@ -40,6 +43,7 @@ class CalculationContext:
                 'portfolio__portfolio_manager': self._portfolio_manager
             }
         self.target_datetime = target_datetime
+        self._pre_loaded = False
 
     @cached_property
     def cash_flow_actions(self):
@@ -208,3 +212,46 @@ class CalculationContext:
             **self.filter_kwargs,
             target_datetime=self.target_datetime,
         )
+
+    def preload_sync(self):
+        if self._pre_loaded:
+            return
+
+        prop_names = self._get_cached_property_names()
+
+        for name in prop_names:
+            getattr(self, name)
+
+    @classmethod
+    def _get_cached_property_names(cls):
+        return [
+            name
+            for name, attr in inspect.getmembers(cls)
+            if isinstance(attr, cached_property)
+        ]
+
+    def preload_async(self):
+        if self._pre_loaded:
+            return
+        prop_names = self._get_cached_property_names()
+
+        if not prop_names:
+            return
+
+        def compute_property(name: str):
+            close_old_connections()
+            try:
+                prop_value = getattr(self, name)
+
+                return name, prop_value
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=len(prop_names)) as executor:
+            futures = {
+                executor.submit(compute_property, name): name for name in prop_names
+            }
+
+            for future in futures:
+                name, value = future.result()
+                self.__dict__[name] = value
