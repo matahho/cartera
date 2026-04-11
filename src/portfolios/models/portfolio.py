@@ -50,12 +50,6 @@ class Portfolio(TimeStampedModel):
     last_action_deletion_datetime = models.DateTimeField(
         _('Last Action Deletion datetime'), null=True, blank=True
     )
-    users = models.ManyToManyField(
-        User,
-        through='PortfolioAccess',
-        related_name='portfolios',
-        verbose_name=_('Users'),
-    )
 
     default_broker = models.ForeignKey(
         to=Broker,
