@@ -170,6 +170,7 @@ class TestSecurityAnalyzer:
             security=put_security_900,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
         assert isinstance(analyzer._security_performance_strategy, OptionStrategy)
@@ -183,6 +184,7 @@ class TestSecurityAnalyzer:
             security=put_security_900,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer._prepare_performance_strategy()
         assert isinstance(
@@ -199,6 +201,7 @@ class TestSecurityAnalyzer:
             security=put_security_900,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
 
         analyzer.calculate_all()
@@ -222,6 +225,7 @@ class TestSecurityAnalyzer:
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
         assert isinstance(analyzer._security_performance_strategy, StockRightStrategy)
@@ -238,6 +242,7 @@ class TestSecurityAnalyzer:
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer._prepare_performance_strategy()
         assert isinstance(
@@ -257,6 +262,7 @@ class TestSecurityAnalyzer:
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
 
         analyzer.calculate_all()
@@ -299,6 +305,7 @@ class TestSecurityAnalyzer:
             security=stock_right_security_with_original_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
 
         right_analyzer.calculate_all()
@@ -308,6 +315,7 @@ class TestSecurityAnalyzer:
             security=determined_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         stock_analyzer.calculate_all()
         assert int(right_analyzer.security_performance.cost) == 2000
@@ -324,6 +332,7 @@ class TestSecurityAnalyzer:
             security=determined_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         stock_analyzer.calculate_all()
 
@@ -342,6 +351,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
         assert analyzer.security_performance.cost == 0
@@ -368,6 +378,7 @@ class TestSecurityAnalyzer:
             target_datetime=timezone.now(),
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
 
@@ -444,6 +455,7 @@ class TestSecurityAnalyzer:
             security=put_security_900,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
 
@@ -501,6 +513,7 @@ class TestSecurityAnalyzer:
             security=determined_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
         assert analyzer.security_performance.dps == 100 * 1000
@@ -584,6 +597,7 @@ class TestSecurityAnalyzer:
             security=put_security_900,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
 
@@ -606,6 +620,7 @@ class TestSecurityAnalyzer:
             security=put_security_900,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
 
@@ -645,6 +660,7 @@ class TestSecurityAnalyzer:
             security=determined_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
 
@@ -668,6 +684,7 @@ class TestSecurityAnalyzer:
             security=determined_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         new_analyzer.calculate_all()
         assert DPS.objects.count() == 1

@@ -49,7 +49,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         self.COLLECTION_NAME = 'securityAnalyzerSnapshots'
         self.collection = self.mongo_client.get_default_database()[self.COLLECTION_NAME]
 
-    def save(self, security_analyzer):
+    def save(self, security_analyzer, rehydrated_at):
         self.collection.find_one_and_replace(
             filter={
                 '$and': [
@@ -60,18 +60,19 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
                     {'security_enigma_id': security_analyzer.security.enigma_id},
                 ]
             },
-            replacement=self._convert_security_analyzer_to_json(security_analyzer),
+            replacement=self._convert_security_analyzer_to_json(
+                security_analyzer, rehydrated_at
+            ),
             upsert=True,
         )
 
     @classmethod
-    def _convert_security_analyzer_to_json(cls, security_analyzer):
+    def _convert_security_analyzer_to_json(cls, security_analyzer, rehydrated_at):
         data = {}
         performance = security_analyzer.security_performance
-        rehydrated_at = performance.get_rehydrated_at().isoformat()
         for item in cls.security_performance_fields:
             data[item] = getattr(performance, item)
-        data['rehydrated_at'] = rehydrated_at
+        data['rehydrated_at'] = rehydrated_at.isoformat()
         data['security_enigma_id'] = performance.security_with_trade_market.enigma_id
         data['version'] = cls.VERSION
         data['target_date'] = performance.target_datetime.date().isoformat()
@@ -79,7 +80,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         return data
 
     @classmethod
-    def conver_snapshot_document_to_security_performance(
+    def convert_snapshot_document_to_security_performance(
         cls, document_json, security_with_trade_market, portfolio
     ):
         target_date = datetime.date.fromisoformat(document_json['target_date'])
@@ -137,7 +138,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         for item in results:
             security_performances[
                 item['security_enigma_id']
-            ] = self.conver_snapshot_document_to_security_performance(
+            ] = self.convert_snapshot_document_to_security_performance(
                 item,
                 portfolio=portfolio,
                 security_with_trade_market=SecurityRepository().get_by_enigma_id(
@@ -200,7 +201,7 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
             for snap in item['snapshots']:
                 security_performances[item['date']][
                     snap['security_enigma_id']
-                ] = self.conver_snapshot_document_to_security_performance(
+                ] = self.convert_snapshot_document_to_security_performance(
                     snap,
                     portfolio=portfolio,
                     security_with_trade_market=SecurityRepository().get_by_enigma_id(

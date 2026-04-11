@@ -17,6 +17,7 @@ class SecurityPerformance:
     portfolio: Portfolio
     security_with_trade_market: SecurityWithTradeMarket
     target_datetime: datetime.datetime
+    rehydrated_at: datetime.datetime | None = None
 
     cost: int = 0
     total_volume: int = 0
@@ -199,4 +200,6 @@ class SecurityPerformance:
         self.investment_yield = 0
 
     def get_rehydrated_at(self):
-        return self.portfolio.get_min_rehydration_datetime()
+        if not self.rehydrated_at:
+            self.rehydrated_at = self.portfolio.get_min_rehydration_datetime()
+        return self.rehydrated_at

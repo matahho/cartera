@@ -72,6 +72,7 @@ def get_all_security_performances_of_a_portfolio(
                 portfolio=portfolio,
                 base_actions_qs=actions_qs,
                 update_snapshot=True,
+                rehydrated_at=snapshots_rehydrated_at,
             )
             performance = analyzer.calculate_all()
             security_performances.append(performance)
@@ -122,6 +123,7 @@ def get_all_option_performances_of_a_portfolio(
                 portfolio=portfolio,
                 base_actions_qs=actions_qs,
                 update_snapshot=True,
+                rehydrated_at=snapshots_rehydrated_at,
             )
             performance = analyzer.calculate_all()
             security_performances.append(performance)

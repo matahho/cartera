@@ -20,6 +20,7 @@ class TestSecurityPerformanceMongoRepository:
             security=determined_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
 
@@ -63,6 +64,7 @@ class TestSecurityPerformanceMongoRepository:
             security=determined_security,
             portfolio=single_portfolio,
             update_snapshot=True,
+            rehydrated_at=single_portfolio.get_min_rehydration_datetime(),
         )
         analyzer.calculate_all()
 
