@@ -18,6 +18,7 @@ from securities.models import SecurityWithTradeMarket
 from securities.models.fund_details import FundTypeChoices, FundDetail
 from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices, OPTION_TYPES
+from xtra.ttl_cache import ttl_cache
 
 logger = logging.getLogger('django')
 
@@ -26,10 +27,9 @@ GOLD_COIN_SYMBOL_KEYWORD = 'سکه'
 
 
 class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
-    def __init__(self):
-        self.commissions_cache = list(
-            TradeCommission.objects.all().order_by('-start_date')
-        )
+    @ttl_cache(ttl_in_seconds=60 * 10)
+    def get_commission_cache(self):
+        return list(TradeCommission.objects.all().order_by('-start_date'))
 
     def get_commission_rate_breakdown(
         self,
@@ -141,7 +141,7 @@ class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
         try:
             commission = next(
                 item
-                for item in self.commissions_cache
+                for item in self.get_commission_cache()
                 if all([condition(item) for condition in commission_match_conditions])
             )
         except StopIteration:
