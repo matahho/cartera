@@ -159,6 +159,8 @@ class DDNExcelImporter(BaseExcelImporter):
             'sale_volume',
             'buy_average_price',
             'sale_average_price',
+            'broker',
+            'broker_code',
         }
 
     def _prepare_security_cache(self):

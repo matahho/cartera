@@ -109,6 +109,7 @@ class DaraExcelImporter(BaseExcelImporter):
             'security_symbol',
             'security_deposit_volume',
             'total_paid',
+            'broker_name',
         }
 
     def _prepare_security_cache(self):
