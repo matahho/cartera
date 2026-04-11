@@ -72,7 +72,7 @@ class Portfolio(TimeStampedModel):
             min_rehydration_datetime = latest_action.modified
         else:
             min_rehydration_datetime = datetime.datetime(
-                1, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+                1990, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
             )
 
         last_deletion_time = self.last_action_deletion_datetime

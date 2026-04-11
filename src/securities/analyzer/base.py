@@ -10,6 +10,7 @@ class BaseSecurityAnalyzer:
         security,
         base_actions_qs=None,
         update_snapshot=False,
+        rehydrated_at=None,
     ):
         self._base_actions_qs = base_actions_qs and list(base_actions_qs)
         self._security_performance_strategy = None
@@ -18,6 +19,9 @@ class BaseSecurityAnalyzer:
         self.filter_kwargs = self._create_filter_kwargs()
         self.security_performance = None
         self._update_snapshot = update_snapshot
+        self.rehydrated_at = rehydrated_at
+        if self._update_snapshot and not self.rehydrated_at:
+            raise AssertionError('update_snapshot requires rehydrated_at')
 
     def calculate_all(self):
         if self.security_performance:
@@ -34,7 +38,7 @@ class BaseSecurityAnalyzer:
         self.security_performance = security_performance_visitor.security_performance
 
         if self.repository_class and self._update_snapshot:
-            self.repository_class().save(self)
+            self.repository_class().save(self, rehydrated_at=self.rehydrated_at)
         return self.security_performance
 
     def _prepare_performance_strategy(self):

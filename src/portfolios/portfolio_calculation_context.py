@@ -1,12 +1,11 @@
 import inspect
-import threading
+import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 from itertools import chain
 from operator import attrgetter
-from time import sleep
 
-from django.db import close_old_connections
+from django.db import close_old_connections, connection
 from django.db.models import Q, Sum, Min
 from django.db.models.functions import TruncMinute
 from django.utils.functional import cached_property
@@ -28,6 +27,8 @@ from securities.repository import SecurityRepository
 from securities.security_aggregation import SecurityAggregation
 from securities.utils import get_security_sales_dict_of_a_portfolio
 from units.models import UnitsChange
+
+logger = logging.getLogger('django')
 
 
 class CalculationContext:
@@ -244,19 +245,17 @@ class CalculationContext:
         def compute_property(name: str):
             close_old_connections()
             start = time.perf_counter()
-            print(f'{name} Start at {start:.3f}s (thread: {threading.get_ident()})')
-            sleep(1)
-            # try:
-            #     descriptor = getattr(type(self), name)
-            #     compute_func = descriptor.func
-            #
-            #     prop_value = compute_func(self)
-            #     return name, prop_value
-            #
-            # finally:
-            #     connection.close()
-            #     end = time.perf_counter()
-            #     print(f'{name} ended at {end:.3f}s (took: {end-start:.3f}s)')
+            try:
+                descriptor = getattr(type(self), name)
+                compute_func = descriptor.func
+
+                prop_value = compute_func(self)
+                return name, prop_value
+
+            finally:
+                connection.close()
+                end = time.perf_counter()
+                logger.info(f'{name} ended at {end:.3f}s (took: {end-start:.3f}s)')
 
         with ThreadPoolExecutor(max_workers=len(prop_names)) as executor:
             futures = {
