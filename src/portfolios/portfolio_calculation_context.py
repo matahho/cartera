@@ -94,10 +94,14 @@ class CalculationContext:
 
     @cached_property
     def derivative_actions(self):
+        if 'portfolio' in self.filter_kwargs:
+            filter_kwargs = {'re_portfolio': self._portfolio}
+        else:
+            filter_kwargs = self.filter_kwargs
         common_filter = Q(
-            **self.filter_kwargs,
+            **filter_kwargs,
             datetime__lte=self.target_datetime,
-            security__security_type__in=OPTION_TYPES,
+            security_type__in=OPTION_TYPES,
         )
         buys = Buy.objects.filter(common_filter)
         sales = Sale.objects.filter(common_filter)

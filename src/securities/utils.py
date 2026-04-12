@@ -89,7 +89,7 @@ def get_security_sales_dict_of_a_portfolio(
     from actions.sales.models import Sale
 
     filters = {
-        'portfolio': portfolio,
+        're_portfolio': portfolio,
         'datetime__lte': target_datetime,
     }
     if security_ids:

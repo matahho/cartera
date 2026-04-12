@@ -68,13 +68,11 @@ class PortfolioAndSecurityTypeDeNormalizationActionMixin(models.Model):
         verbose_name=_('Portfolio'),
         on_delete=models.CASCADE,
         related_name='+',
-        null=True,
     )
     security_type = models.CharField(
         _('Security Type'),
         choices=SecurityTypeChoices.choices,
         max_length=30,
-        null=True,
         db_index=True,
     )
 
