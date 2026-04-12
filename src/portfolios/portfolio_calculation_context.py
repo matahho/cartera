@@ -1,11 +1,7 @@
-import inspect
 import logging
-import time
-from concurrent.futures import ThreadPoolExecutor
 from itertools import chain
 from operator import attrgetter
 
-from django.db import close_old_connections, connection
 from django.db.models import Q, Sum, Min
 from django.db.models.functions import TruncMinute
 from django.utils.functional import cached_property
@@ -229,52 +225,3 @@ class CalculationContext:
             **self.filter_kwargs,
             target_datetime=self.target_datetime,
         )
-
-    def preload_sync(self):
-        if self._pre_loaded:
-            return
-
-        prop_names = self._get_cached_property_names()
-
-        for name in prop_names:
-            getattr(self, name)
-
-    @classmethod
-    def _get_cached_property_names(cls):
-        return [
-            name
-            for name, attr in inspect.getmembers(cls)
-            if isinstance(attr, cached_property)
-        ]
-
-    def preload_async(self):
-        if self._pre_loaded:
-            return
-        prop_names = self._get_cached_property_names()
-
-        if not prop_names:
-            return
-
-        def compute_property(name: str):
-            close_old_connections()
-            start = time.perf_counter()
-            try:
-                descriptor = getattr(type(self), name)
-                compute_func = descriptor.func
-
-                prop_value = compute_func(self)
-                return name, prop_value
-
-            finally:
-                connection.close()
-                end = time.perf_counter()
-                logger.info(f'{name} ended at {end:.3f}s (took: {end-start:.3f}s)')
-
-        with ThreadPoolExecutor(max_workers=len(prop_names)) as executor:
-            futures = {
-                executor.submit(compute_property, name): name for name in prop_names
-            }
-
-            for future in futures:
-                name, value = future.result()
-                self.__dict__[name] = value
