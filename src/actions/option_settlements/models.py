@@ -101,4 +101,7 @@ class OptionSettlement(PortfolioAndSecurityTypeDeNormalizationActionMixin, BaseA
         )
 
     class Meta:
-        indexes = (BTreeIndex(fields=['re_portfolio', 'security_type']),)
+        indexes = (
+            BTreeIndex(fields=['re_portfolio', 'security_type']),
+            BTreeIndex(fields=['re_portfolio', 'security']),
+        )

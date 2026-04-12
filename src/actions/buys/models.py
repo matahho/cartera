@@ -65,4 +65,7 @@ class Buy(
         super().save(*args, **kwargs)
 
     class Meta:
-        indexes = (BTreeIndex(fields=['re_portfolio', 'security_type']),)
+        indexes = (
+            BTreeIndex(fields=['re_portfolio', 'security_type']),
+            BTreeIndex(fields=['re_portfolio', 'security']),
+        )

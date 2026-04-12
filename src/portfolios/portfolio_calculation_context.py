@@ -11,6 +11,7 @@ from django.db.models.functions import TruncMinute
 from django.utils.functional import cached_property
 
 from actions.buys.models import Buy
+from actions.cost_amendments.models import CostAmendment
 from actions.models import ActionTypeChoice
 from actions.models import BaseAction
 from actions.option_settlements.models import OptionSettlement
@@ -108,8 +109,16 @@ class CalculationContext:
         security_withdrawals = SecurityWithdrawal.objects.filter(common_filter)
         security_deposits = SecurityDeposit.objects.filter(common_filter)
         settlements = OptionSettlement.objects.filter(common_filter)
+        cost_amendments = CostAmendment.objects.filter(common_filter)
         actions = sorted(
-            chain(buys, sales, security_withdrawals, security_deposits, settlements),
+            chain(
+                buys,
+                sales,
+                security_withdrawals,
+                security_deposits,
+                settlements,
+                cost_amendments,
+            ),
             key=attrgetter('datetime'),
         )
         return actions

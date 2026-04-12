@@ -20,7 +20,7 @@ class CommonActionsQueryUtilsMixin:
         security_map = {item.id: item for item in securities_with_trade_market}
         buy_data = (
             Buy.objects.filter(
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
                 **extra_filter_kwargs
@@ -60,7 +60,7 @@ class CommonActionsQueryUtilsMixin:
             Sale.objects.filter(
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 **extra_filter_kwargs
             )
             .values('datetime', 'security_id')
@@ -95,7 +95,7 @@ class CommonActionsQueryUtilsMixin:
     ):
         return list(
             SecurityDeposit.objects.filter(
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
                 **extra_filter_kwargs
@@ -112,7 +112,7 @@ class CommonActionsQueryUtilsMixin:
     ):
         return list(
             SecurityWithdrawal.objects.filter(
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
                 **extra_filter_kwargs
@@ -129,7 +129,7 @@ class CommonActionsQueryUtilsMixin:
     ):
         return list(
             CostAmendment.objects.filter(
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
                 **extra_filter_kwargs

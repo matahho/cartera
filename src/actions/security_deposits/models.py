@@ -110,4 +110,7 @@ class SecurityDeposit(
                 name='issuance_nav_greater_than_zero_constraint',
             )
         ]
-        indexes = (BTreeIndex(fields=['re_portfolio', 'security_type']),)
+        indexes = (
+            BTreeIndex(fields=['re_portfolio', 'security_type']),
+            BTreeIndex(fields=['re_portfolio', 'security']),
+        )
