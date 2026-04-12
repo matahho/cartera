@@ -30,6 +30,7 @@ class Security(TimeStampedModel):
         _('Security Type'),
         choices=SecurityTypeChoices.choices,
         max_length=30,
+        db_index=True,
     )
     industry_code = models.CharField(
         max_length=100, null=True, blank=True, default=None
