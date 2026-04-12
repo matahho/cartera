@@ -21,7 +21,7 @@ def exception_handler(exc: Exception, context):
         )
 
     if isinstance(exc, IntegrityError):
-        logger.warning(
+        logger.info(
             'IntegrityError',
             extra={
                 'request_id': getattr(request, 'request_id', None),
