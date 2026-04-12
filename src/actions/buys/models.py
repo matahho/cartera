@@ -1,3 +1,4 @@
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from actions.mixins import ActionModelWithMeetingSideEffectMixin
@@ -40,6 +41,13 @@ class Buy(
         on_delete=models.PROTECT,
         verbose_name=_('Broker'),
     )
+    re_portfolio = models.ForeignKey(
+        to='portfolios.Portfolio',
+        verbose_name=_('Portfolio'),
+        on_delete=models.CASCADE,
+        related_name='+',
+        null=True,
+    )
 
     def _apply_changes(self):
         BalanceChange.objects.create(
@@ -66,4 +74,8 @@ class Buy(
     def save(self, *args, **kwargs):
         self.broker = self.portfolio.default_broker
         self.security_type = self.security.security_type
+        self.re_portfolio = self.portfolio
         super().save(*args, **kwargs)
+
+    class Meta:
+        indexes = (BTreeIndex(fields=['re_portfolio', 'security_type']),)
