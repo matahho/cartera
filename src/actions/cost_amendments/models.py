@@ -1,11 +1,14 @@
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
+
+from actions.mixins import PortfolioAndSecurityTypeDeNormalizationActionMixin
 from actions.models import BaseAction, ActionTypeChoice
 from django.utils.translation import gettext_lazy as _
 from balance.models import BalanceChange
 from securities.models import Security
 
 
-class CostAmendment(BaseAction):
+class CostAmendment(PortfolioAndSecurityTypeDeNormalizationActionMixin, BaseAction):
     change_amount = models.BigIntegerField(verbose_name=_('Change Amount'))
     security = models.ForeignKey(
         Security,
@@ -23,3 +26,6 @@ class CostAmendment(BaseAction):
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.COST_AMENDMENT
+
+    class Meta:
+        indexes = (BTreeIndex(fields=['re_portfolio', 'security_type']),)

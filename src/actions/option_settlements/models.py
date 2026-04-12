@@ -1,13 +1,15 @@
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from actions.mixins import PortfolioAndSecurityTypeDeNormalizationActionMixin
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from securities.models import SecurityChange
 from securities.models.option_details import OptionTypeChoices
 
 
-class OptionSettlement(BaseAction):
+class OptionSettlement(PortfolioAndSecurityTypeDeNormalizationActionMixin, BaseAction):
     """
     In this model all volumes can be negative. A negative volume indicates settlement of a short position:
     In case of:
@@ -97,3 +99,6 @@ class OptionSettlement(BaseAction):
             + self.cash_settlement_volume
             + self.dismissed_volume
         )
+
+    class Meta:
+        indexes = (BTreeIndex(fields=['re_portfolio', 'security_type']),)

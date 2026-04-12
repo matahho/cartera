@@ -1,7 +1,11 @@
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from actions.mixins import ActionModelWithMeetingSideEffectMixin
+from actions.mixins import (
+    ActionModelWithMeetingSideEffectMixin,
+    PortfolioAndSecurityTypeDeNormalizationActionMixin,
+)
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 
@@ -14,6 +18,7 @@ from securities.models import Security, SecurityChange
 
 
 class Sale(
+    PortfolioAndSecurityTypeDeNormalizationActionMixin,
     BaseAction,
     CommissionRateAbstractModel,
     CommissionAmountAbstractModel,
@@ -60,3 +65,6 @@ class Sale(
     def save(self, *args, **kwargs):
         self.broker = self.portfolio.default_broker
         super().save(*args, **kwargs)
+
+    class Meta:
+        indexes = (BTreeIndex(fields=['re_portfolio', 'security_type']),)

@@ -1,10 +1,15 @@
 import logging
 
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from actions.mixins import BaseCashFlowAction, ActionModelWithMeetingSideEffectMixin
+from actions.mixins import (
+    BaseCashFlowAction,
+    ActionModelWithMeetingSideEffectMixin,
+    PortfolioAndSecurityTypeDeNormalizationActionMixin,
+)
 from actions.models import BaseAction, ActionTypeChoice
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
@@ -18,7 +23,10 @@ logger = logging.getLogger('django')
 
 
 class SecurityDeposit(
-    BaseAction, BaseCashFlowAction, ActionModelWithMeetingSideEffectMixin
+    PortfolioAndSecurityTypeDeNormalizationActionMixin,
+    BaseAction,
+    BaseCashFlowAction,
+    ActionModelWithMeetingSideEffectMixin,
 ):
     security = models.ForeignKey(
         'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
@@ -102,3 +110,4 @@ class SecurityDeposit(
                 name='issuance_nav_greater_than_zero_constraint',
             )
         ]
+        indexes = (BTreeIndex(fields=['re_portfolio', 'security_type']),)

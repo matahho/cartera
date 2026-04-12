@@ -1,10 +1,12 @@
 import datetime
 from typing import Protocol
 
-from django.db import transaction
+from django.db import transaction, models
+from django.utils.translation import gettext_lazy as _
 from rest_framework.mixins import DestroyModelMixin
 
 from actions.models import ActorChoice
+from securities.models.security import SecurityTypeChoices
 
 
 class BaseCashFlowAction:
@@ -58,3 +60,28 @@ class DestroyActionWithMeetingSideEffectModelMixin(DestroyModelMixin):
                 tracing_number=instance.uuid,
                 start_date=instance.get_reapply_date(),
             )
+
+
+class PortfolioAndSecurityTypeDeNormalizationActionMixin(models.Model):
+    re_portfolio = models.ForeignKey(
+        to='portfolios.Portfolio',
+        verbose_name=_('Portfolio'),
+        on_delete=models.CASCADE,
+        related_name='+',
+        null=True,
+    )
+    security_type = models.CharField(
+        _('Security Type'),
+        choices=SecurityTypeChoices.choices,
+        max_length=30,
+        null=True,
+        db_index=True,
+    )
+
+    def save(self, *args, **kwargs):
+        self.re_portfolio = self.portfolio
+        self.security_type = self.security.security_type
+        super().save(*args, **kwargs)
+
+    class Meta:
+        abstract = True
