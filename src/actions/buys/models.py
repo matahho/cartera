@@ -9,6 +9,7 @@ from commissions.models.commission_amount_model_mixin import (
 )
 from commissions.models.commission_rate_model_mixin import CommissionRateAbstractModel
 from securities.models import Security, SecurityChange
+from securities.models.security import SecurityTypeChoices
 
 
 class Buy(
@@ -26,6 +27,13 @@ class Buy(
         Security,
         on_delete=models.PROTECT,
         related_name='buys',
+    )
+    security_type = models.CharField(
+        _('Security Type'),
+        choices=SecurityTypeChoices.choices,
+        max_length=30,
+        null=True,
+        db_index=True,
     )
     broker = models.ForeignKey(
         to=Broker,
@@ -57,4 +65,5 @@ class Buy(
 
     def save(self, *args, **kwargs):
         self.broker = self.portfolio.default_broker
+        self.security_type = self.security.security_type
         super().save(*args, **kwargs)
