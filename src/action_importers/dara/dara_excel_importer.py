@@ -9,6 +9,7 @@ from action_importers.excel_importer import (
     BaseExcelImporter,
     _SecurityCache,
     DaraSecurityTypeChoices,
+    _BrokerCache,
 )
 from action_importers.exceptions import (
     ImporterRowErrorWrapper,
@@ -111,6 +112,10 @@ class DaraExcelImporter(BaseExcelImporter):
             'total_paid',
             'broker_name',
         }
+
+    def _prepare_broker_cache(self):
+        portfolio = self.import_request.portfolio
+        self.broker_cache = _BrokerCache(portfolio=portfolio)
 
     def _prepare_security_cache(self):
         if self.security_cache:

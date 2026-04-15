@@ -38,5 +38,6 @@ class Deposit(BaseAction, BaseCashFlowAction):
         return self.issuance_nav_per_unit * self.issued_units
 
     def save(self, *args, **kwargs):
-        self.broker = self.portfolio.default_broker
+        if not self.broker_id:
+            self.broker = self.portfolio.default_broker
         super().save(*args, **kwargs)

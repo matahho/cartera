@@ -7,7 +7,6 @@ from actions.mixins import (
 )
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
-from brokers.models import Broker
 from commissions.models.commission_amount_model_mixin import (
     CommissionAmountAbstractModel,
 )
@@ -33,7 +32,7 @@ class Buy(
         related_name='buys',
     )
     broker = models.ForeignKey(
-        to=Broker,
+        to='brokers.Broker',
         on_delete=models.PROTECT,
         verbose_name=_('Broker'),
     )
@@ -61,7 +60,8 @@ class Buy(
         return self.security
 
     def save(self, *args, **kwargs):
-        self.broker = self.portfolio.default_broker
+        if not self.broker_id:
+            self.broker = self.portfolio.default_broker
         super().save(*args, **kwargs)
 
     class Meta:

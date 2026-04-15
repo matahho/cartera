@@ -43,5 +43,6 @@ class Withdrawal(BaseAction, BaseCashFlowAction):
         return self.get_total_value()
 
     def save(self, *args, **kwargs):
-        self.broker = self.portfolio.default_broker
+        if not self.broker_id:
+            self.broker = self.portfolio.default_broker
         super().save(*args, **kwargs)

@@ -18,6 +18,7 @@ from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.dps.models import DPS
 from actions.models import BaseAction, ActionTypeChoice
 from actions.sales.models import Sale
+from brokers.models import Broker
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
@@ -320,7 +321,7 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDDNimporter_queryOnSecurityCoverAllPossibleSymbolsCorrectly2(
-        self, mocked_records, ddn_import_request, ddn_securities, commissions
+        self, mocked_records, ddn_import_request, ddn_securities, commissions, broker
     ):
         baker.make(
             'securities.Security',
@@ -342,6 +343,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 3939,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
@@ -423,6 +426,7 @@ class TestDDNExcelImporter:
         ddn_import_request,
         determined_security_with_market,
         commissions,
+        broker,
     ):
         symbol_with_half_space = 'ض‌ه'
         corrected_symbol = 'ض ه'
@@ -439,6 +443,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 3939,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
@@ -453,6 +459,7 @@ class TestDDNExcelImporter:
         ddn_import_request,
         determined_security_with_market,
         commissions,
+        broker,
     ):
         symbol_with_half_space = 'ذانرژی‌3'
         corrected_symbol = 'انرژی 3'
@@ -469,6 +476,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 3939,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
@@ -484,6 +493,7 @@ class TestDDNExcelImporter:
         determined_security_with_market,
         security_symbol_aliases,
         commissions,
+        broker,
     ):
         symbol_with_half_space = 'ذضتن‌706'
         corrected_symbol = 'ضتوان 706'
@@ -500,6 +510,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 3939,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
@@ -515,6 +527,7 @@ class TestDDNExcelImporter:
         determined_security_with_market,
         security_symbol_aliases,
         commissions,
+        broker,
     ):
         symbol_with_half_space = 'گکه‌3س‌01پ'
         corrected_symbol = 'سکه0312پ01'
@@ -531,6 +544,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 3939,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
@@ -546,6 +561,7 @@ class TestDDNExcelImporter:
         determined_security_with_market,
         ddn_json_records,
         commissions,
+        broker,
     ):
         mocked_records.return_value = [
             {
@@ -556,6 +572,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 3939,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
         action_date = jdatetime.date(1398, 5, 26).togregorian()
@@ -583,6 +601,7 @@ class TestDDNExcelImporter:
         determined_security_with_market,
         ddn_json_records,
         commissions,
+        broker,
     ):
         mocked_records.return_value = [
             {
@@ -593,6 +612,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 10000,
                 'buy_average_price': 0,
                 'sale_average_price': 100,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
@@ -650,6 +671,7 @@ class TestDDNExcelImporter:
         determined_security_with_market,
         snapshot,
         commissions,
+        broker,
     ):
         ddn_import_request.apply_dps = True
         ddn_import_request.apply_capital_raise = True
@@ -664,6 +686,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 10000,
                 'buy_average_price': 0,
                 'sale_average_price': 100,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
@@ -717,6 +741,7 @@ class TestDDNExcelImporter:
         capital_raise_data_from_core,
         capital_raise_registration_data_from_core,
         determined_security,
+        broker,
     ):
         ddn_import_request.apply_dps = True
         ddn_import_request.apply_capital_raise = True
@@ -742,6 +767,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 50,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             },
         ]
 
@@ -796,6 +823,7 @@ class TestDDNExcelImporter:
         dps_data_from_core,
         capital_raise_data_from_core,
         capital_raise_registration_data_from_core,
+        broker,
     ):
         ddn_import_request.apply_dps = True
         ddn_import_request.apply_capital_raise = True
@@ -815,6 +843,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 50,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             },
             {
                 'security_symbol': ddn_securities[0].symbol,
@@ -824,6 +854,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 70,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             },
         ]
 
@@ -844,6 +876,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 1500,
                 'buy_average_price': 0,
                 'sale_average_price': 150,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             },
         ]
 
@@ -867,6 +901,7 @@ class TestDDNExcelImporter:
         commissions,
         determined_security_with_market,
         underwrite_security,
+        broker,
     ):
         object_date = date(2019, 8, 17)
         mocked_security.return_value = (
@@ -882,6 +917,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 10_000,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
@@ -924,6 +961,7 @@ class TestDDNExcelImporter:
         ddn_json_records,
         commissions,
         underwrite_security,
+        broker,
     ):
         object_date = date(2019, 8, 17)
 
@@ -945,6 +983,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 10_000,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
@@ -988,6 +1028,7 @@ class TestDDNExcelImporter:
         commissions,
         determined_security_with_market,
         underwrite_security,
+        broker,
     ):
         object_date = date(2019, 8, 17)
         mocked_security.return_value = (
@@ -1003,6 +1044,8 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 1_000,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
@@ -1044,3 +1087,151 @@ class TestDDNExcelImporter:
             == 1003712
             == 1_000_000 + total_saved_commission_amount_in_instance
         )
+
+    @pytest.mark.django_db()
+    def test_noActionExists_importActionsUsingDDNimporterWithBrokerCSDCodes_brokersAssignedCorrectlyBasedOnBrokerCode(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        commissions,
+        brokers,
+    ):
+        mocked_records.return_value = [
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 500,
+                'sale_volume': 0,
+                'buy_average_price': 50,
+                'sale_average_price': 0,
+                'broker_name': '',
+                'broker_csd_code': brokers[0].csd_code,
+            },
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 0,
+                'sale_volume': 200,
+                'buy_average_price': 0,
+                'sale_average_price': 10,
+                'broker_name': '',
+                'broker_csd_code': brokers[1].csd_code,
+            },
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).execute()
+
+        assert BaseAction.objects.count() == 2
+        assert Buy.objects.count() == 1
+        assert Sale.objects.count() == 1
+
+        assert Buy.objects.first().broker == brokers[0]
+        assert Sale.objects.first().broker == brokers[1]
+
+    @pytest.mark.django_db()
+    def test_importActionsUsingDDNimporter_BrokerCSDCodeDoesNotExistsInDB_newBrokerIsCreatedWithoutAnyNameJustCode(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        snapshot,
+        commissions,
+    ):
+        assert (
+            Broker.objects.count() == 1
+        )  # The Default Broker Is Created In The Data-Migration
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 500,
+                'sale_volume': 0,
+                'buy_average_price': 50,
+                'sale_average_price': 0,
+                'broker_name': 'RANDOM-WEIRD-BROKER-NAME1',
+                'broker_csd_code': 'RANDOM-WEIRD-BROKER-CODE1',
+            },
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 0,
+                'sale_volume': 200,
+                'buy_average_price': 0,
+                'sale_average_price': 10,
+                'broker_name': 'RANDOM-WEIRD-BROKER-NAME2',
+                'broker_csd_code': 'RANDOM-WEIRD-BROKER-CODE2',
+            },
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).execute()
+
+        assert BaseAction.objects.count() == 2
+        assert Buy.objects.count() == 1
+        assert Sale.objects.count() == 1
+
+        assert Broker.objects.count() == 3
+        assert Sale.objects.first().broker.csd_code == 'RANDOM-WEIRD-BROKER-CODE2'
+        assert Sale.objects.first().broker.name is None
+        assert Buy.objects.first().broker.csd_code == 'RANDOM-WEIRD-BROKER-CODE1'
+        assert Buy.objects.first().broker.name is None
+
+    @pytest.mark.django_db()
+    def test_importActionsUsingDDNimporter_brokerCSDCodeAndNameAreEmpty_defaultBrokerOfPortfolioIsUsed(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        snapshot,
+        commissions,
+    ):
+        assert (
+            Broker.objects.count() == 1
+        )  # The Default Broker Is Created In The Data-Migration
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 500,
+                'sale_volume': 0,
+                'buy_average_price': 50,
+                'sale_average_price': 0,
+                'broker_name': '',
+                'broker_csd_code': '',
+            },
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 0,
+                'sale_volume': 200,
+                'buy_average_price': 0,
+                'sale_average_price': 10,
+                'broker_name': '',
+                'broker_csd_code': '',
+            },
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DDNHandler(ddn_import_request).execute()
+
+        assert BaseAction.objects.count() == 2
+        assert Buy.objects.count() == 1
+        assert Sale.objects.count() == 1
+
+        default_broker_of_portfolio = ddn_import_request.portfolio.default_broker
+
+        assert Sale.objects.first().broker == default_broker_of_portfolio
+        assert Buy.objects.first().broker == default_broker_of_portfolio
