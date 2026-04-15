@@ -1,19 +1,16 @@
 from django.contrib import admin
-from django.contrib.admin import register
 from django.db import transaction
 
 from actions.models import ActorChoice
-from core.admin import market_admin_site
+from core.admin import market_admin_site, superuser_admin_site
 from securities.models import Security
 from securities.models.underwrite_details import UnderwriteDetails
 
 
-@register(Security, site=admin.site)
 class SecurityAdmin(admin.ModelAdmin):
     search_fields = ['symbol', 'name']
 
 
-@register(Security, site=market_admin_site)
 class SecurityMarketAdmin(admin.ModelAdmin):
     search_fields = ['symbol', 'name']
 
@@ -27,7 +24,6 @@ class SecurityMarketAdmin(admin.ModelAdmin):
         return False
 
 
-@admin.register(UnderwriteDetails)
 class UnderwriteDetailsAdmin(admin.ModelAdmin):
     list_display = ('security', 'underlying_asset', 'conversion_date', 'modified')
     fields = ('security', 'underlying_asset', 'conversion_date')
@@ -52,3 +48,8 @@ class UnderwriteDetailsAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+superuser_admin_site.register(UnderwriteDetails, UnderwriteDetailsAdmin)
+superuser_admin_site.register(Security, SecurityAdmin)
+market_admin_site.register(Security, SecurityMarketAdmin)
