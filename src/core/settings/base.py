@@ -37,7 +37,6 @@ GENERATE_RANDOM_MARKET_INDICES = (
 # Application definition
 
 DEFAULT_INSTALLED_APPS = [
-    'multi_captcha_admin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -56,7 +55,6 @@ THIRD_PARTIES = [
     'django_extensions',
     'silk',
     'import_export',
-    'captcha',
 ]
 
 APPS = [
@@ -109,6 +107,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'core.logger_middleware.RequestResponseLoggingMiddleware',
+    'core.middlewares.AdminEnglishMiddleware',
 ]
 
 REST_FRAMEWORK = {
@@ -399,10 +398,6 @@ SNAPSHOTS_MONGO_PASSWORD = environ.get('SNAPSHOTS_MONGO_PASSWORD', 'cartera')
 SNAPSHOTS_MONGO_HOST = environ.get('SNAPSHOTS_MONGO_HOST', 'localhost')
 SNAPSHOTS_MONGO_PORT = environ.get('SNAPSHOTS_MONGO_PORT', '27017')
 SNAPSHOTS_MONGO_DB_NAME = environ.get('SNAPSHOTS_MONGO_DB_NAME', 'cartera')
-
-MULTI_CAPTCHA_ADMIN = {
-    'engine': 'simple-captcha',
-}
 
 CORS_EXPOSE_HEADERS = [
     'X-Chart-Up-To-Date',

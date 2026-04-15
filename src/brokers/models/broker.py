@@ -9,3 +9,6 @@ class Broker(TimeStampedModel):
         default=uuid.uuid4, editable=False, db_index=True, unique=True
     )
     csd_code = models.CharField(max_length=255, null=False, blank=False, unique=True)
+
+    def __str__(self):
+        return f'{self.name}'

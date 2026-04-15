@@ -1,9 +1,10 @@
-from django.contrib.admin.decorators import register
-from actions.admin import AdminImportMixin
 from import_export import resources
+from jdatetime import datetime as jdatetime
+
+from actions.admin import AdminImportMixin
 from actions.financial_costs.models import FinancialCost
 from actions.models import ActorChoice
-from jdatetime import datetime as jdatetime
+from core.admin import superuser_admin_site
 
 
 class FinancialCostResource(resources.ModelResource):
@@ -38,9 +39,11 @@ class FinancialCostResource(resources.ModelResource):
         instance.portfolio = portfolio
 
 
-@register(FinancialCost)
-class WithdrawalAdmin(AdminImportMixin):
+class FinancialCostAdmin(AdminImportMixin):
     resource_class = FinancialCostResource
     list_display = ('datetime', 'portfolio', 'amount')
     ordering = ('-datetime',)
     search_fields = ('portfolio',)
+
+
+superuser_admin_site.register(FinancialCost, FinancialCostAdmin)

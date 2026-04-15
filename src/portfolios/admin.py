@@ -1,21 +1,36 @@
-from django.contrib.admin import ModelAdmin
-from django.contrib.admin.decorators import register
+from django.contrib import admin
 
-from core.admin import market_admin_site
+from core.admin import market_admin_site, superuser_admin_site
 from portfolios.models import (
     Portfolio,
 )
 from portfolios.models.portfolio import PortfolioAccess
 
 
-@register(Portfolio)
-class PortfolioAdmin(ModelAdmin):
+class PortfolioAccessInline(admin.TabularInline):
+    model = PortfolioAccess
+    extra = 1
+    autocomplete_fields = ['user']
+
+
+class PortfolioAdmin(admin.ModelAdmin):
     list_display = ['name', 'portfolio_manager']
+    fields = [
+        'name',
+        'status',
+        'bourse_code',
+        'uuid',
+        'default_broker',
+        'portfolio_manager',
+    ]
+    readonly_fields = ['portfolio_manager', 'uuid']
     ordering = ['-created']
-    search_fields = ['name', 'portfolio_manager']
+    search_fields = ['name']
+    inlines = [PortfolioAccessInline]
+    autocomplete_fields = ['default_broker']
 
 
-class PortfolioMarketAdmin(ModelAdmin):
+class PortfolioMarketAdmin(admin.ModelAdmin):
     list_display = ['name', 'portfolio_manager']
     ordering = ['-created']
     search_fields = ['name', 'portfolio_manager']
@@ -30,8 +45,7 @@ class PortfolioMarketAdmin(ModelAdmin):
         return False
 
 
-@register(PortfolioAccess)
-class PortfolioAccessAdmin(ModelAdmin):
+class PortfolioAccessAdmin(admin.ModelAdmin):
     list_display = [
         'portfolio_name',
         'user_enigma_id',
@@ -48,4 +62,6 @@ class PortfolioAccessAdmin(ModelAdmin):
         return obj.user.enigma_id
 
 
+superuser_admin_site.register(Portfolio, PortfolioAdmin)
+superuser_admin_site.register(PortfolioAccess, PortfolioAccessAdmin)
 market_admin_site.register(Portfolio, PortfolioMarketAdmin)

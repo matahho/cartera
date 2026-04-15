@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.models import Group
+from django.utils import translation
 
 
 class MarketAdminSite(admin.AdminSite):
@@ -19,5 +20,19 @@ class MarketAdminSite(admin.AdminSite):
 
         return False
 
+    def each_context(self, request):
+        with translation.override('en'):
+            return super().each_context(request)
+
+    def get_urls(self):
+        with translation.override('en'):
+            return super().get_urls()
+
+
+class SuperUserAdminSite(admin.AdminSite):
+    site_header = 'Cartera Super User administration'
+    site_title = 'Cartera Super User site admin'
+
 
 market_admin_site = MarketAdminSite(name='Market Admin')
+superuser_admin_site = SuperUserAdminSite(name='Superuser Admin')

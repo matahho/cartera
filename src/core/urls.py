@@ -15,11 +15,10 @@ Including another URLconf
 """
 
 from django.conf import settings
-from django.contrib import admin
 from django.urls import path, include
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from core.admin import market_admin_site
+from core.admin import market_admin_site, superuser_admin_site
 
 api_v1_urlpatterns = [
     path('portfolios/', include('portfolios.api.v1.urls', namespace='portfolios')),
@@ -29,8 +28,7 @@ api_v1_urlpatterns = [
 
 urlpatterns = [
     path('api/v1/', include(api_v1_urlpatterns)),
-    path('admin/', admin.site.urls),
-    path('captcha/', include('captcha.urls')),
+    path('admin/', superuser_admin_site.urls),
     path('market-admin/', market_admin_site.urls),
 ]
 

@@ -1,10 +1,9 @@
 from django.contrib.admin import ModelAdmin
-from django.contrib.admin.decorators import register
+
 from brokers.models import Broker
-from core.admin import market_admin_site
+from core.admin import market_admin_site, superuser_admin_site
 
 
-@register(Broker)
 class BrokerAdmin(ModelAdmin):
     list_display = [
         'name',
@@ -16,3 +15,4 @@ class BrokerAdmin(ModelAdmin):
 
 
 market_admin_site.register(Broker, BrokerAdmin)
+superuser_admin_site.register(Broker, BrokerAdmin)

@@ -1,12 +1,12 @@
-from django.contrib.admin.decorators import register
-from actions.admin import AdminImportMixin
-from actions.deposits.models import Deposit
 from import_export import resources
-from actions.models import ActorChoice
 from jdatetime import datetime as jdatetime
 
+from actions.admin import AdminImportMixin
+from actions.deposits.models import Deposit
 from actions.models import ActionTypeChoice
+from actions.models import ActorChoice
 from actions.utils import get_default_time_of_action_type
+from core.admin import superuser_admin_site
 
 
 class DepositResource(resources.ModelResource):
@@ -23,11 +23,13 @@ class DepositResource(resources.ModelResource):
 
     def before_import(self, dataset, using_transactions=None, dry_run=False, **kwargs):
         dataset.headers = [
-            'datetime'
-            if col == 'date'
-            else 'issuance_nav_per_unit'
-            if col == 'deposit'
-            else col
+            (
+                'datetime'
+                if col == 'date'
+                else 'issuance_nav_per_unit'
+                if col == 'deposit'
+                else col
+            )
             for col in dataset.headers
         ]
 
@@ -58,9 +60,11 @@ class DepositResource(resources.ModelResource):
         instance.portfolio = portfolio
 
 
-@register(Deposit)
 class DepositAdmin(AdminImportMixin):
     resource_class = DepositResource
     list_display = ('datetime', 'portfolio', 'issued_units', 'issuance_nav_per_unit')
     ordering = ('-datetime',)
     search_fields = ('portfolio',)
+
+
+superuser_admin_site.register(Deposit, DepositAdmin)

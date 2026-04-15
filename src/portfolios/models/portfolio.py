@@ -10,7 +10,6 @@ from model_utils.models import TimeStampedModel
 
 from accounts.models import User
 from actions.models import BaseAction
-
 from brokers.default_broker import get_default_broker
 from brokers.models import Broker
 
@@ -107,4 +106,7 @@ class PortfolioAccess(models.Model):
         unique_together = ('portfolio', 'user')
 
     def __str__(self):
-        return f'{self.user} - {self.portfolio} - view: {self.has_view_access} - edit: {self.has_edit_access}'
+        return (
+            f'{self.user.name or self.user.enigma_id}--{self.portfolio}--view: {self.has_view_access}--edit:'
+            f' {self.has_edit_access}'
+        )
