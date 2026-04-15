@@ -54,7 +54,7 @@ def ddn_securities():
 
 
 @pytest.fixture
-def ddn_json_records(ddn_securities):
+def ddn_json_records(ddn_securities, broker):
     return [
         {
             'security_symbol': ddn_securities[i % 3].symbol,
@@ -64,13 +64,15 @@ def ddn_json_records(ddn_securities):
             'sale_volume': (1 - i % 2) * 100,
             'buy_average_price': (i % 2) * 50,
             'sale_average_price': (1 - i % 2) * 40,
+            'broker_name': broker.name,
+            'broker_csd_code': broker.csd_code,
         }
         for i in range(20)
     ]
 
 
 @pytest.fixture
-def ddn_json_records_with_option(ddn_securities, determined_security):
+def ddn_json_records_with_option(ddn_securities, determined_security, broker):
     ddn_securities[0].security_type = SecurityTypeChoices.OPTION
     ddn_securities[0].save(update_fields=['security_type'])
     baker.make(
@@ -91,6 +93,8 @@ def ddn_json_records_with_option(ddn_securities, determined_security):
             'sale_volume': 0,
             'buy_average_price': 50,
             'sale_average_price': 0,
+            'broker_name': broker.name,
+            'broker_csd_code': broker.csd_code,
         }
         for i in range(20)
     ] + [
@@ -102,6 +106,8 @@ def ddn_json_records_with_option(ddn_securities, determined_security):
             'sale_volume': 100,
             'buy_average_price': 0,
             'sale_average_price': 40,
+            'broker_name': broker.name,
+            'broker_csd_code': broker.csd_code,
         }
         for i in range(20)
     ]

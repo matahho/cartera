@@ -3,6 +3,7 @@ from django.db.models import Q
 import logging
 from action_importers.ddn.models import SecuritySymbolAlias
 from actions.models import BaseAction
+from brokers.models import Broker
 from core.utils.persian import str_permutations
 from securities.models import SecurityWithTradeMarket
 
@@ -15,7 +16,6 @@ from openpyxl import load_workbook
 from functools import cache
 from django.utils.translation import gettext_lazy as _
 from django.db import models
-
 
 logger = logging.getLogger('django')
 
@@ -154,6 +154,33 @@ class _SecurityCache:
         return list(self.preloaded_security_map.values())
 
 
+class _BrokerCache:
+    def __init__(self, portfolio):
+        self._broker_map = self._preload_broker_map()
+        self._portfolio = portfolio
+
+    def _get_all_brokers(self) -> List[Broker]:
+        return list(Broker.objects.all())
+
+    def _preload_broker_map(self):
+        self.brokers = self._get_all_brokers()
+
+        broker_map = {}
+        for broker in self.brokers:
+            broker_map[broker.csd_code] = broker
+
+        return broker_map
+
+    def get_or_create_broker(self, broker_csd_code: str) -> Broker:
+        if not broker_csd_code:
+            return self._portfolio.default_broker
+        founded_broker = self._broker_map.get(broker_csd_code)
+        if not founded_broker:
+            founded_broker = Broker.objects.create(csd_code=broker_csd_code)
+            self._broker_map[broker_csd_code] = founded_broker
+        return founded_broker
+
+
 class BaseExcelImporter:
     columns_info: Dict[str, Dict[str, str]]
 
@@ -162,8 +189,13 @@ class BaseExcelImporter:
         self.import_request = import_request
         self.security_cache: _SecurityCache | None = None
         self._prepare_security_cache()
+        self.broker_cache: _BrokerCache | None = None
+        self._prepare_broker_cache()
 
     def _prepare_security_cache(self):
+        raise NotImplementedError
+
+    def _prepare_broker_cache(self):
         raise NotImplementedError
 
     def create_all_actions(self) -> List[BaseAction]:

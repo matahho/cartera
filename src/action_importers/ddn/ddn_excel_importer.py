@@ -6,7 +6,11 @@ from django.db import transaction
 from django.utils import timezone
 from jdatetime import datetime as jdatetime
 
-from action_importers.excel_importer import BaseExcelImporter, _SecurityCache
+from action_importers.excel_importer import (
+    BaseExcelImporter,
+    _SecurityCache,
+    _BrokerCache,
+)
 from action_importers.exceptions import (
     ImporterRowErrorWrapper,
     ImporterRowError,
@@ -39,20 +43,28 @@ class _TradeRow:
         sale_volume: int,
         buy_average_price: int,
         sale_average_price: int,
+        broker_name: str,
+        broker_csd_code: str,
         ddn_import_request: DDNImportRequest,
         security_cache: _SecurityCache,
+        broker_cache: _BrokerCache,
     ):
         self.commission_calculator = CommissionCalculatorWithCache()
         self.volume = None
         self.price = None
         self.gross_value = None
         self.security_cache = security_cache
+        self.broker_cache = broker_cache
         self.ddn_import_request = ddn_import_request
         self.security, _ = self.security_cache.get_security(security_symbol_12chars)
         if not self.security:
             self.security, _ = self.security_cache.get_security(security_symbol)
         if not self.security:
             raise ImporterRowSecurityError(security_symbol, security_symbol_12chars)
+
+        self.broker = self.broker_cache.get_or_create_broker(
+            broker_csd_code=broker_csd_code
+        )
 
         self.date = self._parse_date(date_str=date_str)
         (
@@ -126,6 +138,7 @@ class _TradeRow:
             ),
             portfolio=self.ddn_import_request.portfolio,
             tracing_number=self.ddn_import_request.uuid,
+            broker=self.broker,
             **commission_amount_breakdown,
             **commission_rate_breakdown,
         )
@@ -146,8 +159,8 @@ class DDNExcelImporter(BaseExcelImporter):
         'sale_volume': {'title': 'تعداد سهام (فروش)', 'type': int},
         'buy_average_price': {'title': 'میانگین قیمت خرید (ریال)', 'type': int},
         'sale_average_price': {'title': 'میانگین قیمت فروش (ریال)', 'type': int},
-        'broker': {'title': 'کارگزار ناظر', 'type': str},
-        'broker_code': {'title': 'کد کارگزار ناظر', 'type': str},
+        'broker_name': {'title': 'کارگزار ناظر', 'type': str},
+        'broker_csd_code': {'title': 'کد کارگزار ناظر', 'type': str},
     }
 
     def _get_necessary_titles(self) -> Set[str]:
@@ -159,8 +172,8 @@ class DDNExcelImporter(BaseExcelImporter):
             'sale_volume',
             'buy_average_price',
             'sale_average_price',
-            'broker',
-            'broker_code',
+            'broker_name',
+            'broker_csd_code',
         }
 
     def _prepare_security_cache(self):
@@ -181,6 +194,10 @@ class DDNExcelImporter(BaseExcelImporter):
             symbols=symbols, symbol_12chars=symbol_12chars
         )
 
+    def _prepare_broker_cache(self):
+        portfolio = self.import_request.portfolio
+        self.broker_cache = _BrokerCache(portfolio=portfolio)
+
     def create_all_actions(self) -> List[Buy | Sale]:
         json_records = self._convert_file_to_json()
         row_counter = 1
@@ -191,6 +208,7 @@ class DDNExcelImporter(BaseExcelImporter):
                     **row,
                     ddn_import_request=self.import_request,
                     security_cache=self.security_cache,
+                    broker_cache=self.broker_cache,
                 )
                 trade_rows.append(trade_row)
             except ImporterRowError as e:

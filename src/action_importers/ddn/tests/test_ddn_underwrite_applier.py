@@ -60,6 +60,7 @@ class TestUnderwriteHandler:
         ddn_import_request,
         ddn_json_records,
         api_client_with_auth_header,
+        broker,
     ):
         mocked_records.return_value = ddn_json_records
 
@@ -72,6 +73,8 @@ class TestUnderwriteHandler:
                 'sale_volume': 0,
                 'buy_average_price': 90,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
             }
         ]
 
