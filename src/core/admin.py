@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, Permission
 from django.utils import translation
 
 
@@ -36,3 +36,5 @@ class SuperUserAdminSite(admin.AdminSite):
 
 market_admin_site = MarketAdminSite(name='Market Admin')
 superuser_admin_site = SuperUserAdminSite(name='Superuser Admin')
+superuser_admin_site.register(Group)
+superuser_admin_site.register(Permission)
