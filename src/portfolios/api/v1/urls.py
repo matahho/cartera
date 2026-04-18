@@ -27,7 +27,6 @@ performance_chart_router.register(
     PerformanceChartViewSet,
     basename='performance',
 )
-
 statistics_router = NoPutRouter()
 statistics_router.register(r'', PortfolioStatisticsViewSet, basename='statistics')
 
@@ -192,9 +191,5 @@ urlpatterns = [
     path(
         '<uuid:portfolio_uuid>/performance-chart/',
         include(performance_chart_router.urls),
-    ),
-    path(
-        '<uuid:portfolio_uuid>/brokers/',
-        include('brokers.api.v1.urls', namespace='brokers'),
     ),
 ]

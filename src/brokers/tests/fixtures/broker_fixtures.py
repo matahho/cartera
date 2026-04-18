@@ -4,7 +4,7 @@ from brokers.default_broker import get_default_broker
 from brokers.models import Broker
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def broker():
     return get_default_broker()
 

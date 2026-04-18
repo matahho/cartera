@@ -10,14 +10,9 @@ from model_utils.models import TimeStampedModel
 
 from accounts.models import User
 from actions.models import BaseAction
-from brokers.default_broker import get_default_broker
-from brokers.models import Broker
+
 
 logger = logging.getLogger('django')
-
-
-def _get_default_broker_pk():
-    return get_default_broker().pk
 
 
 class PortfolioStatusChoice(models.TextChoices):
@@ -48,13 +43,6 @@ class Portfolio(TimeStampedModel):
     )
     last_action_deletion_datetime = models.DateTimeField(
         _('Last Action Deletion datetime'), null=True, blank=True
-    )
-
-    default_broker = models.ForeignKey(
-        to=Broker,
-        on_delete=models.PROTECT,
-        verbose_name=_('Default Portfolio Broker'),
-        default=_get_default_broker_pk,
     )
 
     def get_min_rehydration_datetime(self):

@@ -23,6 +23,7 @@ from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
 from notifications.models import PortfolioNotification
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import Security
 from securities.models.security import SecurityTypeChoices
 from securities.models.underwrite_details import UnderwriteDetails
@@ -1231,7 +1232,9 @@ class TestDDNExcelImporter:
         assert Buy.objects.count() == 1
         assert Sale.objects.count() == 1
 
-        default_broker_of_portfolio = ddn_import_request.portfolio.default_broker
+        default_broker_of_portfolio = get_portfolio_preferences(
+            portfolio=ddn_import_request.portfolio, date=date(2019, 8, 16)
+        ).default_broker
 
         assert Sale.objects.first().broker == default_broker_of_portfolio
         assert Buy.objects.first().broker == default_broker_of_portfolio
