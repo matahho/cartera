@@ -57,6 +57,7 @@ class CalculationContext:
                     ActionTypeChoice.SECURITY_WITHDRAWAL,
                     ActionTypeChoice.SECURITY_DEPOSIT,
                     ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL,
+                    ActionTypeChoice.RECEIVABLE_TRANSFER,
                 ],
                 **self.filter_kwargs,
             ).select_related(
@@ -75,6 +76,7 @@ class CalculationContext:
                 'checkoutandwithdrawal__receivable__causal_action',
                 'checkoutandwithdrawal__receivable__causal_action__dps',
                 'checkoutandwithdrawal__receivable__causal_action__stockrightdismissal',
+                'checkoutandwithdrawal__receivable__causal_action__receivabletransfer',
             )
         )
         for action in actions:

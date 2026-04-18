@@ -1,6 +1,7 @@
 import datetime
 import pytest
 from actions.models import ActionTypeChoice
+from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from receivables.models import Receivable, ReceivableTypeChoice
 from actions.receivable_transfers.models import ReceivableTransfer
 from receivables.visitors import ReceivableActionVisitor
@@ -88,3 +89,30 @@ class TestReceivableTransferModel:
 
         assert visitor.share_count == 0
         assert visitor.amount_per_share is None
+
+    @pytest.mark.django_db()
+    def test_mwrrAndAverageCapitalHasSomeValue_aReceivableTransferHasAdded_mwrrAndAverageCapitalIsUpdated(
+        self, single_portfolio, determined_security
+    ):
+        first_datetime = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        analyzer = PortfolioPerformanceAnalyzer(
+            portfolio=single_portfolio, target_date=first_datetime.date()
+        )
+        assert analyzer.mwrr is None
+        assert analyzer.average_capital is None
+
+        ReceivableTransfer.objects.create_manual(
+            portfolio=single_portfolio,
+            total_receivable_volume=5,
+            total_receivable_amount=10,
+            datetime=first_datetime,
+            payday=first_datetime.date() + datetime.timedelta(days=30),
+            security=determined_security,
+        )
+
+        second_datetime = datetime.datetime(2023, 1, 2, 12, 0, 0)
+        analyzer = PortfolioPerformanceAnalyzer(
+            portfolio=single_portfolio, target_date=second_datetime.date()
+        )
+        assert analyzer.mwrr == 0.0006115391092228365
+        assert analyzer.average_capital == 10
