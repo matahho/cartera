@@ -24,6 +24,7 @@ api_v1_urlpatterns = [
     path('portfolios/', include('portfolios.api.v1.urls', namespace='portfolios')),
     path('accounts/', include('accounts.api.v1.urls', namespace='accounts')),
     path('commissions/', include('commissions.api.v1.urls', namespace='commissions')),
+    path('brokers/', include('brokers.api.v1.urls', namespace='brokers')),
 ]
 
 urlpatterns = [
@@ -53,9 +54,9 @@ if settings.DEBUG:
             from django.conf.urls.static import static
 
             urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
     except ModuleNotFoundError:
         pass
+
 
 if settings.SILK_ENABLE:
     urlpatterns.append(path('silk/', include('silk.urls', namespace='silk')))

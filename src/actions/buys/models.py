@@ -1,5 +1,6 @@
 from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from actions.mixins import (
     ActionModelWithMeetingSideEffectMixin,
@@ -11,6 +12,7 @@ from commissions.models.commission_amount_model_mixin import (
     CommissionAmountAbstractModel,
 )
 from commissions.models.commission_rate_model_mixin import CommissionRateAbstractModel
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import Security, SecurityChange
 
 
@@ -60,8 +62,10 @@ class Buy(
         return self.security
 
     def save(self, *args, **kwargs):
-        if not self.broker_id:
-            self.broker = self.portfolio.default_broker
+        if self.broker_id is None:
+            self.broker = get_portfolio_preferences(
+                portfolio=self.portfolio.id, date=timezone.now().date()
+            ).default_broker
         super().save(*args, **kwargs)
 
     class Meta:

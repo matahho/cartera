@@ -1,10 +1,12 @@
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from brokers.models import Broker
+from portfolios.preferences_utils import get_portfolio_preferences
 from units.models import UnitsChange
 
 
@@ -38,6 +40,8 @@ class Deposit(BaseAction, BaseCashFlowAction):
         return self.issuance_nav_per_unit * self.issued_units
 
     def save(self, *args, **kwargs):
-        if not self.broker_id:
-            self.broker = self.portfolio.default_broker
+        if self.broker_id is None:
+            self.broker = get_portfolio_preferences(
+                portfolio=self.portfolio.id, date=timezone.now().date()
+            ).default_broker
         super().save(*args, **kwargs)

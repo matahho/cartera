@@ -1,10 +1,14 @@
 from typing import Dict, List, Set
 from django.db.models import Q
 import logging
+
+from django.utils import timezone
+
 from action_importers.ddn.models import SecuritySymbolAlias
 from actions.models import BaseAction
 from brokers.models import Broker
 from core.utils.persian import str_permutations
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import SecurityWithTradeMarket
 
 from action_importers.exceptions import (
@@ -16,6 +20,7 @@ from openpyxl import load_workbook
 from functools import cache
 from django.utils.translation import gettext_lazy as _
 from django.db import models
+
 
 logger = logging.getLogger('django')
 
@@ -173,7 +178,9 @@ class _BrokerCache:
 
     def get_or_create_broker(self, broker_csd_code: str) -> Broker:
         if not broker_csd_code:
-            return self._portfolio.default_broker
+            return get_portfolio_preferences(
+                portfolio=self._portfolio, date=timezone.now().date()
+            ).default_broker
         founded_broker = self._broker_map.get(broker_csd_code)
         if not founded_broker:
             founded_broker = Broker.objects.create(csd_code=broker_csd_code)

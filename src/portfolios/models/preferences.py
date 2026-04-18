@@ -2,7 +2,13 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from model_utils.models import TimeStampedModel
 
+from brokers.default_broker import get_default_broker
+from brokers.models import Broker
 from portfolios.exceptions import ModelNotEditableError
+
+
+def _get_default_broker_pk():
+    return get_default_broker().pk
 
 
 class ReturnRateFormulaChoices(models.TextChoices):
@@ -23,6 +29,13 @@ class PortfolioPreferencesLog(TimeStampedModel):
         max_length=10,
         choices=ReturnRateFormulaChoices.choices,
         default=ReturnRateFormulaChoices.MWRR,
+    )
+
+    default_broker = models.ForeignKey(
+        to=Broker,
+        on_delete=models.PROTECT,
+        verbose_name=_('Default Portfolio Broker'),
+        default=_get_default_broker_pk,
     )
 
     def save(self, *args, **kwargs):

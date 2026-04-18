@@ -20,14 +20,12 @@ class PortfolioAdmin(admin.ModelAdmin):
         'status',
         'bourse_code',
         'uuid',
-        'default_broker',
         'portfolio_manager',
     ]
     readonly_fields = ['portfolio_manager', 'uuid']
     ordering = ['-created']
     search_fields = ['name']
     inlines = [PortfolioAccessInline]
-    autocomplete_fields = ['default_broker']
 
 
 class PortfolioMarketAdmin(admin.ModelAdmin):
