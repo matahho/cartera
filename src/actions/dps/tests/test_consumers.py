@@ -10,7 +10,7 @@ from actions.dps.exceptions import DPSAlreadyExistsError
 from actions.dps.models import DPS
 from actions.dps.utils import create_dps_for_respective_portfolios
 from actions.models import ActorChoice
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 from portfolios.models import Portfolio
 from securities.models import SecurityChange
 
@@ -356,5 +356,5 @@ class TestDividendConsumers:
             assert dps.security == determined_security
             assert dps.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
 
-            notif = PortfolioNotification.objects.filter(portfolio=item).first()
+            notif = UserNotification.objects.filter(portfolio=item).first()
             snapshot.assert_match(notif.content)

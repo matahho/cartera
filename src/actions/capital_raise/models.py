@@ -15,7 +15,7 @@ from actions.capital_raise.exceptions import (
 )
 from actions.mixins import ActionModelWithMeetingSideEffectMixin
 from actions.models import BaseAction, ActionTypeChoice
-from notifications.models import PortfolioNotification
+from notifications.utils import create_notifications_for_all_users_of_portfolio
 from securities.models import SecurityChange
 from securities.security_aggregation import SecurityAggregation
 
@@ -143,8 +143,8 @@ class CapitalRaise(ActionModelWithMeetingSideEffectMixin, BaseAction):
             description.append(bonus_share_description)
         content = gettext('Earned ') + gettext(' and ').join(description)
 
-        PortfolioNotification.objects.create(
-            portfolio_id=self.portfolio.id,
+        create_notifications_for_all_users_of_portfolio(
+            portfolio=self.portfolio,
             content=content,
         )
 
@@ -269,8 +269,7 @@ class CapitalRaiseRegistration(BaseAction):
             share_count='{:,}'.format(int(self.registered_bonus_shares_count)),
             security=str(self.security),
         )
-
-        PortfolioNotification.objects.create(
-            portfolio_id=self.portfolio.id,
+        create_notifications_for_all_users_of_portfolio(
+            portfolio=self.portfolio,
             content=content,
         )

@@ -22,7 +22,7 @@ from brokers.models import Broker
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import Security
 from securities.models.security import SecurityTypeChoices
@@ -103,15 +103,23 @@ class TestDDNExcelImporter:
         ddn_json_records,
         snapshot,
         commissions,
+        single_portfolio,
+        single_portfolio_multiple_users,
     ):
+        assert UserNotification.objects.count() == 0
         mocked_records.return_value = ddn_json_records
 
         DDNHandler(ddn_import_request).execute()
-        assert PortfolioNotification.objects.count() == 1
-        notif = PortfolioNotification.objects.filter(
+        notif = UserNotification.objects.filter(
             portfolio=ddn_import_request.portfolio
         ).first()
         snapshot.assert_match(notif.content)
+
+        user_notifications = UserNotification.objects.filter(
+            portfolio=ddn_import_request.portfolio
+        )
+        for user in single_portfolio_multiple_users:
+            assert user_notifications.filter(user=user).count() == 1
 
     @pytest.mark.django_db()
     def test_ddnRequestExists_ddnExecutionFails_failNotificationCreated(
@@ -122,18 +130,26 @@ class TestDDNExcelImporter:
         ddn_json_records,
         snapshot,
         commissions,
+        single_portfolio,
+        single_portfolio_multiple_users,
     ):
+        assert UserNotification.objects.count() == 0
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[5]['security_symbol_12chars'] = ''
         mocked_records.return_value[5]['security_symbol'] = 'Random'
 
         DDNHandler(ddn_import_request).execute()
 
-        assert PortfolioNotification.objects.count() == 1
-        notif = PortfolioNotification.objects.filter(
+        notif = UserNotification.objects.filter(
             portfolio=ddn_import_request.portfolio
         ).first()
         snapshot.assert_match(notif.content)
+
+        user_notifications = UserNotification.objects.filter(
+            portfolio=ddn_import_request.portfolio
+        )
+        for user in single_portfolio_multiple_users:
+            assert user_notifications.filter(user=user).count() == 1
 
     @pytest.mark.django_db()
     def test_someActionsCreatedUsingDDNImporter_tryToDeleteAllInABlink_deletedCorrectlyUsingTracingNumber(
@@ -1233,7 +1249,7 @@ class TestDDNExcelImporter:
         assert Sale.objects.count() == 1
 
         default_broker_of_portfolio = get_portfolio_preferences(
-            portfolio=ddn_import_request.portfolio, date=date(2019, 8, 16)
+            portfolio=ddn_import_request.portfolio, date=date(2019, 8, 17)
         ).default_broker
 
         assert Sale.objects.first().broker == default_broker_of_portfolio

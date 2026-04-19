@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _lazy
 from actions.dps.exceptions import DPSAlreadyExistsError
 from actions.mixins import ReceivableCausalActionMixin
 from actions.models import BaseAction, ActionTypeChoice
-from notifications.models import PortfolioNotification
+from notifications.utils import create_notifications_for_all_users_of_portfolio
 from receivables.models import Receivable, ReceivableTypeChoice
 
 
@@ -50,8 +50,8 @@ class DPS(BaseAction, ReceivableCausalActionMixin):
             dividend='{:,}'.format(int(self.dividend_per_share)),
         )
 
-        PortfolioNotification.objects.create(
-            portfolio_id=self.portfolio.id,
+        create_notifications_for_all_users_of_portfolio(
+            portfolio=self.portfolio,
             content=content,
         )
 

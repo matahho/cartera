@@ -8,6 +8,10 @@ from snapshottest import Snapshot
 snapshots = Snapshot()
 
 snapshots[
+    'TestCapitalRaiseConsumers.test_aPortfolioOwningTheSecurityExists_capitalRaiseEventPublished_notificationForAllOFItsUsersCreated 1'
+] = 'Earned 1,666,683 number of sec2-stock-right (barح) as stock right security and 66 number of foo (bar) as bonus shares'
+
+snapshots[
     'TestCapitalRaiseConsumers.test_portfoliosOwningTheSecurityExists_capitalRaiseEventPublished_allPortfoliosNotificationCreated 1'
 ] = 'Earned 1,666,683 number of sec2-stock-right (barح) as stock right security and 66 number of foo (bar) as bonus shares'
 

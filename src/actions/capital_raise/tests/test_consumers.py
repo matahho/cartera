@@ -16,7 +16,7 @@ from actions.capital_raise.utils import (
     create_capital_raise_registration_for_respective_portfolios,
 )
 from actions.models import ActorChoice
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 from portfolios.models import Portfolio
 from securities.models import SecurityChange
 from actions.capital_raise.consumers.capital_raise import consume_capital_raises
@@ -803,8 +803,47 @@ class TestCapitalRaiseConsumers:
             assert capital_raise.security == determined_security
             assert capital_raise.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
 
-            notif = PortfolioNotification.objects.filter(portfolio=item).first()
+            notif = UserNotification.objects.filter(portfolio=item).first()
             snapshot.assert_match(notif.content)
+
+    @pytest.mark.django_db()
+    def test_aPortfolioOwningTheSecurityExists_capitalRaiseEventPublished_notificationForAllOFItsUsersCreated(
+        self,
+        single_portfolio,
+        determined_security,
+        stock_right_security_with_original_security,
+        single_portfolio_multiple_users,
+        snapshot,
+    ):
+        assert not CapitalRaise.objects.exists()
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+        capital_raise_data = self.get_mocked_capital_raise_data(
+            determined_security, datetime.date(2023, 12, 2)
+        )
+        create_capital_raise_for_respective_portfolios(
+            capital_raise_data=capital_raise_data,
+            portfolio_qs=Portfolio.objects.all(),
+            tracing_number=capital_raise_data['license_id'],
+            actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
+        )
+
+        capital_raise = CapitalRaise.objects.get(portfolio=single_portfolio)
+        assert capital_raise.security == determined_security
+        assert capital_raise.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
+
+        notif = UserNotification.objects.filter(portfolio=single_portfolio).first()
+        snapshot.assert_match(notif.content)
+
+        notifications = UserNotification.objects.filter(portfolio=single_portfolio)
+        for user in single_portfolio_multiple_users:
+            assert notifications.filter(user=user).count() == 1
 
     @mock.patch('actions.capital_raise.consumers.capital_raise.CarteraKafkaConsumer')
     @pytest.mark.django_db()
@@ -1115,5 +1154,5 @@ class TestCapitalRaiseRegistrationConsumer:
                 capital_raise_registration.actor == ActorChoice.ENIGMA_EVENT_PUBLISHER
             )
 
-            notif = PortfolioNotification.objects.filter(portfolio=item).first()
+            notif = UserNotification.objects.filter(portfolio=item).first()
             snapshot.assert_match(notif.content)

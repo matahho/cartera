@@ -5,7 +5,7 @@ import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
 
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 
 
 def mocked_timezone():
@@ -84,8 +84,8 @@ class TestReadNotificationAPI:
             reverse(self.multiple_read_url_name)
             + f'?portfolio_id={portfolios[0].uuid}',
         )
-        assert PortfolioNotification.objects.filter(read_at__isnull=True).count() == 4
-        assert PortfolioNotification.objects.filter(read_at__isnull=False).count() == 1
+        assert UserNotification.objects.filter(read_at__isnull=True).count() == 4
+        assert UserNotification.objects.filter(read_at__isnull=False).count() == 1
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
@@ -103,8 +103,8 @@ class TestReadNotificationAPI:
         response = api_client_with_auth_header.post(
             reverse(self.multiple_read_url_name) + '?start_date=2100-01-01',
         )
-        assert PortfolioNotification.objects.filter(read_at__isnull=True).count() == 4
-        assert PortfolioNotification.objects.filter(read_at__isnull=False).count() == 1
+        assert UserNotification.objects.filter(read_at__isnull=True).count() == 4
+        assert UserNotification.objects.filter(read_at__isnull=False).count() == 1
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
@@ -118,6 +118,6 @@ class TestReadNotificationAPI:
         response = api_client_with_auth_header.post(
             reverse(self.multiple_read_url_name)
         )
-        assert PortfolioNotification.objects.filter(read_at__isnull=True).count() == 0
-        assert PortfolioNotification.objects.filter(read_at__isnull=False).count() == 5
+        assert UserNotification.objects.filter(read_at__isnull=True).count() == 0
+        assert UserNotification.objects.filter(read_at__isnull=False).count() == 5
         snapshot.assert_match(response.content)

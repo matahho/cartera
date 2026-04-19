@@ -9,7 +9,7 @@ from rest_framework.reverse import reverse
 from action_importers.exceptions import ImporterRowErrorWrapper
 from action_importers.ddn.models import ImportStatusChoices, DDNImportRequest
 from actions.models import BaseAction
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 
 
 @pytest.fixture()
@@ -212,4 +212,4 @@ class TestDDNImportRequestAPI:
         response_json.pop('created')
         snapshot.assert_match(response_json)
         assert BaseAction.objects.count() == 20
-        assert PortfolioNotification.objects.count() == 1
+        assert UserNotification.objects.count() == 1
