@@ -9,7 +9,7 @@ from rest_framework.reverse import reverse
 from action_importers.exceptions import ImporterRowErrorWrapper
 from action_importers.dara.models import ImportStatusChoices, DaraImportRequest
 from actions.models import BaseAction
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 
 
 @pytest.fixture()
@@ -218,7 +218,7 @@ class TestDaraImportRequestAPI:
         response_json.pop('created')
         snapshot.assert_match(response_json)
         assert BaseAction.objects.count() == 20
-        assert PortfolioNotification.objects.count() == 1
+        assert UserNotification.objects.count() == 1
 
     @pytest.mark.django_db()
     @mock.patch(
@@ -254,4 +254,4 @@ class TestDaraImportRequestAPI:
         response_json.pop('created')
         snapshot.assert_match(response_json)
         assert BaseAction.objects.count() == 20
-        assert PortfolioNotification.objects.count() == 1
+        assert UserNotification.objects.count() == 1

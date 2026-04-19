@@ -1,6 +1,6 @@
 import django_filters as filters
 
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 
 
 class NotificationFilterSet(filters.FilterSet):
@@ -10,7 +10,7 @@ class NotificationFilterSet(filters.FilterSet):
     unread_only = filters.BooleanFilter(method='filter_by_unread')
 
     class Meta:
-        model = PortfolioNotification
+        model = UserNotification
         fields = (
             'start_date',
             'end_date',

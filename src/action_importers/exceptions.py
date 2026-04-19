@@ -88,8 +88,8 @@ class ImporterTemplateError(Exception):
 class DuplicateImportRequestError(Exception):
     def __init__(self, import_request):
         self.import_request = import_request
-        self.message = _('Duplicate import request for {import_request_id}').format(
-            import_request_id=self.import_request.id
+        self.message = _('Duplicate import request for {import_request_uuid}').format(
+            import_request_uuid=self.import_request.uuid
         )
         super().__init__(self.message)
 

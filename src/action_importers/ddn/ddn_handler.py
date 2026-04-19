@@ -10,11 +10,11 @@ from action_importers.exceptions import (
 from action_importers.ddn.models import DDNImportRequest, ImportStatusChoices
 from actions.models import BaseAction, ActorChoice
 from actions.underwrites.models import UnderwriteConversion
-from notifications.models import PortfolioNotification
 from actions.reapply_meetings import (
     reapply_capital_raise_and_capital_raise_registration_meetings,
     reapply_dps_meetings,
 )
+from notifications.utils import create_notifications_for_all_users_of_portfolio
 
 logger = logging.getLogger('django')
 
@@ -63,7 +63,7 @@ class DDNHandler:
         self.ddn_import_request.save(update_fields=['status'])
 
     def _notify_user_of_success(self):
-        PortfolioNotification.objects.create(
+        create_notifications_for_all_users_of_portfolio(
             portfolio=self.ddn_import_request.portfolio,
             content=_('DDN Excel File Processed successfully'),
         )
@@ -116,7 +116,7 @@ class DDNHandler:
         return created_trades
 
     def _notify_user_of_error(self):
-        PortfolioNotification.objects.create(
+        create_notifications_for_all_users_of_portfolio(
             portfolio=self.ddn_import_request.portfolio,
             content=_('An Error Occurred While Processing DDN Excel File'),
         )

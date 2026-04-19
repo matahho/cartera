@@ -230,3 +230,15 @@ def portfolio_with_fiscal_years(portfolio_with_a_lot_of_statistics_data):
             end_date=datetime.date(2020 + i, 12, 30),
         )
     return portfolio_with_a_lot_of_statistics_data
+
+
+@pytest.fixture
+def single_portfolio_multiple_users(single_portfolio, users):
+    for baked_user in users:
+        PortfolioAccess.objects.create(
+            user=baked_user,
+            portfolio=single_portfolio,
+            has_edit_access=True,
+            has_view_access=True,
+        )
+    return users

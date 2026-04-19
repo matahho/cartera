@@ -13,7 +13,7 @@ from notifications.api.v1.serializers import (
     NotificationSerializer,
     PortfolioManagerUnreadNotificationCountSerializer,
 )
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 
 
 class NotificationViewSet(
@@ -25,14 +25,13 @@ class NotificationViewSet(
     pagination_class = CarteraPageNumberPagination
     filter_backends = [DjangoFilterBackend]
     filterset_class = NotificationFilterSet
-    queryset = PortfolioNotification.objects.all()
     lookup_field = 'id'
     lookup_url_kwarg = 'uuid'
 
     def get_queryset(self):
-        return PortfolioNotification.objects.filter(
-            portfolio__portfolio_manager=self.request.user
-        ).order_by('-created')
+        return UserNotification.objects.filter(user=self.request.user).order_by(
+            '-created'
+        )
 
     @action(detail=False, url_name='read-all', methods=['post'], url_path='read-all')
     def read_all(self, request, *args, **kwargs):

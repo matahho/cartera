@@ -3,6 +3,7 @@ from unittest.mock import patch
 from django.utils import timezone
 from unittest import mock
 import pytest
+
 from action_importers.dara.dara_handler import DaraHandler
 from action_importers.excel_importer import _SecurityCache
 from action_importers.exceptions import (
@@ -14,7 +15,7 @@ from actions.security_deposits.models import SecurityDeposit
 from securities.models.security import SecurityTypeChoices
 from units.models import UnitsChange
 from actions.models import BaseAction
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 from securities.models import Security
 from model_bakery import baker
 
@@ -132,11 +133,37 @@ class TestDaraExcelImporter:
         mocked_records.return_value = dara_json_records
 
         DaraHandler(dara_import_request).execute()
-        assert PortfolioNotification.objects.count() == 1
-        notif = PortfolioNotification.objects.filter(
+        assert UserNotification.objects.count() == 1
+        notif = UserNotification.objects.filter(
             portfolio=dara_import_request.portfolio
         ).first()
         snapshot.assert_match(notif.content)
+
+    @pytest.mark.django_db()
+    def test_daraRequestExistsForAPortfolioWhichMultipleUsersHaveAccessToIt_daraExecutedCorrectly_successNotificationCreated(  # NoQA
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        snapshot,
+        commissions,
+        single_portfolio,
+        single_portfolio_multiple_users,
+    ):
+        mocked_records.return_value = dara_json_records
+
+        assert UserNotification.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        notif = UserNotification.objects.filter(
+            portfolio=dara_import_request.portfolio
+        ).first()
+        snapshot.assert_match(notif.content)
+
+        user_notifications = UserNotification.objects.filter(portfolio=single_portfolio)
+        for user in single_portfolio_multiple_users:
+            assert user_notifications.filter(user=user).count() == 1
 
     @pytest.mark.django_db()
     def test_daraRequestExists_daraExecutionFails_failNotificationCreated(
@@ -147,18 +174,22 @@ class TestDaraExcelImporter:
         dara_json_records,
         snapshot,
         commissions,
+        single_portfolio,
+        single_portfolio_multiple_users,
     ):
         mocked_records.return_value = dara_json_records
         mocked_records.return_value[5]['security_symbol'] = 'Random'
 
         DaraHandler(dara_import_request).execute()
-
-        assert PortfolioNotification.objects.count() == 1
-        notif = PortfolioNotification.objects.filter(
+        notif = UserNotification.objects.filter(
             portfolio=dara_import_request.portfolio
         ).first()
         assert SecurityDeposit.objects.count() == 0
         snapshot.assert_match(notif.content)
+
+        user_notifications = UserNotification.objects.filter(portfolio=single_portfolio)
+        for user in single_portfolio_multiple_users:
+            assert user_notifications.filter(user=user).count() == 1
 
     @pytest.mark.django_db()
     def test_someActionsCreatedUsingDaraImporter_tryToDeleteAllInABlink_deletedCorrectlyUsingTracingNumber(
@@ -310,14 +341,19 @@ class TestDaraExcelImporter:
         dara_import_request,
         snapshot,
         commissions,
+        single_portfolio_multiple_users,
     ):
         mocked_records.return_value = dara_json_records
+        assert UserNotification.objects.count() == 0
 
         with mock.patch('actions.models.BaseAction.save', side_effect=ValueError):
             with pytest.raises(ImporterUnknownError):
                 assert BaseAction.objects.count() == 0
                 DaraHandler(dara_import_request).execute()
                 assert BaseAction.objects.count() == 0
+
+                for user in single_portfolio_multiple_users:
+                    assert UserNotification.objects.filter(user=user).count() == 1
 
         assert dara_import_request.status == ImportStatusChoices.FAIL
         snapshot.assert_match(dara_import_request.error_message)

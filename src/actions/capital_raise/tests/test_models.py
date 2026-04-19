@@ -13,7 +13,7 @@ from actions.capital_raise.exceptions import (
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.capital_raise.utils import create_capital_raise_for_respective_portfolios
 from actions.models import ActorChoice
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 from portfolios.models import Portfolio
 from securities.models import SecurityChange
 from django.test import override_settings
@@ -494,7 +494,7 @@ class TestCapitalRaiseModel:
             actor=ActorChoice.ENIGMA_EVENT_PUBLISHER,
         )
 
-        notifications = PortfolioNotification.objects.first()
+        notifications = UserNotification.objects.first()
         snapshot.assert_match(notifications.content)
 
     @pytest.mark.django_db()

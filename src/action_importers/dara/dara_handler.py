@@ -9,7 +9,7 @@ from action_importers.exceptions import (
 )
 from action_importers.dara.models import DaraImportRequest, ImportStatusChoices
 from actions.models import BaseAction, ActorChoice
-from notifications.models import PortfolioNotification
+from notifications.utils import create_notifications_for_all_users_of_portfolio
 
 logger = logging.getLogger('django')
 
@@ -59,7 +59,7 @@ class DaraHandler:
         self.dara_import_request.save(update_fields=['status'])
 
     def _notify_user_of_success(self):
-        PortfolioNotification.objects.create(
+        create_notifications_for_all_users_of_portfolio(
             portfolio=self.dara_import_request.portfolio,
             content=_('Dara Excel File Processed successfully'),
         )
@@ -72,7 +72,7 @@ class DaraHandler:
         return created_deposits
 
     def _notify_user_of_error(self):
-        PortfolioNotification.objects.create(
+        create_notifications_for_all_users_of_portfolio(
             portfolio=self.dara_import_request.portfolio,
             content=_('An Error Occurred While Processing Dara Excel File'),
         )
