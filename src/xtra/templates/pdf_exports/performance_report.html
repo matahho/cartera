@@ -122,10 +122,7 @@
         dates: [],
         TWRRInception: [],
         market_overall_index_returnInception: [],
-        market_enigma_indicator_returnInception: [],
         market_equal_weighted_index_returnInception: [],
-        market_free_float_indicator_returnInception: [],
-        market_no_duplicate_indicator_returnInception: [],
         free_usd_returnInception: [],
         nima_usd_returnInception: [],
         bahar_azadi_coin_returnInception: []
@@ -136,21 +133,15 @@
         const date = cells[0].textContent;
         const TWRRInception = parseFloat(cells[3].textContent.replace("%", ""));
         const market_overall_index_returnInception = parseFloat(cells[5].textContent.replace("%", ""));
-        const market_enigma_indicator_returnInception = parseFloat(cells[6].textContent.replace("%", ""));
-        const market_equal_weighted_index_return = parseFloat(cells[7].textContent.replace("%", ""));
-        const market_free_float_indicator_return = parseFloat(cells[8].textContent.replace("%", ""));
-        const market_no_duplicate_indicator_return = parseFloat(cells[9].textContent.replace("%", ""));
-        const free_usd_return = parseFloat(cells[10].textContent.replace("%", ""));
-        const nima_usd_return = parseFloat(cells[11].textContent.replace("%", ""));
-        const bahar_azadi_coin_return = parseFloat(cells[12].textContent.replace("%", ""));
+        const market_equal_weighted_index_return = parseFloat(cells[6].textContent.replace("%", ""));
+        const free_usd_return = parseFloat(cells[7].textContent.replace("%", ""));
+        const nima_usd_return = parseFloat(cells[8].textContent.replace("%", ""));
+        const bahar_azadi_coin_return = parseFloat(cells[9].textContent.replace("%", ""));
 
         chartData.dates.push(date);
         chartData.TWRRInception.push(TWRRInception);
         chartData.market_overall_index_returnInception.push(market_overall_index_returnInception);
-        chartData.market_enigma_indicator_returnInception.push(market_enigma_indicator_returnInception);
         chartData.market_equal_weighted_index_returnInception.push(market_equal_weighted_index_return);
-        chartData.market_free_float_indicator_returnInception.push(market_free_float_indicator_return);
-        chartData.market_no_duplicate_indicator_returnInception.push(market_no_duplicate_indicator_return);
         chartData.free_usd_returnInception.push(free_usd_return);
         chartData.nima_usd_returnInception.push(nima_usd_return);
         chartData.bahar_azadi_coin_returnInception.push(bahar_azadi_coin_return);
@@ -164,10 +155,7 @@
     const allValues = [
         ...chartData.TWRRInception,
         ...chartData.market_overall_index_returnInception,
-        ...chartData.market_enigma_indicator_returnInception,
         ...chartData.market_equal_weighted_index_returnInception,
-        ...chartData.market_free_float_indicator_returnInception,
-        ...chartData.market_no_duplicate_indicator_returnInception,
         ...chartData.free_usd_returnInception,
         ...chartData.nima_usd_returnInception,
         ...chartData.bahar_azadi_coin_returnInception,
@@ -202,36 +190,9 @@
                     pointRadius: 0,
                 },
                 {
-                    label: "شاخص انیگما",
-                    data: chartData.market_enigma_indicator_returnInception,
-                    borderColor: "#AA00FF",
-                    backgroundColor: "rgba(62, 82, 177, 0.1)",
-                    fill: false,
-                    tension: 0.1,
-                    pointRadius: 0,
-                },
-                {
                     label: "شاخص هم وزن",
                     data: chartData.market_equal_weighted_index_returnInception,
                     borderColor: "#F23645",
-                    backgroundColor: "rgba(62, 82, 177, 0.1)",
-                    fill: false,
-                    tension: 0.1,
-                    pointRadius: 0,
-                },
-                {
-                    label: "شاخص سهامداران خرد",
-                    data: chartData.market_free_float_indicator_returnInception,
-                    borderColor: "#4CAF50",
-                    backgroundColor: "rgba(62, 82, 177, 0.1)",
-                    fill: false,
-                    tension: 0.1,
-                    pointRadius: 0,
-                },
-                {
-                    label: "شاخص بدون چندبار شماری",
-                    data: chartData.market_no_duplicate_indicator_returnInception,
-                    borderColor: "#FFEB3B",
                     backgroundColor: "rgba(62, 82, 177, 0.1)",
                     fill: false,
                     tension: 0.1,
