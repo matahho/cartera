@@ -29,11 +29,14 @@ class BasePDFExporter(ABC):
             - margin (dict): Custom page margins
             - displayHeaderFooter (bool): Whether to show headers/footers
         """
+        footer_html = render_to_string('pdf_exports/footer.html')
         return {
             'format': 'A4',
             'landscape': False,
             'scale': 1,
             'print_background': True,
+            'display_header_footer': True,
+            'footer_template': footer_html,
         }
 
     def generate_pdf(self) -> io.BytesIO:

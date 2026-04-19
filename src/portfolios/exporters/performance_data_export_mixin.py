@@ -54,33 +54,11 @@ class PerformanceDataExportMixin:
                 getter=lambda row: as_percent(row['market_overall_index_return']),
             ),
             Column(
-                name='market_enigma_indicator_return',
-                verbose_name=gettext('Market Enigma Indicator Return'),
-                formatter=format_percent,
-                getter=lambda row: as_percent(row['market_enigma_indicator_return']),
-            ),
-            Column(
                 name='market_equal_weighted_index_return',
                 verbose_name=gettext('Market Equal Weighted Index Return'),
                 formatter=format_percent,
                 getter=lambda row: as_percent(
                     row['market_equal_weighted_index_return']
-                ),
-            ),
-            Column(
-                name='market_free_float_indicator_return',
-                verbose_name=gettext('Market Free Float Indicator Return'),
-                formatter=format_percent,
-                getter=lambda row: as_percent(
-                    row['market_free_float_indicator_return']
-                ),
-            ),
-            Column(
-                name='market_no_duplicate_indicator_return',
-                verbose_name=gettext('Market No Duplicate Indicator Return'),
-                formatter=format_percent,
-                getter=lambda row: as_percent(
-                    row['market_no_duplicate_indicator_return']
                 ),
             ),
             Column(
