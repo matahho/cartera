@@ -8,6 +8,11 @@ from snapshottest import Snapshot
 snapshots = Snapshot()
 
 snapshots[
+    'TestDDNExcelImporter.test_actionsWithCSDTransactionIDExists_actionsImportedWithSameCSDTransactionID_DuplicatedIDsAreNotImpoted 1'
+] = '''Error in row 21: Duplicate Action Found Based On CSD Transaction ID: IRP987654321.
+Error in row 22: Duplicate Action Found Based On CSD Transaction ID: IRP123.'''
+
+snapshots[
     'TestDDNExcelImporter.test_ddnRequestExists_ddnExecutedCorrectly_successNotificationCreated 1'
 ] = 'DDN Excel File Processed successfully'
 

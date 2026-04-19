@@ -1,6 +1,7 @@
 from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
 from django.utils import timezone
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from actions.mixins import (
     ActionModelWithMeetingSideEffectMixin,
@@ -38,6 +39,12 @@ class Buy(
         on_delete=models.PROTECT,
         verbose_name=_('Broker'),
     )
+    csd_transaction_id = models.CharField(
+        verbose_name=_('CSD Transaction ID'),
+        max_length=50,
+        null=True,
+        blank=True,
+    )
 
     def _apply_changes(self):
         BalanceChange.objects.create(
@@ -72,4 +79,13 @@ class Buy(
         indexes = (
             BTreeIndex(fields=['re_portfolio', 'security_type']),
             BTreeIndex(fields=['re_portfolio', 'security']),
+            BTreeIndex(fields=['re_portfolio', 'csd_transaction_id']),
         )
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['re_portfolio', 'csd_transaction_id'],
+                name='unique_portfolio_csd_transaction_id_for_buys',
+                condition=Q(csd_transaction_id__isnull=False),
+            )
+        ]

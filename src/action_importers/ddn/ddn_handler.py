@@ -32,6 +32,9 @@ class DDNHandler:
     def _export_exceptions(self):
         return '\n'.join(str(exception) for exception in self.importer.exceptions)
 
+    def _export_warnings(self):
+        return '\n'.join(str(exception) for exception in self.importer.warnings)
+
     def execute(self):
         if self._is_imported_before():
             self._notify_user_of_error()
@@ -51,6 +54,7 @@ class DDNHandler:
 
         if is_created:
             self.ddn_import_request.status = ImportStatusChoices.SUCCESS
+            self.ddn_import_request.warning_message = self._export_warnings()
             self._notify_user_of_success()
         else:
             self.ddn_import_request.status = ImportStatusChoices.FAIL

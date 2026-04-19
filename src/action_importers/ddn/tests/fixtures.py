@@ -66,6 +66,7 @@ def ddn_json_records(ddn_securities, broker):
             'sale_average_price': (1 - i % 2) * 40,
             'broker_name': broker.name,
             'broker_csd_code': broker.csd_code,
+            'csd_transaction_id': f'IRP00{i}',
         }
         for i in range(20)
     ]
@@ -95,6 +96,7 @@ def ddn_json_records_with_option(ddn_securities, determined_security, broker):
             'sale_average_price': 0,
             'broker_name': broker.name,
             'broker_csd_code': broker.csd_code,
+            'csd_transaction_id': f'IRP00{i}',
         }
         for i in range(20)
     ] + [
@@ -108,6 +110,7 @@ def ddn_json_records_with_option(ddn_securities, determined_security, broker):
             'sale_average_price': 40,
             'broker_name': broker.name,
             'broker_csd_code': broker.csd_code,
+            'csd_transaction_id': f'OPT00{i}',
         }
         for i in range(20)
     ]

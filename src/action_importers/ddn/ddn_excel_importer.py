@@ -2,9 +2,10 @@ import datetime
 import logging
 from typing import Type, List, Set
 
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from django.utils import timezone
 from jdatetime import datetime as jdatetime
+from psycopg2 import errors
 
 from action_importers.excel_importer import (
     BaseExcelImporter,
@@ -17,6 +18,7 @@ from action_importers.exceptions import (
     ImporterRowDateStrError,
     DDNRowTradeTypeError,
     ImporterRowSecurityError,
+    DDNRowDuplicationWarning,
 )
 from action_importers.ddn.models import DDNImportRequest
 from actions.buys.models import Buy
@@ -45,6 +47,7 @@ class _TradeRow:
         sale_average_price: int,
         broker_name: str,
         broker_csd_code: str,
+        csd_transaction_id: str,
         ddn_import_request: DDNImportRequest,
         security_cache: _SecurityCache,
         broker_cache: _BrokerCache,
@@ -80,6 +83,8 @@ class _TradeRow:
             )
         else:
             self.gross_value = self.price * self.volume
+
+        self.csd_transaction_id = csd_transaction_id
 
     def _parse_date(self, date_str: str) -> datetime.date:
         try:
@@ -139,6 +144,7 @@ class _TradeRow:
             portfolio=self.ddn_import_request.portfolio,
             tracing_number=self.ddn_import_request.uuid,
             broker=self.broker,
+            csd_transaction_id=self.csd_transaction_id,
             **commission_amount_breakdown,
             **commission_rate_breakdown,
         )
@@ -161,6 +167,7 @@ class DDNExcelImporter(BaseExcelImporter):
         'sale_average_price': {'title': 'میانگین قیمت فروش (ریال)', 'type': int},
         'broker_name': {'title': 'کارگزار ناظر', 'type': str},
         'broker_csd_code': {'title': 'کد کارگزار ناظر', 'type': str},
+        'csd_transaction_id': {'title': 'شماره اعلامیه', 'type': str},
     }
 
     def _get_necessary_titles(self) -> Set[str]:
@@ -174,6 +181,7 @@ class DDNExcelImporter(BaseExcelImporter):
             'sale_average_price',
             'broker_name',
             'broker_csd_code',
+            'csd_transaction_id',
         }
 
     def _prepare_security_cache(self):
@@ -210,7 +218,7 @@ class DDNExcelImporter(BaseExcelImporter):
                     security_cache=self.security_cache,
                     broker_cache=self.broker_cache,
                 )
-                trade_rows.append(trade_row)
+                trade_rows.append((row_counter, trade_row))
             except ImporterRowError as e:
                 self.exceptions.append(
                     ImporterRowErrorWrapper(
@@ -222,11 +230,27 @@ class DDNExcelImporter(BaseExcelImporter):
         if self.exceptions:
             return []
         trades = [
-            trade_row.create_corresponding_action_in_memory()
-            for trade_row in trade_rows
+            (row_number, trade_row.create_corresponding_action_in_memory())
+            for row_number, trade_row in trade_rows
         ]
+        saved_trades = []
         with transaction.atomic():
-            for trade in trades:
-                trade.created = trade.modified = timezone.now()
-                trade.save()
-        return trades
+            for row_number, trade in trades:
+                try:
+                    trade.created = trade.modified = timezone.now()
+                    trade.save()
+                    saved_trades.append(trade)
+                except IntegrityError as e:
+                    if isinstance(e.__cause__, errors.UniqueViolation):
+                        warning = DDNRowDuplicationWarning(
+                            csd_transaction_id=trade.csd_transaction_id,
+                        )
+
+                        self.warnings.append(
+                            ImporterRowErrorWrapper(
+                                importer_exception=warning, row_number=row_number
+                            )
+                        )
+                    else:
+                        raise e
+        return saved_trades

@@ -193,6 +193,7 @@ class BaseExcelImporter:
 
     def __init__(self, import_request):
         self.exceptions = []
+        self.warnings = []
         self.import_request = import_request
         self.security_cache: _SecurityCache | None = None
         self._prepare_security_cache()

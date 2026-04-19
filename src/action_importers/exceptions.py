@@ -102,3 +102,11 @@ class ImporterCoreAPIError(Exception):
     def __init__(self):
         self.message = _('Enigma-Core API Error.')
         super().__init__(self.message)
+
+
+class DDNRowDuplicationWarning(ImporterRowError):
+    def __init__(self, csd_transaction_id):
+        self.message = _(
+            'Duplicate Action Found Based On CSD Transaction ID: {csd_transaction_id}.'
+        ).format(csd_transaction_id=csd_transaction_id)
+        super().__init__(self.message)

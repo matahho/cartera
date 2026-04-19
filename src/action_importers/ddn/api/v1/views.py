@@ -10,7 +10,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from action_importers.ddn.api.v1.serializers import (
     DDNImportRequestSerializer,
-    DDNImportRequestWithErrorsSerializer,
+    DDNImportRequestWithErrorsAndWarningsSerializer,
 )
 from action_importers.ddn.models import DDNImportRequest
 from actions.models import BaseAction
@@ -33,7 +33,7 @@ class DDNImportRequestsViewSet(
 
     def get_serializer_class(self):
         if self.action == 'retrieve':
-            return DDNImportRequestWithErrorsSerializer
+            return DDNImportRequestWithErrorsAndWarningsSerializer
         return super().get_serializer_class()
 
     def perform_destroy(self, instance):
