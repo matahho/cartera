@@ -23,6 +23,7 @@ class DDNImportRequest(TimeStampedModel):
         default=ImportStatusChoices.PENDING,
     )
     error_message = models.TextField(null=True, blank=True)
+    warning_message = models.TextField(null=True, blank=True)
     uuid = models.UUIDField(
         default=uuid.uuid4, editable=False, db_index=True, unique=True
     )

@@ -1,6 +1,7 @@
 import datetime
 
 import pytest
+from django.db import IntegrityError
 from django.db.models import Sum
 
 from actions.buys.models import Buy
@@ -526,3 +527,56 @@ class TestOptionSettlementModel:
         assert BalanceChange.objects.get(
             portfolio=single_portfolio, action=settlement
         ).change_amount == -(1000 * 1000 * 1000 + 100 * 1000 * 400)
+
+    @pytest.mark.django_db()
+    def test_portfolioHasCallOption_tryToCreateOptionWithSameCSDTransactionID_constraintError(
+        self, single_portfolio, determined_security, call_security_1100
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=call_security_1100,
+            volume=2000,
+            total_value=2000 * 200,
+            inoperative_price=200,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0, 0),
+        )
+        OptionSettlement.objects.create_manual(
+            security=call_security_1100,
+            underlying_asset=determined_security,
+            strike_price=1000,
+            contract_size=1000,
+            underlying_asset_price=1200,
+            dismissed_volume=0,
+            cash_settlement_volume=0,
+            physical_settlement_volume=2000,
+            option_type=OptionTypeChoices.CALL,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
+            csd_transaction_id='IR-1234',
+        )
+
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=call_security_1100,
+            volume=2000,
+            total_value=2000 * 200,
+            inoperative_price=200,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0, 0),
+        )
+
+        with pytest.raises(IntegrityError):
+            OptionSettlement.objects.create_manual(
+                security=call_security_1100,
+                underlying_asset=determined_security,
+                strike_price=1000,
+                contract_size=1000,
+                underlying_asset_price=1200,
+                dismissed_volume=0,
+                cash_settlement_volume=0,
+                physical_settlement_volume=2000,
+                option_type=OptionTypeChoices.CALL,
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
+                csd_transaction_id='IR-1234',
+            )
+        assert OptionSettlement.objects.count() == 1

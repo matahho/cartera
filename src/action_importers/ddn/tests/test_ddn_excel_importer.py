@@ -362,6 +362,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP99993891',
             }
         ]
 
@@ -462,6 +463,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP1223334444',
             }
         ]
 
@@ -495,6 +497,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP1223334444',
             }
         ]
 
@@ -529,6 +532,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP1223334444',
             }
         ]
 
@@ -563,6 +567,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP1223334444',
             }
         ]
 
@@ -591,6 +596,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP1223334444',
             }
         ]
         action_date = jdatetime.date(1398, 5, 26).togregorian()
@@ -631,6 +637,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 100,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP1223334444',
             }
         ]
 
@@ -705,6 +712,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 100,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP1223334444',
             }
         ]
 
@@ -786,6 +794,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP1223334444',
             },
         ]
 
@@ -862,6 +871,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP1223334444',
             },
             {
                 'security_symbol': ddn_securities[0].symbol,
@@ -873,6 +883,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP122333444455555',
             },
         ]
 
@@ -895,6 +906,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 150,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP987654321',
             },
         ]
 
@@ -936,6 +948,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP987654321',
             }
         ]
 
@@ -1002,6 +1015,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP987654321',
             }
         ]
 
@@ -1063,6 +1077,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP987654321',
             }
         ]
 
@@ -1126,6 +1141,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': '',
                 'broker_csd_code': brokers[0].csd_code,
+                'csd_transaction_id': 'IRP987654321',
             },
             {
                 'security_symbol': ddn_securities[0].symbol,
@@ -1137,6 +1153,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 10,
                 'broker_name': '',
                 'broker_csd_code': brokers[1].csd_code,
+                'csd_transaction_id': 'IRP123456789',
             },
         ]
 
@@ -1175,6 +1192,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': 'RANDOM-WEIRD-BROKER-NAME1',
                 'broker_csd_code': 'RANDOM-WEIRD-BROKER-CODE1',
+                'csd_transaction_id': 'IRP123456789',
             },
             {
                 'security_symbol': ddn_securities[0].symbol,
@@ -1186,6 +1204,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 10,
                 'broker_name': 'RANDOM-WEIRD-BROKER-NAME2',
                 'broker_csd_code': 'RANDOM-WEIRD-BROKER-CODE2',
+                'csd_transaction_id': 'IRP987654321',
             },
         ]
 
@@ -1227,6 +1246,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 0,
                 'broker_name': '',
                 'broker_csd_code': '',
+                'csd_transaction_id': 'IRP123456789',
             },
             {
                 'security_symbol': ddn_securities[0].symbol,
@@ -1238,6 +1258,7 @@ class TestDDNExcelImporter:
                 'sale_average_price': 10,
                 'broker_name': '',
                 'broker_csd_code': '',
+                'csd_transaction_id': 'IRP009009009',
             },
         ]
 
@@ -1254,3 +1275,68 @@ class TestDDNExcelImporter:
 
         assert Sale.objects.first().broker == default_broker_of_portfolio
         assert Buy.objects.first().broker == default_broker_of_portfolio
+
+    @pytest.mark.django_db()
+    def test_actionsWithCSDTransactionIDExists_actionsImportedWithSameCSDTransactionID_DuplicatedIDsAreNotImpoted(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        ddn_json_records,
+        commissions,
+        brokers,
+        buy,
+        sale,
+        snapshot,
+        broker,
+    ):
+        buy.csd_transaction_id = 'IRP987654321'
+        buy.save()
+
+        sale.csd_transaction_id = 'IRP123'
+        sale.save()
+
+        mocked_records.return_value = ddn_json_records
+        mocked_records.return_value.append(
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 500,
+                'sale_volume': 0,
+                'buy_average_price': 50,
+                'sale_average_price': 0,
+                'broker_name': '',
+                'broker_csd_code': '',
+                'csd_transaction_id': 'IRP987654321',
+            },
+        )
+        mocked_records.return_value.append(
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 0,
+                'sale_volume': 200,
+                'buy_average_price': 0,
+                'sale_average_price': 10,
+                'broker_name': '',
+                'broker_csd_code': '',
+                'csd_transaction_id': 'IRP123',
+            },
+        )
+
+        assert BaseAction.objects.count() == 2
+        DDNHandler(ddn_import_request).execute()
+
+        assert (
+            BaseAction.objects.filter(tracing_number=ddn_import_request.uuid).count()
+            != 22
+        )
+        assert (
+            BaseAction.objects.filter(tracing_number=ddn_import_request.uuid).count()
+            == 20
+        )
+
+        snapshot.assert_match(ddn_import_request.warning_message)
+        assert ddn_import_request.status == ImportStatusChoices.SUCCESS

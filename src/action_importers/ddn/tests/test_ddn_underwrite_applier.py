@@ -75,6 +75,7 @@ class TestUnderwriteHandler:
                 'sale_average_price': 0,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRP12345',
             }
         ]
 

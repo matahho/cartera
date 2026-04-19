@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-11 13:10+0000\n"
+"POT-Creation-Date: 2026-04-19 14:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -89,7 +89,7 @@ msgid "Value of Receivables"
 msgstr ""
 
 #: action_importers/dara/dara_handler.py:41
-#: action_importers/ddn/ddn_handler.py:45
+#: action_importers/ddn/ddn_handler.py:48
 msgid "Unknown error."
 msgstr "خطای ناشناخته. با پشتیبانی تماس بگیرید."
 
@@ -101,29 +101,29 @@ msgstr "پردازش فایل سبد دارایی سامانه ذینفعان ب
 msgid "An Error Occurred While Processing Dara Excel File"
 msgstr "پردازش فایل سبد دارایی سامانه ذینفعان با خطا مواجه شد."
 
-#: action_importers/ddn/ddn_handler.py:68
+#: action_importers/ddn/ddn_handler.py:72
 msgid "DDN Excel File Processed successfully"
 msgstr "پردازش فایل گردش معاملات سامانه ذینفعان با موفقیت انجام شد."
 
-#: action_importers/ddn/ddn_handler.py:121
+#: action_importers/ddn/ddn_handler.py:125
 msgid "An Error Occurred While Processing DDN Excel File"
 msgstr "پردازش فایل گردش حساب سامانه ذینفعان با خطا مواجه شد."
 
-#: action_importers/excel_importer.py:26
+#: action_importers/excel_importer.py:29
 msgid "Bonus Share"
 msgstr "بهای تمام‌شده‌ی هر سهم"
 
-#: action_importers/excel_importer.py:27 actions/capital_raise/models.py:41
-#: actions/capital_raise/models.py:215 actions/option_settlements/models.py:35
-#: actions/security_deposits/models.py:24
-#: actions/security_withdrawals/models.py:24
+#: action_importers/excel_importer.py:30 actions/capital_raise/models.py:41
+#: actions/capital_raise/models.py:215 actions/option_settlements/models.py:38
+#: actions/security_deposits/models.py:32
+#: actions/security_withdrawals/models.py:32
 #: actions/stock_right_dismissals/models.py:14 receivables/models.py:39
 #: securities/models/market_change_log.py:18
 #: securities/models/security_change.py:18
 msgid "Security"
 msgstr ""
 
-#: action_importers/excel_importer.py:28
+#: action_importers/excel_importer.py:31
 msgid "Farabourse_ETF"
 msgstr ""
 
@@ -180,15 +180,11 @@ msgstr ""
 msgid "Enigma-Core API Error."
 msgstr ""
 
-#: action_importers/exceptions.py:114
+#: action_importers/exceptions.py:110
 #, python-brace-format
-msgid "Invalid broker code {broker_csd_code} or {broker_name}."
-msgstr "کارگزار ناظری با کد {broker_csd_code} یا نام {broker_name} پیدا نشد."
-
-#: action_importers/exceptions.py:117
-#, python-brace-format
-msgid "Invalid broker code {broker_csd_code}."
-msgstr "کارگزار ناظری با کد {broker_csd_code} پیدا نشد."
+msgid ""
+"Duplicate Action Found Based On CSD Transaction ID: {csd_transaction_id}."
+msgstr "شماره اعلامیه {csd_transaction_id} تکراری است و از آن صرف نظر شد."
 
 #: actions/api/description_visitor.py:27
 #, python-brace-format
@@ -412,25 +408,30 @@ msgstr "گزارش گردش حساب و رویدادها"
 msgid "Security does not exist"
 msgstr "سهمی با این مشخصات پیدا نشد."
 
-#: actions/buys/models.py:19 actions/sales/models.py:21
+#: actions/buys/models.py:27 actions/sales/models.py:29
 #: actions/underwrites/models.py:22
 #: securities/exporters/option_data_export_mixin.py:33
 msgid "Volume"
 msgstr "موقعیت‌های باز"
 
-#: actions/buys/models.py:20 actions/investment_yields/models.py:11
-#: actions/sales/models.py:22
+#: actions/buys/models.py:28 actions/investment_yields/models.py:11
+#: actions/sales/models.py:30
 msgid "Total Value"
 msgstr ""
 
-#: actions/buys/models.py:22 actions/sales/models.py:24
+#: actions/buys/models.py:30 actions/sales/models.py:32
 msgid "Inoperative Price Per Share"
 msgstr ""
 
-#: actions/buys/models.py:32 actions/deposits/models.py:17
-#: actions/sales/models.py:34 actions/withdrawals/models.py:19
+#: actions/buys/models.py:40 actions/deposits/models.py:19
+#: actions/sales/models.py:42 actions/withdrawals/models.py:21
 msgid "Broker"
 msgstr ""
+
+#: actions/buys/models.py:43 actions/option_settlements/models.py:53
+#: actions/sales/models.py:46
+msgid "CSD Transaction ID"
+msgstr "شماره اعلامیه"
 
 #: actions/capital_raise/models.py:25
 msgid "Capital Before Raise"
@@ -492,7 +493,7 @@ msgstr "حساب‌های دریافتنی"
 msgid "redemption_nav_per_unit"
 msgstr ""
 
-#: actions/cost_amendments/models.py:9
+#: actions/cost_amendments/models.py:12
 msgid "Change Amount"
 msgstr ""
 
@@ -505,7 +506,7 @@ msgstr ""
 msgid "Used Volume"
 msgstr ""
 
-#: actions/deposits/models.py:12 actions/security_deposits/models.py:31
+#: actions/deposits/models.py:14 actions/security_deposits/models.py:39
 msgid "Issuance NAV per unit"
 msgstr ""
 
@@ -545,6 +546,18 @@ msgstr "مبلغ"
 
 #: actions/income/models.py:14 actions/income/models.py:17
 msgid "Income Description"
+msgstr ""
+
+#: actions/mixins.py:68 actions/models.py:159 balance/models.py:12
+#: portfolios/models/fiscal_year.py:15
+#: portfolios/models/portfolio_statistics.py:13
+#: portfolios/models/preferences.py:22 receivables/models.py:33
+#: securities/models/security_change.py:12 units/models.py:12
+msgid "Portfolio"
+msgstr "سبد"
+
+#: actions/mixins.py:73 securities/models/security.py:30
+msgid "Security Type"
 msgstr ""
 
 #: actions/models.py:81
@@ -635,14 +648,6 @@ msgstr "حساب‌های دریافتنی"
 msgid "Cost Amendment"
 msgstr ""
 
-#: actions/models.py:159 balance/models.py:12
-#: portfolios/models/fiscal_year.py:15
-#: portfolios/models/portfolio_statistics.py:13
-#: portfolios/models/preferences.py:16 receivables/models.py:33
-#: securities/models/security_change.py:12 units/models.py:12
-msgid "Portfolio"
-msgstr "سبد"
-
 #: actions/models.py:164
 msgid "Actor"
 msgstr ""
@@ -651,38 +656,38 @@ msgstr ""
 msgid "Tracing Number"
 msgstr ""
 
-#: actions/option_settlements/models.py:29
+#: actions/option_settlements/models.py:32
 #: securities/exporters/option_data_export_mixin.py:28
 msgid "Option Type"
 msgstr "نوع اختیار"
 
-#: actions/option_settlements/models.py:41
+#: actions/option_settlements/models.py:44
 msgid "Underlying Asset"
 msgstr ""
 
-#: actions/option_settlements/models.py:43
+#: actions/option_settlements/models.py:46
 #: securities/exporters/option_data_export_mixin.py:92
 msgid "Strike Price"
 msgstr "قیمت اعمال"
 
-#: actions/option_settlements/models.py:44
+#: actions/option_settlements/models.py:47
 msgid "Contract Size"
 msgstr ""
 
-#: actions/option_settlements/models.py:45
+#: actions/option_settlements/models.py:48
 msgid "Underlying Asset Price"
 msgstr ""
 
-#: actions/option_settlements/models.py:46
+#: actions/option_settlements/models.py:49
 #: actions/stock_right_dismissals/models.py:17
 msgid "Dismissed Volume"
 msgstr ""
 
-#: actions/option_settlements/models.py:47
+#: actions/option_settlements/models.py:50
 msgid "Cash Settlement Volume"
 msgstr ""
 
-#: actions/option_settlements/models.py:48
+#: actions/option_settlements/models.py:51
 msgid "Physical Settlement Volume"
 msgstr ""
 
@@ -707,36 +712,36 @@ msgstr "تعداد سهم های دریافتنی"
 msgid "Total Receivable Amount"
 msgstr "مبلغ حساب دریافتنی"
 
-#: actions/security_deposits/models.py:26
+#: actions/security_deposits/models.py:34
 msgid "Total Paid Amount"
 msgstr ""
 
-#: actions/security_deposits/models.py:27
+#: actions/security_deposits/models.py:35
 msgid "Deposit Volume"
 msgstr ""
 
-#: actions/security_deposits/models.py:28
+#: actions/security_deposits/models.py:36
 msgid "Deposit Price"
 msgstr ""
 
-#: actions/security_deposits/models.py:29
+#: actions/security_deposits/models.py:37
 #: securities/models/security_change.py:32
 msgid "Is Tradable"
 msgstr ""
 
-#: actions/security_deposits/models.py:34
+#: actions/security_deposits/models.py:42
 msgid "Net Cash Flow"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:26
+#: actions/security_withdrawals/models.py:34
 msgid "Withdrawal Volume"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:27
+#: actions/security_withdrawals/models.py:35
 msgid "Withdrawal Price"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:29 actions/withdrawals/models.py:13
+#: actions/security_withdrawals/models.py:37 actions/withdrawals/models.py:15
 msgid "Redemption NAV per unit"
 msgstr ""
 
@@ -875,7 +880,7 @@ msgid "Date must be in YYYY-MM-DD format."
 msgstr ""
 
 #: portfolios/api/v1/serializers/portfolio.py:43
-#: portfolios/models/portfolio.py:97
+#: portfolios/models/portfolio.py:78
 msgid "Portfolio with this name already exists."
 msgstr "سبدی با این نام موجود است"
 
@@ -1075,31 +1080,23 @@ msgstr ""
 msgid "End Date"
 msgstr "تاریخ پایان"
 
-#: portfolios/models/portfolio.py:32
+#: portfolios/models/portfolio.py:26
 msgid "Portfolio Name"
 msgstr "نام سبد"
 
-#: portfolios/models/portfolio.py:43
+#: portfolios/models/portfolio.py:37
 msgid "Portfolio Manager"
 msgstr "کاربر"
 
-#: portfolios/models/portfolio.py:51
+#: portfolios/models/portfolio.py:45
 msgid "Last Action Deletion datetime"
 msgstr ""
 
-#: portfolios/models/portfolio.py:57
-msgid "Users"
-msgstr ""
-
-#: portfolios/models/portfolio.py:63
-msgid "Default Portfolio Broker"
-msgstr ""
-
-#: portfolios/models/portfolio.py:109
+#: portfolios/models/portfolio.py:90
 msgid "Has View Access"
 msgstr ""
 
-#: portfolios/models/portfolio.py:110
+#: portfolios/models/portfolio.py:91
 msgid "Has Edit Access"
 msgstr ""
 
@@ -1127,12 +1124,16 @@ msgstr ""
 msgid "Fiscal Year MWRR"
 msgstr ""
 
-#: portfolios/models/preferences.py:19
+#: portfolios/models/preferences.py:25
 msgid "Interest Rate"
 msgstr ""
 
-#: portfolios/models/preferences.py:22
+#: portfolios/models/preferences.py:28
 msgid "Return Rate Formula"
+msgstr ""
+
+#: portfolios/models/preferences.py:37
+msgid "Default Portfolio Broker"
 msgstr ""
 
 #: receivables/api/exceptions.py:6
@@ -1441,11 +1442,7 @@ msgstr "صندوق غیربورسی"
 msgid "Insurer option"
 msgstr "اختیار تبعی"
 
-#: securities/models/security.py:30
-msgid "Security Type"
-msgstr ""
-
-#: securities/models/security.py:39
+#: securities/models/security.py:40
 msgid "ISIN Sherkat"
 msgstr ""
 
@@ -1472,3 +1469,12 @@ msgstr ""
 #: xtra/view_mixins.py:26
 msgid "None"
 msgstr ""
+
+#, python-brace-format
+#~ msgid "Invalid broker code {broker_csd_code} or {broker_name}."
+#~ msgstr ""
+#~ "کارگزار ناظری با کد {broker_csd_code} یا نام {broker_name} پیدا نشد."
+
+#, python-brace-format
+#~ msgid "Invalid broker code {broker_csd_code}."
+#~ msgstr "کارگزار ناظری با کد {broker_csd_code} پیدا نشد."

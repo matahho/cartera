@@ -1,5 +1,6 @@
 from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from actions.mixins import PortfolioAndSecurityTypeDeNormalizationActionMixin
@@ -48,6 +49,12 @@ class OptionSettlement(PortfolioAndSecurityTypeDeNormalizationActionMixin, BaseA
     dismissed_volume = models.IntegerField(_('Dismissed Volume'))
     cash_settlement_volume = models.IntegerField(_('Cash Settlement Volume'))
     physical_settlement_volume = models.IntegerField(_('Physical Settlement Volume'))
+    csd_transaction_id = models.CharField(
+        verbose_name=_('CSD Transaction ID'),
+        max_length=50,
+        null=True,
+        blank=True,
+    )
 
     def _apply_changes(self):
         BalanceChange.objects.create(
@@ -104,4 +111,13 @@ class OptionSettlement(PortfolioAndSecurityTypeDeNormalizationActionMixin, BaseA
         indexes = (
             BTreeIndex(fields=['re_portfolio', 'security_type']),
             BTreeIndex(fields=['re_portfolio', 'security']),
+            BTreeIndex(fields=['re_portfolio', 'csd_transaction_id']),
         )
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['re_portfolio', 'csd_transaction_id'],
+                name='unique_portfolio_csd_transaction_id_for_option_settlements',
+                condition=Q(csd_transaction_id__isnull=False),
+            )
+        ]

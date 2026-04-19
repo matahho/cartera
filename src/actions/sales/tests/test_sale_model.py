@@ -1,6 +1,8 @@
 from datetime import datetime
 
 import pytest
+from django.db import IntegrityError
+from django_celery_beat.utils import make_aware
 
 from actions.sales.models import Sale
 from balance.models import BalanceChange
@@ -73,3 +75,27 @@ class TestSaleActionModel:
 
         assert last_balance_change.change_amount >= 0
         assert last_security_change.volume_change <= 0
+
+    @pytest.mark.django_db()
+    def test_saleExistsWithACSDTransactionID_tryToCreateSaleWithSameCSDTransactionIDOnSamePortfolio_constraintError(
+        self,
+        sale,
+        determined_security,
+    ):
+        sale.csd_transaction_id = 'IR123'
+        sale.save()
+        sale.refresh_from_db()
+        assert sale.csd_transaction_id == 'IR123'
+
+        with pytest.raises(IntegrityError):
+            Sale.objects.create_manual(
+                portfolio=sale.portfolio,
+                security=determined_security,
+                datetime=make_aware(datetime(2023, 1, 4, 12, 0, 0)),
+                volume=10,
+                inoperative_price=90,
+                total_value=10 * 90,
+                uuid='3335844b-d08c-4935-b6c2-ebc3f82f4b04',
+                csd_transaction_id='IR123',
+            ),
+        assert Sale.objects.count() == 1
