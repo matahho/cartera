@@ -1,3 +1,4 @@
+from typing import Literal
 from rest_framework import serializers
 from rest_framework_dataclasses.serializers import DataclassSerializer
 
@@ -7,6 +8,7 @@ from securities.industry_cache import IndustryCache
 from securities.models import (
     Security,
 )
+from securities.models.fund_details import FundTypeChoices
 from securities.models.security import SecurityTypeChoices
 from securities.security_performance import SecurityPerformance
 
@@ -113,6 +115,7 @@ class SecuritySerializer(DataclassSerializer):
     )
     industry_name = serializers.SerializerMethodField()
     is_stock_right = serializers.SerializerMethodField()
+    fund_type = serializers.SerializerMethodField()
 
     class Meta:
         dataclass = SecurityPerformance
@@ -130,6 +133,7 @@ class SecuritySerializer(DataclassSerializer):
             'security_type',
             'close_price',
             'yesterday_price',
+            'fund_type',
         ]
 
     def get_industry_name(self, obj) -> str:
@@ -147,3 +151,8 @@ class SecuritySerializer(DataclassSerializer):
         data.pop('close_price')
         data.pop('yesterday_price')
         return data
+
+    def get_fund_type(self, obj) -> Literal[FundTypeChoices.values + [None]]:
+        if obj.security_with_trade_market.security_type == SecurityTypeChoices.FUND:
+            return obj.security_with_trade_market.fund_detail.fund_type
+        return None
