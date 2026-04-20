@@ -9,8 +9,6 @@ class UserNotification(TimeStampedModel, UUIDModel):
         User,
         on_delete=models.CASCADE,
         related_name='notifications',
-        null=True,
-        blank=True,
     )
     portfolio = models.ForeignKey(
         'portfolios.Portfolio',
