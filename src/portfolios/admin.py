@@ -22,10 +22,29 @@ class PortfolioAdmin(admin.ModelAdmin):
         'uuid',
         'portfolio_manager',
     ]
-    readonly_fields = ['portfolio_manager', 'uuid']
+    readonly_fields = ['uuid']
     ordering = ['-created']
     search_fields = ['name']
+    autocomplete_fields = ['portfolio_manager']
     inlines = [PortfolioAccessInline]
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj is not None:
+            return ['uuid', 'portfolio_manager']
+        return ['uuid']
+
+    def save_model(self, request, obj, form, change):
+        from django.db import transaction
+
+        with transaction.atomic():
+            super().save_model(request, obj, form, change)
+            if not change:
+                PortfolioAccess.objects.create(
+                    user=obj.portfolio_manager,
+                    portfolio=obj,
+                    has_edit_access=True,
+                    has_view_access=True,
+                )
 
 
 class PortfolioMarketAdmin(admin.ModelAdmin):
