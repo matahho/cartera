@@ -4,6 +4,7 @@ from django.utils import timezone
 from unittest import mock
 import pytest
 
+from action_importers.dara.dara_excel_importer import CSDAssetType
 from action_importers.dara.dara_handler import DaraHandler
 from action_importers.excel_importer import _SecurityCache
 from action_importers.exceptions import (
@@ -401,6 +402,7 @@ class TestDaraExcelImporter:
                 'security_symbol': bonus_security_symbol,
                 'security_deposit_volume': 100,
                 'total_paid': 1000,
+                'asset_type': CSDAssetType.NORMAL,
             }
         ]
 
@@ -430,6 +432,7 @@ class TestDaraExcelImporter:
                 'security_symbol': alternative_etf_symbol,
                 'security_deposit_volume': 50,
                 'total_paid': 500,
+                'asset_type': CSDAssetType.NORMAL,
             }
         ]
 
@@ -438,3 +441,31 @@ class TestDaraExcelImporter:
 
         assert BaseAction.objects.count() == 1
         assert SecurityDeposit.objects.first().security == the_security
+
+    @pytest.mark.django_db()
+    def test_daraImporterIsCalled_writingOptionExistsInExcelReport_depositWithNegativeVolumeAdded(
+        self,
+        mocked_records,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        call_security_1100,
+    ):
+        mocked_records.return_value = [
+            {
+                'security_symbol': call_security_1100.symbol,
+                'security_deposit_volume': 50,
+                'total_paid': 500,
+                'asset_type': CSDAssetType.OPTION_WRITE,
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 1
+        assert SecurityDeposit.objects.count() == 1
+
+        security_deposit = SecurityDeposit.objects.first()
+
+        assert security_deposit.deposit_volume == -50

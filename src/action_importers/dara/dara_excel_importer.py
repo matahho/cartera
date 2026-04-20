@@ -1,9 +1,7 @@
 import datetime
 import logging
 from typing import List, Set
-
 from django.db import transaction
-
 from action_importers.dara.models import DaraImportRequest
 from action_importers.excel_importer import (
     BaseExcelImporter,
@@ -21,12 +19,16 @@ from action_importers.exceptions import (
 from actions.security_deposits.models import SecurityDeposit
 from actions.models import ActorChoice
 from actions.utils import get_default_time_of_action_type
-
 from actions.models import ActionTypeChoice
 from securities.price_v2 import Price
 
 
 logger = logging.getLogger('django')
+
+
+class CSDAssetType:
+    OPTION_WRITE = 'فروش اختیار'
+    NORMAL = 'عادی'
 
 
 class _SecurityDepositRow:
@@ -35,6 +37,7 @@ class _SecurityDepositRow:
         security_symbol: str,
         security_deposit_volume: int,
         total_paid: int,
+        asset_type: str,
         dara_import_request: DaraImportRequest,
         security_cache: _SecurityCache,
     ):
@@ -44,6 +47,7 @@ class _SecurityDepositRow:
             security_symbol
         )
         self.action_class = SecurityDeposit
+        self.asset_type = asset_type
 
         if not self.security:
             raise ImporterRowSecurityError(security_symbol)
@@ -64,6 +68,9 @@ class _SecurityDepositRow:
 
         if security_deposit_volume and security_deposit_volume > 0:
             self.volume = security_deposit_volume
+
+            if self.asset_type == CSDAssetType.OPTION_WRITE:
+                self.volume *= -1
         else:
             raise DaraInvalidSecurityDepositVolumeError()
 
@@ -100,7 +107,7 @@ class DaraExcelImporter(BaseExcelImporter):
         'tradeable_volume': {'title': 'میزان دارایی قابل معامله', 'type': int},
         'total_paid': {'title': 'ارزش ریالی', 'type': int},
         'percentage': {'title': 'درصد از کل', 'type': float},
-        'type': {'title': 'نوع دارایی', 'type': str},
+        'asset_type': {'title': 'نوع دارایی', 'type': str},
         'broker_name': {'title': 'کارگزار ناظر', 'type': str},
         'status': {'title': 'وضعیت', 'type': str},
     }
@@ -110,6 +117,7 @@ class DaraExcelImporter(BaseExcelImporter):
             'security_symbol',
             'security_deposit_volume',
             'total_paid',
+            'asset_type',
             'broker_name',
         }
 
