@@ -48,7 +48,9 @@ class DDNHandler:
             ddn_error = ImporterUnknownError(_('Unknown error.'))
             self.ddn_import_request.status = ImportStatusChoices.FAIL
             self.ddn_import_request.error_message = str(ddn_error)
-            self.ddn_import_request.save(update_fields=['status', 'error_message'])
+            self.ddn_import_request.save(
+                update_fields=['status', 'error_message', 'warning_message']
+            )
             self._notify_user_of_error()
             raise ddn_error from e
 
@@ -60,7 +62,9 @@ class DDNHandler:
             self.ddn_import_request.status = ImportStatusChoices.FAIL
             self.ddn_import_request.error_message = self._export_exceptions()
             self._notify_user_of_error()
-        self.ddn_import_request.save(update_fields=['status', 'error_message'])
+        self.ddn_import_request.save(
+            update_fields=['status', 'error_message', 'warning_message']
+        )
 
     def _mark_request_as_processing(self):
         self.ddn_import_request.status = ImportStatusChoices.PROCESSING

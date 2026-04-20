@@ -1337,6 +1337,6 @@ class TestDDNExcelImporter:
             BaseAction.objects.filter(tracing_number=ddn_import_request.uuid).count()
             == 20
         )
-
+        ddn_import_request.refresh_from_db()
         snapshot.assert_match(ddn_import_request.warning_message)
         assert ddn_import_request.status == ImportStatusChoices.SUCCESS
