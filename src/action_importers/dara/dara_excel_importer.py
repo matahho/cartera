@@ -118,7 +118,6 @@ class DaraExcelImporter(BaseExcelImporter):
             'security_deposit_volume',
             'total_paid',
             'asset_type',
-            'broker_name',
         }
 
     def _prepare_broker_cache(self):
