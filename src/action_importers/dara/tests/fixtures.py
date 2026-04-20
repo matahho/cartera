@@ -2,6 +2,7 @@ import pytest
 from model_bakery import baker
 import datetime
 
+from action_importers.dara.dara_excel_importer import CSDAssetType
 from action_importers.dara.models import (
     ImportStatusChoices,
     DaraImportRequest,
@@ -30,6 +31,7 @@ def dara_json_records(ddn_securities):
             'security_symbol': ddn_securities[i % 3].symbol,
             'security_deposit_volume': i * 100,
             'total_paid': i * 1000,
+            'asset_type': CSDAssetType.NORMAL,
         }
         for i in range(1, 21)
     ]
