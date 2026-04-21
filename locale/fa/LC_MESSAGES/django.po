@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-19 14:01+0000\n"
+"POT-Creation-Date: 2026-04-20 13:53+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -173,7 +173,7 @@ msgstr "عنوان ستون {actual} نامعتبر است. عنوان این س
 
 #: action_importers/exceptions.py:91
 #, python-brace-format
-msgid "Duplicate import request for {import_request_id}"
+msgid "Duplicate import request for {import_request_uuid}"
 msgstr ""
 
 #: action_importers/exceptions.py:103
@@ -904,17 +904,17 @@ msgstr " تا تاریخ {date}"
 msgid " at date {date}"
 msgstr " در تاریخ {date}"
 
-#: portfolios/api/v1/views/portfolio.py:80
+#: portfolios/api/v1/views/portfolio.py:79
 msgid "start_date query param is required"
 msgstr ""
 
-#: portfolios/api/v1/views/portfolio.py:84
+#: portfolios/api/v1/views/portfolio.py:83
 msgid "end_date query param is required"
 msgstr ""
 
 #: portfolios/api/v1/views/portfolio_statistics.py:42
 msgid "Statistics Portfolio Report"
-msgstr "گزارش ریز پرتفو سهام"
+msgstr "گزارش خلاصه سبد"
 
 #: portfolios/api/v1/views/portfolio_statistics.py:245
 msgid "Performance Report"
@@ -955,30 +955,18 @@ msgid "Market Overall Index Return"
 msgstr "شاخص کل"
 
 #: portfolios/exporters/performance_data_export_mixin.py:58
-msgid "Market Enigma Indicator Return"
-msgstr "شاخص انیگما"
-
-#: portfolios/exporters/performance_data_export_mixin.py:64
 msgid "Market Equal Weighted Index Return"
 msgstr "شاخص هم‌وزن"
 
-#: portfolios/exporters/performance_data_export_mixin.py:72
-msgid "Market Free Float Indicator Return"
-msgstr "شاخص سهامدارن خرد"
-
-#: portfolios/exporters/performance_data_export_mixin.py:80
-msgid "Market No Duplicate Indicator Return"
-msgstr "شاخص بدون چندبار شماری"
-
-#: portfolios/exporters/performance_data_export_mixin.py:88
+#: portfolios/exporters/performance_data_export_mixin.py:66
 msgid "Free USD"
 msgstr "دلار آزاد"
 
-#: portfolios/exporters/performance_data_export_mixin.py:94
+#: portfolios/exporters/performance_data_export_mixin.py:72
 msgid "Nima USD"
 msgstr "دلار نیمایی"
 
-#: portfolios/exporters/performance_data_export_mixin.py:100
+#: portfolios/exporters/performance_data_export_mixin.py:78
 msgid "Bahar Azadi Coin"
 msgstr "سکه تمام بهار آزادی"
 
@@ -1469,12 +1457,3 @@ msgstr ""
 #: xtra/view_mixins.py:26
 msgid "None"
 msgstr ""
-
-#, python-brace-format
-#~ msgid "Invalid broker code {broker_csd_code} or {broker_name}."
-#~ msgstr ""
-#~ "کارگزار ناظری با کد {broker_csd_code} یا نام {broker_name} پیدا نشد."
-
-#, python-brace-format
-#~ msgid "Invalid broker code {broker_csd_code}."
-#~ msgstr "کارگزار ناظری با کد {broker_csd_code} پیدا نشد."

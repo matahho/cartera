@@ -150,7 +150,7 @@ class TestOptionExcelExporterAPI:
             response.get('Content-Disposition')
             == 'attachment; filename="Option-Report-at-1409-09-19.xlsx"'
         )
-        self.assert_excel_row_number(response, 1 + 2 + 1)
+        self.assert_excel_row_number(response, 1 + 2 + 1 + 4)
 
     @pytest.mark.django_db()
     def test_userNotOwnerOfPortfolio_optionExportAPICalled_errorReturned(
@@ -212,4 +212,4 @@ class TestOptionExcelExporterAPI:
             == 'attachment; filename="Option-Report-at-1402-08-10.xlsx"'
         )
 
-        self.assert_excel_row_number(response, 1 + 2 + 1)
+        self.assert_excel_row_number(response, 1 + 2 + 1 + 4)
