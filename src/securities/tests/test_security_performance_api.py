@@ -286,4 +286,39 @@ class TestSecurityPerformanceAPI:
             )
         )
         assert response.status_code == status.HTTP_200_OK
+        assert response.json()[0].get('fund_type') == FundTypeChoices.FIXED_INCOME_FUND
+
         snapshot.assert_match(response.json())
+
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, x, y: 2000,
+    )
+    @pytest.mark.django_db()
+    def test_fundWithoutFundDetailExists_listPortfolioPerformance_noneReturned(
+        self,
+        api_client_with_auth_header,
+        snapshot,
+        single_portfolio,
+        industries,
+        fund_security,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            volume=2000,
+            inoperative_price=2000,
+            total_value=2000 * 2000,
+            security=fund_security,
+            datetime=timezone.now(),
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:securities:security-list',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            )
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()[0].get('fund_type') is None
