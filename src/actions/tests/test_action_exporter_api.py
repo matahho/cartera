@@ -33,7 +33,7 @@ class TestActionExcelExporterAPI:
             response.get('Content-Disposition') == 'attachment; '
             'filename="Portfolio-Actions-Report-from-1369-07-18-to-1409-09-19.xlsx"'
         )
-        self.assert_excel_row_number(response, len(all_actions) + 2 + 2)
+        self.assert_excel_row_number(response, len(all_actions) + 2 + 2 + 4)
 
     @pytest.mark.django_db()
     def test_userNotOwnerOfPortfolio_actionExportAPICalled_errorReturned(
@@ -86,7 +86,7 @@ class TestActionExcelExporterAPI:
             + '?min_date=1990-10-10&max_date=2030-12-10&action_type=buy'
         )
         assert response.status_code == status.HTTP_200_OK
-        self.assert_excel_row_number(response, 1 + 2)
+        self.assert_excel_row_number(response, 1 + 2 + 4)
 
     @pytest.mark.django_db()
     def test_portfolioWithSomeActions_exportAPICalledWithSecurityTypeFilter_filtersAppliedCorrectly(
@@ -104,7 +104,7 @@ class TestActionExcelExporterAPI:
             + '?min_date=1990-10-10&max_date=2030-12-10&security_type=stock'
         )
 
-        self.assert_excel_row_number(response, 26 + 2)
+        self.assert_excel_row_number(response, 26 + 2 + 4)
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')
@@ -130,7 +130,7 @@ class TestActionExcelExporterAPI:
             response.get('Content-Disposition') == 'attachment; '
             'filename="Portfolio-Actions-Report-to-1402-07-09.xlsx"'
         )
-        self.assert_excel_row_number(response, 22 + 2)
+        self.assert_excel_row_number(response, 22 + 2 + 4)
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')

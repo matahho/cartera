@@ -64,7 +64,7 @@ class TestReceivableExcelExporterAPI:
             response.get('Content-Disposition')
             == 'attachment; filename="Receivable-Report-from-1369-07-18-to-1409-09-19.xlsx"'
         )
-        self.assert_excel_row_number(response, 10 + 2)
+        self.assert_excel_row_number(response, 10 + 2 + 4)
 
     @pytest.mark.django_db()
     def test_userNotOwnerOfPortfolio_RecievableExportAPICalled_errorReturned(
@@ -122,7 +122,7 @@ class TestReceivableExcelExporterAPI:
             + f'?min_date=1990-01-01&max_date=2025-01-01&security_id={securities[0].enigma_id}'
         )
         assert response.status_code == status.HTTP_200_OK
-        self.assert_excel_row_number(response, 1 + 2)
+        self.assert_excel_row_number(response, 1 + 2 + 4)
 
     @pytest.mark.django_db()
     def test_portfolioWithSomeReceivables_exportAPICalledWithIsCheckedOutFilter_filtersAppliedCorrectly(
@@ -141,7 +141,7 @@ class TestReceivableExcelExporterAPI:
             + '?min_date=2020-01-01&max_date=2025-01-01&not_checked_out=0'
         )
 
-        self.assert_excel_row_number(response, 1 + 2)
+        self.assert_excel_row_number(response, 1 + 2 + 4)
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')
@@ -167,7 +167,7 @@ class TestReceivableExcelExporterAPI:
             response.get('Content-Disposition')
             == 'attachment; filename="Receivable-Report-to-1402-08-10.xlsx"'
         )
-        self.assert_excel_row_number(response, 10 + 2)
+        self.assert_excel_row_number(response, 10 + 2 + 4)
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')

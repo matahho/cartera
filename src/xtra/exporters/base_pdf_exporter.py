@@ -3,6 +3,9 @@ from abc import ABC, abstractmethod
 from django.template.loader import render_to_string
 from playwright.sync_api import sync_playwright
 
+from core.utils.jalali import jalali_datetime
+from django.utils import timezone
+
 
 class BasePDFExporter(ABC):
     template_name: str = ''
@@ -27,9 +30,12 @@ class BasePDFExporter(ABC):
             - landscape (bool): Whether to render in landscape orientation
             - scale (float): Scale factor for the page (default is 1)
             - margin (dict): Custom page margins
-            - displayHeaderFooter (bool): Whether to show headers/footers
+            - display_header_footer (bool): Whether to show headers/footers
         """
         footer_html = render_to_string('pdf_exports/footer.html')
+        footer_html = footer_html.format(
+            jalali_timestamp=jalali_datetime(datetime_obj=timezone.now())
+        )
         return {
             'format': 'A4',
             'landscape': False,

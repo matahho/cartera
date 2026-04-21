@@ -37,7 +37,7 @@ class TestSecurityExcelExporterAPI:
         # 1 row for totals
         # 2 rows for headers
         # 3 rows of data
-        self.assert_excel_row_number(response, 3 + 2 + 1)
+        self.assert_excel_row_number(response, 3 + 2 + 1 + 4)
 
     @pytest.mark.django_db()
     def test_userNotOwnerOfPortfolio_SecurityExportAPICalled_errorReturned(

@@ -37,9 +37,12 @@ class PortfolioFullExcelExporter:
             worksheet.append(formatted_row)
             data_row_count += 1
 
-        summary_row_index = offset + data_row_count + 1
+        current_row_index = offset + data_row_count
         if summary_row := exporter.get_total_row():
             worksheet.append(summary_row)
-            exporter._style_total_row(worksheet, summary_row_index)
+            current_row_index += 1
+            exporter._style_total_row(worksheet, current_row_index)
+
+        exporter._insert_timestamp_row(worksheet, current_row_index)
 
         exporter._setup_template(worksheet)
