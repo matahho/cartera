@@ -42,7 +42,6 @@ class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
                 security_with_trade_market, action_type, date
             )
         except CommissionDoesNotExists:
-            # logger.error(e, exc_info=True, extra={'combination': e.combination})
             trade_commission = DEFAULT_COMMISSIONS.get(
                 security_with_trade_market.security_type, DEFAULT_COMMISSIONS['default']
             )[action_type]
@@ -61,7 +60,6 @@ class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
                 security_with_trade_market, action_type, date
             )
         except CommissionDoesNotExists:
-            # logger.error(e, exc_info=True, extra={'combination': e.combination})
             trade_commission = DEFAULT_COMMISSIONS.get(
                 security_with_trade_market.security_type, DEFAULT_COMMISSIONS['default']
             )[action_type]

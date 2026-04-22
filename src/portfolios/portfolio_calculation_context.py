@@ -37,14 +37,17 @@ class CalculationContext:
         ), 'Either portfolio or portfolio_manager must be provided and cannot provide both'
         self._portfolio = portfolio
         self._portfolio_manager = portfolio_manager
+        self._min_rehydration_datetime = None
         if self._portfolio:
             self.filter_kwargs = {'portfolio': self._portfolio}
+            self.min_rehydration_datetime = (
+                self._portfolio.get_min_rehydration_datetime()
+            )
         else:
             self.filter_kwargs = {
                 'portfolio__portfolio_manager': self._portfolio_manager
             }
         self.target_datetime = target_datetime
-        self._pre_loaded = False
 
     @cached_property
     def cash_flow_actions(self):

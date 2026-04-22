@@ -17,6 +17,11 @@ from securities.models import SecurityChange
 from units.models import UnitsChange
 
 
+@pytest.fixture(autouse=True)
+def clear_preferences_cache():
+    PortfolioPreferencesLog.get_default_in_memory.cache_clear()
+
+
 @pytest.fixture
 def portfolios(user):
     portfolios = []

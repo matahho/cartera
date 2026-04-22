@@ -1,6 +1,7 @@
-from uuid import UUID
-from brokers.models import Broker
 import logging
+from uuid import UUID
+
+from brokers.models import Broker
 
 logger = logging.getLogger('django')
 

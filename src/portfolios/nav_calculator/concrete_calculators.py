@@ -15,10 +15,8 @@ from securities.analyzer.repository.mongo import (
 class PortfolioNAVCalculator(BaseNAVCalculator):
     def __init__(self, portfolio, *args, **kwargs):
         self.portfolio = portfolio
-        self.portfolio_preferences_logs = list(
-            PortfolioPreferencesLog.objects.filter(portfolio=self.portfolio).order_by(
-                '-created'
-            )
+        self.portfolio_preferences_logs = (
+            PortfolioPreferencesLog.get_list_for_a_portfolio(self.portfolio)
         )
         super().__init__(*args, **kwargs)
         if self.calculation_context is None:
@@ -26,7 +24,10 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
                 portfolio=self.portfolio, target_datetime=self.target_datetime
             )
         repo = PortfolioSecurityAnalyzerMongoRepository()
-        self._min_rehydration_datetime = self.portfolio.get_min_rehydration_datetime()
+        self._min_rehydration_datetime = (
+            self.calculation_context.min_rehydration_datetime
+            or self.portfolio.get_min_rehydration_datetime()
+        )
         self._all_portfolio_security_snapshots = repo.get_all_snapshots_of_a_portfolio(
             max_datetime=self.target_datetime,
             min_rehydration_datetime=self._min_rehydration_datetime,
