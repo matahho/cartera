@@ -12,7 +12,6 @@ from portfolios.cash_flow_interval import (
     DateTimeAccurateCashFlowInterval,
     DateAccurateCashFlowInterval,
 )
-from portfolios.models.fiscal_year import PortfolioFiscalYear
 from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
 from portfolios.portfolio_calculation_context import CalculationContext
 from securities.models.security import OPTION_TYPES
@@ -396,17 +395,19 @@ class PortfolioPerformanceAnalyzer:
         return self.portfolio.created
 
     def _get_portfolio_fiscal_year_calculation_start_date(self, target_datetime):
-        target_fiscal_year = PortfolioFiscalYear.objects.filter(
-            portfolio=self.portfolio,
-            start_date__lte=target_datetime.date(),
-            end_date__gte=target_datetime.date(),
+        target_fiscal_year = next(
+            filter(
+                lambda x: x.start_date <= target_datetime.date() <= x.end_date,
+                self._calculation_context.fiscal_years,
+            ),
+            None,
         )
         if not target_fiscal_year:
             return None
 
-        if self.portfolio_start_datetime.date() > target_fiscal_year.first().start_date:
+        if self.portfolio_start_datetime.date() > target_fiscal_year.start_date:
             return self.portfolio_start_datetime.date()
-        return target_fiscal_year.first().start_date
+        return target_fiscal_year.start_date
 
     def _calculate_average_capital(self):
         total_days = (

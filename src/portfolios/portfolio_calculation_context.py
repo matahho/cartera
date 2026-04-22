@@ -15,6 +15,7 @@ from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from balance.models import BalanceChange
+from portfolios.models.fiscal_year import PortfolioFiscalYear
 from receivables.models import Receivable
 from securities.models import (
     SecurityChange,
@@ -229,4 +230,10 @@ class CalculationContext:
         return get_security_sales_dict_of_a_portfolio(
             **self.filter_kwargs,
             target_datetime=self.target_datetime,
+        )
+
+    @cached_property
+    def fiscal_years(self):
+        return PortfolioFiscalYear.objects.filter(
+            **self.filter_kwargs,
         )
