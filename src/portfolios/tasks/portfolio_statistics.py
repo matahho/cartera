@@ -147,6 +147,7 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
                 fiscal_year_twrr=analyzer.fiscal_year_twrr,
                 fiscal_year_mwrr=analyzer.fiscal_year_mwrr,
                 fiscal_year_gain=analyzer.fiscal_year_gain,
+                modified=timezone.now(),
             )
         )
         day += datetime.timedelta(days=1)
