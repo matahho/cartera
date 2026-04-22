@@ -110,6 +110,7 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
         portfolio=portfolio,
         target_datetime=today,
     )
+    stat_objs = []
     while day <= today:
         logger.info((today - day).days)
         analyzer = PortfolioPerformanceAnalyzer(
@@ -117,38 +118,70 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
             day,
             calculation_context,
         )
-        PortfolioStatistics.objects.update_or_create(
-            portfolio=analyzer.portfolio,
-            date=day,
-            defaults={
-                'units': analyzer.nav_calculator.units,
-                'total_nav': analyzer.nav_calculator.total_nav,
-                'total_nav_minus_commission': analyzer.nav_calculator.total_nav_minus_commission,
-                'aum': analyzer.nav_calculator.aum,
-                'aum_minus_commission': analyzer.nav_calculator.aum_minus_commission,
-                'value_of_stocks': analyzer.nav_calculator.value_of_stocks,
-                'value_of_stocks_minus_commission': analyzer.nav_calculator.value_of_stocks_minus_commission,
-                'value_of_derivatives': analyzer.nav_calculator.value_of_derivatives,
-                'value_of_receivables': analyzer.nav_calculator.value_of_receivables,
-                'twrr': analyzer.twrr,
-                'mwrr': analyzer.mwrr,
-                'monthly_mwrr': analyzer.monthly_mwrr,
-                'monthly_twrr': analyzer.monthly_twrr,
-                'annual_mwrr': analyzer.annual_mwrr,
-                'annual_twrr': analyzer.annual_twrr,
-                'daily_twrr': analyzer.daily_twrr,
-                'daily_mwrr': analyzer.daily_mwrr,
-                'gain': analyzer.gain,
-                'daily_gain': analyzer.daily_gain,
-                'monthly_gain': analyzer.monthly_gain,
-                'annual_gain': analyzer.annual_gain,
-                'average_capital': analyzer.average_capital,
-                'fiscal_year_twrr': analyzer.fiscal_year_twrr,
-                'fiscal_year_mwrr': analyzer.fiscal_year_mwrr,
-                'fiscal_year_gain': analyzer.fiscal_year_gain,
-            },
+        stat_objs.append(
+            PortfolioStatistics(
+                portfolio=analyzer.portfolio,
+                date=day,
+                units=analyzer.nav_calculator.units,
+                total_nav=analyzer.nav_calculator.total_nav,
+                total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
+                aum=analyzer.nav_calculator.aum,
+                aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
+                value_of_stocks=analyzer.nav_calculator.value_of_stocks,
+                value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
+                value_of_derivatives=analyzer.nav_calculator.value_of_derivatives,
+                value_of_receivables=analyzer.nav_calculator.value_of_receivables,
+                twrr=analyzer.twrr,
+                mwrr=analyzer.mwrr,
+                monthly_mwrr=analyzer.monthly_mwrr,
+                monthly_twrr=analyzer.monthly_twrr,
+                annual_mwrr=analyzer.annual_mwrr,
+                annual_twrr=analyzer.annual_twrr,
+                daily_twrr=analyzer.daily_twrr,
+                daily_mwrr=analyzer.daily_mwrr,
+                gain=analyzer.gain,
+                daily_gain=analyzer.daily_gain,
+                monthly_gain=analyzer.monthly_gain,
+                annual_gain=analyzer.annual_gain,
+                average_capital=analyzer.average_capital,
+                fiscal_year_twrr=analyzer.fiscal_year_twrr,
+                fiscal_year_mwrr=analyzer.fiscal_year_mwrr,
+                fiscal_year_gain=analyzer.fiscal_year_gain,
+            )
         )
         day += datetime.timedelta(days=1)
+    PortfolioStatistics.objects.bulk_create(
+        stat_objs,
+        update_conflicts=True,
+        unique_fields=['portfolio_id', 'date'],
+        update_fields=[
+            'units',
+            'total_nav',
+            'total_nav_minus_commission',
+            'aum',
+            'aum_minus_commission',
+            'value_of_stocks',
+            'value_of_stocks_minus_commission',
+            'value_of_derivatives',
+            'value_of_receivables',
+            'twrr',
+            'mwrr',
+            'monthly_mwrr',
+            'monthly_twrr',
+            'annual_mwrr',
+            'annual_twrr',
+            'daily_twrr',
+            'daily_mwrr',
+            'gain',
+            'daily_gain',
+            'monthly_gain',
+            'annual_gain',
+            'average_capital',
+            'fiscal_year_twrr',
+            'fiscal_year_mwrr',
+            'fiscal_year_gain',
+        ],
+    )
 
 
 @app.task(
