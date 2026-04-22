@@ -382,17 +382,8 @@ class PortfolioPerformanceAnalyzer:
         ) / (start_of_interval_nav_plus_cash_flow)
         return mwrr
 
-    def _get_portfolio_start_datetime(self, since=None):
-        first_action = (
-            self.portfolio.actions.filter(datetime__gte=since)
-            .order_by('datetime')
-            .first()
-            if since
-            else self.portfolio.actions.first()
-        )
-        if first_action:
-            return first_action.datetime
-        return self.portfolio.created
+    def _get_portfolio_start_datetime(self):
+        return self._calculation_context.portfolio_start_datetime
 
     def _get_portfolio_fiscal_year_calculation_start_date(self, target_datetime):
         target_fiscal_year = next(

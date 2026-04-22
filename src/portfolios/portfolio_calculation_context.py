@@ -237,3 +237,12 @@ class CalculationContext:
         return PortfolioFiscalYear.objects.filter(
             **self.filter_kwargs,
         )
+
+    @cached_property
+    def portfolio_start_datetime(self):
+        if not self._portfolio:
+            return None
+        first_action = self._portfolio.actions.first()
+        if first_action:
+            return first_action.datetime
+        return self._portfolio.created
