@@ -127,6 +127,7 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
                 'aum': analyzer.nav_calculator.aum,
                 'aum_minus_commission': analyzer.nav_calculator.aum_minus_commission,
                 'value_of_stocks': analyzer.nav_calculator.value_of_stocks,
+                'value_of_stocks_minus_commission': analyzer.nav_calculator.value_of_stocks_minus_commission,
                 'value_of_derivatives': analyzer.nav_calculator.value_of_derivatives,
                 'value_of_receivables': analyzer.nav_calculator.value_of_receivables,
                 'twrr': analyzer.twrr,

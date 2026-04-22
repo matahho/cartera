@@ -214,7 +214,7 @@ class PortfolioPerformanceAnalyzer:
     def _get_cash_flow_intervals_datetime_accurate(self, start_datetime):
         cash_flow_actions = list(
             filter(
-                lambda x: x.datetime >= start_datetime,
+                lambda x: start_datetime <= x.datetime <= self.target_datetime,
                 self._calculation_context.cash_flow_actions,
             )
         )
@@ -277,7 +277,9 @@ class PortfolioPerformanceAnalyzer:
     def _get_cash_flow_intervals_date_accurate(self, start_date):
         cash_flows = list(
             filter(
-                lambda x: x.datetime.date() >= start_date,
+                lambda x: start_date
+                <= x.datetime.date()
+                <= self.target_datetime.date(),
                 self._calculation_context.cash_flow_actions,
             )
         )
