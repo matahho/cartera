@@ -125,3 +125,21 @@ class Price(metaclass=SingletonMetaClass):
             security_enigma_id,
             yesterday_price,
         )
+
+    def set_cache_close_price_for_multiple_days_of_a_security(
+        self, security_enigma_id, mapping
+    ):
+        pipeline = price_redis_db.pipeline()
+        for date, close_price in mapping.items():
+            date_str = date.strftime(settings.DATE_STR_FORMAT)
+            pipeline.hset(date_str, security_enigma_id, close_price)
+        pipeline.execute()
+
+    def set_cache_yesterday_price_for_multiple_days_of_a_security(
+        self, security_enigma_id, mapping
+    ):
+        pipeline = price_redis_db.pipeline()
+        for date, yesterday_price in mapping.items():
+            key = self._get_yesterday_price_cache_key_of_a_date(date)
+            pipeline.hset(key, security_enigma_id, yesterday_price)
+        pipeline.execute()

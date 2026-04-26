@@ -61,20 +61,20 @@ def populate_price_of_a_security_task(security_id):
 
     price_data = get_all_price_history_a_security_from_core(security)
     price = Price()
-    for item in price_data:
-        date = datetime.datetime.strptime(item['date'], settings.DATE_STR_FORMAT).date()
-        if item['close_price']:
-            price.set_cache_close_price_of_a_security_for_a_date(
-                security_enigma_id=security.enigma_id,
-                date=date,
-                close_price=item['close_price'],
-            )
-        if item['yesterday_price']:
-            price.set_cache_yesterday_price_of_a_security_for_a_date(
-                security_enigma_id=security.enigma_id,
-                date=date,
-                yesterday_price=item['yesterday_price'],
-            )
+    date_close_price_mapping = {
+        datetime.date.fromisoformat(item['date']): item['close_price']
+        for item in price_data
+    }
+    date_yesterday_price_mapping = {
+        datetime.date.fromisoformat(item['date']): item['yesterday_price']
+        for item in price_data
+    }
+    price.set_cache_close_price_for_multiple_days_of_a_security(
+        security.enigma_id, date_close_price_mapping
+    )
+    price.set_cache_yesterday_price_for_multiple_days_of_a_security(
+        security.enigma_id, date_yesterday_price_mapping
+    )
 
 
 @app.task(
