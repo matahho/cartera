@@ -37,12 +37,23 @@ class CommissionAmountAbstractModel(models.Model):
     def retrieve_commission_amount_breakdown_from_db(self):
         from commissions.models.trade_commission import COMMISSION_FIELDS
 
-        rate_breakdown = {}
-
+        amount_breakdown = {}
         for item in COMMISSION_FIELDS:
-            rate = getattr(self, f'{item}_commission_amount')
-            rate_breakdown[f'{item}_commission_amount'] = rate
+            amount_breakdown[f'{item}_commission_amount'] = getattr(
+                self, f'{item}_commission_amount'
+            )
 
-        rate_breakdown['tax_commission_amount'] = getattr(self, 'tax_commission_amount')
+        amount_breakdown['tax_commission_amount'] = getattr(
+            self, 'tax_commission_amount'
+        )
 
-        return rate_breakdown
+        return amount_breakdown
+
+    def get_exchange_fee(self):
+        from commissions.models.trade_commission import COMMISSION_FIELDS
+
+        exchange_fee = 0
+        for item in COMMISSION_FIELDS:
+            if item != 'brokers_commission_amount':
+                exchange_fee += getattr(self, f'{item}_commission_amount')
+        return exchange_fee

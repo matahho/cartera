@@ -13,8 +13,8 @@ from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.analyzer.strategies.mapping import get_performance_strategy_class
 from securities.api.v1.serializers.volume_trend import VolumeTrendSerializer
 from securities.exceptions import InvalidSecurityIDError
+from securities.reports.trends.volume_trend import SecurityVolumeTrend
 from securities.repository import SecurityRepository
-from securities.trends.volume_trend import SecurityVolumeTrend
 
 
 class SecurityVolumeTrendAPIView(BasePortfolioViewMixin, ListAPIView):

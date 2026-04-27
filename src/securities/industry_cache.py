@@ -3,7 +3,7 @@ from securities.models.industry import Industry
 from xtra.ttl_cache import ttl_cache
 
 
-class IndustryCache(metaclass=SingletonMetaClass):
+class IndustryRepository(metaclass=SingletonMetaClass):
     @ttl_cache(ttl_in_seconds=60 * 60 * 4)
     def get_industry_map(self):
         industries = Industry.objects.all().values('industry_code', 'name')

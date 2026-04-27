@@ -8,7 +8,7 @@ from securities.api.v1.serializers.kardex import (
     KardexEntrySerializer,
     KardexRequestSerializer,
 )
-from securities.kardex.kardex import Kardex
+from securities.reports.kardex.kardex import Kardex
 from securities.repository import SecurityRepository
 
 

@@ -8,8 +8,8 @@ from django.conf import settings
 
 from actions.buys.models import Buy
 from securities.analyzer.strategies.security_strategy import StockStrategy
+from securities.reports.trends.volume_trend import SecurityVolumeTrend
 from securities.repository import SecurityRepository
-from securities.trends.volume_trend import SecurityVolumeTrend
 
 
 class TestSecurityVolumeTrend:

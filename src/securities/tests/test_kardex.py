@@ -15,7 +15,7 @@ from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from receivables.models import Receivable
 from securities.api.v1.serializers.kardex import KardexEntrySerializer
-from securities.kardex.kardex import Kardex
+from securities.reports.kardex.kardex import Kardex
 from securities.repository import SecurityRepository
 
 

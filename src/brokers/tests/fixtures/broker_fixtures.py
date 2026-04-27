@@ -2,6 +2,12 @@ import pytest
 
 from brokers.default_broker import get_default_broker
 from brokers.models import Broker
+from brokers.repository import BrokerRepository
+
+
+@pytest.fixture(autouse=True)
+def clear_broker_repo():
+    BrokerRepository._instances = {}
 
 
 @pytest.fixture(autouse=True)
