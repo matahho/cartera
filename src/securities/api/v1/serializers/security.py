@@ -4,7 +4,7 @@ from rest_framework_dataclasses.serializers import DataclassSerializer
 
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
 from securities.api.v1.serializers import SecurityPerformanceSerializer
-from securities.industry_cache import IndustryCache
+from securities.industry_cache import IndustryRepository
 from securities.models import (
     Security,
 )
@@ -74,7 +74,7 @@ class SecurityForPortfolioManagerPerformanceSerializer(serializers.Serializer):
         return obj.security.security_type == SecurityTypeChoices.STOCK_RIGHT
 
     def get_industry_name(self, obj) -> str:
-        return IndustryCache().get_name(obj.security.industry_code)
+        return IndustryRepository().get_name(obj.security.industry_code)
 
 
 class SecurityMinimalSerializer(serializers.ModelSerializer):
@@ -137,7 +137,9 @@ class SecuritySerializer(DataclassSerializer):
         ]
 
     def get_industry_name(self, obj) -> str:
-        return IndustryCache().get_name(obj.security_with_trade_market.industry_code)
+        return IndustryRepository().get_name(
+            obj.security_with_trade_market.industry_code
+        )
 
     def get_is_stock_right(self, obj) -> bool:
         return (

@@ -6,8 +6,8 @@ from dateutil.rrule import rrule, DAILY
 from django.conf import settings
 
 from securities.analyzer.strategies.security_strategy import StockStrategy
+from securities.reports.trends.value_trend import SecurityValueTrend
 from securities.repository import SecurityRepository
-from securities.trends.value_trend import SecurityValueTrend
 
 
 class TestSecurityValueTrend:

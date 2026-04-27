@@ -6,8 +6,8 @@ from receivables.models import Receivable, ReceivableTypeChoice
 from securities.exceptions import InvalidActionTypeForTargetSecurity
 from securities.models import SecurityWithTradeMarket
 from securities.query_utils.stock_query_utils import StockQueryUtils
-from securities.kardex.enrichers.base import BaseKardexEntryEnricher
-from securities.kardex.kardex_entry import KardexEntry
+from securities.reports.kardex.enrichers.base import BaseKardexEntryEnricher
+from securities.reports.kardex.kardex_entry import KardexEntry
 from securities.security_performance import SecurityPerformance
 from securities.utils import STOCK_RIGHT_SYMBOL_LAST_CHAR
 from securities.visitors import StockPerformanceActionVisitor

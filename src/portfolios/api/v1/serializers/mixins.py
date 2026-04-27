@@ -3,7 +3,7 @@ from typing import List, TypedDict
 from rest_framework import serializers
 from rest_framework.serializers import SerializerMetaclass
 
-from securities.industry_cache import IndustryCache
+from securities.industry_cache import IndustryRepository
 from securities.models import Security
 from securities.price_v2 import Price
 
@@ -41,7 +41,7 @@ class DistributionMixin(metaclass=SerializerMetaclass):
 
         for industry_code, value in industry_distribution.items():
             if value > 0:
-                industry_name = IndustryCache().get_name(industry_code)
+                industry_name = IndustryRepository().get_name(industry_code)
                 industry_distribution_repr.append(
                     IndustryDistribution(
                         industry_code=industry_code,

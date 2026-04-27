@@ -3,7 +3,7 @@ import logging
 from securities.query_utils.options_query_utils import (
     OptionQueryUtils,
 )
-from securities.kardex.enrichers.base import BaseKardexEntryEnricher
+from securities.reports.kardex.enrichers.base import BaseKardexEntryEnricher
 from securities.visitors import (
     OptionPerformanceActionVisitor,
 )
