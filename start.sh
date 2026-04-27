@@ -32,9 +32,9 @@ elif [[ "$PROCESS_TYPE" = "accounts_worker" ]]; then
 elif [[ "$PROCESS_TYPE" = "securities_worker" ]]; then
     cd /app2/src && /app2/src/manage.py compilemessages && celery -A core worker -Q securities --loglevel INFO --events
 elif [ "$PROCESS_TYPE" = "dps_consumer" ]; then
-    cd /app2/src && python manage.py consume_dps
+    cd /app2/src && /app2/src/manage.py compilemessages && python manage.py consume_dps
 elif [ "$PROCESS_TYPE" = "capital_raise_consumer" ]; then
-    cd /app2/src && python manage.py consume_capital_raise
+    cd /app2/src && /app2/src/manage.py compilemessages && python manage.py consume_capital_raise
 elif [ "$PROCESS_TYPE" = "capital_raise_registration_consumer" ]; then
-    cd /app2/src && python manage.py consume_capital_raise_registrations
+    cd /app2/src && /app2/src/manage.py compilemessages && python manage.py consume_capital_raise_registrations
 fi
