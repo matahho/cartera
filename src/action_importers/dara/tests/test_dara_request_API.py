@@ -186,7 +186,7 @@ class TestDaraImportRequestAPI:
 
     @pytest.mark.django_db()
     @mock.patch(
-        'action_importers.dara.dara_excel_importer.DaraExcelImporter._convert_file_to_json'
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
     )
     def test_portfolioExists_createAPICalled_daraProcessedSuccessfuly(
         self,
@@ -222,7 +222,7 @@ class TestDaraImportRequestAPI:
 
     @pytest.mark.django_db()
     @mock.patch(
-        'action_importers.dara.dara_excel_importer.DaraExcelImporter._convert_file_to_json'
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
     )
     def test_portfolioExists_createAPIWithDifferentIssuanceNAVPerUnitCalled_daraProcessedSuccessfuly(
         self,

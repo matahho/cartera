@@ -1,14 +1,14 @@
 import datetime
 from unittest import mock
 import pytest
-from action_importers.ddn.appliers.dps_applier import DPSApplier
+from action_importers.meeting_appliers.dps_applier import DPSApplier
 from actions.buys.models import Buy
 from actions.dps.models import DPS
 from actions.models import ActorChoice
 
 
 @mock.patch(
-    'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api'
+    'action_importers.meeting_appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api'
 )
 class TestDPSHandler:
     @pytest.mark.django_db()

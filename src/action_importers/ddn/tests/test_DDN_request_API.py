@@ -7,7 +7,10 @@ from model_bakery import baker
 from rest_framework.reverse import reverse
 
 from action_importers.exceptions import ImporterRowErrorWrapper
-from action_importers.ddn.models import ImportStatusChoices, DDNImportRequest
+from action_importers.ddn.models import (
+    ImportStatusChoices,
+    DDNImportRequest,
+)
 from actions.models import BaseAction
 from notifications.models import UserNotification
 
@@ -15,7 +18,8 @@ from notifications.models import UserNotification
 @pytest.fixture()
 def mocked_ddn_import_on_commit():
     with mock.patch(
-        'action_importers.ddn.models.transaction.on_commit', new=lambda fn: fn()
+        'action_importers.ddn.models.transaction.on_commit',
+        new=lambda fn: fn(),
     ) as _fixture:
         yield _fixture
 
@@ -182,7 +186,7 @@ class TestDDNImportRequestAPI:
 
     @pytest.mark.django_db()
     @mock.patch(
-        'action_importers.ddn.ddn_excel_importer.DDNExcelImporter._convert_file_to_json'
+        'action_importers.ddn.excel_importer.DDNExcelImporter._convert_file_to_json'
     )
     def test_portfolioExists_createAPICalled_ddnProcessedSuccessfuly(
         self,

@@ -3,9 +3,9 @@ import logging
 from typing import List, Set
 from django.db import transaction
 from action_importers.dara.models import DaraImportRequest
-from action_importers.excel_importer import (
+from action_importers.base_excel_importer import (
     BaseExcelImporter,
-    _SecurityCache,
+    _CSDSecurityResolver,
     DaraSecurityTypeChoices,
     _BrokerCache,
 )
@@ -13,6 +13,8 @@ from action_importers.exceptions import (
     ImporterRowErrorWrapper,
     ImporterRowError,
     ImporterRowSecurityError,
+)
+from action_importers.dara.exceptions import (
     DaraInvalidTotalPaidError,
     DaraInvalidSecurityDepositVolumeError,
 )
@@ -39,7 +41,7 @@ class _SecurityDepositRow:
         total_paid: int,
         asset_type: str,
         dara_import_request: DaraImportRequest,
-        security_cache: _SecurityCache,
+        security_cache: _CSDSecurityResolver,
     ):
         self.security_cache = security_cache
         self.dara_import_request = dara_import_request
@@ -124,7 +126,7 @@ class DaraExcelImporter(BaseExcelImporter):
         portfolio = self.import_request.portfolio
         self.broker_cache = _BrokerCache(portfolio=portfolio)
 
-    def _prepare_security_cache(self):
+    def _prepare_security_resolver(self):
         if self.security_cache:
             return
         json_records = self._convert_file_to_json()
@@ -133,7 +135,9 @@ class DaraExcelImporter(BaseExcelImporter):
             for record in json_records
             if record.get('security_symbol')
         )
-        self.security_cache = _SecurityCache(symbols=symbols, symbol_12chars=set())
+        self.security_cache = _CSDSecurityResolver(
+            symbols=symbols, symbol_12chars=set()
+        )
 
     def create_all_actions(self) -> List[SecurityDeposit]:
         json_records = self._convert_file_to_json()

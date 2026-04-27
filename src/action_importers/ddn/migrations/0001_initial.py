@@ -4,7 +4,6 @@ import action_importers.ddn.models
 import django.core.files.storage.memory
 import django.core.validators
 from django.db import migrations, models
-import django.db.models.deletion
 import django.utils.timezone
 import model_utils.fields
 import uuid

@@ -2,6 +2,7 @@ import logging
 from uuid import UUID
 
 from brokers.models import Broker
+from brokers.models.broker import BrokerOMSChoice
 
 logger = logging.getLogger('django')
 
@@ -14,6 +15,7 @@ def get_default_broker():
         defaults={
             'name': 'Enigma Default Broker',
             'csd_code': 'DEFAULT_BROKER_CSD_IRAN_CODE',
+            'oms': BrokerOMSChoice.SAHRA,
         },
     )
     if is_created:

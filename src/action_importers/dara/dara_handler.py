@@ -2,7 +2,7 @@ import logging
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
-from action_importers.dara.dara_excel_importer import DaraExcelImporter
+from action_importers.dara.excel_importer import DaraExcelImporter
 from action_importers.exceptions import (
     DuplicateImportRequestError,
     ImporterUnknownError,

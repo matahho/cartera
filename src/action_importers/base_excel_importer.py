@@ -5,6 +5,7 @@ import logging
 from django.utils import timezone
 
 from action_importers.ddn.models import SecuritySymbolAlias
+from action_importers.utils import replace_half_space_with
 from actions.models import BaseAction
 from brokers.models import Broker
 from core.utils.persian import str_permutations
@@ -31,7 +32,7 @@ class DaraSecurityTypeChoices(models.TextChoices):
     FARABOURSE_ETF = ('farabourse_etf', _('Farabourse_ETF'))
 
 
-class _SecurityCache:
+class _CSDSecurityResolver:
     FARABOURSE_SYMBOL_FIRST_CHAR = 'ذ'
     BONUS_SHARE_SYMBOL_LAST_CHAR = 'ج'
     FARABOURSE_ETF_SYMBOL_FIRST_CHARS = 'ذژ'
@@ -131,9 +132,6 @@ class _SecurityCache:
             return symbol.lstrip(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS)
         return symbol
 
-    def _replace_half_space_with(self, target_char: str, symbol: str):
-        return symbol.replace('\u200c', target_char).replace('\u200f', target_char)
-
     def _lookup_special_cases(self, symbol):
         for obj in SecuritySymbolAlias.objects.all():
             symbol = symbol.replace(obj.text_to_replace, obj.replaced_text)
@@ -142,10 +140,10 @@ class _SecurityCache:
     def all_possible_normalized_symbol(self, symbol: str) -> set[str]:
         base_permutations = str_permutations(symbol)
         space_permutations = {
-            self._replace_half_space_with(' ', perm) for perm in base_permutations
+            replace_half_space_with(' ', perm) for perm in base_permutations
         }
         no_space_permutations = {
-            self._replace_half_space_with('', perm) for perm in base_permutations
+            replace_half_space_with('', perm) for perm in base_permutations
         }
         all_permutations = set(base_permutations).union(
             space_permutations, no_space_permutations
@@ -154,9 +152,6 @@ class _SecurityCache:
         for symbol in all_permutations:
             to_ret.add(self._lookup_special_cases(symbol))
         return to_ret
-
-    def get_all_securities(self) -> List[SecurityWithTradeMarket]:
-        return list(self.preloaded_security_map.values())
 
 
 class _BrokerCache:
@@ -195,12 +190,12 @@ class BaseExcelImporter:
         self.exceptions = []
         self.warnings = []
         self.import_request = import_request
-        self.security_cache: _SecurityCache | None = None
-        self._prepare_security_cache()
+        self.security_cache: _CSDSecurityResolver | None = None
+        self._prepare_security_resolver()
         self.broker_cache: _BrokerCache | None = None
         self._prepare_broker_cache()
 
-    def _prepare_security_cache(self):
+    def _prepare_security_resolver(self):
         raise NotImplementedError
 
     def _prepare_broker_cache(self):

@@ -10,7 +10,7 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 
 
 @mock.patch(
-    'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
+    'action_importers.meeting_appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
     lambda x, y, z: [],
 )
 class TestSecurityWithdrawalAPI:

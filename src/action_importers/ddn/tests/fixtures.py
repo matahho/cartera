@@ -31,6 +31,7 @@ def ddn_securities():
     return [
         baker.make(
             'securities.Security',
+            name='Asia',
             symbol='Asia',
             symbol_12chars='IRO1ASIA0001',
             industry_code=1,
@@ -38,6 +39,7 @@ def ddn_securities():
         ),
         baker.make(
             'securities.Security',
+            name='Akhaber',
             symbol='Akhaber',
             symbol_12chars='IRO1MKBT0001',
             industry_code=1,
@@ -45,6 +47,7 @@ def ddn_securities():
         ),
         baker.make(
             'securities.Security',
+            name='Shapna',
             symbol='Shapna',
             symbol_12chars='IRO1PNES0001',
             industry_code=1,

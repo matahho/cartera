@@ -3,7 +3,7 @@ from unittest import mock
 
 import pytest
 
-from action_importers.ddn.appliers.capital_raise_registration_applier import (
+from action_importers.meeting_appliers import (
     CapitalRaiseRegistrationApplier,
 )
 from actions.buys.models import Buy
@@ -12,7 +12,7 @@ from actions.models import ActorChoice
 
 
 @mock.patch(
-    'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api'
+    'action_importers.meeting_appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api'
 )
 class TestDDNCapitalRaiseRegistrationHandler:
     @pytest.mark.django_db()

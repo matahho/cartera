@@ -14,7 +14,7 @@ from portfolios.models.portfolio import PortfolioAccess
 
 
 @mock.patch(
-    'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
+    'action_importers.meeting_appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
     lambda x, y, z: [],
 )
 class TestBuyActionAPI:
@@ -327,14 +327,14 @@ class TestBuyActionAPI:
         snapshot.assert_match(response.content)
 
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
     )
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_registration_applier.CapitalRaiseRegistrationApplier.'
+        'action_importers.meeting_appliers.capital_raise_registration_applier.CapitalRaiseRegistrationApplier.'
         '_get_meetings_from_core_api'
     )
     @mock.patch(
-        'action_importers.ddn.appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
     )
     @pytest.mark.django_db()
     def test_portfolioWithMeetingsExists_editDatatimeOfAction_reapplyMeeingsCalledSinceCorrectDate(

@@ -2,7 +2,7 @@ import pytest
 from model_bakery import baker
 import datetime
 
-from action_importers.dara.dara_excel_importer import CSDAssetType
+from action_importers.dara.excel_importer import CSDAssetType
 from action_importers.dara.models import (
     ImportStatusChoices,
     DaraImportRequest,
