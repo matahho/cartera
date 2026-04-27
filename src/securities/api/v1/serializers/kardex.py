@@ -40,3 +40,9 @@ class KardexEntrySerializer(serializers.Serializer):
     end_gross_value = serializers.IntegerField()
     end_net_value = serializers.IntegerField()
     end_break_even_price = serializers.IntegerField()
+
+
+class KardexRequestSerializer(serializers.Serializer):
+    start_date = serializers.DateField()
+    end_date = serializers.DateField()
+    security_ids = serializers.ListField(child=serializers.CharField(), min_length=1)
