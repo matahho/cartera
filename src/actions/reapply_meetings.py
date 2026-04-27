@@ -1,8 +1,10 @@
-from action_importers.ddn.appliers.capital_raise_applier import CapitalRaiseApplier
-from action_importers.ddn.appliers.capital_raise_registration_applier import (
+from action_importers.meeting_appliers.capital_raise_applier import (
+    CapitalRaiseApplier,
+)
+from action_importers.meeting_appliers import (
     CapitalRaiseRegistrationApplier,
 )
-from action_importers.ddn.appliers.dps_applier import DPSApplier
+from action_importers.meeting_appliers.dps_applier import DPSApplier
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.dps.models import DPS
 from actions.exceptions import NotWithMeetingSideEffectActionError

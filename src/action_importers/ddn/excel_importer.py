@@ -7,17 +7,19 @@ from django.utils import timezone
 from jdatetime import datetime as jdatetime
 from psycopg2 import errors
 
-from action_importers.excel_importer import (
+from action_importers.base_excel_importer import (
     BaseExcelImporter,
-    _SecurityCache,
+    _CSDSecurityResolver,
     _BrokerCache,
 )
 from action_importers.exceptions import (
     ImporterRowErrorWrapper,
     ImporterRowError,
     ImporterRowDateStrError,
-    DDNRowTradeTypeError,
     ImporterRowSecurityError,
+)
+from action_importers.ddn.exceptions import (
+    DDNRowTradeTypeError,
     DDNRowDuplicationWarning,
 )
 from action_importers.ddn.models import DDNImportRequest
@@ -49,7 +51,7 @@ class _TradeRow:
         broker_csd_code: str,
         csd_transaction_id: str,
         ddn_import_request: DDNImportRequest,
-        security_cache: _SecurityCache,
+        security_cache: _CSDSecurityResolver,
         broker_cache: _BrokerCache,
     ):
         self.commission_calculator = CommissionCalculatorWithCache()
@@ -184,7 +186,7 @@ class DDNExcelImporter(BaseExcelImporter):
             'csd_transaction_id',
         }
 
-    def _prepare_security_cache(self):
+    def _prepare_security_resolver(self):
         if self.security_cache:
             return
         json_records = self._convert_file_to_json()
@@ -198,7 +200,7 @@ class DDNExcelImporter(BaseExcelImporter):
             for record in json_records
             if record.get('security_symbol_12chars')
         )
-        self.security_cache = _SecurityCache(
+        self.security_cache = _CSDSecurityResolver(
             symbols=symbols, symbol_12chars=symbol_12chars
         )
 

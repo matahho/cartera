@@ -1,7 +1,10 @@
 from rest_framework import serializers
 from rest_framework.fields import BooleanField
 
-from action_importers.ddn.models import DDNImportRequest, ImportStatusChoices
+from action_importers.ddn.models import (
+    DDNImportRequest,
+    ImportStatusChoices,
+)
 from portfolios.serializers_utils import CurrentPortfolioDefault
 from action_importers.error_parsing import _get_parsed_errors, RowErrorDict
 

@@ -4,9 +4,9 @@ from django.utils import timezone
 from unittest import mock
 import pytest
 
-from action_importers.dara.dara_excel_importer import CSDAssetType
+from action_importers.dara.excel_importer import CSDAssetType
 from action_importers.dara.dara_handler import DaraHandler
-from action_importers.excel_importer import _SecurityCache
+from action_importers.base_excel_importer import _CSDSecurityResolver
 from action_importers.exceptions import (
     DuplicateImportRequestError,
     ImporterUnknownError,
@@ -22,7 +22,7 @@ from model_bakery import baker
 
 
 @mock.patch(
-    'action_importers.dara.dara_excel_importer.DaraExcelImporter._convert_file_to_json'
+    'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
 )
 class TestDaraExcelImporter:
     @pytest.mark.django_db()
@@ -53,7 +53,7 @@ class TestDaraExcelImporter:
     ):
         dara_json_records[0][
             'security_symbol'
-        ] += _SecurityCache.BONUS_SHARE_SYMBOL_LAST_CHAR
+        ] += _CSDSecurityResolver.BONUS_SHARE_SYMBOL_LAST_CHAR
         dara_json_records[0]['total_paid'] = 0
 
         mocked_records.return_value = dara_json_records[:1]
@@ -105,7 +105,7 @@ class TestDaraExcelImporter:
         dara_json_records,
     ):
         dara_json_records[0]['security_symbol'] = (
-            _SecurityCache.FARABOURSE_ETF_SYMBOL_FIRST_CHARS
+            _CSDSecurityResolver.FARABOURSE_ETF_SYMBOL_FIRST_CHARS
             + dara_json_records[0]['security_symbol']
         )
 

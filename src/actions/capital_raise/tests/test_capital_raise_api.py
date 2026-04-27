@@ -12,13 +12,13 @@ from actions.dps.models import DPS
 
 class TestCapitalRaiseAPI:
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
     )
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_registration_applier.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'  # NoQA
+        'action_importers.meeting_appliers.capital_raise_registration_applier.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'  # NoQA
     )
     @mock.patch(
-        'action_importers.ddn.appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
     )
     @pytest.mark.django_db()
     def test_capitalRaiseExists_deleteAPICalled_capitalRaisedDeleted(
@@ -62,13 +62,13 @@ class TestCapitalRaiseAPI:
         assert response.status_code == status.HTTP_405_METHOD_NOT_ALLOWED
 
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
     )
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_registration_applier.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'  # NOQA
+        'action_importers.meeting_appliers.capital_raise_registration_applier.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'  # NOQA
     )
     @mock.patch(
-        'action_importers.ddn.appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
     )
     @pytest.mark.django_db()
     def test_capitalRaiseExists_updateAPICalled_capitalRaisedUpdated(
@@ -105,13 +105,13 @@ class TestCapitalRaiseAPI:
         snapshot.assert_match(response.content)
 
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
     )
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_registration_applier.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'  # NoQA
+        'action_importers.meeting_appliers.capital_raise_registration_applier.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'  # NoQA
     )
     @mock.patch(
-        'action_importers.ddn.appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
     )
     @pytest.mark.django_db()
     def test_userOwnASecurityWithDPS_capitalRaiseIsCreated_dpsIsAffected(

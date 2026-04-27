@@ -4,8 +4,10 @@ from unittest import mock
 import pytest
 from rest_framework.reverse import reverse
 
-from action_importers.ddn.appliers.underwrite_applier import UnderwriteConversionApplier
-from action_importers.ddn.ddn_handler import DDNHandler
+from action_importers.meeting_appliers.underwrite_applier import (
+    UnderwriteConversionApplier,
+)
+from action_importers.trade_import_handler import TradeImportHandler
 from action_importers.exceptions import ImporterUnknownError
 from actions.buys.models import Buy
 from actions.models import ActorChoice, BaseAction
@@ -47,7 +49,7 @@ class TestUnderwriteHandler:
         assert underwrite_.tracing_number == str(ddn_import_request.uuid)
 
     @mock.patch(
-        'action_importers.ddn.ddn_excel_importer.DDNExcelImporter._convert_file_to_json'
+        'action_importers.ddn.excel_importer.DDNExcelImporter._convert_file_to_json'
     )
     @pytest.mark.django_db()
     def test_ddnTradesAndCorrespondingUnderwriteCreated_deleteAPIOnDDNRequestCalled_UnderwriteDeleted(
@@ -80,7 +82,7 @@ class TestUnderwriteHandler:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 2
         assert Buy.objects.count() == 1 and UnderwriteConversion.objects.count() == 1
 
@@ -96,7 +98,7 @@ class TestUnderwriteHandler:
         assert BaseAction.objects.count() == 0
 
     @mock.patch(
-        'action_importers.ddn.ddn_excel_importer.DDNExcelImporter._convert_file_to_json'
+        'action_importers.ddn.excel_importer.DDNExcelImporter._convert_file_to_json'
     )
     @pytest.mark.django_db()
     def test_ddnRequestIsProcessing_failedDueToApplyUnderwrites_noActionCreatedByDDNRequest(
@@ -110,10 +112,10 @@ class TestUnderwriteHandler:
         mocked_records.return_value = ddn_json_records
         with pytest.raises(ImporterUnknownError):
             with mock.patch(
-                'action_importers.ddn.appliers.underwrite_applier.UnderwriteConversionApplier.apply',
+                'action_importers.meeting_appliers.underwrite_applier.UnderwriteConversionApplier.apply',
                 side_effect=Exception,
             ):
                 assert BaseAction.objects.count() == 0
-                DDNHandler(ddn_import_request).execute()
+                TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 0

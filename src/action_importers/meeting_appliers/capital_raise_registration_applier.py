@@ -1,5 +1,7 @@
 from django.conf import settings
-from action_importers.ddn.appliers.base_meeting_applier import BaseMeetingApplier
+from action_importers.meeting_appliers.base_meeting_applier import (
+    BaseMeetingApplier,
+)
 from actions.capital_raise.utils import (
     create_capital_raise_registration_for_respective_portfolios,
 )

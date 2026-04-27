@@ -14,11 +14,11 @@ Error in row 22: Duplicate Action Found Based On CSD Transaction ID: IRP123.'''
 
 snapshots[
     'TestDDNExcelImporter.test_ddnRequestExists_ddnExecutedCorrectly_successNotificationCreated 1'
-] = 'DDN Excel File Processed successfully'
+] = 'Trade Excel File Processed successfully'
 
 snapshots[
     'TestDDNExcelImporter.test_ddnRequestExists_ddnExecutionFails_failNotificationCreated 1'
-] = 'An Error Occurred While Processing DDN Excel File'
+] = 'An Error Occurred While Processing Trade Excel File'
 
 snapshots[
     'TestDDNExcelImporter.test_ddnWithAppliDPSAndCapitalRaise_tradesFailedToCreate_noDPSAndCapitalRaiseApplied 1'

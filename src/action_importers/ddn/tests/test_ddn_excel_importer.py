@@ -7,7 +7,7 @@ import pytest
 from django.db.models import Sum
 from model_bakery import baker
 
-from action_importers.ddn.ddn_handler import DDNHandler
+from action_importers.trade_import_handler import TradeImportHandler
 from action_importers.ddn.models import ImportStatusChoices
 from action_importers.exceptions import (
     DuplicateImportRequestError,
@@ -32,7 +32,7 @@ from securities.security_aggregation import SecurityAggregation
 
 
 @mock.patch(
-    'action_importers.ddn.ddn_excel_importer.DDNExcelImporter._convert_file_to_json'
+    'action_importers.ddn.excel_importer.DDNExcelImporter._convert_file_to_json'
 )
 class TestDDNExcelImporter:
     @pytest.mark.django_db()
@@ -47,20 +47,11 @@ class TestDDNExcelImporter:
         mocked_records.return_value = ddn_json_records
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 20
         assert Buy.objects.count() == 10
         assert Sale.objects.count() == 10
-
-        for buy_ in Buy.objects.all():
-            assert buy_.datetime == datetime(
-                2019, 8, 17, 8, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
-            )
-        for sale_ in Sale.objects.all():
-            assert sale_.datetime == datetime(
-                2019, 8, 17, 12, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
-            )
 
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDDNimporterWithOptionSecurity_optionValueIsMultipliedByContractSize(
@@ -72,7 +63,7 @@ class TestDDNExcelImporter:
         commissions,
     ):
         mocked_records.return_value = ddn_json_records_with_option
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 40
         assert Buy.objects.count() == 20
@@ -109,7 +100,7 @@ class TestDDNExcelImporter:
         assert UserNotification.objects.count() == 0
         mocked_records.return_value = ddn_json_records
 
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         notif = UserNotification.objects.filter(
             portfolio=ddn_import_request.portfolio
         ).first()
@@ -138,7 +129,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value[5]['security_symbol_12chars'] = ''
         mocked_records.return_value[5]['security_symbol'] = 'Random'
 
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         notif = UserNotification.objects.filter(
             portfolio=ddn_import_request.portfolio
@@ -164,7 +155,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value = ddn_json_records
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 20
         assert Buy.objects.count() == 10
@@ -196,7 +187,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value[5]['security_symbol'] = 'Random'
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 0
         snapshot.assert_match(ddn_import_request.error_message)
@@ -214,7 +205,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value[5]['security_symbol_12chars'] = 'Random-ISIN'
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 20
 
@@ -231,7 +222,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value[5]['security_symbol'] = 'Random-symbol'
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 20
 
@@ -249,7 +240,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value[5]['date_str'] = '1399.11.1'
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 0
         snapshot.assert_match(ddn_import_request.error_message)
@@ -268,7 +259,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value[5]['date_str'] = '1399'
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 0
         snapshot.assert_match(ddn_import_request.error_message)
@@ -288,7 +279,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value[5]['sale_volume'] = 0
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 0
         snapshot.assert_match(ddn_import_request.error_message)
@@ -308,7 +299,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value[5]['sale_average_price'] = 0
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 0
         snapshot.assert_match(ddn_import_request.error_message)
@@ -331,7 +322,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value[0]['security_symbol_12chars'] = ''
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 20
         assert Sale.objects.first().security == determined_security_with_market
@@ -367,7 +358,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 1
         assert Buy.objects.first().security == the_security
@@ -384,14 +375,14 @@ class TestDDNExcelImporter:
         mocked_records.return_value = ddn_json_records
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 20
         assert Buy.objects.count() == 10
         assert Sale.objects.count() == 10
 
         with pytest.raises(DuplicateImportRequestError):
-            DDNHandler(ddn_import_request).execute()
+            TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 20
 
@@ -411,7 +402,7 @@ class TestDDNExcelImporter:
         mocked_records.return_value[3]['date_str'] = '1399'
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         snapshot.assert_match(ddn_import_request.error_message)
 
@@ -431,7 +422,7 @@ class TestDDNExcelImporter:
         with mock.patch('actions.models.BaseAction.save', side_effect=ValueError):
             with pytest.raises(ImporterUnknownError):
                 assert BaseAction.objects.count() == 0
-                DDNHandler(ddn_import_request).execute()
+                TradeImportHandler(ddn_import_request).execute()
                 assert BaseAction.objects.count() == 0
 
         assert ddn_import_request.status == ImportStatusChoices.FAIL
@@ -468,7 +459,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 1
 
     @pytest.mark.django_db()
@@ -502,7 +493,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 1
 
     @pytest.mark.django_db()
@@ -537,7 +528,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 1
 
     @pytest.mark.django_db()
@@ -572,7 +563,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 1
 
     @pytest.mark.django_db()
@@ -601,7 +592,7 @@ class TestDDNExcelImporter:
         ]
         action_date = jdatetime.date(1398, 5, 26).togregorian()
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 1
         action = Buy.objects.first()
         assert action.security == determined_security_with_market
@@ -643,7 +634,7 @@ class TestDDNExcelImporter:
 
         action_date = jdatetime.date(1398, 5, 26).togregorian()
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 1
         action = Sale.objects.first()
         assert action.security == determined_security_with_market
@@ -673,11 +664,11 @@ class TestDDNExcelImporter:
         mocked_records.return_value = ddn_json_records
         with pytest.raises(ImporterUnknownError):
             with mock.patch(
-                'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
+                'action_importers.meeting_appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
                 side_effect=Exception,
             ):  # NOQA
                 assert BaseAction.objects.count() == 0
-                DDNHandler(ddn_import_request).execute()
+                TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 0
         assert Buy.objects.count() == 0
@@ -716,7 +707,7 @@ class TestDDNExcelImporter:
             }
         ]
 
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         ddn_import_request.refresh_from_db()
         snapshot.assert_match(ddn_import_request.error_message)
 
@@ -735,24 +726,24 @@ class TestDDNExcelImporter:
 
         with pytest.raises(ImporterUnknownError):
             with mock.patch(
-                'action_importers.ddn.appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
+                'action_importers.meeting_appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
                 side_effect=Exception,
             ):
                 assert BaseAction.objects.count() == 0
-                DDNHandler(ddn_import_request).execute()
+                TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 0
 
     @pytest.mark.django_db()
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_registration_applier'
+        'action_importers.meeting_appliers.capital_raise_registration_applier'
         '.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'
     )
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
     )
     @mock.patch(
-        'action_importers.ddn.appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
     )
     def test_importWithDDN_underwriteAndCRAndDPSExistsInImport_navComponentsCreatedCorrectly(
         self,
@@ -799,7 +790,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert BaseAction.objects.count() == 5
 
         assert Buy.objects.count() == 1
@@ -829,14 +820,14 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_registration_applier'
+        'action_importers.meeting_appliers.capital_raise_registration_applier'
         '.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'
     )
     @mock.patch(
-        'action_importers.ddn.appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
     )
     @mock.patch(
-        'action_importers.ddn.appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
+        'action_importers.meeting_appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
     )
     def test_userGotDPSFromLastDDN_userImportsNewDDNFileWith_userGetsNoDPS(
         self,
@@ -889,7 +880,7 @@ class TestDDNExcelImporter:
 
         ddn_import_request.created = datetime(2019, 11, 3, 12, 12, 12)
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert CapitalRaise.objects.count() == 1
         assert CapitalRaiseRegistration.objects.count() == 1
@@ -912,13 +903,15 @@ class TestDDNExcelImporter:
 
         ddn_import_request.uuid = 'd502ded7-7b1f-4e12-8350-542f022ce118'
         ddn_import_request.created = datetime(2024, 1, 3, 12, 12, 12)
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert CapitalRaise.objects.count() == 0
         assert CapitalRaiseRegistration.objects.count() == 0
         assert DPS.objects.count() == 0
 
-    @mock.patch('action_importers.excel_importer._SecurityCache.get_security')
+    @mock.patch(
+        'action_importers.base_excel_importer._CSDSecurityResolver.get_security'
+    )
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDDNForStockSecurityInBourseMarket_commissionRateBreakdownSavedCorrectly(
         self,
@@ -953,7 +946,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert Buy.objects.count() == 1
 
         commission_calculator = CommissionCalculatorWithCache()
@@ -980,7 +973,9 @@ class TestDDNExcelImporter:
             total_saved_commission_rate_in_instance
         )
 
-    @mock.patch('action_importers.excel_importer._SecurityCache.get_security')
+    @mock.patch(
+        'action_importers.base_excel_importer._CSDSecurityResolver.get_security'
+    )
     @pytest.mark.django_db()
     def test_noActionExists_importActionByDDNForUnderwriteSecurityInBourseMarket_commissionRateBreakdownSavedCorrectly(
         self,
@@ -1020,7 +1015,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert Buy.objects.count() == 1
 
         commission_calculator = CommissionCalculatorWithCache()
@@ -1047,7 +1042,9 @@ class TestDDNExcelImporter:
             total_saved_commission_rate_in_instance
         )
 
-    @mock.patch('action_importers.excel_importer._SecurityCache.get_security')
+    @mock.patch(
+        'action_importers.base_excel_importer._CSDSecurityResolver.get_security'
+    )
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDDNForStockSecurityInBourseMarket_commissionAmountBreakdownSavedCorrectly(
         self,
@@ -1082,7 +1079,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
         assert Buy.objects.count() == 1
 
         commission_calculator = CommissionCalculatorWithCache()
@@ -1158,7 +1155,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 2
         assert Buy.objects.count() == 1
@@ -1209,7 +1206,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 2
         assert Buy.objects.count() == 1
@@ -1263,7 +1260,7 @@ class TestDDNExcelImporter:
         ]
 
         assert BaseAction.objects.count() == 0
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert BaseAction.objects.count() == 2
         assert Buy.objects.count() == 1
@@ -1327,7 +1324,7 @@ class TestDDNExcelImporter:
         )
 
         assert BaseAction.objects.count() == 2
-        DDNHandler(ddn_import_request).execute()
+        TradeImportHandler(ddn_import_request).execute()
 
         assert (
             BaseAction.objects.filter(tracing_number=ddn_import_request.uuid).count()

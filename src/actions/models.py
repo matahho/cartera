@@ -143,6 +143,7 @@ class ActorChoice(models.TextChoices):
     ADMIN_IMPORTER = 'admin_importer'
     ADMIN_ACTIVITY = 'admin_activity'
     DARA_IMPORTER = 'dara_importer'
+    SAHRA_IMPORTER = 'sahra_importer'
 
 
 class BaseAction(TimeStampedModel):

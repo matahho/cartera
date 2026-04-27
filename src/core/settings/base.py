@@ -91,6 +91,7 @@ APPS = [
     'actions.cost_amendments',
     'action_importers.ddn',
     'action_importers.dara',
+    'action_importers.brokers_importers',
     'notifications',
     'xtra',
 ]

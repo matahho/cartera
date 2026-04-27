@@ -19,3 +19,7 @@ def get_storage():
         'FileSystemStorage': FileSystemStorage,
     }
     return storage_map.get(settings.IMPORTER_STORAGE, InMemoryStorage)()
+
+
+def replace_half_space_with(target_char: str, symbol: str):
+    return symbol.replace('\u200c', target_char).replace('\u200f', target_char)
