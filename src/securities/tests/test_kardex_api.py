@@ -34,16 +34,20 @@ class TestKardexAPI:
         security_enigma_ids = [item.enigma_id for item in secs]
         start_date = datetime.date(2023, 1, 1).isoformat()
         end_date = datetime.date(2023, 3, 10).isoformat()
-        query_params = f'?start_date={start_date}&end_date={end_date}'
-        for item in security_enigma_ids:
-            query_params += f'&security_ids={item}'
-        response = api_client_with_auth_header.get(
+
+        payload = {
+            'start_date': start_date,
+            'end_date': end_date,
+            'security_ids': security_enigma_ids,
+        }
+
+        response = api_client_with_auth_header.post(
             reverse(
                 'portfolios:securities:kardex',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
-            )
-            + query_params,
+            ),
+            data=payload,
+            format='json',
         )
-
         assert response.status_code == status.HTTP_200_OK
         snapshot.assert_match(response.content)
