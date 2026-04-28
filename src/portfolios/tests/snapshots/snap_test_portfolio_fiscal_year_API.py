@@ -12,6 +12,10 @@ snapshots[
 ] = ['Fiscal year overlaps with an existing fiscal year.']
 
 snapshots[
+    'TestPortfolioFiscalYearAPI.test_someFiscalYearsExistsForAPortfolio_destroyAPICalled_objectDestroyedSuccessfully 1'
+] = b''
+
+snapshots[
     'TestPortfolioFiscalYearAPI.test_someFiscalYearsExistsForAPortfolio_listAPICalled_allReturned 1'
 ] = [
     {'end_date': '2020-12-30', 'start_date': '2020-01-01'},
