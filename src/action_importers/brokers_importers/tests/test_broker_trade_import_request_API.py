@@ -188,3 +188,77 @@ class TestBrokerTradeImportRequestAPI:
         )
         snapshot.assert_match(response.json())
         assert response.status_code == 200
+
+    @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.brokers_importers.importers.'
+        + 'sahra.excel_importer.SahraTradeExcelImporter._convert_file_to_json'
+    )
+    def test_noBrokerImportRequestExists_tryToCreateOneWithBrokerThatHasNoOMS_failedInAPILevel(
+        self,
+        mocked_records,
+        single_portfolio,
+        api_client_with_auth_header,
+        snapshot,
+        broker_without_oms,
+        sahra_trade_json_records,
+        mocked_sahra_import_on_commit,
+    ):
+        assert BrokerTradeImportRequest.objects.count() == 0
+        mocked_records.return_value = sahra_trade_json_records
+        file = SimpleUploadedFile('ddn-file.xlsx', b'file_content')
+
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:broker-imports:broker-trade-import-requests-list',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            {
+                'import_file': file,
+                'broker': broker_without_oms.id,
+            },
+            format='multipart',
+        )
+
+        snapshot.assert_match(response.json())
+        assert response.status_code == 400
+        assert BrokerTradeImportRequest.objects.count() == 0
+
+    @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.brokers_importers.importers.'
+        + 'sahra.excel_importer.SahraTradeExcelImporter._convert_file_to_json'
+    )
+    def test_noBrokerImportRequestExists_wrongBrokerIDIsCalled_properErrorRaised(
+        self,
+        mocked_records,
+        single_portfolio,
+        api_client_with_auth_header,
+        snapshot,
+        broker_without_oms,
+        sahra_trade_json_records,
+        mocked_sahra_import_on_commit,
+    ):
+        assert BrokerTradeImportRequest.objects.count() == 0
+        mocked_records.return_value = sahra_trade_json_records
+        file = SimpleUploadedFile('ddn-file.xlsx', b'file_content')
+
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:broker-imports:broker-trade-import-requests-list',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            {
+                'import_file': file,
+                'broker': '12233344445555566666677777777',
+            },
+            format='multipart',
+        )
+
+        snapshot.assert_match(response.json())
+        assert response.status_code == 400
+        assert BrokerTradeImportRequest.objects.count() == 0

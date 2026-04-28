@@ -28,3 +28,13 @@ def brokers():
             )
         )
     return brokers
+
+
+@pytest.fixture
+def broker_without_oms():
+    return Broker.objects.create(
+        name='Broker without OMS',
+        uuid='0dffe1fd-0fb3-4ef8-b303-4100943fc4ba',
+        csd_code='WITHOUT_OMS',
+        oms=None,
+    )

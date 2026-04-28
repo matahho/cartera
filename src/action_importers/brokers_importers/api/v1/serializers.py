@@ -3,6 +3,7 @@ from action_importers.brokers_importers.models import BrokerTradeImportRequest
 from action_importers.ddn.models import ImportStatusChoices
 from portfolios.serializers_utils import CurrentPortfolioDefault
 from action_importers.error_parsing import _get_parsed_errors, RowErrorDict
+from django.utils.translation import gettext_lazy as _
 
 
 class BrokerTradeImportRequestSerializer(serializers.ModelSerializer):
@@ -27,6 +28,17 @@ class BrokerTradeImportRequestSerializer(serializers.ModelSerializer):
             'broker',
         )
         read_only_fields = ('created', 'status', 'id')
+
+    def validate_broker(self, value):
+        if not value.oms:
+            raise serializers.ValidationError(
+                _(
+                    'Broker {broker_name} does not have OMS configured.'.format(
+                        broker_name=value.name
+                    )
+                )
+            )
+        return value
 
 
 class BrokerTradeImportRequestWithErrorsSerializer(BrokerTradeImportRequestSerializer):

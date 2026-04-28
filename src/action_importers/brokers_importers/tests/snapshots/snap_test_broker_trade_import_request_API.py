@@ -65,6 +65,10 @@ snapshots[
 ]
 
 snapshots[
+    'TestBrokerTradeImportRequestAPI.test_noBrokerImportRequestExists_tryToCreateOneWithBrokerThatHasNoOMS_failedInAPILevel 1'
+] = {'broker': ['Broker Broker without OMS does not have OMS configured.']}
+
+snapshots[
     'TestBrokerTradeImportRequestAPI.test_noBrokerImportRequestExists_tryToCreateOne_createdCorrectly 1'
 ] = {
     'apply_capital_raise': False,
@@ -73,3 +77,7 @@ snapshots[
     'import_file': 'http://testserver/brokers-trade/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/ddn-file.xlsx',
     'status': 'pending',
 }
+
+snapshots[
+    'TestBrokerTradeImportRequestAPI.test_noBrokerImportRequestExists_wrongBrokerIDIsCalled_properErrorRaised 1'
+] = {'broker': ['Invalid pk "12233344445555566666677777777" - object does not exist.']}
