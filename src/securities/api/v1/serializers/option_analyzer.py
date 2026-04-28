@@ -6,8 +6,24 @@ from rest_framework_dataclasses.serializers import DataclassSerializer
 from portfolios.api.v1.serializers import PortfolioMinimalSerializer
 from securities import utils as security_utils
 from securities.api.v1.serializers import SecurityMinimalSerializer
+from securities.models.fund_details import FundTypeChoices, FundDetail
 from securities.models.option_details import OptionTypeChoices, OptionPositionChoices
 from securities.security_performance import SecurityPerformance
+
+
+class OptionUnderlyingAssetMinimalSerializer(SecurityMinimalSerializer):
+    fund_type = serializers.SerializerMethodField()
+
+    class Meta(SecurityMinimalSerializer.Meta):
+        fields = SecurityMinimalSerializer.Meta.fields + [
+            'fund_type',
+        ]
+
+    def get_fund_type(self, obj) -> Literal[FundTypeChoices.values + [None]]:
+        try:
+            return obj.fund_detail.fund_type
+        except FundDetail.DoesNotExist:
+            return None
 
 
 class OptionSecurityPerformanceSerializer(DataclassSerializer):
@@ -22,7 +38,7 @@ class OptionSecurityPerformanceSerializer(DataclassSerializer):
     position = serializers.SerializerMethodField()
     strike_price = serializers.SerializerMethodField()
     expiration_date = serializers.SerializerMethodField()
-    underlying_asset = SecurityMinimalSerializer(
+    underlying_asset = OptionUnderlyingAssetMinimalSerializer(
         source='security_with_trade_market.option_detail.underlying_asset'
     )
 
