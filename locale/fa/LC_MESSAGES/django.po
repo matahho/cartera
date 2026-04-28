@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-20 13:53+0330\n"
+"POT-Creation-Date: 2026-04-28 16:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -88,8 +88,40 @@ msgstr "سود و زیان یک سال گذشته"
 msgid "Value of Receivables"
 msgstr ""
 
+#: action_importers/base_excel_importer.py:30
+msgid "Bonus Share"
+msgstr "بهای تمام‌شده‌ی هر سهم"
+
+#: action_importers/base_excel_importer.py:31
+#: actions/capital_raise/models.py:41 actions/capital_raise/models.py:215
+#: actions/option_settlements/models.py:38
+#: actions/security_deposits/models.py:32
+#: actions/security_withdrawals/models.py:32
+#: actions/stock_right_dismissals/models.py:14 receivables/models.py:39
+#: securities/models/market_change_log.py:18
+#: securities/models/security_change.py:18
+msgid "Security"
+msgstr ""
+
+#: action_importers/base_excel_importer.py:32
+msgid "Farabourse_ETF"
+msgstr ""
+
+#: action_importers/brokers_importers/api/v1/serializers.py:36
+#, python-brace-format
+msgid "Broker {broker_name} does not have OMS configured."
+msgstr "کارگزاری {broker_name} OMS معتبری ندارد."
+
+#: action_importers/brokers_importers/importers/sahra/exceptions.py:8
+msgid "Invalid description string."
+msgstr "مقدار شرح معتبر نیست"
+
+#: action_importers/brokers_importers/importers/sahra/exceptions.py:14
+msgid "Invalid debtor or creditor amount."
+msgstr "مقدار بستانکار یا بدهکار معتبر نیست"
+
 #: action_importers/dara/dara_handler.py:41
-#: action_importers/ddn/ddn_handler.py:48
+#: action_importers/trade_import_handler.py:78
 msgid "Unknown error."
 msgstr "خطای ناشناخته. با پشتیبانی تماس بگیرید."
 
@@ -101,31 +133,23 @@ msgstr "پردازش فایل سبد دارایی سامانه ذینفعان ب
 msgid "An Error Occurred While Processing Dara Excel File"
 msgstr "پردازش فایل سبد دارایی سامانه ذینفعان با خطا مواجه شد."
 
-#: action_importers/ddn/ddn_handler.py:72
-msgid "DDN Excel File Processed successfully"
-msgstr "پردازش فایل گردش معاملات سامانه ذینفعان با موفقیت انجام شد."
+#: action_importers/dara/exceptions.py:8
+msgid "Invalid total paid."
+msgstr "مقدار ارزش ریالی نامعتبر است."
 
-#: action_importers/ddn/ddn_handler.py:125
-msgid "An Error Occurred While Processing DDN Excel File"
-msgstr "پردازش فایل گردش حساب سامانه ذینفعان با خطا مواجه شد."
+#: action_importers/dara/exceptions.py:14
+msgid "Invalid security deposit volume."
+msgstr "مقدار تعداد سهم نامعتبر است."
 
-#: action_importers/excel_importer.py:29
-msgid "Bonus Share"
-msgstr "بهای تمام‌شده‌ی هر سهم"
+#: action_importers/ddn/exceptions.py:8
+msgid "Invalid action type."
+msgstr "مقادیر ستون‌های خرید و فروش نامعتبر است."
 
-#: action_importers/excel_importer.py:30 actions/capital_raise/models.py:41
-#: actions/capital_raise/models.py:215 actions/option_settlements/models.py:38
-#: actions/security_deposits/models.py:32
-#: actions/security_withdrawals/models.py:32
-#: actions/stock_right_dismissals/models.py:14 receivables/models.py:39
-#: securities/models/market_change_log.py:18
-#: securities/models/security_change.py:18
-msgid "Security"
-msgstr ""
-
-#: action_importers/excel_importer.py:31
-msgid "Farabourse_ETF"
-msgstr ""
+#: action_importers/ddn/exceptions.py:15
+#, python-brace-format
+msgid ""
+"Duplicate Action Found Based On CSD Transaction ID: {csd_transaction_id}."
+msgstr "شماره اعلامیه {csd_transaction_id} تکراری است و از آن صرف نظر شد."
 
 #: action_importers/exceptions.py:10
 msgid "Error in row"
@@ -142,22 +166,10 @@ msgid "Invalid security symbol {symbol}."
 msgstr "سهم با نام {symbol} پیدا نشد."
 
 #: action_importers/exceptions.py:41
-msgid "Invalid action type."
-msgstr "مقادیر ستون‌های خرید و فروش نامعتبر است."
-
-#: action_importers/exceptions.py:47
-msgid "Invalid total paid."
-msgstr "مقدار ارزش ریالی نامعتبر است."
-
-#: action_importers/exceptions.py:53
-msgid "Invalid security deposit volume."
-msgstr "مقدار تعداد سهم نامعتبر است."
-
-#: action_importers/exceptions.py:59
 msgid "Invalid date string."
 msgstr "فرمت تاریخ اشتباه است. فرمت تاریخ باید مانند 1400-01-01 باشد."
 
-#: action_importers/exceptions.py:69
+#: action_importers/exceptions.py:51
 #, python-brace-format
 msgid ""
 "Invalid cell type. Expected {expected}, got {actual_type} in {column_title} "
@@ -166,25 +178,27 @@ msgstr ""
 "در ستون {column_title} به جای فرمت داده {expected} از فرمت {actual_type} "
 "استفاده شده است."
 
-#: action_importers/exceptions.py:83
+#: action_importers/exceptions.py:65
 #, python-brace-format
 msgid "Invalid column title {actual} ,Expected title {expected}."
 msgstr "عنوان ستون {actual} نامعتبر است. عنوان این ستون باید {expected} باشد."
 
-#: action_importers/exceptions.py:91
+#: action_importers/exceptions.py:73
 #, python-brace-format
 msgid "Duplicate import request for {import_request_uuid}"
 msgstr ""
 
-#: action_importers/exceptions.py:103
+#: action_importers/exceptions.py:85
 msgid "Enigma-Core API Error."
 msgstr ""
 
-#: action_importers/exceptions.py:110
-#, python-brace-format
-msgid ""
-"Duplicate Action Found Based On CSD Transaction ID: {csd_transaction_id}."
-msgstr "شماره اعلامیه {csd_transaction_id} تکراری است و از آن صرف نظر شد."
+#: action_importers/trade_import_handler.py:106
+msgid "Trade Excel File Processed successfully"
+msgstr "پردازش فایل کارگزاری با موفقیت انجام شد."
+
+#: action_importers/trade_import_handler.py:166
+msgid "An Error Occurred While Processing Trade Excel File"
+msgstr "پردازش فایل کارگزاری با خطا مواجه شد."
 
 #: actions/api/description_visitor.py:27
 #, python-brace-format
@@ -548,10 +562,10 @@ msgstr "مبلغ"
 msgid "Income Description"
 msgstr ""
 
-#: actions/mixins.py:68 actions/models.py:159 balance/models.py:12
+#: actions/mixins.py:68 actions/models.py:160 balance/models.py:12
 #: portfolios/models/fiscal_year.py:15
 #: portfolios/models/portfolio_statistics.py:13
-#: portfolios/models/preferences.py:22 receivables/models.py:33
+#: portfolios/models/preferences.py:25 receivables/models.py:33
 #: securities/models/security_change.py:12 units/models.py:12
 msgid "Portfolio"
 msgstr "سبد"
@@ -648,11 +662,11 @@ msgstr "حساب‌های دریافتنی"
 msgid "Cost Amendment"
 msgstr ""
 
-#: actions/models.py:164
+#: actions/models.py:165
 msgid "Actor"
 msgstr ""
 
-#: actions/models.py:170
+#: actions/models.py:171
 msgid "Tracing Number"
 msgstr ""
 
@@ -879,7 +893,7 @@ msgstr ""
 msgid "Date must be in YYYY-MM-DD format."
 msgstr ""
 
-#: portfolios/api/v1/serializers/portfolio.py:43
+#: portfolios/api/v1/serializers/portfolio.py:42
 #: portfolios/models/portfolio.py:78
 msgid "Portfolio with this name already exists."
 msgstr "سبدی با این نام موجود است"
@@ -1112,15 +1126,15 @@ msgstr ""
 msgid "Fiscal Year MWRR"
 msgstr ""
 
-#: portfolios/models/preferences.py:25
+#: portfolios/models/preferences.py:28
 msgid "Interest Rate"
 msgstr ""
 
-#: portfolios/models/preferences.py:28
+#: portfolios/models/preferences.py:31
 msgid "Return Rate Formula"
 msgstr ""
 
-#: portfolios/models/preferences.py:37
+#: portfolios/models/preferences.py:40
 msgid "Default Portfolio Broker"
 msgstr ""
 
