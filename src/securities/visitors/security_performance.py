@@ -114,7 +114,12 @@ class StockPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor
         pass
 
     def visit_capital_raise_registration(self, capital_raise_registration):
-        pass
+        self.security_performance.total_non_tradable_volume -= (
+            capital_raise_registration.registered_bonus_shares_count
+        )
+        self.security_performance.total_tradable_volume += (
+            capital_raise_registration.registered_bonus_shares_count
+        )
 
     def visit_option_settlement(self, option_settlement):
         underlying_asset_volume_change = option_settlement.get_underlying_asset_change()
