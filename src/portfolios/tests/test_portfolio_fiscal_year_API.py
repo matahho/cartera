@@ -10,7 +10,7 @@ from portfolios.models.fiscal_year import PortfolioFiscalYear
 class TestPortfolioFiscalYearAPI:
     def get_fiscal_year_url(self, portfolio):
         return reverse(
-            'portfolios:fiscal-years', kwargs={'portfolio_uuid': portfolio.uuid}
+            'portfolios:fiscal-years-list', kwargs={'portfolio_uuid': portfolio.uuid}
         )
 
     @pytest.mark.django_db()
@@ -68,3 +68,30 @@ class TestPortfolioFiscalYearAPI:
         assert PortfolioFiscalYear.objects.count() == 1
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         snapshot.assert_match(response.json())
+
+    @pytest.mark.django_db()
+    def test_someFiscalYearsExistsForAPortfolio_destroyAPICalled_objectDestroyedSuccessfully(
+        self, api_client_with_auth_header, portfolio_with_fiscal_years, snapshot
+    ):
+        fiscal_year = PortfolioFiscalYear.objects.filter(
+            portfolio=portfolio_with_fiscal_years
+        ).first()
+        count_before_delete = PortfolioFiscalYear.objects.filter(
+            portfolio=portfolio_with_fiscal_years
+        ).count()
+        assert count_before_delete > 0
+
+        response = api_client_with_auth_header.delete(
+            reverse(
+                'portfolios:fiscal-years-detail',
+                kwargs={
+                    'portfolio_uuid': portfolio_with_fiscal_years.uuid,
+                    'uuid': fiscal_year.uuid,
+                },
+            )
+        )
+        assert PortfolioFiscalYear.objects.count() == count_before_delete - 1
+        assert not PortfolioFiscalYear.objects.filter(uuid=fiscal_year.uuid).exists()
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        snapshot.assert_match(response.content)
