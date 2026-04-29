@@ -2,6 +2,18 @@ from django.contrib import admin
 from django.contrib.auth.admin import GroupAdmin
 from django.contrib.auth.models import Group, Permission
 from django.utils import translation
+from django_celery_beat.admin import (
+    CrontabScheduleAdmin,
+    ClockedScheduleAdmin,
+    PeriodicTaskAdmin,
+)
+from django_celery_beat.models import (
+    ClockedSchedule,
+    CrontabSchedule,
+    IntervalSchedule,
+    PeriodicTask,
+    SolarSchedule,
+)
 
 
 class MarketAdminSite(admin.AdminSite):
@@ -39,3 +51,9 @@ market_admin_site = MarketAdminSite(name='Market Admin')
 superuser_admin_site = SuperUserAdminSite(name='Superuser Admin')
 superuser_admin_site.register(Group, GroupAdmin)
 superuser_admin_site.register(Permission)
+
+superuser_admin_site.register(IntervalSchedule)
+superuser_admin_site.register(CrontabSchedule, CrontabScheduleAdmin)
+superuser_admin_site.register(SolarSchedule)
+superuser_admin_site.register(ClockedSchedule, ClockedScheduleAdmin)
+superuser_admin_site.register(PeriodicTask, PeriodicTaskAdmin)
