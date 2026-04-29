@@ -92,7 +92,7 @@ class BasePTDTradeEntryCreator:
                         security_type=action.security.security_type,
                         trading_market_name=action.security.get_trade_market(
                             action.datetime.date()
-                        ).name,
+                        ),
                         industry_name=IndustryRepository().get_name(
                             action.security.industry_code
                         ),

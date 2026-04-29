@@ -24,12 +24,12 @@ class TestPTDTrades:
     def test_simpleBuyAndSalesExists_ptdTradesCalculated_correctDataCalculated(
         self,
         single_portfolio,
-        determined_security,
+        determined_security_with_market,
         snapshot,
     ):
         Buy.objects.create_manual(
             portfolio=single_portfolio,
-            security=determined_security,
+            security=determined_security_with_market,
             volume=20,
             inoperative_price=100,
             total_value=20 * 100,
@@ -38,7 +38,7 @@ class TestPTDTrades:
         )
         Sale.objects.create_manual(
             portfolio=single_portfolio,
-            security=determined_security,
+            security=determined_security_with_market,
             datetime=make_aware(datetime.datetime(2023, 1, 4, 12, 0, 0)),
             volume=10,
             inoperative_price=90,
@@ -47,14 +47,14 @@ class TestPTDTrades:
         )
         Buy.objects.create_manual(
             portfolio=single_portfolio,
-            security=determined_security,
+            security=determined_security_with_market,
             volume=10,
             inoperative_price=100,
             total_value=20 * 100,
             datetime=make_aware(datetime.datetime(2023, 1, 7, 15, 0, 0)),
             uuid='892dccda-12a5-2e8e-8b16-a1d64a9bf3db',
         )
-        sec = SecurityRepository().get_by_id(determined_security.id)
+        sec = SecurityRepository().get_by_id(determined_security_with_market.id)
         ptd_trades = PTDTrades(
             portfolio=single_portfolio,
             security_with_trade_market_list=[sec],
