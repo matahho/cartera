@@ -1,9 +1,10 @@
 from rest_framework import serializers
+
 from action_importers.brokers_importers.models import BrokerTradeImportRequest
 from action_importers.ddn.models import ImportStatusChoices
-from portfolios.serializers_utils import CurrentPortfolioDefault
 from action_importers.error_parsing import _get_parsed_errors, RowErrorDict
-from django.utils.translation import gettext_lazy as _
+from brokers.models import Broker
+from portfolios.serializers_utils import CurrentPortfolioDefault
 
 
 class BrokerTradeImportRequestSerializer(serializers.ModelSerializer):
@@ -14,6 +15,13 @@ class BrokerTradeImportRequestSerializer(serializers.ModelSerializer):
     id = serializers.UUIDField(source='uuid', read_only=True)
     apply_dps = serializers.BooleanField(default=False)
     apply_capital_raise = serializers.BooleanField(default=False)
+    broker_id = serializers.SlugRelatedField(
+        slug_field='uuid',
+        queryset=Broker.objects.filter(oms__isnull=False),
+        source='broker',
+        required=True,
+        error_messages={'does_not_exist': 'Not Found.'},
+    )
 
     class Meta:
         model = BrokerTradeImportRequest
@@ -25,20 +33,9 @@ class BrokerTradeImportRequestSerializer(serializers.ModelSerializer):
             'portfolio',
             'apply_dps',
             'apply_capital_raise',
-            'broker',
+            'broker_id',
         )
         read_only_fields = ('created', 'status', 'id')
-
-    def validate_broker(self, value):
-        if not value.oms:
-            raise serializers.ValidationError(
-                _(
-                    'Broker {broker_name} does not have OMS configured.'.format(
-                        broker_name=value.name
-                    )
-                )
-            )
-        return value
 
 
 class BrokerTradeImportRequestWithErrorsSerializer(BrokerTradeImportRequestSerializer):

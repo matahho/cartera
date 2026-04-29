@@ -68,7 +68,7 @@ class TestBrokerTradeImportRequestAPI:
             ),
             {
                 'import_file': file,
-                'broker': broker.id,
+                'broker_id': broker.uuid,
             },
             format='multipart',
         )
@@ -217,7 +217,7 @@ class TestBrokerTradeImportRequestAPI:
             ),
             {
                 'import_file': file,
-                'broker': broker_without_oms.id,
+                'broker_id': broker_without_oms.uuid,
             },
             format='multipart',
         )
@@ -254,7 +254,7 @@ class TestBrokerTradeImportRequestAPI:
             ),
             {
                 'import_file': file,
-                'broker': '12233344445555566666677777777',
+                'broker_id': '12233344445555566666677777777',
             },
             format='multipart',
         )
