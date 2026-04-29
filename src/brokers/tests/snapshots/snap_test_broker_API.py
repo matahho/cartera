@@ -47,7 +47,7 @@ snapshots['TestBrokerAPI.test_someBrokerExists_listAPICalled_allListedCorrectly 
     {
         'csd_code': 'DEFAULT_BROKER_CSD_IRAN_CODE',
         'id': 'f5cab324-665c-49a7-b4a5-6ba823982251',
-        'name': 'Enigma Default Broker',
+        'name': 'کارگزاری پیش فرض',
         'oms': 'Sahra',
     },
 ]
@@ -58,7 +58,7 @@ snapshots[
     {
         'csd_code': 'DEFAULT_BROKER_CSD_IRAN_CODE',
         'id': 'f5cab324-665c-49a7-b4a5-6ba823982251',
-        'name': 'Enigma Default Broker',
+        'name': 'کارگزاری پیش فرض',
         'oms': 'Sahra',
     }
 ]
