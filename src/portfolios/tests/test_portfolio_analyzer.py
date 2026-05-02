@@ -1508,9 +1508,12 @@ class TestPortfolioAnalyzer:
         dummy_dps_action,
         stock_right_security_with_original_security,
     ):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        start_date = datetime.date(
+            2023,
+            1,
+            1,
+        )
         target_date = start_date + datetime.timedelta(days=365)
-        target_date = target_date.date()
 
         PortfolioFiscalYear.objects.create(
             portfolio=single_portfolio,

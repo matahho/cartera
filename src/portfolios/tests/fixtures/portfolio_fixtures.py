@@ -227,14 +227,14 @@ def portfolio_with_owned_securities(securities, single_portfolio):
 
 
 @pytest.fixture
-def portfolio_with_fiscal_years(portfolio_with_a_lot_of_statistics_data):
+def portfolio_with_fiscal_years(single_portfolio):
     for i in range(5):
         PortfolioFiscalYear.objects.create(
-            portfolio=portfolio_with_a_lot_of_statistics_data,
+            portfolio=single_portfolio,
             start_date=datetime.date(2020 + i, 1, 1),
             end_date=datetime.date(2020 + i, 12, 30),
         )
-    return portfolio_with_a_lot_of_statistics_data
+    return single_portfolio
 
 
 @pytest.fixture

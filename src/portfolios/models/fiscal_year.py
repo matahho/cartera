@@ -1,10 +1,14 @@
-from datetime import timedelta
 import uuid
-from django.db import models, transaction
-from model_utils.models import TimeStampedModel
-from django.utils.translation import gettext_lazy as _
+from datetime import timedelta
 
-from portfolios.exceptions import PortfolioFiscalYearOverlapError
+from django.db import models, transaction
+from django.utils.translation import gettext_lazy as _
+from model_utils.models import TimeStampedModel
+
+from portfolios.exceptions import (
+    PortfolioFiscalYearOverlapError,
+    PortfolioFiscalYearInvalidDateError,
+)
 
 
 class PortfolioFiscalYear(TimeStampedModel):
@@ -31,6 +35,10 @@ class PortfolioFiscalYear(TimeStampedModel):
     def save(self, *args, **kwargs):
         from portfolios.models import Portfolio
 
+        if self.start_date >= self.end_date:
+            raise PortfolioFiscalYearInvalidDateError(
+                _('End date cannot be before start date')
+            )
         with transaction.atomic():
             Portfolio.objects.select_for_update().get(pk=self.portfolio.pk)
             self.check_overlap()

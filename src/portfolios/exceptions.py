@@ -10,3 +10,7 @@ class PortfolioFiscalYearOverlapError(ValidationError):
     def __init__(self):
         self.message = _('Fiscal year overlaps with an existing fiscal year.')
         super().__init__(self.message)
+
+
+class PortfolioFiscalYearInvalidDateError(ValidationError):
+    pass

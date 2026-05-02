@@ -140,11 +140,11 @@ class MarketIndexChartAPIMixin:
     def get_chart_status(self, unfiltered_qs):
         for index in range(len(unfiltered_qs) - 1):
             if unfiltered_qs[index].modified > unfiltered_qs[index + 1].modified:
-                print(f'Here1: {index}')
+                return ChartStatusChoices.NOT_UPDATED
             if unfiltered_qs[index].date != unfiltered_qs[
                 index + 1
             ].date - datetime.timedelta(days=1):
-                print(f'Here2: {index}')
+                return ChartStatusChoices.NOT_UPDATED
 
         recalculation_tasks_count = (
             statistics_management.get_portfolio_recalculation_dates_count(
