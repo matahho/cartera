@@ -1,5 +1,9 @@
 from django.contrib import admin
-from action_importers.brokers_importers.models import BrokerTradeImportRequest
+
+from action_importers.brokers_importers.models import (
+    BrokerTradeImportRequest,
+    SahraSecurityMap,
+)
 from core.admin import superuser_admin_site
 
 
@@ -27,4 +31,10 @@ class BrokerTradeImportRequestAdmin(admin.ModelAdmin):
         return False
 
 
+class SahraSecurityMapAdmin(admin.ModelAdmin):
+    list_display = ('id', 'security', 'security_name')
+    autocomplete_fields = ('security',)
+
+
 superuser_admin_site.register(BrokerTradeImportRequest, BrokerTradeImportRequestAdmin)
+superuser_admin_site.register(SahraSecurityMap, SahraSecurityMapAdmin)

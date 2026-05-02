@@ -46,6 +46,9 @@ class SuperUserAdminSite(admin.AdminSite):
     site_header = 'Cartera Super User administration'
     site_title = 'Cartera Super User site admin'
 
+    def has_permission(self, request):
+        return super().has_permission(request) and request.user.is_superuser
+
 
 market_admin_site = MarketAdminSite(name='Market Admin')
 superuser_admin_site = SuperUserAdminSite(name='Superuser Admin')
