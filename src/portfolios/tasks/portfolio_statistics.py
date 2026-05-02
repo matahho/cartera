@@ -86,7 +86,9 @@ def update_all_portfolio_statistics():
     routing_key=settings.PORTFOLIO_ROUTING_KEY,
     soft_time_limit=30 * 60,
 )
-def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
+def recalculate_portfolio_statistics_from_a_date(
+    portfolio_id, start_date_str, max_days=3650
+):
     portfolio = Portfolio.objects.get(id=portfolio_id)
     first_action = (
         BaseAction.objects.filter(portfolio_id=portfolio.id)
@@ -111,7 +113,9 @@ def recalculate_portfolio_statistics_from_a_date(portfolio_id, start_date_str):
         target_datetime=today,
     )
     stat_objs = []
-    while day <= today:
+    counter = 0
+    while day <= today and counter < max_days:
+        counter += 1
         logger.info((today - day).days)
         analyzer = PortfolioPerformanceAnalyzer(
             portfolio,
