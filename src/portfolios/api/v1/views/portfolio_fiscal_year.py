@@ -14,6 +14,6 @@ class PortfolioFiscalYearViewSet(
     DestroyModelMixin,
 ):
     serializer_class = PortfolioFiscalYearSerializer
-    queryset = PortfolioFiscalYear.objects.all()
+    queryset = PortfolioFiscalYear.objects.all().order_by('-end_date')
     lookup_field = 'uuid'
     lookup_url_kwarg = 'uuid'

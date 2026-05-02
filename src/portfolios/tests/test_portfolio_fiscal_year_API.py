@@ -34,10 +34,20 @@ class TestPortfolioFiscalYearAPI:
         assert response.status_code == status.HTTP_201_CREATED
 
     @pytest.mark.django_db()
-    def test_someFiscalYearsExistsForAPortfolio_listAPICalled_allReturned(
+    def test_someFiscalYearsExistsForAPortfolio_listAPICalled_allReturnedWithCorrectOrder(
         self, api_client_with_auth_header, portfolio_with_fiscal_years, snapshot
     ):
         assert PortfolioFiscalYear.objects.count() != 0
+        PortfolioFiscalYear.objects.create(
+            portfolio=portfolio_with_fiscal_years,
+            start_date=datetime.date(2026, 1, 1),
+            end_date=datetime.date(2027, 12, 30),
+        )
+        PortfolioFiscalYear.objects.create(
+            portfolio=portfolio_with_fiscal_years,
+            start_date=datetime.date(1990, 1, 1),
+            end_date=datetime.date(1991, 12, 30),
+        )
         response = api_client_with_auth_header.get(
             self.get_fiscal_year_url(portfolio_with_fiscal_years)
         )
