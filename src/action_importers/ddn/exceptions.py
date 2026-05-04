@@ -9,7 +9,7 @@ class DDNRowTradeTypeError(ImporterRowError):
         super().__init__(self.message)
 
 
-class DDNRowDuplicationWarning(ImporterRowError):
+class DDNRowDuplicationError(ImporterRowError):
     def __init__(self, csd_transaction_id):
         self.message = _(
             'Duplicate Action Found Based On CSD Transaction ID: {csd_transaction_id}.'

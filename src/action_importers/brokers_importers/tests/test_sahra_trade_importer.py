@@ -359,3 +359,102 @@ class TestSahraTradeImporter:
         assert BaseAction.objects.count() == 3
         assert Buy.objects.count() == 1
         assert Sale.objects.count() == 2
+
+    @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.meeting_appliers.capital_raise_registration_applier'
+        '.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'
+    )
+    @mock.patch(
+        'action_importers.meeting_appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
+    )
+    @mock.patch(
+        'action_importers.meeting_appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
+    )
+    def test_importRequestWithWrongDescriptionExists_importRequestExecuted_rowsSkippedAndWarningAddedProperly(
+        self,
+        mocked_dps_data,
+        mocked_capital_raises_data,
+        mocked_capital_raise_registration_data,
+        mocked_records,
+        ddn_securities,
+        sahra_import_request,
+        dps_data_from_core,
+        capital_raise_data_from_core,
+        capital_raise_registration_data_from_core,
+        broker,
+        determined_security,
+        snapshot,
+    ):
+        sahra_import_request.apply_dps = True
+        sahra_import_request.apply_capital_raise = True
+
+        mocked_dps_data.return_value = dps_data_from_core
+        mocked_capital_raises_data.return_value = capital_raise_data_from_core
+        mocked_capital_raise_registration_data.return_value = (
+            capital_raise_registration_data_from_core
+        )
+
+        UnderwriteDetails.objects.create(
+            security=determined_security,
+            underlying_asset=ddn_securities[0],
+            conversion_date=datetime(2022, 6, 1, 12, 0),
+        )
+        mocked_records.return_value = [
+            {
+                'date_str': '-',
+                'description': f' {SAHRA_RESIDUE_DESCRIPTION_TOKEN} ',
+                'debtor': '',
+                'creditor': '',
+            },
+            {
+                'date_str': '1398/05/26',
+                'description': f'خريد 1,000   {determined_security.symbol}+xxs  متوسط  50 ريال ',
+                'debtor': 50_000,
+                'creditor': 0,
+            },
+            {
+                'date_str': '1398/05/26',
+                'description': 'Wrong wrong description',
+                'debtor': 50_000,
+                'creditor': 0,
+            },
+            {
+                'date_str': f' {SAHRA_SUM_ROW_DESCRIPTION_TOKEN}',
+                'description': ' ',
+                'debtor': 20_000_000_000,
+                'creditor': -50_000_000_000,
+            },
+        ]
+
+        assert BaseAction.objects.count() == 0
+        TradeImportHandler(sahra_import_request).execute()
+        assert BaseAction.objects.count() == 5
+
+        assert Buy.objects.count() == 1
+        assert UnderwriteDetails.objects.count() == 1
+
+        assert CapitalRaise.objects.count() == 1
+        assert CapitalRaise.objects.first().owned_shares_count_before_raise == 1000
+
+        assert CapitalRaiseRegistration.objects.count() == 1
+        assert (
+            CapitalRaiseRegistration.objects.first().registered_bonus_shares_count
+            == 666
+        )
+
+        assert DPS.objects.count() == 1
+        assert DPS.objects.first().share_count == 1666
+
+        assert (
+            SecurityAggregation.get_total_shares_count_of_a_security(
+                security=ddn_securities[0],
+                filter_kwargs={
+                    'portfolio': sahra_import_request.portfolio,
+                },
+            )
+            == 1666
+        )
+
+        sahra_import_request.refresh_from_db()
+        snapshot.assert_match(sahra_import_request.warning_message)
