@@ -74,7 +74,7 @@ snapshots[
     'apply_capital_raise': False,
     'apply_dps': False,
     'broker_id': 'f5cab324-665c-49a7-b4a5-6ba823982251',
-    'import_file': 'http://testserver/brokers-trade/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/ddn-file.xlsx',
+    'import_file': 'http://testserver/brokers-trade/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/sahra-file.xlsx',
     'status': 'pending',
 }
 

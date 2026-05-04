@@ -1,37 +1,35 @@
-import re
 import datetime
+import re
 from enum import Enum
-from typing import Set, List, Type
-from django.db import transaction, IntegrityError
-from django.utils import timezone
+from typing import Set, Type
+
 from jdatetime import datetime as jdatetime
-from psycopg2 import errors
+
+from action_importers.base_excel_importer import BaseExcelImporter
+from action_importers.brokers_importers.importers.sahra.exceptions import (
+    SahraRowDescriptionError,
+    SahraRowTotalValueError,
+    SahraImporterRowDateStrError,
+)
 from action_importers.brokers_importers.models import (
     BrokerTradeImportRequest,
 )
 from action_importers.brokers_importers.models.sahra import (
     SahraSecurityMap,
 )
-from action_importers.base_excel_importer import BaseExcelImporter
-from action_importers.exceptions import (
-    ImporterRowDateStrError,
-    ImporterRowError,
-    ImporterRowErrorWrapper,
-    ImporterRowSecurityError,
-)
-from action_importers.brokers_importers.importers.sahra.exceptions import (
-    SahraRowDescriptionError,
-    SahraRowTotalValueError,
-)
 from action_importers.ddn.exceptions import (
     DDNRowTradeTypeError,
-    DDNRowDuplicationWarning,
+)
+from action_importers.exceptions import (
+    ImporterRowSecurityError,
 )
 from actions.buys.models import Buy
-from actions.models import BaseAction, ActionTypeChoice, ActorChoice
+from actions.models import ActionTypeChoice, ActorChoice
 from actions.sales.models import Sale
 from actions.utils import get_default_time_of_action_type
-from xtra.ttl_cache import ttl_cache
+
+SAHRA_SUM_ROW_DESCRIPTION_TOKEN = 'جمع:'
+SAHRA_RESIDUE_DESCRIPTION_TOKEN = 'نقل از قبل'
 
 
 class TradePersianEnum(Enum):
@@ -43,9 +41,12 @@ class _SahraTradeRow:
     SAHRA_DATE_STR_FORMAT = '%Y/%m/%d'
     DESCRIPTION_REGEX = re.compile(
         r'^(?P<action>خريد|فروش)\s+'
-        r'(?P<volume>[\d,]+)\s+سهم\s+شرکت\s+'
-        r'(?P<security>.+?)\s+متوسط\s+'
-        r'(?P<price>[\d,]+)\s+ريال$'
+        r'(?P<volume>[\d,]+)\s+'
+        r'(واحد\s+)?'
+        r'(?P<security>.+?)\s+'
+        r'(متوسط\s+)?'
+        r'(?P<price>[\d,]+)\s+'
+        r'ريال$'
     )
 
     def __init__(
@@ -84,7 +85,7 @@ class _SahraTradeRow:
                 .date()
             )
         except (ValueError, TypeError):
-            raise ImporterRowDateStrError()
+            raise SahraImporterRowDateStrError()
 
     def _get_action_class(self, description_match: re.Match) -> Type[Buy | Sale]:
         action_str = description_match.group('action')
@@ -111,7 +112,7 @@ class _SahraTradeRow:
         raise SahraRowTotalValueError()
 
     def _get_security_id(self, description_match: re.Match) -> int:
-        security_name_str = description_match.group('security')
+        security_name_str = description_match.group('security').strip()
 
         security_id = self.sahra_security_map_dict.get(security_name_str)
         if security_id:
@@ -154,6 +155,10 @@ class SahraTradeExcelImporter(BaseExcelImporter):
         'broker_branch': {'title': 'شعبه', 'type': str},
     }
 
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.sahra_security_map_dict = self._get_sahra_security_map_dict()
+
     def _get_necessary_titles(self) -> Set[str]:
         return {
             'date_str',
@@ -162,8 +167,7 @@ class SahraTradeExcelImporter(BaseExcelImporter):
             'creditor',
         }
 
-    @ttl_cache(ttl_in_seconds=10 * 60)
-    def get_sahra_security_map_dict(self):
+    def _get_sahra_security_map_dict(self):
         to_return_map = {}
         for alias in SahraSecurityMap.objects.all():
             to_return_map[alias.security_name] = alias.security_id
@@ -175,50 +179,19 @@ class SahraTradeExcelImporter(BaseExcelImporter):
     def _prepare_broker_cache(self):
         pass
 
-    def create_all_actions(self) -> List[BaseAction]:
-        json_records = self._convert_file_to_json()
-        row_counter = 1
-        trade_rows = []
-        for row in json_records:
-            try:
-                trade_row = _SahraTradeRow(
-                    **row,
-                    trade_import_request=self.import_request,
-                    sahra_security_map_dict=self.get_sahra_security_map_dict(),
-                )
-                trade_rows.append((row_counter, trade_row))
-            except ImporterRowError as e:
-                self.exceptions.append(
-                    ImporterRowErrorWrapper(
-                        importer_exception=e, row_number=row_counter
-                    )
-                )
-            row_counter += 1
+    def _should_skip_json_record(self, row: dict[str, str]) -> bool:
+        should_skip = super()._should_skip_json_record(row)
 
-        if self.exceptions:
-            return []
-        trades = [
-            (row_number, trade_row.create_corresponding_action_in_memory())
-            for row_number, trade_row in trade_rows
-        ]
-        saved_trades = []
-        with transaction.atomic():
-            for row_number, trade in trades:
-                try:
-                    trade.created = trade.modified = timezone.now()
-                    trade.save()
-                    saved_trades.append(trade)
-                except IntegrityError as e:
-                    if isinstance(e.__cause__, errors.UniqueViolation):
-                        warning = DDNRowDuplicationWarning(
-                            csd_transaction_id=trade.csd_transaction_id,
-                        )
+        for cell_header, cell_value in row.items():
+            if cell_value and SAHRA_SUM_ROW_DESCRIPTION_TOKEN in str(cell_value):
+                return True
+            if cell_value and SAHRA_RESIDUE_DESCRIPTION_TOKEN in str(cell_value):
+                return True
+        return should_skip
 
-                        self.warnings.append(
-                            ImporterRowErrorWrapper(
-                                importer_exception=warning, row_number=row_number
-                            )
-                        )
-                    else:
-                        raise e
-        return saved_trades
+    def _create_row_instance(self, row):
+        return _SahraTradeRow(
+            **row,
+            trade_import_request=self.import_request,
+            sahra_security_map_dict=self.sahra_security_map_dict,
+        )

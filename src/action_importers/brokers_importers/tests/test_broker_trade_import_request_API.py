@@ -1,15 +1,13 @@
 import datetime
-
-import pytest
 from unittest import mock
 
+import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from model_bakery import baker
 from rest_framework.reverse import reverse
 
 from action_importers.brokers_importers.models import (
     BrokerTradeImportRequest,
-    SahraSecurityMap,
 )
 from action_importers.exceptions import ImporterRowErrorWrapper
 from action_importers.utils import ImportStatusChoices
@@ -26,21 +24,8 @@ def mocked_sahra_import_on_commit():
         yield _fixture
 
 
+@pytest.mark.usefixtures('sahra_security_map')
 class TestBrokerTradeImportRequestAPI:
-    @pytest.fixture(autouse=True)
-    def setup_sahra_security_map_data(self, django_db_setup, ddn_securities):
-        mapping_objs = []
-        for security in ddn_securities:
-            mapping_objs.append(
-                SahraSecurityMap(
-                    security_name=security.name,
-                    security=security,
-                )
-            )
-        SahraSecurityMap.objects.bulk_create(mapping_objs)
-        yield
-        SahraSecurityMap.objects.all().delete()
-
     @pytest.mark.django_db()
     @mock.patch(
         'action_importers.brokers_importers.importers.'
@@ -57,7 +42,7 @@ class TestBrokerTradeImportRequestAPI:
         mocked_sahra_import_on_commit,
     ):
         mocked_records.return_value = sahra_trade_json_records
-        file = SimpleUploadedFile('ddn-file.xlsx', b'file_content')
+        file = SimpleUploadedFile('sahra-file.xlsx', b'file_content')
 
         response = api_client_with_auth_header.post(
             reverse(

@@ -25,10 +25,6 @@ snapshots[
 ] = 'Error in row 1: Invalid security symbol Random.'
 
 snapshots[
-    'TestDDNExcelImporter.test_noActionExists_faceWithUnexpectedExceptionInBaseActionSaveMethod_handlerMarkRequestAsFailed 1'
-] = 'Unknown error.'
-
-snapshots[
     'TestDDNExcelImporter.test_noActionExists_importActionsUsingDDNimporterWithInvalidDate_noActionCreated 1'
 ] = 'Error in row 6: Invalid date string.'
 

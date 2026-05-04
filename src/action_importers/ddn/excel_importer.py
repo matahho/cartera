@@ -1,9 +1,8 @@
 import datetime
 import logging
-from typing import Type, List, Set
+from typing import Type, Set
 
-from django.db import transaction, IntegrityError
-from django.utils import timezone
+from django.db import IntegrityError
 from jdatetime import datetime as jdatetime
 from psycopg2 import errors
 
@@ -12,17 +11,20 @@ from action_importers.base_excel_importer import (
     _CSDSecurityResolver,
     _BrokerCache,
 )
-from action_importers.exceptions import (
-    ImporterRowErrorWrapper,
-    ImporterRowError,
-    ImporterRowDateStrError,
-    ImporterRowSecurityError,
+from action_importers.ddn.exceptions import (
+    DDNRowDuplicationWarning,
 )
 from action_importers.ddn.exceptions import (
     DDNRowTradeTypeError,
-    DDNRowDuplicationWarning,
 )
 from action_importers.ddn.models import DDNImportRequest
+from action_importers.exceptions import (
+    ImporterRowDateStrError,
+    ImporterRowSecurityError,
+)
+from action_importers.exceptions import (
+    ImporterRowErrorWrapper,
+)
 from actions.buys.models import Buy
 from actions.models import ActionTypeChoice
 from actions.models import ActorChoice
@@ -208,51 +210,28 @@ class DDNExcelImporter(BaseExcelImporter):
         portfolio = self.import_request.portfolio
         self.broker_cache = _BrokerCache(portfolio=portfolio)
 
-    def create_all_actions(self) -> List[Buy | Sale]:
-        json_records = self._convert_file_to_json()
-        row_counter = 1
-        trade_rows = []
-        for row in json_records:
-            try:
-                trade_row = _TradeRow(
-                    **row,
-                    ddn_import_request=self.import_request,
-                    security_cache=self.security_cache,
-                    broker_cache=self.broker_cache,
+    def _create_row_instance(self, row):
+        return _TradeRow(
+            **row,
+            ddn_import_request=self.import_request,
+            security_cache=self.security_cache,
+            broker_cache=self.broker_cache,
+        )
+
+    def _save_action_for_row_instance(self, action, row_number):
+        try:
+            return super()._save_action_for_row_instance(action, row_number)
+        except IntegrityError as e:
+            if isinstance(e.__cause__, errors.UniqueViolation):
+                warning = DDNRowDuplicationWarning(
+                    csd_transaction_id=action.csd_transaction_id,
                 )
-                trade_rows.append((row_counter, trade_row))
-            except ImporterRowError as e:
-                self.exceptions.append(
+
+                self.warnings.append(
                     ImporterRowErrorWrapper(
-                        importer_exception=e, row_number=row_counter
+                        importer_exception=warning, row_number=row_number
                     )
                 )
-            row_counter += 1
-
-        if self.exceptions:
-            return []
-        trades = [
-            (row_number, trade_row.create_corresponding_action_in_memory())
-            for row_number, trade_row in trade_rows
-        ]
-        saved_trades = []
-        with transaction.atomic():
-            for row_number, trade in trades:
-                try:
-                    trade.created = trade.modified = timezone.now()
-                    trade.save()
-                    saved_trades.append(trade)
-                except IntegrityError as e:
-                    if isinstance(e.__cause__, errors.UniqueViolation):
-                        warning = DDNRowDuplicationWarning(
-                            csd_transaction_id=trade.csd_transaction_id,
-                        )
-
-                        self.warnings.append(
-                            ImporterRowErrorWrapper(
-                                importer_exception=warning, row_number=row_number
-                            )
-                        )
-                    else:
-                        raise e
-        return saved_trades
+                return None
+            else:
+                raise e

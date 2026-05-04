@@ -1,27 +1,30 @@
-from typing import Dict, List, Set
-from django.db.models import Q
 import logging
+from functools import cache
+from typing import Dict
+from typing import Set, List
 
+from django.db import models
+from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+from openpyxl import load_workbook
 
 from action_importers.ddn.models import SecuritySymbolAlias
+from action_importers.exceptions import (
+    ImporterRowErrorWrapper,
+    ImporterRowError,
+)
+from action_importers.exceptions import (
+    ImporterTemplateError,
+    ImporterRowCellTypeError,
+)
 from action_importers.utils import replace_half_space_with
 from actions.models import BaseAction
 from brokers.models import Broker
 from core.utils.persian import str_permutations
 from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import SecurityWithTradeMarket
-
-from action_importers.exceptions import (
-    ImporterRowErrorWrapper,
-    ImporterTemplateError,
-    ImporterRowCellTypeError,
-)
-from openpyxl import load_workbook
-from functools import cache
-from django.utils.translation import gettext_lazy as _
-from django.db import models
-
 
 logger = logging.getLogger('django')
 
@@ -201,8 +204,41 @@ class BaseExcelImporter:
     def _prepare_broker_cache(self):
         raise NotImplementedError
 
-    def create_all_actions(self) -> List[BaseAction]:
+    def _create_row_instance(self, row):
         raise NotImplementedError
+
+    def create_all_actions(self) -> List[BaseAction]:
+        json_records = self._convert_file_to_json()
+        row_counter = 1
+        row_instances = []
+        for row in json_records:
+            if self._should_skip_json_record(row):
+                continue
+            try:
+                action = self._create_row_instance(row)
+                row_instances.append((row_counter, action))
+            except ImporterRowError as e:
+                self.exceptions.append(
+                    ImporterRowErrorWrapper(
+                        importer_exception=e, row_number=row_counter
+                    )
+                )
+
+            row_counter += 1
+
+        if self.exceptions:
+            return []
+        in_memory_actions = [
+            (row_number, row_instance.create_corresponding_action_in_memory())
+            for row_number, row_instance in row_instances
+        ]
+        saved_actions = []
+        with transaction.atomic():
+            for row_number, action in in_memory_actions:
+                created_action = self._save_action_for_row_instance(action, row_number)
+                if created_action:
+                    saved_actions.append(created_action)
+        return saved_actions
 
     @cache
     def _convert_file_to_json(self):
@@ -217,8 +253,6 @@ class BaseExcelImporter:
         row_counter = 1
         headers = list(self.columns_info.keys())
         for row in sheet.iter_rows(min_row=2, values_only=True):
-            if self._should_skip_row(row):
-                continue
             row_data = {}
             for header, cell_value in zip(headers, row):
                 if header not in necessary_titles:
@@ -245,8 +279,12 @@ class BaseExcelImporter:
         except (ValueError, TypeError):
             raise ImporterRowCellTypeError(expected_type, type(cell_value), header)
 
-    def _should_skip_row(self, row: tuple[str]) -> bool:
-        is_empty_row = all(cell is None or not cell.strip() for cell in row)
+    def _should_skip_json_record(self, row: dict[str, str]) -> bool:
+        is_empty_row = all(
+            cell_value is None
+            or not (cell_value.strip() if type(cell_value) is str else cell_value)
+            for cell_value in row.values()
+        )
         return is_empty_row
 
     def _validate_excel_template(self, sheet):
@@ -261,3 +299,8 @@ class BaseExcelImporter:
                         sheet.cell(row=1, column=col).value,
                     )
                 )
+
+    def _save_action_for_row_instance(self, action, row_number):
+        action.created = action.modified = timezone.now()
+        action.save()
+        return action

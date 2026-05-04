@@ -1,9 +1,13 @@
 import zoneinfo
-import pytest
-from unittest import mock
 from datetime import datetime
+from unittest import mock
 
-from action_importers.brokers_importers.models.sahra import SahraSecurityMap
+import pytest
+
+from action_importers.brokers_importers.importers.sahra.excel_importer import (
+    SAHRA_RESIDUE_DESCRIPTION_TOKEN,
+    SAHRA_SUM_ROW_DESCRIPTION_TOKEN,
+)
 from action_importers.trade_import_handler import TradeImportHandler
 from action_importers.utils import ImportStatusChoices
 from actions.buys.models import Buy
@@ -16,30 +20,17 @@ from securities.models.underwrite_details import UnderwriteDetails
 from securities.security_aggregation import SecurityAggregation
 
 
+@pytest.mark.usefixtures('sahra_security_map')
 @mock.patch(
     'action_importers.brokers_importers.importers.sahra.excel_importer.SahraTradeExcelImporter._convert_file_to_json'
 )
 class TestSahraTradeImporter:
-    @pytest.fixture(autouse=True)
-    def setup_sahra_security_map_data(
-        self, django_db_setup, ddn_securities, determined_security
-    ):
-        mapping_objs = []
-        ddn_securities.append(determined_security)
-        for security in ddn_securities:
-            mapping_objs.append(
-                SahraSecurityMap(
-                    security_name=security.name,
-                    security=security,
-                )
-            )
-        SahraSecurityMap.objects.bulk_create(mapping_objs)
-        yield
-        SahraSecurityMap.objects.all().delete()
-
     @pytest.mark.django_db()
     def test_noActionExists_sahraTradeExcelIsProsseced_allActionsCreatedCorrectly(
-        self, mocked_records, sahra_import_request, sahra_trade_json_records
+        self,
+        mocked_records,
+        sahra_import_request,
+        sahra_trade_json_records,
     ):
         mocked_records.return_value = sahra_trade_json_records
 
@@ -131,7 +122,11 @@ class TestSahraTradeImporter:
 
     @pytest.mark.django_db()
     def test_noActionExists_sahraTradeExcelIsProsseced_actionsBrokersAreAssignedCorrectly(
-        self, mocked_records, sahra_import_request, sahra_trade_json_records, brokers
+        self,
+        mocked_records,
+        sahra_import_request,
+        sahra_trade_json_records,
+        brokers,
     ):
         mocked_records.return_value = sahra_trade_json_records
 
@@ -154,7 +149,11 @@ class TestSahraTradeImporter:
 
     @pytest.mark.django_db()
     def test_sahraDataWithInvalidSecuritiesNameExists_processImporter_mulipleErrorRaised(
-        self, mocked_records, sahra_import_request, sahra_trade_json_records, snapshot
+        self,
+        mocked_records,
+        sahra_import_request,
+        sahra_trade_json_records,
+        snapshot,
     ):
         modified_records = []
         for item in sahra_trade_json_records:
@@ -220,7 +219,7 @@ class TestSahraTradeImporter:
         mocked_records.return_value = [
             {
                 'date_str': '1398/05/26',
-                'description': f'خريد 1,000 سهم شرکت  {determined_security.name}  متوسط  50 ريال ',
+                'description': f'خريد 1,000   {determined_security.symbol}+xxs  متوسط  50 ريال ',
                 'debtor': 50_000,
                 'creditor': 0,
             }
@@ -254,3 +253,109 @@ class TestSahraTradeImporter:
             )
             == 1666
         )
+
+    @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.meeting_appliers.capital_raise_registration_applier'
+        '.CapitalRaiseRegistrationApplier._get_meetings_from_core_api'
+    )
+    @mock.patch(
+        'action_importers.meeting_appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
+    )
+    @mock.patch(
+        'action_importers.meeting_appliers.dps_applier.DPSApplier._get_meetings_from_core_api'
+    )
+    def test_importRequestWithSkipRowsExists_importRequestExecuted_rowsSkippedProperly(
+        self,
+        mocked_dps_data,
+        mocked_capital_raises_data,
+        mocked_capital_raise_registration_data,
+        mocked_records,
+        ddn_securities,
+        sahra_import_request,
+        dps_data_from_core,
+        capital_raise_data_from_core,
+        capital_raise_registration_data_from_core,
+        broker,
+        determined_security,
+    ):
+        sahra_import_request.apply_dps = True
+        sahra_import_request.apply_capital_raise = True
+
+        mocked_dps_data.return_value = dps_data_from_core
+        mocked_capital_raises_data.return_value = capital_raise_data_from_core
+        mocked_capital_raise_registration_data.return_value = (
+            capital_raise_registration_data_from_core
+        )
+
+        UnderwriteDetails.objects.create(
+            security=determined_security,
+            underlying_asset=ddn_securities[0],
+            conversion_date=datetime(2022, 6, 1, 12, 0),
+        )
+        mocked_records.return_value = [
+            {
+                'date_str': '-',
+                'description': f' {SAHRA_RESIDUE_DESCRIPTION_TOKEN} ',
+                'debtor': '',
+                'creditor': '',
+            },
+            {
+                'date_str': '1398/05/26',
+                'description': f'خريد 1,000   {determined_security.symbol}+xxs  متوسط  50 ريال ',
+                'debtor': 50_000,
+                'creditor': 0,
+            },
+            {
+                'date_str': f' {SAHRA_SUM_ROW_DESCRIPTION_TOKEN}',
+                'description': ' ',
+                'debtor': 20_000_000_000,
+                'creditor': -50_000_000_000,
+            },
+        ]
+
+        assert BaseAction.objects.count() == 0
+        TradeImportHandler(sahra_import_request).execute()
+        assert BaseAction.objects.count() == 5
+
+        assert Buy.objects.count() == 1
+        assert UnderwriteDetails.objects.count() == 1
+
+        assert CapitalRaise.objects.count() == 1
+        assert CapitalRaise.objects.first().owned_shares_count_before_raise == 1000
+
+        assert CapitalRaiseRegistration.objects.count() == 1
+        assert (
+            CapitalRaiseRegistration.objects.first().registered_bonus_shares_count
+            == 666
+        )
+
+        assert DPS.objects.count() == 1
+        assert DPS.objects.first().share_count == 1666
+
+        assert (
+            SecurityAggregation.get_total_shares_count_of_a_security(
+                security=ddn_securities[0],
+                filter_kwargs={
+                    'portfolio': sahra_import_request.portfolio,
+                },
+            )
+            == 1666
+        )
+
+    @pytest.mark.django_db()
+    def test_sahraImportRequestExists_fundDescriptionExists_tradeCreatedCorrectly(
+        self,
+        mocked_records,
+        sahra_import_request,
+        sahra_fund_json_records,
+    ):
+        mocked_records.return_value = sahra_fund_json_records
+
+        assert BaseAction.objects.count() == 0
+
+        TradeImportHandler(sahra_import_request).execute()
+
+        assert BaseAction.objects.count() == 3
+        assert Buy.objects.count() == 1
+        assert Sale.objects.count() == 2

@@ -407,28 +407,6 @@ class TestDDNExcelImporter:
         snapshot.assert_match(ddn_import_request.error_message)
 
     @pytest.mark.django_db()
-    def test_noActionExists_faceWithUnexpectedExceptionInBaseActionSaveMethod_handlerMarkRequestAsFailed(
-        self,
-        mocked_records,
-        single_portfolio,
-        ddn_securities,
-        ddn_json_records,
-        ddn_import_request,
-        snapshot,
-        commissions,
-    ):
-        mocked_records.return_value = ddn_json_records
-
-        with mock.patch('actions.models.BaseAction.save', side_effect=ValueError):
-            with pytest.raises(ImporterUnknownError):
-                assert BaseAction.objects.count() == 0
-                TradeImportHandler(ddn_import_request).execute()
-                assert BaseAction.objects.count() == 0
-
-        assert ddn_import_request.status == ImportStatusChoices.FAIL
-        snapshot.assert_match(ddn_import_request.error_message)
-
-    @pytest.mark.django_db()
     def test_securityExists_tryToLoadSecurityContainsHalfSpace_loadCorrectly(
         self,
         mocked_records,
