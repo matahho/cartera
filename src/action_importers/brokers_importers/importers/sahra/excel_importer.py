@@ -22,6 +22,7 @@ from action_importers.ddn.exceptions import (
 )
 from action_importers.exceptions import (
     ImporterRowSecurityError,
+    ImporterRowErrorWrapper,
 )
 from actions.buys.models import Buy
 from actions.models import ActionTypeChoice, ActorChoice
@@ -189,9 +190,15 @@ class SahraTradeExcelImporter(BaseExcelImporter):
                 return True
         return should_skip
 
-    def _create_row_instance(self, row):
-        return _SahraTradeRow(
-            **row,
-            trade_import_request=self.import_request,
-            sahra_security_map_dict=self.sahra_security_map_dict,
-        )
+    def _create_row_instance(self, row, row_number):
+        try:
+            return _SahraTradeRow(
+                **row,
+                trade_import_request=self.import_request,
+                sahra_security_map_dict=self.sahra_security_map_dict,
+            )
+        except SahraRowDescriptionError as e:
+            self.warnings.append(
+                ImporterRowErrorWrapper(importer_exception=e, row_number=row_number)
+            )
+            return None

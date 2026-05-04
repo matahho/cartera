@@ -204,7 +204,7 @@ class BaseExcelImporter:
     def _prepare_broker_cache(self):
         raise NotImplementedError
 
-    def _create_row_instance(self, row):
+    def _create_row_instance(self, row, row_number):
         raise NotImplementedError
 
     def create_all_actions(self) -> List[BaseAction]:
@@ -215,8 +215,9 @@ class BaseExcelImporter:
             if self._should_skip_json_record(row):
                 continue
             try:
-                action = self._create_row_instance(row)
-                row_instances.append((row_counter, action))
+                row_instance = self._create_row_instance(row, row_counter)
+                if row_instance:
+                    row_instances.append((row_counter, row_instance))
             except ImporterRowError as e:
                 self.exceptions.append(
                     ImporterRowErrorWrapper(
@@ -234,8 +235,10 @@ class BaseExcelImporter:
         ]
         saved_actions = []
         with transaction.atomic():
-            for row_number, action in in_memory_actions:
-                created_action = self._save_action_for_row_instance(action, row_number)
+            for row_number, row_instance in in_memory_actions:
+                created_action = self._save_action_for_row_instance(
+                    row_instance, row_number
+                )
                 if created_action:
                     saved_actions.append(created_action)
         return saved_actions

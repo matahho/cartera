@@ -136,7 +136,7 @@ class DaraExcelImporter(BaseExcelImporter):
             symbols=symbols, symbol_12chars=set()
         )
 
-    def _create_row_instance(self, row):
+    def _create_row_instance(self, row, row_number):
         return _SecurityDepositRow(
             **row,
             dara_import_request=self.import_request,

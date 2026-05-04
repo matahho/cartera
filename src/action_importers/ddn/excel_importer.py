@@ -12,7 +12,7 @@ from action_importers.base_excel_importer import (
     _BrokerCache,
 )
 from action_importers.ddn.exceptions import (
-    DDNRowDuplicationWarning,
+    DDNRowDuplicationError,
 )
 from action_importers.ddn.exceptions import (
     DDNRowTradeTypeError,
@@ -210,7 +210,7 @@ class DDNExcelImporter(BaseExcelImporter):
         portfolio = self.import_request.portfolio
         self.broker_cache = _BrokerCache(portfolio=portfolio)
 
-    def _create_row_instance(self, row):
+    def _create_row_instance(self, row, row_number):
         return _TradeRow(
             **row,
             ddn_import_request=self.import_request,
@@ -223,7 +223,7 @@ class DDNExcelImporter(BaseExcelImporter):
             return super()._save_action_for_row_instance(action, row_number)
         except IntegrityError as e:
             if isinstance(e.__cause__, errors.UniqueViolation):
-                warning = DDNRowDuplicationWarning(
+                warning = DDNRowDuplicationError(
                     csd_transaction_id=action.csd_transaction_id,
                 )
 

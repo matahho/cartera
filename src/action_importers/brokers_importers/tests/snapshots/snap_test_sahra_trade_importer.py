@@ -8,6 +8,10 @@ from snapshottest import Snapshot
 snapshots = Snapshot()
 
 snapshots[
+    'TestSahraTradeImporter.test_importRequestWithWrongDescriptionExists_importRequestExecuted_rowsSkippedAndWarningAddedProperly 1'
+] = 'Error in row 2: Invalid description string.'
+
+snapshots[
     'TestSahraTradeImporter.test_sahraDataWithInvalidSecuritiesNameExists_processImporter_mulipleErrorRaised 1'
 ] = '''Error in row 1: Invalid security symbol random-wrong-sec1+xxs.
 Error in row 2: Invalid security symbol random-wrong-sec3+xxs.
