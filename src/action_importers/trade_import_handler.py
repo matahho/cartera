@@ -41,7 +41,7 @@ class TradeImportHandler:
         self, trade_import_request: DDNImportRequest | BrokerTradeImportRequest
     ):
         self.trade_import_request = trade_import_request
-        self.importer = self._get_importer()
+        self.importer = None
 
     def _get_importer(self) -> BaseExcelImporter:
         importer_class = None
@@ -60,9 +60,11 @@ class TradeImportHandler:
         ).exists()
 
     def _export_exceptions(self):
+        assert self.importer is not None, 'Make sure to execute importer first'
         return '\n'.join(str(exception) for exception in self.importer.exceptions)
 
     def _export_warnings(self):
+        assert self.importer is not None, 'Make sure to execute importer first'
         return '\n'.join(str(exception) for exception in self.importer.warnings)
 
     def execute(self):
@@ -122,7 +124,7 @@ class TradeImportHandler:
         }
 
         actor = possible_actors.get(self.trade_import_request.__class__)
-
+        self.importer = self._get_importer()
         with transaction.atomic():
             created_trades = self.importer.create_all_actions()
             if not created_trades:

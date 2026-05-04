@@ -1,29 +1,26 @@
 import datetime
 import logging
-from typing import List, Set
-from django.db import transaction
-from action_importers.dara.models import DaraImportRequest
+from typing import Set
+
 from action_importers.base_excel_importer import (
     BaseExcelImporter,
     _CSDSecurityResolver,
     DaraSecurityTypeChoices,
     _BrokerCache,
 )
-from action_importers.exceptions import (
-    ImporterRowErrorWrapper,
-    ImporterRowError,
-    ImporterRowSecurityError,
-)
 from action_importers.dara.exceptions import (
     DaraInvalidTotalPaidError,
     DaraInvalidSecurityDepositVolumeError,
 )
-from actions.security_deposits.models import SecurityDeposit
-from actions.models import ActorChoice
-from actions.utils import get_default_time_of_action_type
+from action_importers.dara.models import DaraImportRequest
+from action_importers.exceptions import (
+    ImporterRowSecurityError,
+)
 from actions.models import ActionTypeChoice
+from actions.models import ActorChoice
+from actions.security_deposits.models import SecurityDeposit
+from actions.utils import get_default_time_of_action_type
 from securities.price_v2 import Price
-
 
 logger = logging.getLogger('django')
 
@@ -139,41 +136,17 @@ class DaraExcelImporter(BaseExcelImporter):
             symbols=symbols, symbol_12chars=set()
         )
 
-    def create_all_actions(self) -> List[SecurityDeposit]:
-        json_records = self._convert_file_to_json()
-        row_counter = 1
-        security_deposit_rows = []
-        for row in json_records:
-            try:
-                security_deposit_row = _SecurityDepositRow(
-                    **row,
-                    dara_import_request=self.import_request,
-                    security_cache=self.security_cache,
-                )
-                security_deposit_rows.append(security_deposit_row)
-            except ImporterRowError as e:
-                self.exceptions.append(
-                    ImporterRowErrorWrapper(
-                        importer_exception=e, row_number=row_counter
-                    )
-                )
-            row_counter += 1
+    def _create_row_instance(self, row):
+        return _SecurityDepositRow(
+            **row,
+            dara_import_request=self.import_request,
+            security_cache=self.security_cache,
+        )
 
-        if self.exceptions:
-            return []
-        security_deposits = [
-            security_deposit_row.create_corresponding_action_in_memory()
-            for security_deposit_row in security_deposit_rows
-        ]
-        with transaction.atomic():
-            for security_deposit in security_deposits:
-                security_deposit.save()
-        return security_deposits
-
-    def _should_skip_row(self, row: tuple[str]) -> bool:
-        should_skip = super()._should_skip_row(row)
+    def _should_skip_json_record(self, row: dict[str, str]) -> bool:
+        should_skip = super()._should_skip_json_record(row)
         is_sum_row = False
-        for cell_value in row:
+        for cell_header, cell_value in row.items():
             if cell_value and 'جمع ارزش ریالی' in str(cell_value):
                 is_sum_row = True
         return should_skip or is_sum_row

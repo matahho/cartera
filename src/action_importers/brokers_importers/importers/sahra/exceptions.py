@@ -13,3 +13,10 @@ class SahraRowTotalValueError(ImporterRowError):
     def __init__(self):
         self.message = _('Invalid debtor or creditor amount.')
         super().__init__(self.message)
+
+
+class SahraImporterRowDateStrError(ImporterRowError):
+    default_message = _('Invalid date string. Date should be in YYYY/MM/DD format.')
+
+    def __init__(self, message=default_message):
+        super().__init__(message)
