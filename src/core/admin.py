@@ -16,22 +16,38 @@ from django_celery_beat.models import (
 )
 
 
-class MarketAdminSite(admin.AdminSite):
-    site_header = 'Cartera Market administration'
-    site_title = 'Cartera Market site admin'
-    ADMIN_GROUP_NAME = 'market'
+class PMAdminDefaultPermissionsMixin:
+    def has_view_permission(self, request, obj=...):
+        return True
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=...):
+        return False
+
+    def has_delete_permission(self, request, obj=...):
+        return False
+
+    def has_module_permission(self, request, obj=...):
+        return True
+
+
+class PMAdminSite(admin.AdminSite):
+    site_header = 'Cartera Product administration'
+    site_title = 'Cartera Product site admin'
+    ADMIN_GROUP_NAME = 'pm'
 
     def has_permission(self, request):
-        has_permission = super().has_permission(request)
-        if has_permission:
-            return (
+        return request.user.is_superuser or (
+            super().has_permission(request)
+            and (
                 request.user.is_superuser
                 or Group.objects.filter(
                     user=request.user, name=self.ADMIN_GROUP_NAME
                 ).exists()
             )
-
-        return False
+        )
 
     def each_context(self, request):
         with translation.override('en'):
@@ -50,7 +66,7 @@ class SuperUserAdminSite(admin.AdminSite):
         return super().has_permission(request) and request.user.is_superuser
 
 
-market_admin_site = MarketAdminSite(name='Market Admin')
+pm_admin_site = PMAdminSite(name='PM Admin')
 superuser_admin_site = SuperUserAdminSite(name='Superuser Admin')
 superuser_admin_site.register(Group, GroupAdmin)
 superuser_admin_site.register(Permission)

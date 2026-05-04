@@ -18,7 +18,7 @@ from django.conf import settings
 from django.urls import path, include
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from core.admin import market_admin_site, superuser_admin_site
+from core.admin import pm_admin_site, superuser_admin_site
 from core.probe_views import readiness_probe
 
 api_v1_urlpatterns = [
@@ -32,7 +32,7 @@ urlpatterns = [
     path('health/ready/', readiness_probe),
     path('api/v1/', include(api_v1_urlpatterns)),
     path('admin/', superuser_admin_site.urls),
-    path('market-admin/', market_admin_site.urls),
+    path('pm-admin/', pm_admin_site.urls),
 ]
 
 urlpatterns.extend(

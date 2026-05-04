@@ -1,6 +1,10 @@
 from django.contrib import admin
 
-from core.admin import market_admin_site, superuser_admin_site
+from core.admin import (
+    pm_admin_site,
+    superuser_admin_site,
+    PMAdminDefaultPermissionsMixin,
+)
 from portfolios.models import (
     Portfolio,
 )
@@ -12,8 +16,23 @@ class PortfolioAccessInline(admin.TabularInline):
     extra = 1
     autocomplete_fields = ['user']
 
+    def has_change_permission(self, request, obj=None):
+        return True
 
-class PortfolioAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request, obj):
+        return True
+
+    def has_delete_permission(self, request, obj=None):
+        return True
+
+    def has_view_permission(self, request, obj=...):
+        return True
+
+    def has_module_permission(self, request):
+        return True
+
+
+class PortfolioPMAdmin(PMAdminDefaultPermissionsMixin, admin.ModelAdmin):
     list_display = ['name', 'portfolio_manager']
     fields = [
         'name',
@@ -46,23 +65,14 @@ class PortfolioAdmin(admin.ModelAdmin):
                     has_view_access=True,
                 )
 
-
-class PortfolioMarketAdmin(admin.ModelAdmin):
-    list_display = ['name', 'portfolio_manager']
-    ordering = ['-created']
-    search_fields = ['name', 'portfolio_manager']
-
-    def has_change_permission(self, request, obj=None):
-        return False
+    def has_change_permission(self, request, obj=...):
+        return True
 
     def has_add_permission(self, request):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
+        return True
 
 
-class PortfolioAccessAdmin(admin.ModelAdmin):
+class PortfolioAccessAdmin(PMAdminDefaultPermissionsMixin, admin.ModelAdmin):
     list_display = [
         'portfolio_name',
         'user_enigma_id',
@@ -78,7 +88,15 @@ class PortfolioAccessAdmin(admin.ModelAdmin):
     def user_enigma_id(self, obj):
         return obj.user.enigma_id
 
+    def has_add_permission(self, request):
+        return True
 
-superuser_admin_site.register(Portfolio, PortfolioAdmin)
-superuser_admin_site.register(PortfolioAccess, PortfolioAccessAdmin)
-market_admin_site.register(Portfolio, PortfolioMarketAdmin)
+    def has_change_permission(self, request, obj=None):
+        return True
+
+    def has_delete_permission(self, request, obj=None):
+        return True
+
+
+superuser_admin_site.register(Portfolio, PortfolioPMAdmin)
+pm_admin_site.register(Portfolio, PortfolioPMAdmin)

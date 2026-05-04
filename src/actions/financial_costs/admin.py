@@ -4,7 +4,11 @@ from jdatetime import datetime as jdatetime
 from actions.admin import AdminImportMixin
 from actions.financial_costs.models import FinancialCost
 from actions.models import ActorChoice
-from core.admin import superuser_admin_site
+from core.admin import (
+    superuser_admin_site,
+    pm_admin_site,
+    PMAdminDefaultPermissionsMixin,
+)
 
 
 class FinancialCostResource(resources.ModelResource):
@@ -39,11 +43,15 @@ class FinancialCostResource(resources.ModelResource):
         instance.portfolio = portfolio
 
 
-class FinancialCostAdmin(AdminImportMixin):
+class FinancialCostPMAdmin(PMAdminDefaultPermissionsMixin, AdminImportMixin):
     resource_class = FinancialCostResource
     list_display = ('datetime', 'portfolio', 'amount')
     ordering = ('-datetime',)
     search_fields = ('portfolio',)
 
+    def has_add_permission(self, request):
+        return True
 
-superuser_admin_site.register(FinancialCost, FinancialCostAdmin)
+
+superuser_admin_site.register(FinancialCost, FinancialCostPMAdmin)
+pm_admin_site.register(FinancialCost, FinancialCostPMAdmin)

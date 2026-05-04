@@ -4,7 +4,11 @@ from action_importers.brokers_importers.models import (
     BrokerTradeImportRequest,
     SahraSecurityMap,
 )
-from core.admin import superuser_admin_site
+from core.admin import (
+    superuser_admin_site,
+    pm_admin_site,
+    PMAdminDefaultPermissionsMixin,
+)
 
 
 class BrokerTradeImportRequestAdmin(admin.ModelAdmin):
@@ -31,10 +35,11 @@ class BrokerTradeImportRequestAdmin(admin.ModelAdmin):
         return False
 
 
-class SahraSecurityMapAdmin(admin.ModelAdmin):
+class SahraSecurityMapAdmin(PMAdminDefaultPermissionsMixin, admin.ModelAdmin):
     list_display = ('id', 'security', 'security_name')
     autocomplete_fields = ('security',)
 
 
 superuser_admin_site.register(BrokerTradeImportRequest, BrokerTradeImportRequestAdmin)
 superuser_admin_site.register(SahraSecurityMap, SahraSecurityMapAdmin)
+pm_admin_site.register(SahraSecurityMap, SahraSecurityMapAdmin)

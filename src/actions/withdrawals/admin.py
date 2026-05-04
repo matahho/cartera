@@ -4,7 +4,11 @@ from jdatetime import datetime as jdatetime
 from actions.admin import AdminImportMixin
 from actions.models import ActorChoice
 from actions.withdrawals.models import Withdrawal
-from core.admin import superuser_admin_site
+from core.admin import (
+    superuser_admin_site,
+    pm_admin_site,
+    PMAdminDefaultPermissionsMixin,
+)
 
 
 class WithdrawalResource(resources.ModelResource):
@@ -53,7 +57,7 @@ class WithdrawalResource(resources.ModelResource):
         instance.portfolio = portfolio
 
 
-class WithdrawalAdmin(AdminImportMixin):
+class WithdrawalPMAdmin(PMAdminDefaultPermissionsMixin, AdminImportMixin):
     resource_class = WithdrawalResource
     list_display = (
         'datetime',
@@ -64,5 +68,9 @@ class WithdrawalAdmin(AdminImportMixin):
     ordering = ('-datetime',)
     search_fields = ('portfolio',)
 
+    def has_add_permission(self, request):
+        return True
 
-superuser_admin_site.register(Withdrawal, WithdrawalAdmin)
+
+superuser_admin_site.register(Withdrawal, WithdrawalPMAdmin)
+pm_admin_site.register(Withdrawal, WithdrawalPMAdmin)

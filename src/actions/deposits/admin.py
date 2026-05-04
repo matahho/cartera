@@ -6,7 +6,11 @@ from actions.deposits.models import Deposit
 from actions.models import ActionTypeChoice
 from actions.models import ActorChoice
 from actions.utils import get_default_time_of_action_type
-from core.admin import superuser_admin_site
+from core.admin import (
+    superuser_admin_site,
+    pm_admin_site,
+    PMAdminDefaultPermissionsMixin,
+)
 
 
 class DepositResource(resources.ModelResource):
@@ -60,11 +64,15 @@ class DepositResource(resources.ModelResource):
         instance.portfolio = portfolio
 
 
-class DepositAdmin(AdminImportMixin):
+class DepositPMAdmin(PMAdminDefaultPermissionsMixin, AdminImportMixin):
     resource_class = DepositResource
     list_display = ('datetime', 'portfolio', 'issued_units', 'issuance_nav_per_unit')
     ordering = ('-datetime',)
     search_fields = ('portfolio',)
 
+    def has_add_permission(self, request):
+        return True
 
-superuser_admin_site.register(Deposit, DepositAdmin)
+
+superuser_admin_site.register(Deposit, DepositPMAdmin)
+pm_admin_site.register(Deposit, DepositPMAdmin)

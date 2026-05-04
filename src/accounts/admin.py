@@ -1,10 +1,15 @@
 from django.contrib.admin import ModelAdmin
+from django.contrib.auth.admin import UserAdmin
 
 from accounts.models import User
-from core.admin import superuser_admin_site
+from core.admin import (
+    superuser_admin_site,
+    pm_admin_site,
+    PMAdminDefaultPermissionsMixin,
+)
 
 
-class UserAdmin(ModelAdmin):
+class UserPMAdmin(PMAdminDefaultPermissionsMixin, ModelAdmin):
     fields = ['enigma_id', 'name', 'username']
     list_display = ('enigma_id', 'name')
     search_fields = ['enigma_id', 'name']
@@ -19,5 +24,12 @@ class UserAdmin(ModelAdmin):
             obj.username = obj.enigma_id
         return super().save_model(request, obj, form, change)
 
+    def has_add_permission(self, request):
+        return True
+
+    def has_change_permission(self, request, obj=...):
+        return True
+
 
 superuser_admin_site.register(User, UserAdmin)
+pm_admin_site.register(User, UserPMAdmin)
