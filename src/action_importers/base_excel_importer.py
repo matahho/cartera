@@ -5,7 +5,6 @@ from typing import Set, List
 
 from django.db import models
 from django.db import transaction
-from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from openpyxl import load_workbook
@@ -24,7 +23,7 @@ from actions.models import BaseAction
 from brokers.models import Broker
 from core.utils.persian import str_permutations
 from portfolios.preferences_utils import get_portfolio_preferences
-from securities.models import SecurityWithTradeMarket
+from securities.repository import SecurityRepository
 
 logger = logging.getLogger('django')
 
@@ -40,51 +39,18 @@ class _CSDSecurityResolver:
     BONUS_SHARE_SYMBOL_LAST_CHAR = 'ج'
     FARABOURSE_ETF_SYMBOL_FIRST_CHARS = 'ذژ'
 
-    def __init__(self, symbols: set[str], symbol_12chars: set[str]):
-        self.preloaded_security_map = self._preload_relevant_securities(
-            symbols, symbol_12chars
-        )
-
-    def _preload_relevant_securities(
-        self, symbols: set[str], symbol_12chars: set[str]
-    ) -> Dict:
-        normalized_symbols = set()
-        for symbol in symbols:
-            normalized_symbols = normalized_symbols.union(
-                self.all_possible_normalized_symbol(symbol=symbol)
-            )
-
-        symbols_or_symbol_12chars = normalized_symbols.union(symbol_12chars)
-
-        securities = SecurityWithTradeMarket.prefetched_markets_objects.filter(
-            Q(symbol_12chars__in=symbols_or_symbol_12chars)
-            | Q(symbol__in=symbols_or_symbol_12chars)
-            | Q(
-                symbol__in=[
-                    symbol.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
-                    for symbol in symbols_or_symbol_12chars
-                ]
-            )
-            | Q(
-                symbol__in=[
-                    symbol.lstrip(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS)
-                    for symbol in symbols_or_symbol_12chars
-                ]
-            )
-            | Q(
-                symbol__in=[
-                    symbol.rstrip(self.BONUS_SHARE_SYMBOL_LAST_CHAR)
-                    for symbol in symbols_or_symbol_12chars
-                ]
-            )
-        )
-
-        securities_dict = {}
-        for security in securities:
-            if security.symbol_12chars:
-                securities_dict[security.symbol_12chars] = security
-            securities_dict[security.symbol] = security
-        return securities_dict
+    def __init__(self):
+        securities_map_by_id = SecurityRepository().get_security_cache_map_by_id()
+        securities_map_by_symbol = {
+            security.symbol: security for security in securities_map_by_id.values()
+        }
+        securities_map_by_symbol_12chars = {
+            security.symbol_12chars: security
+            for security in securities_map_by_id.values()
+            if security.symbol_12chars
+        }
+        securities_map_by_symbol.update(securities_map_by_symbol_12chars)
+        self.preloaded_security_map = securities_map_by_symbol
 
     def get_security(self, symbol_or_symbol_12chars) -> tuple:
         all_possible_symbols = self.all_possible_normalized_symbol(
@@ -193,16 +159,6 @@ class BaseExcelImporter:
         self.exceptions = []
         self.warnings = []
         self.import_request = import_request
-        self.security_cache: _CSDSecurityResolver | None = None
-        self._prepare_security_resolver()
-        self.broker_cache: _BrokerCache | None = None
-        self._prepare_broker_cache()
-
-    def _prepare_security_resolver(self):
-        raise NotImplementedError
-
-    def _prepare_broker_cache(self):
-        raise NotImplementedError
 
     def _create_row_instance(self, row, row_number):
         raise NotImplementedError

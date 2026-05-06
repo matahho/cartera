@@ -13,16 +13,16 @@ snapshots[
 
 snapshots[
     'TestSahraTradeImporter.test_sahraDataWithInvalidSecuritiesNameExists_processImporter_mulipleErrorRaised 1'
-] = '''Error in row 1: Invalid security symbol random-wrong-sec1+xxs.
-Error in row 2: Invalid security symbol random-wrong-sec3+xxs.
-Error in row 3: Invalid security symbol random-wrong-sec2+xxs.
-Error in row 4: Invalid security symbol random-wrong-sec1+xxs.
-Error in row 5: Invalid security symbol random-wrong-sec3+xxs.
-Error in row 6: Invalid security symbol random-wrong-sec2+xxs.
-Error in row 7: Invalid security symbol random-wrong-sec1+xxs.
-Error in row 8: Invalid security symbol random-wrong-sec3+xxs.
-Error in row 9: Invalid security symbol random-wrong-sec2+xxs.
-Error in row 10: Invalid security symbol random-wrong-sec1+xxs.'''
+] = '''Error in row 1: Invalid security symbol (random-wrong-sec1+xxs).
+Error in row 2: Invalid security symbol (random-wrong-sec3+xxs).
+Error in row 3: Invalid security symbol (random-wrong-sec2+xxs).
+Error in row 4: Invalid security symbol (random-wrong-sec1+xxs).
+Error in row 5: Invalid security symbol (random-wrong-sec3+xxs).
+Error in row 6: Invalid security symbol (random-wrong-sec2+xxs).
+Error in row 7: Invalid security symbol (random-wrong-sec1+xxs).
+Error in row 8: Invalid security symbol (random-wrong-sec3+xxs).
+Error in row 9: Invalid security symbol (random-wrong-sec2+xxs).
+Error in row 10: Invalid security symbol (random-wrong-sec1+xxs).'''
 
 snapshots[
     'TestSahraTradeImporter.test_sahraTradeImportReqExists_invalidDateStrFormatProcessed_dataFailureNotificationReturned 1'

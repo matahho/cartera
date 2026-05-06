@@ -7,7 +7,11 @@ import pytest
 from action_importers.brokers_importers.importers.sahra.excel_importer import (
     SAHRA_RESIDUE_DESCRIPTION_TOKEN,
     SAHRA_SUM_ROW_DESCRIPTION_TOKEN,
+    SAHRA_STOCK_DESCRIPTION_TOKEN,
+    SAHRA_COMPANY_DESCRIPTION_TOKEN,
+    SAHRA_ETF_DESCRIPTION_TOKEN,
 )
+from action_importers.brokers_importers.models import SahraSecurityMap
 from action_importers.trade_import_handler import TradeImportHandler
 from action_importers.utils import ImportStatusChoices
 from actions.buys.models import Buy
@@ -219,7 +223,7 @@ class TestSahraTradeImporter:
         mocked_records.return_value = [
             {
                 'date_str': '1398/05/26',
-                'description': f'خريد 1,000   {determined_security.symbol}+xxs  متوسط  50 ريال ',
+                'description': f'خريد 1,000   {determined_security.name}+xxs  متوسط  50 ريال ',
                 'debtor': 50_000,
                 'creditor': 0,
             }
@@ -302,7 +306,7 @@ class TestSahraTradeImporter:
             },
             {
                 'date_str': '1398/05/26',
-                'description': f'خريد 1,000   {determined_security.symbol}+xxs  متوسط  50 ريال ',
+                'description': f'خريد 1,000   {determined_security.name}+xxs  متوسط  50 ريال ',
                 'debtor': 50_000,
                 'creditor': 0,
             },
@@ -409,7 +413,7 @@ class TestSahraTradeImporter:
             },
             {
                 'date_str': '1398/05/26',
-                'description': f'خريد 1,000   {determined_security.symbol}+xxs  متوسط  50 ريال ',
+                'description': f'خريد 1,000   {determined_security.name}+xxs  متوسط  50 ريال ',
                 'debtor': 50_000,
                 'creditor': 0,
             },
@@ -458,3 +462,74 @@ class TestSahraTradeImporter:
 
         sahra_import_request.refresh_from_db()
         snapshot.assert_match(sahra_import_request.warning_message)
+
+    @pytest.mark.django_db()
+    def test_noActionExists_sahraTradeExcelIsProsseced_securitiesAreFoundBySecurityRepositortyInsteadOfSahraMapping(
+        self,
+        mocked_records,
+        sahra_import_request,
+        sahra_trade_json_records_without_normalized_security_names,
+        ddn_securities,
+    ):
+        SahraSecurityMap.objects.all().delete()
+        mocked_records.return_value = (
+            sahra_trade_json_records_without_normalized_security_names
+        )
+
+        assert BaseAction.objects.count() == 0
+        assert SahraSecurityMap.objects.count() == 0
+
+        TradeImportHandler(sahra_import_request).execute()
+
+        assert BaseAction.objects.count() == 10
+        assert Buy.objects.count() == 5
+        assert Sale.objects.count() == 5
+
+        for buy_ in Buy.objects.all():
+            assert buy_.datetime == datetime(
+                2026, 2, 14, 8, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+            )
+        for sale_ in Sale.objects.all():
+            assert sale_.datetime == datetime(
+                2026, 2, 14, 12, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+            )
+
+    @pytest.mark.django_db()
+    def test_noActionExists_sahraTradeExcelIsProsseced_securitiesNameNoramlizerWorkedCorrectly(
+        self,
+        mocked_records,
+        sahra_import_request,
+        sahra_trade_json_records_without_normalized_security_names,
+        ddn_securities,
+    ):
+        SahraSecurityMap.objects.all().delete()
+        for row in sahra_trade_json_records_without_normalized_security_names:
+            row['description'] = row['description'].replace(
+                ddn_securities[0].name,
+                ddn_securities[0].name
+                + SAHRA_ETF_DESCRIPTION_TOKEN
+                + SAHRA_STOCK_DESCRIPTION_TOKEN
+                + SAHRA_COMPANY_DESCRIPTION_TOKEN,
+            )
+
+        mocked_records.return_value = (
+            sahra_trade_json_records_without_normalized_security_names
+        )
+
+        assert BaseAction.objects.count() == 0
+        assert SahraSecurityMap.objects.count() == 0
+
+        TradeImportHandler(sahra_import_request).execute()
+
+        assert BaseAction.objects.count() == 10
+        assert Buy.objects.count() == 5
+        assert Sale.objects.count() == 5
+
+        for buy_ in Buy.objects.all():
+            assert buy_.datetime == datetime(
+                2026, 2, 14, 8, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+            )
+        for sale_ in Sale.objects.all():
+            assert sale_.datetime == datetime(
+                2026, 2, 14, 12, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+            )

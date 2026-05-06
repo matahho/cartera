@@ -28,9 +28,14 @@ from actions.buys.models import Buy
 from actions.models import ActionTypeChoice, ActorChoice
 from actions.sales.models import Sale
 from actions.utils import get_default_time_of_action_type
+from core.utils.persian import normalize_str
+from securities.repository import SecurityRepository
 
 SAHRA_SUM_ROW_DESCRIPTION_TOKEN = 'جمع:'
 SAHRA_RESIDUE_DESCRIPTION_TOKEN = 'نقل از قبل'
+SAHRA_ETF_DESCRIPTION_TOKEN = 'صندوق با درآمد ثابت'
+SAHRA_STOCK_DESCRIPTION_TOKEN = 'سهم'
+SAHRA_COMPANY_DESCRIPTION_TOKEN = 'شرکت'
 
 
 class TradePersianEnum(Enum):
@@ -58,6 +63,7 @@ class _SahraTradeRow:
         creditor: int,
         trade_import_request: BrokerTradeImportRequest,
         sahra_security_map_dict: dict,
+        security_name_map_dict: dict,
     ):
         self.date = self._parse_date(date_str)
         self.description = description.strip()
@@ -65,6 +71,7 @@ class _SahraTradeRow:
         self.portfolio = trade_import_request.portfolio
         self.broker_id = self.trade_import_request.broker_id
         self.sahra_security_map_dict = sahra_security_map_dict
+        self.security_name_map_dict = security_name_map_dict
 
         description_match = self.DESCRIPTION_REGEX.match(self.description)
         if not description_match:
@@ -113,12 +120,29 @@ class _SahraTradeRow:
         raise SahraRowTotalValueError()
 
     def _get_security_id(self, description_match: re.Match) -> int:
-        security_name_str = description_match.group('security').strip()
+        security_name_str_before_normalization = description_match.group(
+            'security'
+        ).strip()
+        security_name_str_after_normalization = self._normalize_security_name_str(
+            security_name_str_before_normalization
+        )
+        security = self.security_name_map_dict.get(
+            security_name_str_after_normalization,
+            self.sahra_security_map_dict.get(security_name_str_before_normalization),
+        )
+        if security:
+            return security.id
+        raise ImporterRowSecurityError(f'({security_name_str_before_normalization})')
 
-        security_id = self.sahra_security_map_dict.get(security_name_str)
-        if security_id:
-            return security_id
-        raise ImporterRowSecurityError(security_name_str)
+    def _normalize_security_name_str(self, security_name_str: str) -> str:
+        security_name_str = normalize_str(security_name_str)
+        security_name_str = (
+            security_name_str.replace(SAHRA_ETF_DESCRIPTION_TOKEN, '')
+            .replace(SAHRA_COMPANY_DESCRIPTION_TOKEN, '')
+            .replace(SAHRA_STOCK_DESCRIPTION_TOKEN, '')
+            .strip()
+        )
+        return security_name_str
 
     def _parse_separated_int(self, number_str: str) -> int:
         return int(number_str.replace(',', ''))
@@ -159,6 +183,9 @@ class SahraTradeExcelImporter(BaseExcelImporter):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.sahra_security_map_dict = self._get_sahra_security_map_dict()
+        self.security_name_map_dict = (
+            SecurityRepository().get_security_cache_map_by_name()
+        )
 
     def _get_necessary_titles(self) -> Set[str]:
         return {
@@ -171,14 +198,8 @@ class SahraTradeExcelImporter(BaseExcelImporter):
     def _get_sahra_security_map_dict(self):
         to_return_map = {}
         for alias in SahraSecurityMap.objects.all():
-            to_return_map[alias.security_name] = alias.security_id
+            to_return_map[alias.security_name] = alias.security
         return to_return_map
-
-    def _prepare_security_resolver(self):
-        pass
-
-    def _prepare_broker_cache(self):
-        pass
 
     def _should_skip_json_record(self, row: dict[str, str]) -> bool:
         should_skip = super()._should_skip_json_record(row)
@@ -196,6 +217,7 @@ class SahraTradeExcelImporter(BaseExcelImporter):
                 **row,
                 trade_import_request=self.import_request,
                 sahra_security_map_dict=self.sahra_security_map_dict,
+                security_name_map_dict=self.security_name_map_dict,
             )
         except SahraRowDescriptionError as e:
             self.warnings.append(
