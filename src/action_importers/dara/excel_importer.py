@@ -38,11 +38,11 @@ class _SecurityDepositRow:
         total_paid: int,
         asset_type: str,
         dara_import_request: DaraImportRequest,
-        security_cache: _CSDSecurityResolver,
+        security_resolver: _CSDSecurityResolver,
     ):
-        self.security_cache = security_cache
+        self.security_resolver = security_resolver
         self.dara_import_request = dara_import_request
-        self.security, self.dara_security_type = self.security_cache.get_security(
+        self.security, self.dara_security_type = self.security_resolver.get_security(
             security_symbol
         )
         self.action_class = SecurityDeposit
@@ -111,6 +111,12 @@ class DaraExcelImporter(BaseExcelImporter):
         'status': {'title': 'وضعیت', 'type': str},
     }
 
+    def __init__(self, import_request):
+        super().__init__(import_request)
+        portfolio = self.import_request.portfolio
+        self.broker_cache = _BrokerCache(portfolio=portfolio)
+        self.security_resolver = _CSDSecurityResolver()
+
     def _get_necessary_titles(self) -> Set[str]:
         return {
             'security_symbol',
@@ -119,28 +125,11 @@ class DaraExcelImporter(BaseExcelImporter):
             'asset_type',
         }
 
-    def _prepare_broker_cache(self):
-        portfolio = self.import_request.portfolio
-        self.broker_cache = _BrokerCache(portfolio=portfolio)
-
-    def _prepare_security_resolver(self):
-        if self.security_cache:
-            return
-        json_records = self._convert_file_to_json()
-        symbols = set(
-            record.get('security_symbol')
-            for record in json_records
-            if record.get('security_symbol')
-        )
-        self.security_cache = _CSDSecurityResolver(
-            symbols=symbols, symbol_12chars=set()
-        )
-
     def _create_row_instance(self, row, row_number):
         return _SecurityDepositRow(
             **row,
             dara_import_request=self.import_request,
-            security_cache=self.security_cache,
+            security_resolver=self.security_resolver,
         )
 
     def _should_skip_json_record(self, row: dict[str, str]) -> bool:

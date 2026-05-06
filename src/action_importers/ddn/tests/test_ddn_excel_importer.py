@@ -317,6 +317,8 @@ class TestDDNExcelImporter:
         determined_security_with_market.symbol = 'ذرت'
         determined_security_with_market.save()
 
+        SecurityRepository._instances = {}
+
         mocked_records.return_value = ddn_json_records
         mocked_records.return_value[0]['security_symbol'] = 'ذرت'
         mocked_records.return_value[0]['security_symbol_12chars'] = ''

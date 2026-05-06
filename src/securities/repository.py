@@ -26,6 +26,14 @@ class SecurityRepository(metaclass=SingletonMetaClass):
         sec_map_by_id = self.get_security_cache_map_by_id()
         return {security.enigma_id: security for security in sec_map_by_id.values()}
 
+    @ttl_cache(ttl_in_seconds=60 * 60)
+    def get_security_cache_map_by_name(self):
+        security_map_by_id = self.get_security_cache_map_by_id()
+        return {security.name: security for security in security_map_by_id.values()}
+
+    def get_by_name(self, security_name):
+        return self.get_security_cache_map_by_name().get(security_name)
+
     def get_by_id(self, security_id):
         return self.get_security_cache_map_by_id().get(security_id)
 

@@ -53,19 +53,19 @@ class _TradeRow:
         broker_csd_code: str,
         csd_transaction_id: str,
         ddn_import_request: DDNImportRequest,
-        security_cache: _CSDSecurityResolver,
+        security_resolver: _CSDSecurityResolver,
         broker_cache: _BrokerCache,
     ):
         self.commission_calculator = CommissionCalculatorWithCache()
         self.volume = None
         self.price = None
         self.gross_value = None
-        self.security_cache = security_cache
+        self.security_resolver = security_resolver
         self.broker_cache = broker_cache
         self.ddn_import_request = ddn_import_request
-        self.security, _ = self.security_cache.get_security(security_symbol_12chars)
+        self.security, _ = self.security_resolver.get_security(security_symbol_12chars)
         if not self.security:
-            self.security, _ = self.security_cache.get_security(security_symbol)
+            self.security, _ = self.security_resolver.get_security(security_symbol)
         if not self.security:
             raise ImporterRowSecurityError(security_symbol, security_symbol_12chars)
 
@@ -174,6 +174,12 @@ class DDNExcelImporter(BaseExcelImporter):
         'csd_transaction_id': {'title': 'شماره اعلامیه', 'type': str},
     }
 
+    def __init__(self, import_request):
+        super().__init__(import_request)
+        portfolio = self.import_request.portfolio
+        self.broker_cache = _BrokerCache(portfolio=portfolio)
+        self.security_resolver = _CSDSecurityResolver()
+
     def _get_necessary_titles(self) -> Set[str]:
         return {
             'security_symbol',
@@ -188,33 +194,11 @@ class DDNExcelImporter(BaseExcelImporter):
             'csd_transaction_id',
         }
 
-    def _prepare_security_resolver(self):
-        if self.security_cache:
-            return
-        json_records = self._convert_file_to_json()
-        symbols = set(
-            record.get('security_symbol')
-            for record in json_records
-            if record.get('security_symbol')
-        )
-        symbol_12chars = set(
-            record.get('security_symbol_12chars')
-            for record in json_records
-            if record.get('security_symbol_12chars')
-        )
-        self.security_cache = _CSDSecurityResolver(
-            symbols=symbols, symbol_12chars=symbol_12chars
-        )
-
-    def _prepare_broker_cache(self):
-        portfolio = self.import_request.portfolio
-        self.broker_cache = _BrokerCache(portfolio=portfolio)
-
     def _create_row_instance(self, row, row_number):
         return _TradeRow(
             **row,
             ddn_import_request=self.import_request,
-            security_cache=self.security_cache,
+            security_resolver=self.security_resolver,
             broker_cache=self.broker_cache,
         )
 
