@@ -13,7 +13,7 @@ deb https://mirror.arvancloud.ir/ubuntu jammy main universe
 deb https://mirror.arvancloud.ir/ubuntu jammy-updates main universe
 deb https://mirror.arvancloud.ir/ubuntu jammy-security main universe
 EOF
-RUN apt update -o Acquire::AllowInsecureRepositories=true && apt install -y \
+RUN apt update && apt install -y \
     libpq-dev \
     gcc \
     libffi-dev \
@@ -40,7 +40,6 @@ RUN apt update -o Acquire::AllowInsecureRepositories=true && apt install -y \
     libxdamage1 \
     libxrandr2 \
     xdg-utils \
-    --allow-unauthenticated \
     --no-install-recommends \
     && apt-get clean
 
