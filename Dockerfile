@@ -13,11 +13,11 @@ deb https://mirror.arvancloud.ir/ubuntu jammy main universe
 deb https://mirror.arvancloud.ir/ubuntu jammy-updates main universe
 deb https://mirror.arvancloud.ir/ubuntu jammy-security main universe
 EOF
-RUN apt update && apt install -y \
+RUN apt-get update && apt-get install -y \
     libpq-dev \
     gcc \
     libffi-dev \
-    python3-dev \
+    python3.14-dev \
     build-essential \
     zlib1g-dev \
     libjpeg-dev \
@@ -41,7 +41,7 @@ RUN apt update && apt install -y \
     libxrandr2 \
     xdg-utils \
     --no-install-recommends \
-    && apt-get clean
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 ENV LIBRARY_PATH=/lib:/usr/lib
 
