@@ -1,0 +1,111 @@
+# serializer version: 1
+# name: TestReceivableExcelExporter.test_portfolioWithSomeReceivables_tryToExportThemIntoExcel_exportedCorrectly
+  list([
+    list([
+      'bar',
+      '1402/07/18',
+      'Dismissed Stock Right',
+      '100.0',
+      '100',
+      '10,000',
+      '-',
+      'No',
+    ]),
+    list([
+      'bar',
+      '1402/07/18',
+      'Dismissed Stock Right',
+      '101.0',
+      '101',
+      '10,201',
+      '-',
+      'No',
+    ]),
+    list([
+      'bar',
+      '1402/07/18',
+      'Dismissed Stock Right',
+      '102.0',
+      '102',
+      '10,404',
+      '-',
+      'No',
+    ]),
+    list([
+      'bar',
+      '1402/07/18',
+      'Dismissed Stock Right',
+      '103.0',
+      '103',
+      '10,609',
+      '-',
+      'No',
+    ]),
+    list([
+      'bar',
+      '1402/07/18',
+      'Dismissed Stock Right',
+      '104.0',
+      '104',
+      '10,816',
+      '-',
+      'No',
+    ]),
+    list([
+      'bar',
+      '1402/07/18',
+      'Dismissed Stock Right',
+      '105.0',
+      '105',
+      '11,025',
+      '-',
+      'No',
+    ]),
+    list([
+      'bar',
+      '1402/07/18',
+      'Dismissed Stock Right',
+      '106.0',
+      '106',
+      '11,236',
+      '-',
+      'No',
+    ]),
+    list([
+      'bar',
+      '1402/07/18',
+      'Dismissed Stock Right',
+      '107.0',
+      '107',
+      '11,449',
+      '-',
+      'No',
+    ]),
+    list([
+      'bar',
+      '1402/07/18',
+      'Dismissed Stock Right',
+      '108.0',
+      '108',
+      '11,664',
+      '-',
+      'No',
+    ]),
+    list([
+      'bar',
+      '1402/07/18',
+      'Dismissed Stock Right',
+      '109.0',
+      '109',
+      '11,881',
+      '-',
+      'No',
+    ]),
+  ])
+# ---
+# name: TestReceivableExcelExporterAPI.test_portfolioExists_exportAPICalledWithWrongUUID_errorReturned
+  b'{"detail":"No Portfolio matches the given query."}'
+# ---
+# name: TestReceivableExcelExporterAPI.test_userNotOwnerOfPortfolio_RecievableExportAPICalled_errorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---

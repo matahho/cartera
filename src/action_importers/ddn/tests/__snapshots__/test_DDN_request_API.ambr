@@ -1,0 +1,40 @@
+# serializer version: 1
+# name: TestDDNImportRequestAPI.test_ddnRequestExists_deleteAPICalled_requestAndAllActionsDeleted
+  b''
+# ---
+# name: TestDDNImportRequestAPI.test_ddnRequestExists_getAPICalled_correctResponseReturned
+  b'{"created":"2024-01-01T12:12:12Z","status":"pending","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_MKC438I.xlsx","apply_dps":false,"apply_capital_raise":false,"has_warning":false,"errors":[],"warnings":[]}'
+# ---
+# name: TestDDNImportRequestAPI.test_ddnRequestExists_listAPICalled_correctResponseReturned
+  b'[{"created":"2024-01-01T12:12:15Z","status":"success","id":"c502ded7-7b1f-4e12-8350-542f022ce128","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file.xlsx","apply_dps":false,"apply_capital_raise":false,"has_warning":false},{"created":"2024-01-01T12:12:12Z","status":"pending","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_MKC438I.xlsx","apply_dps":false,"apply_capital_raise":false,"has_warning":false}]'
+# ---
+# name: TestDDNImportRequestAPI.test_ddnRequestWithErrorExists_getAPICalled_correctResponseReturned
+  b'{"created":"2024-01-01T12:12:12Z","status":"fail","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_213.xlsx","apply_dps":false,"apply_capital_raise":false,"has_warning":false,"errors":[{"row":"1","message":"shit happened."},{"row":"2","message":"dafuq is this?!"},{"row":null,"message":"Stupid Non Row Error."}],"warnings":[]}'
+# ---
+# name: TestDDNImportRequestAPI.test_ddnRequestWithWarningsExists_getAPICalled_correctResponseReturned
+  b'{"created":"2024-01-01T12:12:12Z","status":"success","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_213.xlsx","apply_dps":false,"apply_capital_raise":false,"has_warning":true,"errors":[],"warnings":[{"row":"1","message":"shit happened."},{"row":"2","message":"dafuq is this?!"},{"row":null,"message":"Stupid Non Row Error."}]}'
+# ---
+# name: TestDDNImportRequestAPI.test_ddnRequestWithWarningsExists_listAPICalled_hasWarningFieldIsTrue
+  b'[{"created":"2024-01-01T12:12:12Z","status":"success","id":"c502ded7-7b1f-4e12-8350-542f022ce118","import_file":"http://testserver/http%3A/testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_213.xlsx","apply_dps":false,"apply_capital_raise":false,"has_warning":true}]'
+# ---
+# name: TestDDNImportRequestAPI.test_portfolioExists_createAPICalledWithWrongFileExtension_errorRaised
+  b'{"import_file":["File extension \xe2\x80\x9cmp4\xe2\x80\x9d is not allowed. Allowed extensions are: xlsx."]}'
+# ---
+# name: TestDDNImportRequestAPI.test_portfolioExists_createAPICalled_ddnProcessedSuccessfuly
+  dict({
+    'apply_capital_raise': False,
+    'apply_dps': False,
+    'has_warning': False,
+    'import_file': 'http://testserver/ddn/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/ddn-file2.xlsx',
+    'status': 'pending',
+  })
+# ---
+# name: TestDDNImportRequestAPI.test_portfolioExists_createAPICalled_requestCreatedSuccessfuly
+  dict({
+    'apply_capital_raise': False,
+    'apply_dps': False,
+    'has_warning': False,
+    'import_file': 'http://testserver/ddn/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/ddn-file.xlsx',
+    'status': 'pending',
+  })
+# ---

@@ -17,3 +17,8 @@ exclude =
     */settings/*,
     */snapshots/*
 max-complexity = 10
+# E226: missing whitespace around arithmetic operator
+# E203: whitespace before ':' (also conflicts with Black)
+# W503: line break before binary operator (Black prefers this)
+extend-ignore = E203, E225, E226, W503
+

@@ -1,0 +1,4 @@
+# serializer version: 1
+# name: TestCapitalRaiseModel.test_userOwnASecurity_sharePremiumCapitalRaiseAppliedToSecurity_notificarionCreatedCorrectly
+  'تخصیص 10,000,099 عدد حق تقدم سهم sec2-stock-right (barح) و 399 عدد سهم foo (bar) به عنوان سهام جایزه'
+# ---

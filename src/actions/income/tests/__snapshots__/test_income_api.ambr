@@ -1,0 +1,13 @@
+# serializer version: 1
+# name: TestIncomeAPI.test_incomeActionExists_deleteAPICalled_actionDeleted
+  b''
+# ---
+# name: TestIncomeAPI.test_incomeActionExists_tryToUpdateIncomeUsingAPI_updatedCorrectly
+  b'{"amount":200,"uuid":"9661d694-9197-4377-ae0e-8d025e9a2e47","datetime":"2020-01-01T12:50:00Z","portfolio_manager_description":"Random very new description"}'
+# ---
+# name: TestIncomeAPI.test_noActionExists_tryToCreateIncomeWithInvalidAmount_properErrorRaised
+  b'{"amount":["Ensure this value is greater than or equal to 0."]}'
+# ---
+# name: TestIncomeAPI.test_noActionExists_tryToCreateNewIncomeButManagerNotOwnerOfPortfolio_permissionErrorRaised
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---

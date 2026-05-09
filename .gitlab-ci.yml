@@ -1,4 +1,4 @@
-image: registry.ops.enigmainvesting.ir/dev/python:v1.52.0-jammy
+image: registry.ops.enigmainvesting.ir/dev/python/playwright-python314:latest
 
 stages:
   - check-mr-not-being-behind
@@ -66,11 +66,11 @@ django-tests:
     - rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*
     - |
       cat > /etc/apt/sources.list <<EOF
-      deb http://mirror.arvancloud.ir/ubuntu jammy main universe
-      deb http://mirror.arvancloud.ir/ubuntu jammy-updates main universe
-      deb http://mirror.arvancloud.ir/ubuntu jammy-security main universe
+      deb  https://mirror.arvancloud.ir/ubuntu jammy main universe
+      deb  https://mirror.arvancloud.ir/ubuntu jammy-updates main universe
+      deb  https://mirror.arvancloud.ir/ubuntu jammy-security main universe
       EOF
-    - apt-get update -qq && apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
+    - apt-get update -qq&& apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
     - touch /.python_history && \

@@ -1,10 +1,13 @@
-from jalali_date import datetime2jalali, date2jalali
 import datetime
+
+import jdatetime
 
 
 def jalali_datetime(datetime_obj: datetime.datetime) -> datetime.datetime:
     return (
-        datetime2jalali(datetime_obj).strftime('%Y-%m-%d %H:%M:%S')
+        jdatetime.datetime.fromgregorian(datetime=datetime_obj).strftime(
+            '%Y-%m-%d %H:%M:%S'
+        )
         if datetime_obj
         else None
     )
@@ -12,4 +15,6 @@ def jalali_datetime(datetime_obj: datetime.datetime) -> datetime.datetime:
 
 def jalali_date(date: datetime.date, delimiter='-') -> str | None:
     date_format = f'%Y{delimiter}%m{delimiter}%d'
-    return date2jalali(date).strftime(date_format) if date else None
+    return (
+        jdatetime.date.fromgregorian(date=date).strftime(date_format) if date else None
+    )

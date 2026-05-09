@@ -1,0 +1,4 @@
+# serializer version: 1
+# name: TestCapitalRaiseAPI.test_capitalRaiseExists_updateAPICalled_capitalRaisedUpdated
+  b'{"issued_stock_rights":1000,"issued_bonus_shares":1000}'
+# ---

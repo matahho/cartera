@@ -1,0 +1,22 @@
+# serializer version: 1
+# name: TestSecurityWithdrawalAPI.test_createSecurityWithdrawal_managerNotOwnerOfPortfolio_permissionErrorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
+# name: TestSecurityWithdrawalAPI.test_createSecurityWithdrawal_securityNotValid_400
+  b'{"security_id":["Security does not exist"]}'
+# ---
+# name: TestSecurityWithdrawalAPI.test_portfolioExists_createAPICalled_securityWithdrawalCreated
+  b'{"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"withdrawal_volume":200,"withdrawal_price":100,"redemption_nav_per_unit":100.0}'
+# ---
+# name: TestSecurityWithdrawalAPI.test_securityWithdrawalExists_deleteSecurityWithdrawal_securityWithdrawalDeleted
+  b''
+# ---
+# name: TestSecurityWithdrawalAPI.test_securityWithdrawalExists_updateSecurityWithdrawal_securityWithdrawalUpdatedCorrectly
+  b'{"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"},"withdrawal_volume":200,"withdrawal_price":100,"redemption_nav_per_unit":170.0}'
+# ---
+# name: TestSecurityWithdrawalAPI.test_updateSecurityWithdrawal_portfolioIDIncorrectButBelongToManager_NotFound
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
+# name: TestSecurityWithdrawalAPI.test_updateSecurityWithdrawal_portfolioNotBelongToManager_permissionErrorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---

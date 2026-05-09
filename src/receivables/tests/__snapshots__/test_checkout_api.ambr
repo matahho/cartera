@@ -1,0 +1,109 @@
+# serializer version: 1
+# name: TestReceivableCheckoutAndDepositAPI.test_checkedOutReceivableExists_checkoutAndDepositAPICalled_correctErrorReturned
+  b'{"checkout_datetime":["This field is required."]}'
+# ---
+# name: TestReceivableCheckoutAndDepositAPI.test_receivableExists_checkoutAndDepositAPICalledWithNoCheckoutDatetime_badRequestReturned
+  b'{"checkout_datetime":["This field is required."]}'
+# ---
+# name: TestReceivableCheckoutAndDepositAPI.test_receivableExists_checkoutAndDepositAPICalled_receivableCheckedOutCorrectly
+  dict({
+    'amount': 200000,
+    'amount_per_share': 2000.0,
+    'checkout_datetime': '2023-01-02T12:00:00Z',
+    'datetime': '2023-01-01T12:00:00Z',
+    'is_checked_out': True,
+    'portfolio': dict({
+      'name': 'porfto',
+      'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
+    }),
+    'security': dict({
+      'id': 'an_id_is_here',
+      'name': 'foo',
+      'security_type': 'stock',
+      'symbol': 'bar',
+    }),
+    'share_count': 100,
+    'type': 'dps',
+  })
+# ---
+# name: TestReceivableCheckoutAndDepositAPI.test_receivableWithPaydayExists_checkoutAndDepositAPICalled_receivableIsNotNegative
+  dict({
+    'amount': 200000,
+    'amount_per_share': 2000.0,
+    'checkout_datetime': '2023-01-02T12:00:00Z',
+    'datetime': '2023-01-01T12:00:00Z',
+    'is_checked_out': True,
+    'portfolio': dict({
+      'name': 'porfto',
+      'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
+    }),
+    'security': dict({
+      'id': 'an_id_is_here',
+      'name': 'foo',
+      'security_type': 'stock',
+      'symbol': 'bar',
+    }),
+    'share_count': 100,
+    'type': 'dps',
+  })
+# ---
+# name: TestReceivableCheckoutAndDepositAPI.test_userIsNotOwnerOfPortfolio_checkoutAndDepositAPICalled_correctErrorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
+# name: TestReceivableCheckoutAndDepositAPI.test_userIsOwnerButReceivableDoesNotBelongToHisPortfolio_checkoutAndDepositAPICalled_correctErrorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
+# name: TestReceivableCheckoutAndWithdrawAPI.test_checkedOutReceivableExists_checkoutAndWithdrawAPICalled_correctErrorReturned
+  b'{"non_field_errors":["Requested receivable has been checked out before"]}'
+# ---
+# name: TestReceivableCheckoutAndWithdrawAPI.test_receivableExists_checkoutAndWithdrawAPICalledWithNoCheckoutDatetime_badRequestReturned
+  b'{"checkout_datetime":["This field is required."]}'
+# ---
+# name: TestReceivableCheckoutAndWithdrawAPI.test_receivableExists_checkoutAndWithdrawAPICalled_receivableCheckedOutCorrectly
+  dict({
+    'amount': 200000,
+    'amount_per_share': 2000.0,
+    'checkout_datetime': '2023-01-02T12:00:00Z',
+    'datetime': '2023-01-01T12:00:00Z',
+    'is_checked_out': True,
+    'portfolio': dict({
+      'name': 'porfto',
+      'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
+    }),
+    'security': dict({
+      'id': 'an_id_is_here',
+      'name': 'foo',
+      'security_type': 'stock',
+      'symbol': 'bar',
+    }),
+    'share_count': 100,
+    'type': 'dps',
+  })
+# ---
+# name: TestReceivableCheckoutAndWithdrawAPI.test_receivableWithPaydayExists_checkoutAndDepositAPICalled_receivableIsNotNegative
+  dict({
+    'amount': 200000,
+    'amount_per_share': 2000.0,
+    'checkout_datetime': '2023-01-02T12:00:00Z',
+    'datetime': '2023-01-01T12:00:00Z',
+    'is_checked_out': True,
+    'portfolio': dict({
+      'name': 'porfto',
+      'uuid': 'f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff',
+    }),
+    'security': dict({
+      'id': 'an_id_is_here',
+      'name': 'foo',
+      'security_type': 'stock',
+      'symbol': 'bar',
+    }),
+    'share_count': 100,
+    'type': 'dps',
+  })
+# ---
+# name: TestReceivableCheckoutAndWithdrawAPI.test_userIsNotOwnerOfPortfolio_checkoutAndWithdrawAPICalled_correctErrorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
+# name: TestReceivableCheckoutAndWithdrawAPI.test_userIsOwnerButReceivableDoesNotBelongToHisPortfolio_checkoutAndWithdrawAPICalled_correctErrorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---

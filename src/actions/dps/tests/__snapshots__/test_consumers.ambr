@@ -1,0 +1,16 @@
+# serializer version: 1
+# name: TestDividendConsumers.test_portfoliosOwningTheSecurityExists_dividendEventPublished_allPortfoliosNotificationCreated
+  'Earned 100,000 Rials from dividend profit of foo (bar) security for holding 100 of shares for a profit of 1,000 Rials per share.'
+# ---
+# name: TestDividendConsumers.test_portfoliosOwningTheSecurityExists_dividendEventPublished_allPortfoliosNotificationCreated.1
+  'Earned 100,000 Rials from dividend profit of foo (bar) security for holding 100 of shares for a profit of 1,000 Rials per share.'
+# ---
+# name: TestDividendConsumers.test_portfoliosOwningTheSecurityExists_dividendEventPublished_allPortfoliosNotificationCreated.2
+  'Earned 100,000 Rials from dividend profit of foo (bar) security for holding 100 of shares for a profit of 1,000 Rials per share.'
+# ---
+# name: TestDividendConsumers.test_portfoliosOwningTheSecurityExists_dividendEventPublished_allPortfoliosNotificationCreated.3
+  'Earned 100,000 Rials from dividend profit of foo (bar) security for holding 100 of shares for a profit of 1,000 Rials per share.'
+# ---
+# name: TestDividendConsumers.test_portfoliosOwningTheSecurityExists_dividendEventPublished_allPortfoliosNotificationCreated.4
+  'Earned 100,000 Rials from dividend profit of foo (bar) security for holding 100 of shares for a profit of 1,000 Rials per share.'
+# ---

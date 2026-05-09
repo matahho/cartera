@@ -1,0 +1,19 @@
+# serializer version: 1
+# name: TestDeniedStockRightUsagesAPI.test_deniedStockRightUsagesExists_deniedStockRightUsagesDeleteAPICalled_deletedSuccessfully
+  b''
+# ---
+# name: TestDeniedStockRightUsagesAPI.test_deniedStockRightUsagesExists_editDeniedStockRightUsagesAPICalledAndStockRightIdProvided_noErrorRaised
+  b'{"used_volume":9091,"stock_right_security":{"id":"9090","name":"sec2-stock-right","symbol":"bar\xd8\xad","security_type":"stock_right"},"datetime":"2023-10-10T12:00:00Z","original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}}'
+# ---
+# name: TestDeniedStockRightUsagesAPI.test_deniedStockRightUsagesExists_editDeniedStockRightUsagesAPICalled_editedSuccessfully
+  b'{"used_volume":2000,"stock_right_security":{"id":"9090","name":"sec2-stock-right","symbol":"bar\xd8\xad","security_type":"stock_right"},"datetime":"2023-10-10T12:00:00Z","original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}}'
+# ---
+# name: TestDeniedStockRightUsagesAPI.test_securityIsNotStockRight_createDeniedStockRightUsagesAPICalled_badRequestErrorReturned
+  b'{"stock_right_security_id":["Provided security is not type of a stock right security"]}'
+# ---
+# name: TestDeniedStockRightUsagesAPI.test_stockRightDoesNotExists_createDeniedStockRightUsagesAPICalled_badRequestReturned
+  b'{"stock_right_security_id":["Security with given ID does not exists"]}'
+# ---
+# name: TestDeniedStockRightUsagesAPI.test_stockRightExists_createDeniedAPICalled_deniedStockRighUsagesCreated
+  b'{"used_volume":1000,"stock_right_security":{"id":"9090","name":"sec2-stock-right","symbol":"bar\xd8\xad","security_type":"stock_right"},"datetime":"2023-10-10T12:00:00Z","original_security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}}'
+# ---

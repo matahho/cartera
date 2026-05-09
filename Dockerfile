@@ -1,4 +1,4 @@
-FROM registry.ops.enigmainvesting.ir/dev/python:v1.52.0-jammy
+FROM registry.ops.enigmainvesting.ir/dev/python/playwright-python314:latest
 
 WORKDIR /app2
 
@@ -9,11 +9,11 @@ ENV PYTHONUNBUFFERED=1
 
 RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* \
  && cat > /etc/apt/sources.list <<EOF
-deb http://mirror.arvancloud.ir/ubuntu jammy main universe
-deb http://mirror.arvancloud.ir/ubuntu jammy-updates main universe
-deb http://mirror.arvancloud.ir/ubuntu jammy-security main universe
+deb https://mirror.arvancloud.ir/ubuntu jammy main universe
+deb https://mirror.arvancloud.ir/ubuntu jammy-updates main universe
+deb https://mirror.arvancloud.ir/ubuntu jammy-security main universe
 EOF
-RUN apt update && apt install -y \
+RUN apt update -o Acquire::AllowInsecureRepositories=true && apt install -y \
     libpq-dev \
     gcc \
     libffi-dev \
@@ -40,6 +40,7 @@ RUN apt update && apt install -y \
     libxdamage1 \
     libxrandr2 \
     xdg-utils \
+    --allow-unauthenticated \
     --no-install-recommends \
     && apt-get clean
 

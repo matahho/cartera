@@ -1,0 +1,58 @@
+# serializer version: 1
+# name: TestPortfolioCodalExportAPI.test_portfolioExists_exportAPICalledWithWrongUUID_errorReturned
+  b'{"detail":"No Portfolio matches the given query."}'
+# ---
+# name: TestPortfolioCodalExportAPI.test_portfolioWithDataExists_exportAPICalledWithNoStartOrEndDate_errorReturned
+  b'["start_date query param is required"]'
+# ---
+# name: TestPortfolioCodalExportAPI.test_portfolioWithDataExists_exportAPICalledWithNoStartOrEndDate_errorReturned.1
+  b'["end_date query param is required"]'
+# ---
+# name: TestPortfolioCodalExportAPI.test_portfolioWithDataExists_exportAPICalledWithNoStartOrEndDate_errorReturned.2
+  b'["start_date query param is required"]'
+# ---
+# name: TestPortfolioCodalExportAPI.test_portfolioWithDataExists_exportAPICalledWithNoStartOrEndDate_errorReturned.3
+  b'["start_date query param is required"]'
+# ---
+# name: TestPortfolioCodalExportAPI.test_portfolioWithDataExists_exportAPICalledWithNoStartOrEndDate_errorReturned.4
+  b'["end_date query param is required"]'
+# ---
+# name: TestPortfolioCodalExportAPI.test_userNotOwnerOfPortfolio_exportAPICalled_errorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
+# name: TestPortfolioCodalExporter.test_coreReturnNoneForASecurity_codalExporterCreated_correctDataCalculated
+  list([
+    dict({
+      'end_break_even_price': 1500.0,
+      'end_capital': None,
+      'end_cost': 30000000,
+      'end_price': 100,
+      'end_share_counts': 20000,
+      'end_value': 2000000,
+      'ownership_percentage': 0,
+      'security_name': 'foo (bar)',
+      'security_nominal_price': 1000,
+      'start_cost': 15000000,
+      'start_share_counts': 10000,
+      'start_value': 1000000,
+    }),
+  ])
+# ---
+# name: TestPortfolioCodalExporter.test_portfolioWithOwnedSecuritiesExists_codalExporterCreated_correctDataCalculated
+  list([
+    dict({
+      'end_break_even_price': 1500.0,
+      'end_capital': 1000000,
+      'end_cost': 30000000,
+      'end_price': 100,
+      'end_share_counts': 20000,
+      'end_value': 2000000,
+      'ownership_percentage': 0.02,
+      'security_name': 'foo (bar)',
+      'security_nominal_price': 1000,
+      'start_cost': 15000000,
+      'start_share_counts': 10000,
+      'start_value': 1000000,
+    }),
+  ])
+# ---

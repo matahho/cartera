@@ -48,7 +48,6 @@ DEFAULT_INSTALLED_APPS = [
 THIRD_PARTIES = [
     'rest_framework',
     'corsheaders',
-    'jalali_date',
     'django_celery_beat',
     'drf_spectacular',
     'django_filters',

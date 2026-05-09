@@ -1,0 +1,37 @@
+# serializer version: 1
+# name: TestDDNExcelImporter.test_actionsWithCSDTransactionIDExists_actionsImportedWithSameCSDTransactionID_DuplicatedIDsAreNotImpoted
+  '''
+  Error in row 21: Duplicate Action Found Based On CSD Transaction ID: IRP987654321.
+  Error in row 22: Duplicate Action Found Based On CSD Transaction ID: IRP123.
+  '''
+# ---
+# name: TestDDNExcelImporter.test_ddnRequestExists_ddnExecutedCorrectly_successNotificationCreated
+  'Trade Excel File Processed successfully'
+# ---
+# name: TestDDNExcelImporter.test_ddnRequestExists_ddnExecutionFails_failNotificationCreated
+  'An Error Occurred While Processing Trade Excel File'
+# ---
+# name: TestDDNExcelImporter.test_ddnWithAppliDPSAndCapitalRaise_tradesFailedToCreate_noDPSAndCapitalRaiseApplied
+  'Error in row 1: Invalid security symbol Random.'
+# ---
+# name: TestDDNExcelImporter.test_noActionExists_importActionsUsingDDNimporterWithInvalidDate_noActionCreated
+  'Error in row 6: Invalid date string.'
+# ---
+# name: TestDDNExcelImporter.test_noActionExists_importActionsUsingDDNimporterWithInvalidDate_noActionCreated2
+  'Error in row 6: Invalid date string.'
+# ---
+# name: TestDDNExcelImporter.test_noActionExists_importActionsUsingDDNimporterWithNoSecuritySymbol12CharsAndWrongSymbol_noActionCreated
+  'Error in row 6: Invalid security symbol Random.'
+# ---
+# name: TestDDNExcelImporter.test_noActionExists_importActionsUsingDDNimporterWithWrongPrice_noActionCreated
+  'Error in row 6: Invalid action type.'
+# ---
+# name: TestDDNExcelImporter.test_noActionExists_importActionsUsingDDNimporterWithWrongVolume_noActionCreated
+  'Error in row 6: Invalid action type.'
+# ---
+# name: TestDDNExcelImporter.test_noActionExists_tryToImportExcelWithMultipleErrors_allExceptionsReturned
+  '''
+  Error in row 4: Invalid date string.
+  Error in row 6: Invalid action type.
+  '''
+# ---

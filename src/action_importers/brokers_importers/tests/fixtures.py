@@ -32,7 +32,7 @@ def sahra_trade_json_records(ddn_securities):
         description_builder = ''
         description_builder += 'خريد ' if i % 2 == 0 else 'فروش '
         description_builder += str(i * 1000 + i) + ' '
-        description_builder += f'{ddn_securities[i%3].name}+xxs'
+        description_builder += f'{ddn_securities[i % 3].symbol}+xxs'
         description_builder += ' '
         description_builder += f'متوسط {i* 100} ريال '
         list_of_records.append(
@@ -73,7 +73,7 @@ def sahra_trade_json_records_without_normalized_security_names(ddn_securities):
         description_builder = ''
         description_builder += 'خريد ' if i % 2 == 0 else 'فروش '
         description_builder += str(i * 1000 + i) + ' '
-        description_builder += f'{ddn_securities[i%3].name}'
+        description_builder += f'{ddn_securities[i % 3].name}'
         description_builder += ' '
         description_builder += f'متوسط {i* 100} ريال '
         list_of_records.append(

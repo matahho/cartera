@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from dataclasses import dataclass
 from typing import Literal
 
@@ -12,7 +12,7 @@ class PTDTradeEntry:
     broker_name: str
     cost_before_sale: int
     held_volume_before_action: int
-    datetime: datetime.datetime
+    datetime: dt.datetime
     action_type: Literal[(ActionTypeChoice.BUY.value, ActionTypeChoice.SALE.value)]
     security_type: str
     trading_market_name: str
