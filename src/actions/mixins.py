@@ -1,4 +1,3 @@
-import datetime
 from typing import Protocol
 
 from django.db import transaction, models
@@ -40,7 +39,7 @@ class ActionModelWithMeetingSideEffectProtocol(Protocol):
         pass
 
     @property
-    def datetime(self) -> datetime.datetime:
+    def datetime(self) -> 'datetime.datetime':
         pass
 
     def get_reapply_date(self):

@@ -1,0 +1,4 @@
+# serializer version: 1
+# name: TestCostAmendmentAPI.test_updateCostAmendmentAPICalled_checkIfUpdated_allOK
+  b'{"uuid":"e5711841-d888-4d01-9b6d-e9d420ebe01e","change_amount":1000,"datetime":"2023-01-05T12:00:00Z","security":{"id":"an_id_is_here","name":"foo","symbol":"bar","security_type":"stock"}}'
+# ---

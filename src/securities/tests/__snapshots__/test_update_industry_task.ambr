@@ -1,0 +1,29 @@
+# serializer version: 1
+# name: TestUpdateIndustryTask.test_coreReturnIndustryWithSameIndustryCodeAndDifferentName_taskRun_industryModelUpdateName
+  list([
+    dict({
+      'industry_code': '14',
+      'name': 'استخراج سایر معادن',
+    }),
+    dict({
+      'industry_code': '90',
+      'name': 'فعاليت هاي هنري، سرگرمي و خلاقانه',
+    }),
+    dict({
+      'industry_code': '33',
+      'name': 'ابزارپزشکی، اپتیکی و اندازه\u200cگیری',
+    }),
+    dict({
+      'industry_code': '1',
+      'name': 'زراعت و خدمات وابسته',
+    }),
+    dict({
+      'industry_code': '98',
+      'name': 'فقط اسم جدید',
+    }),
+    dict({
+      'industry_code': '207',
+      'name': 'صنعت جدید',
+    }),
+  ])
+# ---

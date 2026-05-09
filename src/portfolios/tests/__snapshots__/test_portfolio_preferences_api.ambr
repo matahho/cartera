@@ -1,0 +1,22 @@
+# serializer version: 1
+# name: TestPortfolioPreferencesAPI.test_portfolioExists_preferencesCreateAPICalledWithBrokerUUIDPassedAsNone_errorReturned
+  b'{"default_broker_id":["This field may not be null."]}'
+# ---
+# name: TestPortfolioPreferencesAPI.test_portfolioExists_preferencesCreateAPICalledWithInvalidBrokerUUID_prefrencesCreated
+  b'{"default_broker_id":["Not Found."]}'
+# ---
+# name: TestPortfolioPreferencesAPI.test_portfolioExists_preferencesCreateAPICalledWithoutPassingBrokerUUID_errorReturned
+  b'{"default_broker_id":["This field is required."]}'
+# ---
+# name: TestPortfolioPreferencesAPI.test_portfolioExists_preferencesCreateAPICalled_prefrencesCreated
+  b'{"interest_rate":0.69,"return_rate_formula":"mwrr","default_broker_id":"55f1362a-4ab9-4121-9b6b-8c515fe71810"}'
+# ---
+# name: TestPortfolioPreferencesAPI.test_portfolioWithNoPreferencesExists_preferencesGETAPICalled_defaultPreferencesReturned
+  b'{"interest_rate":0.25,"return_rate_formula":"mwrr","default_broker_id":"f5cab324-665c-49a7-b4a5-6ba823982251"}'
+# ---
+# name: TestPortfolioPreferencesAPI.test_portfolioWithPreferencesExists_preferencesCreateAPICalledAgain_newPreferencesCreated
+  b'{"interest_rate":0.7,"return_rate_formula":"mwrr","default_broker_id":"55f1362a-4ab9-4121-9b6b-8c515fe71810"}'
+# ---
+# name: TestPortfolioPreferencesAPI.test_portfolioWithSinglePreferencesExists_preferencesGetAPICalled_correctPreferencesReturned
+  b'{"interest_rate":0.12,"return_rate_formula":"mwrr","default_broker_id":"f5cab324-665c-49a7-b4a5-6ba823982251"}'
+# ---

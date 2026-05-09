@@ -1,0 +1,9 @@
+# serializer version: 1
+# name: TestFullMarketDataCacheService.test_unsortedAllMarketDataArrive_convertToMappedDataIsCalled_mappedDataIsReturned
+  dict({
+    datetime.date(2008, 12, 8): AllMarketIndicesData(date=datetime.date(2008, 12, 8), overall_index=9089, equal_weighted_index=None, free_float_indicator=None, no_duplicate_indicator=None, enigma_indicator=None),
+    datetime.date(2008, 12, 10): AllMarketIndicesData(date=datetime.date(2008, 12, 10), overall_index=9023, equal_weighted_index=None, free_float_indicator=None, no_duplicate_indicator=None, enigma_indicator=None),
+    datetime.date(2008, 12, 13): AllMarketIndicesData(date=datetime.date(2008, 12, 13), overall_index=8973, equal_weighted_index=None, free_float_indicator=None, no_duplicate_indicator=None, enigma_indicator=None),
+    datetime.date(2008, 12, 14): AllMarketIndicesData(date=datetime.date(2008, 12, 14), overall_index=8907, equal_weighted_index=None, free_float_indicator=None, no_duplicate_indicator=None, enigma_indicator=None),
+  })
+# ---

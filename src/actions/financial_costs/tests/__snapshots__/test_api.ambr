@@ -1,0 +1,16 @@
+# serializer version: 1
+# name: TestFinancialCostAPI.test_createFinancialCost_managerNotOwnerOfPortfolio_permissionErrorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
+# name: TestFinancialCostAPI.test_deleteFinancialCost_checkIfDeleted_allOK
+  b''
+# ---
+# name: TestFinancialCostAPI.test_updateFinancialCost_checkIfUpdated_allOK
+  b'{"amount":2000.0,"uuid":"8f8520ed-5346-45e0-a56b-81563ced31ab","datetime":"2023-01-05T12:00:00Z"}'
+# ---
+# name: TestFinancialCostAPI.test_updateFinancialCost_portfolioIDIncorrectButBelongToManager_NotFound
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
+# name: TestFinancialCostAPI.test_updateFinancialCost_portfolioNotBelongToManager_permissionErrorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---

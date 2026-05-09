@@ -1,6 +1,8 @@
 from decimal import Decimal, InvalidOperation
-from core.utils.jalali import jalali_date
+
 from dateutil import parser
+
+from core.utils.jalali import jalali_date
 
 
 def calculate_safe_percent(
@@ -22,7 +24,7 @@ def as_percent(number: int | float | Decimal, round_decimals=2):
 def format_percent(number: int | float | Decimal, round_decimals: int = 2) -> str:
     if not isinstance(number, (int, float, Decimal)):
         if round_decimals > 0:
-            return f"0.{ '0' * round_decimals }%"
+            return f"0.{'0' * round_decimals}%"
         return '0%'
     formatted = f'{number:,.{round_decimals}f}' if round_decimals > 0 else f'{number:,}'
     return f'{formatted}%'
@@ -43,7 +45,7 @@ def format_number(number) -> str:
 
 def as_decimal(value) -> Decimal:
     if isinstance(value, (int, float)):
-        return Decimal(str(value))  # Use str() to avoid float imprecision
+        return Decimal(str(value))
 
     elif value is None:
         return Decimal(0)

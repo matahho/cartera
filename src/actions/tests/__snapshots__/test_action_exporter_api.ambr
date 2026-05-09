@@ -1,0 +1,7 @@
+# serializer version: 1
+# name: TestActionExcelExporterAPI.test_portfolioExists_actionExportAPICalledWithWrongUUID_errorReturned
+  b'{"detail":"No Portfolio matches the given query."}'
+# ---
+# name: TestActionExcelExporterAPI.test_userNotOwnerOfPortfolio_actionExportAPICalled_errorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---

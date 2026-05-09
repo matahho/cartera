@@ -1,0 +1,8 @@
+# serializer version: 1
+# name: TestCoinAndUSDCacheService.test_unsortedCoinAndUSDDataArrive_convertToMappedDataIsCalled_mappedDataIsReturned
+  dict({
+    datetime.date(2001, 3, 24): CoinAndUSDData(date=datetime.date(2001, 3, 24), free_usd=8020.0, nima_usd=None, bahar_azadi_coin=None),
+    datetime.date(2001, 3, 26): CoinAndUSDData(date=datetime.date(2001, 3, 26), free_usd=8050.0, nima_usd=None, bahar_azadi_coin=None),
+    datetime.date(2001, 3, 27): CoinAndUSDData(date=datetime.date(2001, 3, 27), free_usd=8040.0, nima_usd=None, bahar_azadi_coin=None),
+  })
+# ---

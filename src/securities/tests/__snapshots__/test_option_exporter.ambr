@@ -1,0 +1,26 @@
+# serializer version: 1
+# name: TestOptionExcelExporter.test_portfolioWithOptionsExists_tryToExportThemIntoExcel_exportedCorrectly
+  list([
+    list([
+      'طunluck',
+      'putin-stock',
+      'Put',
+      '-330',
+      '0',
+      '-330,000',
+      '0.00%',
+      '0.00%',
+      '0.00%',
+      '1,000',
+      '0',
+      '900',
+      '1402-10-11',
+    ]),
+  ])
+# ---
+# name: TestOptionExcelExporterAPI.test_portfolioExists_optionExportAPICalledWithWrongUUID_errorReturned
+  b'{"detail":"No Portfolio matches the given query."}'
+# ---
+# name: TestOptionExcelExporterAPI.test_userNotOwnerOfPortfolio_optionExportAPICalled_errorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
