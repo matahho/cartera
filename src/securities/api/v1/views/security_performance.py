@@ -11,6 +11,7 @@ from rest_framework.decorators import action
 from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
+from silk.profiling.profiler import silk_profile
 
 from accounts.auth import EnigmaAPIKeyAuthentication
 from accounts.permissions import IPPermission
@@ -75,6 +76,7 @@ class SecurityViewSet(
             ),
         ],
     )
+    @silk_profile(name='Security Performance')
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
 
