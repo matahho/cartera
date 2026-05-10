@@ -18,7 +18,5 @@ def get_default_broker():
             'oms': BrokerOMSChoice.SAHRA,
         },
     )
-    if is_created:
-        logger.warning('Default broker was created.')
 
     return default_broker

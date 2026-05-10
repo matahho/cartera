@@ -5,23 +5,6 @@ from django.db import migrations
 from brokers.default_broker import get_default_broker
 
 
-def set_default_broker(apps, schema_editor):
-    default_broker = get_default_broker()
-    Portfolio = apps.get_model('portfolios', 'Portfolio')
-
-    Portfolio.objects.filter(default_broker__isnull=True).update(
-        default_broker_id=default_broker.id
-    )
-
-
-def unset_default_broker(apps, schema_editor):
-    default_broker = get_default_broker()
-    Portfolio = apps.get_model('portfolios', 'Portfolio')
-    Portfolio.objects.filter(default_broker_id=default_broker.id).update(
-        default_broker=None
-    )
-
-
 class Migration(migrations.Migration):
     dependencies = [
         ('portfolios', '0031_portfolio_default_broker'),
@@ -29,8 +12,6 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunPython(
-            set_default_broker,
-            reverse_code=unset_default_broker,
-            atomic=True,
+            migrations.RunPython.noop,
         ),
     ]

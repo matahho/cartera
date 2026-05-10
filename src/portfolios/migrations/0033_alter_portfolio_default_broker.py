@@ -2,7 +2,6 @@
 
 from django.db import migrations, models
 import django.db.models.deletion
-from portfolios.models.preferences import _get_default_broker_pk
 
 
 class Migration(migrations.Migration):
@@ -16,7 +15,7 @@ class Migration(migrations.Migration):
             model_name='portfolio',
             name='default_broker',
             field=models.ForeignKey(
-                default=_get_default_broker_pk,
+                default=None,
                 on_delete=django.db.models.deletion.PROTECT,
                 to='brokers.broker',
                 verbose_name='Default Portfolio Broker',

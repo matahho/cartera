@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
             model_name='portfoliopreferenceslog',
             name='default_broker',
             field=models.ForeignKey(
-                default=portfolios.models.preferences._get_default_broker_pk,
+                default=None,
                 on_delete=django.db.models.deletion.PROTECT,
                 to='brokers.broker',
                 verbose_name='Default Portfolio Broker',

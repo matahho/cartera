@@ -6,7 +6,6 @@ from rest_framework.generics import RetrieveAPIView
 from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
-from silk.profiling.profiler import silk_profile
 
 from portfolios.api.v1.filters.portfolio import PortfolioPerformanceChartFilter
 from portfolios.api.v1.serializers.portfolio_performance import (
@@ -104,7 +103,6 @@ class PortfolioStatisticsViewSet(
         ],
         responses=PortfolioStatisticsForSwaggerSerializer,
     )
-    @silk_profile(name='Portfolio Statistics')
     def list(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
