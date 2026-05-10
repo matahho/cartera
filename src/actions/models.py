@@ -283,7 +283,7 @@ class BaseAction(TimeStampedModel):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                check=Q(actor=ActorChoice.MANUAL)
+                condition=Q(actor=ActorChoice.MANUAL)
                 | (~Q(actor=ActorChoice.MANUAL) & Q(tracing_number__isnull=False)),
                 name='check_tracing_number_provided',
             ),

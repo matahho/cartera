@@ -151,22 +151,22 @@ class CapitalRaise(ActionModelWithMeetingSideEffectMixin, BaseAction):
     class Meta:
         constraints = (
             models.CheckConstraint(
-                check=~(
+                condition=~(
                     Q(outsiders_equity_amount__gt=0)
                     & Q(stock_right_security__isnull=True)
                 ),
                 name='stock_right_not_none_constraint',
             ),
             models.CheckConstraint(
-                check=Q(capital_before_raise__gt=0),
+                condition=Q(capital_before_raise__gt=0),
                 name='capital_before_raise_not_zero_constraint',
             ),
             models.CheckConstraint(
-                check=Q(market_cap_before_raise__gt=0),
+                condition=Q(market_cap_before_raise__gt=0),
                 name='market_cap_before_raise_not_zero_constraint',
             ),
             models.CheckConstraint(
-                check=~(
+                condition=~(
                     Q(outsiders_equity_amount__lt=0)
                     | Q(share_premium_amount__lt=0)
                     | Q(accumulated_profit_amount__lt=0)

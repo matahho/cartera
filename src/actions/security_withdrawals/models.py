@@ -87,7 +87,7 @@ class SecurityWithdrawal(
     class Meta:
         constraints = [
             models.CheckConstraint(
-                check=Q(redemption_nav_per_unit__gt=0),
+                condition=Q(redemption_nav_per_unit__gt=0),
                 name='redemption_nav_greater_than_zero_constraint',
             )
         ]
