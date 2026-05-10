@@ -144,6 +144,12 @@ TEMPLATES = [
     },
 ]
 
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+}
+
 WSGI_APPLICATION = 'core.wsgi.application'
 
 # Database
