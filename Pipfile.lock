@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "0efcbc481c4e941db862eb54040c99f02ad817f0c47a96bd356fe8196ebaf5a3"
+            "sha256": "445f6b546aa11d488fa430c0529ff2cf773187be17a6874cdd0007bbb87b12e4"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -280,6 +280,15 @@
             ],
             "markers": "python_version >= '3.6'",
             "version": "==0.3.0"
+        },
+        "collectfasta": {
+            "hashes": [
+                "sha256:0ba1ab40b72751d8b74f36cf3f20202788522c03d9cdb208574d5422221f0bb4",
+                "sha256:cfd968c9227115df8f33ce48ad19edc89b418f0172910f353b371cc8c93d33fb"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.10'",
+            "version": "==3.3.3"
         },
         "confluent-kafka": {
             "hashes": [

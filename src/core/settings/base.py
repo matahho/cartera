@@ -42,6 +42,7 @@ DEFAULT_INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'collectfasta',
     'django.contrib.staticfiles',
 ]
 
@@ -152,6 +153,8 @@ STORAGES = {
         'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
     },
 }
+
+COLLECTFASTA_STRATEGY = 'collectfasta.strategies.boto3.Boto3Strategy'
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
