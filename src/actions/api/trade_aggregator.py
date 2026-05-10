@@ -18,7 +18,7 @@ from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.response import Response
 
 from actions.buys.models import Buy
-from actions.models import TradeTypeChoices, BaseAction
+from actions.models import TradeTypeChoices, BaseAction, ActionTypeChoice
 from actions.sales.models import Sale
 from balance.models import BalanceChange
 from securities.models import Security
@@ -28,7 +28,7 @@ class AggregatedTradeListModelMixin:
     aggregate_trades_kwargs = 'aggregate_trades'
 
     def get_aggregated_trades_dicts(self, actions_queryset):
-        qs = actions_queryset.filter(sale__isnull=False)
+        qs = actions_queryset.filter(action_type=ActionTypeChoice.SALE)
         # Explicit annotations are needed in order to be able to have the same order of columns to be able to use union
         aggregated_sales = (
             qs.annotate(
@@ -81,7 +81,7 @@ class AggregatedTradeListModelMixin:
             )
         )
 
-        qs = actions_queryset.filter(buy__isnull=False)
+        qs = actions_queryset.filter(action_type=ActionTypeChoice.BUY)
 
         aggregated_buys = (
             qs.annotate(
