@@ -294,6 +294,7 @@ class BaseAction(TimeStampedModel):
             BTreeIndex(fields=['modified']),
             BTreeIndex(fields=['portfolio', 'action_type']),
             BTreeIndex(fields=['action_type']),
+            models.Index(fields=['portfolio', 'action_type', 'datetime']),
         )
 
 
