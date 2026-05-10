@@ -71,14 +71,9 @@ class AggregatedTradeListModelMixin:
                 ),
                 annotated_rayan_commission_amount=Sum('sale__rayan_commission_amount'),
                 annotated_tax_commission_amount=Sum('sale__tax_commission_amount'),
+                balance_change=Sum('sale__total_value'),
             )
             .order_by()
-            .annotate(
-                balance_change=Coalesce(
-                    Sum('balance_changes__change_amount'),
-                    Value(0, output_field=FloatField()),
-                ),
-            )
         )
 
         qs = actions_queryset.filter(action_type=ActionTypeChoice.BUY)
@@ -124,14 +119,9 @@ class AggregatedTradeListModelMixin:
                 ),
                 annotated_rayan_commission_amount=Sum('buy__rayan_commission_amount'),
                 annotated_tax_commission_amount=Sum('buy__tax_commission_amount'),
+                balance_change=Sum('buy__total_value') * -1,
             )
             .order_by()
-            .annotate(
-                balance_change=Coalesce(
-                    Sum('balance_changes__change_amount'),
-                    Value(0, output_field=FloatField()),
-                ),
-            )
         )
 
         qs = actions_queryset.exclude(

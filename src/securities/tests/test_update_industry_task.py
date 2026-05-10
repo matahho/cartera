@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from unittest import mock
 from securities.models.industry import Industry
@@ -92,5 +94,6 @@ class TestUpdateIndustryTask:
         for item in data:
             item.pop('id')
             cleaned_data.append(item)
-
-        snapshot.assert_match(cleaned_data)
+        snapshot.assert_match(
+            json.dumps(cleaned_data, separators=(',', ':')).encode('utf-8')
+        )
