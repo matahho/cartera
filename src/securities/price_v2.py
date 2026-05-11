@@ -150,3 +150,21 @@ class Price(metaclass=SingletonMetaClass):
         for k, v in mapping.items():
             if not v:
                 mapping[k] = ''
+
+    def set_cache_close_price_of_multiple_securities_for_a_date(
+        self, date, security_price_mapping
+    ):
+        self._clean_price_mapping(security_price_mapping)
+        date_str = date.strftime(settings.DATE_STR_FORMAT)
+        price_redis_db.hset(name=date_str, mapping=security_price_mapping)
+
+    def set_cache_yesterday_price_for_multiple_securities_for_a_date(
+        self,
+        date,
+        security_yesterday_price_mapping,
+    ):
+        self._clean_price_mapping(security_yesterday_price_mapping)
+        price_redis_db.hset(
+            name=self._get_yesterday_price_cache_key_of_a_date(date),
+            mapping=security_yesterday_price_mapping,
+        )
