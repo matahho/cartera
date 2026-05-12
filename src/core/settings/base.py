@@ -153,8 +153,9 @@ STORAGES = {
         'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
     },
 }
-
-COLLECTFASTA_STRATEGY = 'collectfasta.strategies.boto3.Boto3Strategy'
+COLLECTFASTA_STRATEGY = environ.get(
+    'COLLECTFASTA_STRATEGY', 'collectfasta.strategies.filesystem.FileSystemStrategy'
+)
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
