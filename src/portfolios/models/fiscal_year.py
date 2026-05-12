@@ -1,5 +1,4 @@
 import uuid
-from datetime import timedelta
 
 from django.db import models, transaction
 from django.utils.translation import gettext_lazy as _
@@ -25,10 +24,8 @@ class PortfolioFiscalYear(TimeStampedModel):
         ).exclude(pk=self.pk)
 
         for fiscal_year in qs:
-            if max(
-                timedelta(0),
-                min(fiscal_year.end_date, self.end_date)
-                - max(fiscal_year.start_date, self.start_date),
+            if min(fiscal_year.end_date, self.end_date) > max(
+                fiscal_year.start_date, self.start_date
             ):
                 raise PortfolioFiscalYearOverlapError
 
