@@ -46,11 +46,10 @@ def buys_for_summary_api_tests(
 
 
 class TestPortfolioSummaryAPI:
-    @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
+    @mock.patch('accounts.permissions.get_client_ip', lambda x: '127.0.0.1')
     @pytest.mark.django_db
     def test_aUserWithSomePortfoliosExists_userPortfoliosAPICalled_listOfPortfoliosReturned(
         self,
-        mock_get_client_ip,
         api_client_with_api_key_header,
         snapshot,
         user,
@@ -65,10 +64,10 @@ class TestPortfolioSummaryAPI:
         response_json = response.json()
         snapshot.assert_match(response_json)
 
-    @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
+    @mock.patch('accounts.permissions.get_client_ip', lambda x: '127.0.0.1')
     @pytest.mark.django_db
     def test_aUserWithSomePortfoliosExists_userPortfoliosAPICalled_emptylistReturned(
-        self, mock_get_client_ip, api_client_with_api_key_header, snapshot, user
+        self, api_client_with_api_key_header, snapshot, user
     ):
         response = api_client_with_api_key_header.get(
             reverse(
@@ -79,10 +78,10 @@ class TestPortfolioSummaryAPI:
         response_json = response.json()
         snapshot.assert_match(response_json)
 
-    @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
+    @mock.patch('accounts.permissions.get_client_ip', lambda x: '127.0.0.1')
     @pytest.mark.django_db
     def test_aUserWithSomePortfoliosExists_userPortfoliosAPICalledWithWrongEnigmaID_userNotFoundErrorResponded(
-        self, mock_get_client_ip, api_client_with_api_key_header, snapshot, user
+        self, api_client_with_api_key_header, snapshot, user
     ):
         some_invalid_enigma_id = 1111111
         response = api_client_with_api_key_header.get(
@@ -93,10 +92,10 @@ class TestPortfolioSummaryAPI:
         )
         assert response.status_code == 404
 
-    @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
+    @mock.patch('accounts.permissions.get_client_ip', lambda x: '127.0.0.1')
     @pytest.mark.django_db
     def test_aUserWithSomePortfoliosExists_userPortfoliosAPICalledWithInvalidEnigmaIDFormat_badRequestErrorResponded(
-        self, mock_get_client_ip, api_client_with_api_key_header, snapshot, user
+        self, api_client_with_api_key_header, snapshot, user
     ):
         some_enigma_id_with_invalid_format = '8386d786-bcd4-4a3b-87fe-a83c2a15390d'
         response = api_client_with_api_key_header.get(
@@ -107,7 +106,7 @@ class TestPortfolioSummaryAPI:
         )
         assert response.status_code == 400
 
-    @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
+    @mock.patch('accounts.permissions.get_client_ip', lambda x: '127.0.0.1')
     @pytest.mark.django_db
     def test_aUserWithSomePortfoliosExists_userPortfoliosAPICalledWithoutAPIKey_notAuthenticatedResponseReturned(
         self, snapshot, user
@@ -124,11 +123,10 @@ class TestPortfolioSummaryAPI:
         )
         assert response.status_code == 401
 
-    @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
+    @mock.patch('accounts.permissions.get_client_ip', lambda x: '127.0.0.1')
     @pytest.mark.django_db
     def test_portfolioWithNoSecurities_portfolioSecuritiesAPICalled_emptylistReturned(
         self,
-        mock_get_client_ip,
         api_client_with_api_key_header,
         snapshot,
         user,
@@ -146,11 +144,10 @@ class TestPortfolioSummaryAPI:
         )
         snapshot.assert_match(response.json())
 
-    @mock.patch('core.utils.get_client_ip.get_client_ip', return_value='127.0.0.1')
+    @mock.patch('accounts.permissions.get_client_ip', lambda x: '127.0.0.1')
     @pytest.mark.django_db
     def test_portfolioWithSomeSecurities_portfolioSecuritiesAPICalled_listofSecuritiesReturned(
         self,
-        mock_get_client_ip,
         api_client_with_api_key_header,
         snapshot,
         user,
