@@ -132,10 +132,10 @@ class DaraExcelImporter(BaseExcelImporter):
             security_resolver=self.security_resolver,
         )
 
-    def _should_skip_json_record(self, row: dict[str, str]) -> bool:
-        should_skip = super()._should_skip_json_record(row)
+    def _should_skip_row(self, row: tuple[str]) -> bool:
+        should_skip = super()._should_skip_row(row)
         is_sum_row = False
-        for cell_header, cell_value in row.items():
+        for cell_value in row:
             if cell_value and 'جمع ارزش ریالی' in str(cell_value):
                 is_sum_row = True
         return should_skip or is_sum_row

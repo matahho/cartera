@@ -201,10 +201,10 @@ class SahraTradeExcelImporter(BaseExcelImporter):
             to_return_map[alias.security_name] = alias.security
         return to_return_map
 
-    def _should_skip_json_record(self, row: dict[str, str]) -> bool:
-        should_skip = super()._should_skip_json_record(row)
+    def _should_skip_json_record(self, json_record: dict[str, str]) -> bool:
+        should_skip = super()._should_skip_json_record(json_record)
 
-        for cell_header, cell_value in row.items():
+        for cell_header, cell_value in json_record.items():
             if cell_value and SAHRA_SUM_ROW_DESCRIPTION_TOKEN in str(cell_value):
                 return True
             if cell_value and SAHRA_RESIDUE_DESCRIPTION_TOKEN in str(cell_value):

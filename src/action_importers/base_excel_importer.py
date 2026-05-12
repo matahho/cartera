@@ -213,6 +213,8 @@ class BaseExcelImporter:
         headers = list(self.columns_info.keys())
         for row in sheet.iter_rows(min_row=2, values_only=True):
             row_data = {}
+            if self._should_skip_row(row):
+                continue
             for header, cell_value in zip(headers, row):
                 if header not in necessary_titles:
                     continue
@@ -224,6 +226,8 @@ class BaseExcelImporter:
                     self.exceptions.append(ImporterRowErrorWrapper(e, row_counter))
             data.append(row_data)
             row_counter += 1
+        if self.exceptions:
+            return []
         return data
 
     def _get_necessary_titles(self) -> Set[str]:
@@ -238,11 +242,18 @@ class BaseExcelImporter:
         except (ValueError, TypeError):
             raise ImporterRowCellTypeError(expected_type, type(cell_value), header)
 
-    def _should_skip_json_record(self, row: dict[str, str]) -> bool:
+    def _should_skip_json_record(self, json_record: dict[str, str]) -> bool:
+        is_empty_record = all(
+            val is None or not (val.strip() if type(val) is str else val)
+            for val in json_record.values()
+        )
+        return is_empty_record
+
+    def _should_skip_row(self, row: tuple[str]) -> bool:
         is_empty_row = all(
             cell_value is None
             or not (cell_value.strip() if type(cell_value) is str else cell_value)
-            for cell_value in row.values()
+            for cell_value in row
         )
         return is_empty_row
 
