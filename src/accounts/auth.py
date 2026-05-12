@@ -90,10 +90,15 @@ class EnigmaAPIKeyAuthentication(BaseAuthentication):
     def authenticate(self, request):
         api_key = request.headers.get('X-API-KEY')
         if not api_key:
+            print('no API KEY')
+            print(request.headers)
             raise AuthenticationFailed(_('Invalid API key'))
 
         enigma_api_key = settings.ENIGMA_API_KEY_TO_FETCH_INFO_FROM_CARTERA
         if api_key != enigma_api_key:
+            print('Wrong API KEY')
+            print(api_key)
+            print(enigma_api_key)
             raise AuthenticationFailed(_('Invalid API key'))
 
         return EnigmaUser(), api_key
