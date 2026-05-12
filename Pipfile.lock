@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "445f6b546aa11d488fa430c0529ff2cf773187be17a6874cdd0007bbb87b12e4"
+            "sha256": "04ad406bbba9e3bee579a763c721628d5e0480fbb1fe9696d6cf998f358347c0"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -676,6 +676,13 @@
             "markers": "python_version >= '3.7'",
             "version": "==0.29.0"
         },
+        "eradicate": {
+            "hashes": [
+                "sha256:06df115be3b87d0fc1c483db22a2ebb12bcf40585722810d809cc770f5031c37",
+                "sha256:2b29b3dd27171f209e4ddd8204b70c02f0682ae95eecb353f10e8d72b149c63e"
+            ],
+            "version": "==2.3.0"
+        },
         "et-xmlfile": {
             "hashes": [
                 "sha256:7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa",
@@ -708,6 +715,15 @@
             "index": "pypi",
             "markers": "python_version >= '3.9'",
             "version": "==7.3.0"
+        },
+        "flake8-eradicate": {
+            "hashes": [
+                "sha256:18acc922ad7de623f5247c7d5595da068525ec5437dd53b22ec2259b96ce9d22",
+                "sha256:aee636cb9ecb5594a7cd92d67ad73eb69909e5cc7bd81710cf9d00970f3983a6"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.8' and python_version < '4.0'",
+            "version": "==1.5.0"
         },
         "flower": {
             "hashes": [
