@@ -30,7 +30,7 @@ class DDNImportRequestAdmin(admin.ModelAdmin):
 class SecuritySymbolAliasPMAdmin(PMAdminDefaultPermissionsMixin, admin.ModelAdmin):
     list_display = ('id', 'text_to_replace', 'replaced_text')
 
-    def has_create_permission(self, request, obj=None):
+    def has_add_permission(self, request, obj=None):
         return True
 
     def has_delete_permission(self, request, obj=None):
