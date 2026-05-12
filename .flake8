@@ -21,4 +21,4 @@ max-complexity = 10
 # E203: whitespace before ':' (also conflicts with Black)
 # W503: line break before binary operator (Black prefers this)
 extend-ignore = E203, E225, E226, W503
-
+extend-select = ERA

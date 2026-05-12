@@ -271,7 +271,6 @@ class MarketIndexChartAPIMixin:
                 current_t += amount * k
                 cf_idx += 1
 
-            # weighted_total_capital = total_days * (initial_nav + current_s) - current_t
             item.average_capital_of_period = (
                 initial_nav + current_s - round(current_t / total_days)
             )

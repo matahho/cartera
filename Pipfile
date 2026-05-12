@@ -50,6 +50,7 @@ djangorestframework-dataclasses = "~=1.4.0"
 syrupy = "~=5.1.0"
 jdatetime = "~=5.2.0"
 collectfasta = "~=3.3.3"
+flake8-eradicate = "~=2.3.0"
 
 [dev-packages]
 black = { extras = ["d"], version = "*" }
