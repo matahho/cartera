@@ -141,7 +141,6 @@ class TradeImportHandler:
             securities_affected_by_meetings = self._get_securities_affected_by_meetings(
                 created_trades
             )
-
             if self.trade_import_request.apply_capital_raise:
                 reapply_capital_raise_and_capital_raise_registration_meetings(
                     portfolio=self.trade_import_request.portfolio,
@@ -150,7 +149,6 @@ class TradeImportHandler:
                     tracing_number=self.trade_import_request.uuid,
                     actor=actor,
                 )
-
             if self.trade_import_request.apply_dps:
                 reapply_dps_meetings(
                     portfolio=self.trade_import_request.portfolio,

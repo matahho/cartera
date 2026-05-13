@@ -34,6 +34,7 @@ class TestBrokerTradeImportRequestAPI:
     def test_noBrokerImportRequestExists_tryToCreateOne_createdCorrectly(
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         single_portfolio,
         api_client_with_auth_header,
         snapshot,
