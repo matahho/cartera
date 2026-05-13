@@ -936,7 +936,7 @@ msgstr "گزارش بازدهی پرتفو"
 
 #: portfolios/exceptions.py:11
 msgid "Fiscal year overlaps with an existing fiscal year."
-msgstr ""
+msgstr "سال مالی جدید با سال مالی‌های قبلی تداخل دارد."
 
 #: portfolios/exporters/performance_data_export_mixin.py:17
 #: portfolios/models/portfolio_statistics.py:18
