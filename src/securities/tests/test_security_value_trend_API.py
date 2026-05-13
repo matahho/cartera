@@ -44,7 +44,7 @@ class TestSecurityValueTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:value-trend',
+                'portfolios:securities:value-trend-list',
                 kwargs={
                     'security_id': fixed_datetime_buy.security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -97,7 +97,7 @@ class TestSecurityValueTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:value-trend',
+                'portfolios:securities:value-trend-list',
                 kwargs={
                     'security_id': fixed_datetime_buy.security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -123,7 +123,7 @@ class TestSecurityValueTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:value-trend',
+                'portfolios:securities:value-trend-list',
                 kwargs={
                     'security_id': fixed_datetime_buy.security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -138,7 +138,7 @@ class TestSecurityValueTrendAPI:
 
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:value-trend',
+                'portfolios:securities:value-trend-list',
                 kwargs={
                     'security_id': fixed_datetime_buy.security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -153,7 +153,7 @@ class TestSecurityValueTrendAPI:
 
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:value-trend',
+                'portfolios:securities:value-trend-list',
                 kwargs={
                     'security_id': fixed_datetime_buy.security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -175,7 +175,7 @@ class TestSecurityValueTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:value-trend',
+                'portfolios:securities:value-trend-list',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -201,7 +201,7 @@ class TestSecurityValueTrendAPI:
         end_date = '2026-01-11'
         response = random_ass_api_client.get(
             path=reverse(
-                'portfolios:securities:value-trend',
+                'portfolios:securities:value-trend-list',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -226,7 +226,7 @@ class TestSecurityValueTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:value-trend',
+                'portfolios:securities:value-trend-list',
                 kwargs={
                     'security_id': 'adsasdkjlkjlad',
                     'portfolio_uuid': single_portfolio.uuid,
@@ -279,7 +279,7 @@ class TestSecurityValueTrendAPI:
 
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:value-trend',
+                'portfolios:securities:value-trend-list',
                 kwargs={
                     'security_id': stock_right_security_with_original_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -305,7 +305,7 @@ class TestSecurityValueTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:value-trend',
+                'portfolios:securities:value-trend-list',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -327,7 +327,7 @@ class TestSecurityValueTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:securities:value-trend-pdf',
+                'portfolios:securities:value-trend-pdf-export',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -353,7 +353,7 @@ class TestSecurityValueTrendAPI:
 
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:securities:value-trend-excel',
+                'portfolios:securities:value-trend-excel-export',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,

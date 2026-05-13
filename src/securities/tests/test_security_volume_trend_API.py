@@ -42,7 +42,7 @@ class TestSecurityVolumeTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': fixed_datetime_buy.security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -102,7 +102,7 @@ class TestSecurityVolumeTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': fixed_datetime_buy.security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -164,7 +164,7 @@ class TestSecurityVolumeTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': fixed_datetime_buy.security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -209,7 +209,7 @@ class TestSecurityVolumeTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -236,7 +236,7 @@ class TestSecurityVolumeTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -251,7 +251,7 @@ class TestSecurityVolumeTrendAPI:
 
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -266,7 +266,7 @@ class TestSecurityVolumeTrendAPI:
 
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -282,7 +282,7 @@ class TestSecurityVolumeTrendAPI:
 
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -298,7 +298,7 @@ class TestSecurityVolumeTrendAPI:
 
         response = api_client_with_auth_header.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -325,7 +325,7 @@ class TestSecurityVolumeTrendAPI:
         end_date = '2026-01-11'
         response = random_ass_api_client.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -352,7 +352,7 @@ class TestSecurityVolumeTrendAPI:
         end_date = '2026-01-11'
         response = random_ass_api_client.get(
             path=reverse(
-                'portfolios:securities:volume-trend',
+                'portfolios:securities:volume-trend-list',
                 kwargs={
                     'security_id': 'wrong_security_id',
                     'portfolio_uuid': single_portfolio.uuid,
@@ -374,7 +374,7 @@ class TestSecurityVolumeTrendAPI:
         end_date = '2026-01-11'
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:securities:volume-trend-pdf',
+                'portfolios:securities:volume-trend-pdf-export',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,
@@ -400,7 +400,7 @@ class TestSecurityVolumeTrendAPI:
 
         response = api_client_with_auth_header.get(
             reverse(
-                'portfolios:securities:volume-trend-excel',
+                'portfolios:securities:volume-trend-excel-export',
                 kwargs={
                     'security_id': determined_security.enigma_id,
                     'portfolio_uuid': single_portfolio.uuid,

@@ -28,18 +28,23 @@ class KardexViewSet(
     report_base_name = gettext_noop('Kardex Report')
     data_fetch_method = 'create'
 
-    def create(self, request, *args, **kwargs):
-        request_serializer = KardexRequestSerializer(data=request.data)
-        request_serializer.is_valid(raise_exception=True)
+    def _get_request_data(self):
+        if not hasattr(self, '_request_data'):
+            request_serializer = KardexRequestSerializer(data=self.request.data)
+            request_serializer.is_valid(raise_exception=True)
+            self._request_data = request_serializer.validated_data
+        return self._request_data
 
-        security_enigma_ids = request_serializer.validated_data['security_ids']
+    def create(self, request, *args, **kwargs):
+        request_data = self._get_request_data()
+        security_enigma_ids = request_data['security_ids']
         if not security_enigma_ids:
             raise ValidationError({'security_ids': 'This field is required.'})
 
         security_enigma_ids = [v.strip() for v in security_enigma_ids if v.strip()]
 
-        start_date = request_serializer.validated_data['start_date']
-        end_date = request_serializer.validated_data['end_date']
+        start_date = request_data['start_date']
+        end_date = request_data['end_date']
 
         securities = SecurityRepository().get_many_by_enigma_id(security_enigma_ids)
         kardex = Kardex(
@@ -55,16 +60,15 @@ class KardexViewSet(
 
     def get_report_metadata(self) -> dict:
         metadata = super().get_report_metadata()
-        request_serializer = KardexRequestSerializer(data=self.request.data)
-        if request_serializer.is_valid():
-            start_date = request_serializer.validated_data['start_date']
-            end_date = request_serializer.validated_data['end_date']
-            metadata.update(
-                {
-                    'from_date': start_date,
-                    'to_date': end_date,
-                }
-            )
+        request_data = self._get_request_data()
+        start_date = request_data['start_date']
+        end_date = request_data['end_date']
+        metadata.update(
+            {
+                'from_date': start_date,
+                'to_date': end_date,
+            }
+        )
         return metadata
 
     @action(

@@ -16,38 +16,17 @@ router = NoPutRouter()
 router.register('', SecurityViewSet, 'security')
 router.register('options', PortfolioOptionsViewSet, basename='options')
 router.register('kardex', KardexViewSet, basename='kardex')
-
+router.register(
+    '(?P<security_id>[^/.]+)/value-trend',
+    SecurityValueTrendViewSet,
+    basename='value-trend',
+)
+router.register(
+    '(?P<security_id>[^/.]+)/volume-trend',
+    SecurityVolumeTrendViewSet,
+    basename='volume-trend',
+)
 urlpatterns = [
-    path(
-        '<security_id>/value-trend/',
-        SecurityValueTrendViewSet.as_view({'get': 'list'}),
-        name='value-trend',
-    ),
-    path(
-        '<security_id>/value-trend/excel-export/',
-        SecurityValueTrendViewSet.as_view({'get': 'excel_export'}),
-        name='value-trend-excel',
-    ),
-    path(
-        '<security_id>/value-trend/pdf-export/',
-        SecurityValueTrendViewSet.as_view({'get': 'pdf_export'}),
-        name='value-trend-pdf',
-    ),
-    path(
-        '<security_id>/volume-trend/',
-        SecurityVolumeTrendViewSet.as_view({'get': 'list'}),
-        name='volume-trend',
-    ),
-    path(
-        '<security_id>/volume-trend/excel-export/',
-        SecurityVolumeTrendViewSet.as_view({'get': 'excel_export'}),
-        name='volume-trend-excel',
-    ),
-    path(
-        '<security_id>/volume-trend/pdf-export/',
-        SecurityVolumeTrendViewSet.as_view({'get': 'pdf_export'}),
-        name='volume-trend-pdf',
-    ),
     path(
         'ptd-trades/',
         PTDTradesAPIView.as_view(),
