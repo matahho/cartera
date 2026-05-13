@@ -11,7 +11,6 @@ from xtra.base_cache_service import (
     BaseMarketDataPopulator,
 )
 
-
 logger = getLogger('django')
 
 

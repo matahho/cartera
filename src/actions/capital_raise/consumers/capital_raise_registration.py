@@ -35,7 +35,7 @@ def consume_capital_raise_registrations():
 
         try:
             logger.info(
-                f'Received Capital Raise event with following data: {msg.value().decode("utf-8")}'
+                f'Received Capital Raise event with following data: {msg.value().decode('utf-8')}'
             )
             capital_raise_registration_data = json.loads(msg.value().decode('utf-8'))
             create_capital_raise_registration_for_respective_portfolios(

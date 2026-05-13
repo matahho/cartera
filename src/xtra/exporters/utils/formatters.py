@@ -1,8 +1,6 @@
 from decimal import Decimal, InvalidOperation
-
+from core.utils.jalali import jalali_date, jalali_datetime
 from dateutil import parser
-
-from core.utils.jalali import jalali_date
 
 
 def calculate_safe_percent(
@@ -86,6 +84,18 @@ def safe_jalali_date(datetime_str: str) -> str:
         datetime_obj = parser.isoparse(datetime_str) if datetime_str else None
         if jalali_date_str := jalali_date(date=datetime_obj.date(), delimiter='/'):
             return jalali_date_str
+    except ValueError:
+        return '-'
+    return '-'
+
+
+def safe_jalali_datetime(datetime_str: str) -> str:
+    if not datetime_str:
+        return '-'
+    try:
+        datetime_obj = parser.isoparse(datetime_str) if datetime_str else None
+        if jalali_datetime_str := jalali_datetime(datetime_obj=datetime_obj):
+            return jalali_datetime_str
     except ValueError:
         return '-'
     return '-'

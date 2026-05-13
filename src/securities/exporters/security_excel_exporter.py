@@ -2,7 +2,6 @@ import logging
 from xtra.exporters.base_excel_exporter import BaseExcelExporter
 from securities.exporters.security_data_export_mixin import SecurityDataExportMixin
 
-
 logger = logging.getLogger('django')
 
 

@@ -365,3 +365,54 @@ class TestSecurityVolumeTrendAPI:
         )
         snapshot.assert_match(response.content)
         assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    @pytest.mark.django_db()
+    def test_portfolioWithSecuritiesExists_volumeTrendPDFExportAPICalled_correctResponseReturned(
+        self, api_client_with_auth_header, single_portfolio, determined_security
+    ):
+        start_date = '2025-01-21'
+        end_date = '2026-01-11'
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:securities:volume-trend-pdf',
+                kwargs={
+                    'security_id': determined_security.enigma_id,
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            data={
+                'start_date': start_date,
+                'end_date': end_date,
+            },
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert (
+            response.get('Content-Disposition')
+            == 'attachment; filename="Security-Volume-Trend-Report-from-1403-11-02-to-1404-10-21.pdf"'
+        )
+
+    @pytest.mark.django_db()
+    def test_portfolioWithSecuritiesExists_volumeTrendExcelExportAPICalled_correctResponseReturned(
+        self, api_client_with_auth_header, determined_security, single_portfolio
+    ):
+        start_date = '2025-01-21'
+        end_date = '2026-01-11'
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:securities:volume-trend-excel',
+                kwargs={
+                    'security_id': determined_security.enigma_id,
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            data={
+                'start_date': start_date,
+                'end_date': end_date,
+            },
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert (
+            response.get('Content-Disposition')
+            == 'attachment; filename="Security-Volume-Trend-Report-from-1403-11-02-to-1404-10-21.xlsx"'
+        )

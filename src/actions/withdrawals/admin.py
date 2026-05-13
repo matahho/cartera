@@ -28,9 +28,7 @@ class WithdrawalResource(resources.ModelResource):
             (
                 'datetime'
                 if col == 'date'
-                else 'redemption_nav_per_unit'
-                if col == 'withdrawal'
-                else col
+                else 'redemption_nav_per_unit' if col == 'withdrawal' else col
             )
             for col in dataset.headers
         ]

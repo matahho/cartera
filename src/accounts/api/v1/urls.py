@@ -11,7 +11,6 @@ from accounts.api.v1.views.statistics import (
 )
 from portfolios.api.v1.views.portfolio_summary import UserPortfoliosListAPIView
 
-
 app_name = 'v1.accounts'
 
 

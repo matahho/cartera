@@ -1,24 +1,36 @@
 import datetime
 
 from django.conf import settings
+from django.utils.translation import gettext_noop, gettext
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import ListAPIView
+from rest_framework.mixins import ListModelMixin
+from rest_framework.viewsets import GenericViewSet
 
 from core.exceptions import InvalidDateFormatError
+from core.utils.jalali import jalali_date
 from core.utils.time import (
     get_timezone_adjusted_min_datetime_of_a_date,
     get_timezone_adjusted_max_datetime_of_a_date,
 )
+from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.analyzer.strategies.mapping import get_performance_strategy_class
 from securities.api.v1.serializers.volume_trend import VolumeTrendSerializer
 from securities.exceptions import InvalidSecurityIDError
+from securities.exporters.volume_trend_excel_exporter import VolumeTrendExcelExporter
+from securities.exporters.volume_trend_pdf_exporter import VolumeTrendPDFExporter
 from securities.reports.trends.volume_trend import SecurityVolumeTrend
 from securities.repository import SecurityRepository
+from xtra.exporters.utils.persian import to_persian_digits
 
 
-class SecurityVolumeTrendAPIView(BasePortfolioViewMixin, ListAPIView):
+class SecurityVolumeTrendViewSet(
+    BasePortfolioViewMixin, PortfolioExporterViewMixin, GenericViewSet, ListModelMixin
+):
     serializer_class = VolumeTrendSerializer
+    pdf_exporter = VolumeTrendPDFExporter
+    excel_exporter = VolumeTrendExcelExporter
+    report_base_name = gettext_noop('Security Volume Trend Report')
 
     def _get_start_date(self):
         start_date_str = self.request.query_params.get('start_date')
@@ -69,3 +81,37 @@ class SecurityVolumeTrendAPIView(BasePortfolioViewMixin, ListAPIView):
             end_datetime=end_datetime,
             performance_strategy=performance_strategy,
         ).get_trend()
+
+    def get_report_metadata(self) -> dict:
+        meta = super().get_report_metadata()
+        meta.update(
+            {
+                'from_date': self._get_start_date(),
+                'to_date': self._get_end_date(),
+                'security_name': SecurityRepository()
+                .get_by_enigma_id(self.kwargs.get('security_id'))
+                .symbol,
+            }
+        )
+        return meta
+
+    def get_report_title(self) -> str:
+        metadata = self.get_report_metadata()
+        title = gettext(self.report_base_name)
+
+        if security_name := metadata.get('security_name'):
+            title += gettext(' security {security_name}').format(
+                security_name=security_name
+            )
+        if from_date := metadata.get('from_date'):
+            title += gettext(' from date {date}').format(
+                date=jalali_date(from_date, delimiter='/')
+            )
+        if to_date := metadata.get('to_date'):
+            title += gettext(' to date {date}').format(
+                date=jalali_date(to_date, delimiter='/')
+            )
+        if settings.LANGUAGE_CODE == 'fa':
+            title = to_persian_digits(title)
+
+        return title

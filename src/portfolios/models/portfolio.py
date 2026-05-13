@@ -11,7 +11,6 @@ from model_utils.models import TimeStampedModel
 from accounts.models import User
 from actions.models import BaseAction
 
-
 logger = logging.getLogger('django')
 
 

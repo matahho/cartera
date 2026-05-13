@@ -30,9 +30,7 @@ class DepositResource(resources.ModelResource):
             (
                 'datetime'
                 if col == 'date'
-                else 'issuance_nav_per_unit'
-                if col == 'deposit'
-                else col
+                else 'issuance_nav_per_unit' if col == 'deposit' else col
             )
             for col in dataset.headers
         ]

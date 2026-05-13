@@ -4,7 +4,6 @@ from actions.models import ActionTypeChoice
 from commissions.models import TradeCommission
 from securities.models.security import SecurityTypeChoices
 
-
 DEFAULT_COMMISSIONS = {
     SecurityTypeChoices.STOCK: {
         ActionTypeChoice.BUY: TradeCommission(

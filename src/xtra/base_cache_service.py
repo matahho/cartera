@@ -8,7 +8,6 @@ from dataclasses import dataclass, asdict, fields
 from abc import abstractmethod, ABC, ABCMeta
 from typing import Set, Dict
 
-
 logger = getLogger('django')
 
 

@@ -1,22 +1,32 @@
 import io
-from abc import ABC, abstractmethod
 from django.template.loader import render_to_string
 from playwright.sync_api import sync_playwright
 
 from core.utils.jalali import jalali_datetime
 from django.utils import timezone
+from xtra.exporters.base_exporter import BaseExporter
 
 
-class BasePDFExporter(ABC):
+class BasePDFExporter(BaseExporter):
     template_name: str = ''
     js_delay_ms: int = 0
+    table_title = None
 
-    def __init__(self, serialized_data: list):
-        self._data = serialized_data
+    def _get_table_title(self):
+        assert self.table_title is not None
+        return self.table_title
 
-    @abstractmethod
     def get_context(self) -> dict:
-        raise NotImplementedError
+        context = {
+            'headers': self.get_headers(),
+            'data': self.get_formatted_data(),
+            'table_title': self._get_table_title(),
+            'title': self.get_title(),
+        }
+        if total_row := self.get_total_row():
+            context['total_row'] = tuple(total_row)
+
+        return context
 
     def _render_html_template_as_str(self):
         context = self.get_context()
