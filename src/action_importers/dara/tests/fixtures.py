@@ -1,6 +1,7 @@
 import pytest
 from model_bakery import baker
 import datetime
+from unittest import mock
 
 from action_importers.dara.excel_importer import CSDAssetType
 from action_importers.dara.models import (
@@ -35,3 +36,14 @@ def dara_json_records(ddn_securities):
         }
         for i in range(1, 21)
     ]
+
+
+@pytest.fixture
+def mocked_empty_core_meetings_api(request):
+    if 'no_mock_core' not in request.keywords:
+        mock_data = []
+        with mock.patch(
+            'action_importers.meeting_appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
+            return_value=mock_data,
+        ):
+            yield

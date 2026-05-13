@@ -9,6 +9,10 @@ from action_importers.exceptions import (
 )
 from action_importers.dara.models import DaraImportRequest, ImportStatusChoices
 from actions.models import BaseAction, ActorChoice
+from actions.reapply_meetings import (
+    reapply_capital_raise_and_capital_raise_registration_meetings,
+    reapply_dps_meetings,
+)
 from notifications.utils import create_notifications_for_all_users_of_portfolio
 
 logger = logging.getLogger('django')
@@ -69,6 +73,27 @@ class DaraHandler:
             created_deposits = self.importer.create_all_actions()
             if not created_deposits:
                 return
+
+            start_date = min(created_deposits, key=lambda x: x.datetime).datetime.date()
+            securities_affected_by_meetings = list(
+                set([deposit.security for deposit in created_deposits])
+            )
+
+            reapply_capital_raise_and_capital_raise_registration_meetings(
+                portfolio=self.dara_import_request.portfolio,
+                securities=securities_affected_by_meetings,
+                start_date=start_date,
+                tracing_number=self.dara_import_request.uuid,
+                actor=ActorChoice.DARA_IMPORTER,
+            )
+
+            reapply_dps_meetings(
+                portfolio=self.dara_import_request.portfolio,
+                securities=securities_affected_by_meetings,
+                start_date=start_date,
+                tracing_number=self.dara_import_request.uuid,
+                actor=ActorChoice.DARA_IMPORTER,
+            )
         return created_deposits
 
     def _notify_user_of_error(self):

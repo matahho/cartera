@@ -29,6 +29,7 @@ class TestDaraExcelImporter:
     def test_noActionExists_importActionUsingDaraimporter_allCreatedCorrectly(
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
         dara_json_records,
@@ -47,6 +48,7 @@ class TestDaraExcelImporter:
     def test_noActionExists_importActionUsingDaraimporterContainingBonusShareSecurity_allCreatedCorrectly(
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
         dara_json_records,
@@ -80,6 +82,7 @@ class TestDaraExcelImporter:
     def test_noActionExists_importActionUsingDaraimporterContainingOnlyOneSecurity_allCreatedCorrectly(
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
         dara_json_records,
@@ -100,6 +103,7 @@ class TestDaraExcelImporter:
     def test_noActionExists_importActionUsingDaraimporterContainingAFaraBourseSecurity_allCreatedCorrectly(
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
         dara_json_records,
@@ -125,6 +129,7 @@ class TestDaraExcelImporter:
     def test_daraRequestExists_daraExecutedCorrectly_successNotificationCreated(
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
         dara_json_records,
@@ -144,6 +149,7 @@ class TestDaraExcelImporter:
     def test_daraRequestExistsForAPortfolioWhichMultipleUsersHaveAccessToIt_daraExecutedCorrectly_successNotificationCreated(  # NoQA
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
         dara_json_records,
@@ -196,6 +202,7 @@ class TestDaraExcelImporter:
     def test_someActionsCreatedUsingDaraImporter_tryToDeleteAllInABlink_deletedCorrectlyUsingTracingNumber(
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         single_portfolio,
         dara_import_request,
         ddn_securities,
@@ -289,6 +296,7 @@ class TestDaraExcelImporter:
     def test_DaraRequestImportedBefore_tryToCreateItAgain_failed(
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
         dara_json_records,
@@ -363,6 +371,7 @@ class TestDaraExcelImporter:
     def test_noActionExists_importActionUsingDaraimporter_unitsCalculateCorrectly(
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
         dara_json_records,
@@ -384,7 +393,11 @@ class TestDaraExcelImporter:
 
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDaraimporter_queryOnSecurityCoverBonusShareSymbolCorrectly(
-        self, mocked_records, dara_import_request, ddn_securities
+        self,
+        mocked_records,
+        mocked_empty_core_meetings_api,
+        dara_import_request,
+        ddn_securities,
     ):
         baker.make(
             'securities.Security',
@@ -414,7 +427,11 @@ class TestDaraExcelImporter:
 
     @pytest.mark.django_db()
     def test_noActionExists_importActionsUsingDaraimporter_queryOnSecurityCoverAlternativeETFSymbolCorrectly(
-        self, mocked_records, dara_import_request, ddn_securities
+        self,
+        mocked_records,
+        mocked_empty_core_meetings_api,
+        dara_import_request,
+        ddn_securities,
     ):
         baker.make(
             'securities.Security',
@@ -446,6 +463,7 @@ class TestDaraExcelImporter:
     def test_daraImporterIsCalled_writingOptionExistsInExcelReport_depositWithNegativeVolumeAdded(
         self,
         mocked_records,
+        mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
         dara_json_records,
