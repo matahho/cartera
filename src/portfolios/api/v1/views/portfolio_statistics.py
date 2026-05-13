@@ -174,7 +174,9 @@ class PortfolioAUMSummaryAPIView(BasePortfolioViewMixin, RetrieveAPIView):
         target_date = self._extract_target_date_from_kwargs()
 
         prev_date_portfolio_statistics_obj = (
-            PortfolioStatistics.objects.filter(date__lt=target_date)
+            PortfolioStatistics.objects.filter(
+                date__lt=target_date, portfolio=self.request.portfolio
+            )
             .order_by('-date')
             .first()
         )
