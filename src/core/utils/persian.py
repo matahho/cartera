@@ -1,6 +1,5 @@
 import itertools as it
 
-
 REPLACE_LIST = [('ي', 'ی'), ('ك', 'ک')]
 
 

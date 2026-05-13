@@ -41,11 +41,11 @@ def validate_capital_raise_data(capital_raise_data):
         <= 0
     ):
         raise CapitalRaiseWithInvalidRaiseAmountError(
-            f'Capital raise with invalid raise amount with license ID: {capital_raise_data["license_id"]}'
+            f'Capital raise with invalid raise amount with license ID: {capital_raise_data['license_id']}'
         )
     if int(capital_raise_data['capital_before_raise']) <= 0:
         raise CapitalRaiseWithInvalidCapitalBeforeRaiseError(
-            f'Capital raise with invalid capital before raise with license ID: {capital_raise_data["license_id"]}'
+            f'Capital raise with invalid capital before raise with license ID: {capital_raise_data['license_id']}'
         )
 
 

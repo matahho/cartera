@@ -31,7 +31,7 @@ def consume_dividends():
 
         try:
             logger.info(
-                f'Received DPS event with following data: {msg.value().decode("utf-8")}'
+                f'Received DPS event with following data: {msg.value().decode('utf-8')}'
             )
             dividend_data = json.loads(msg.value().decode('utf-8'))
             create_dps_for_respective_portfolios(

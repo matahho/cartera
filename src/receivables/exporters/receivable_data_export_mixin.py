@@ -48,8 +48,8 @@ class ReceivableDataExportMixin:
             Column(
                 name='is_checked_out',
                 verbose_name=gettext('Is CheckedOut'),
-                getter=lambda row: gettext('Yes')
-                if row['is_checked_out']
-                else gettext('No'),
+                getter=lambda row: (
+                    gettext('Yes') if row['is_checked_out'] else gettext('No')
+                ),
             ),
         ]

@@ -2,7 +2,6 @@ import pytest
 import os
 from core.settings.base import BASE_DIR
 
-
 # Add any file or directory to exclude
 EXCLUDE_DIRS = ['migrations', 'venv', '__pycache__']
 EXCLUDE_FILES = ['test_prevent_print.py']

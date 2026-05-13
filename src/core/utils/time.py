@@ -7,7 +7,7 @@ from django.utils import timezone
 
 
 def get_timezone_adjusted_max_datetime_of_a_date(
-    date: Union[datetime.date, str]
+    date: Union[datetime.date, str],
 ) -> datetime.datetime:
     target_date = date
     if isinstance(date, str):
@@ -20,7 +20,7 @@ def get_timezone_adjusted_max_datetime_of_a_date(
 
 
 def get_timezone_adjusted_min_datetime_of_a_date(
-    date: Union[datetime.date, str]
+    date: Union[datetime.date, str],
 ) -> datetime.datetime:
     target_date = date
     if isinstance(date, str):

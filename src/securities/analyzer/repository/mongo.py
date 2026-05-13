@@ -136,14 +136,14 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         results = list(results)
         security_performances = dict()
         for item in results:
-            security_performances[
-                item['security_enigma_id']
-            ] = self.convert_snapshot_document_to_security_performance(
-                item,
-                portfolio=portfolio,
-                security_with_trade_market=SecurityRepository().get_by_enigma_id(
-                    item['security_enigma_id']
-                ),
+            security_performances[item['security_enigma_id']] = (
+                self.convert_snapshot_document_to_security_performance(
+                    item,
+                    portfolio=portfolio,
+                    security_with_trade_market=SecurityRepository().get_by_enigma_id(
+                        item['security_enigma_id']
+                    ),
+                )
             )
 
         return security_performances
@@ -199,14 +199,14 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
         for item in results:
             security_performances[item['date']] = dict()
             for snap in item['snapshots']:
-                security_performances[item['date']][
-                    snap['security_enigma_id']
-                ] = self.convert_snapshot_document_to_security_performance(
-                    snap,
-                    portfolio=portfolio,
-                    security_with_trade_market=SecurityRepository().get_by_enigma_id(
-                        snap['security_enigma_id']
-                    ),
+                security_performances[item['date']][snap['security_enigma_id']] = (
+                    self.convert_snapshot_document_to_security_performance(
+                        snap,
+                        portfolio=portfolio,
+                        security_with_trade_market=SecurityRepository().get_by_enigma_id(
+                            snap['security_enigma_id']
+                        ),
+                    )
                 )
 
         return security_performances

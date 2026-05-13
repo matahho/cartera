@@ -96,8 +96,10 @@ class OptionDataExportMixin:
             Column(
                 name='expiration_date',
                 verbose_name=gettext('Expiration Date'),
-                getter=lambda row: jalali_date(row['expiration_date'])
-                if row['expiration_date']
-                else '-',
+                getter=lambda row: (
+                    jalali_date(row['expiration_date'])
+                    if row['expiration_date']
+                    else '-'
+                ),
             ),
         ]

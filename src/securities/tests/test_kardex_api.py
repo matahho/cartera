@@ -43,7 +43,7 @@ class TestKardexAPI:
 
         response = api_client_with_auth_header.post(
             reverse(
-                'portfolios:securities:kardex',
+                'portfolios:securities:kardex-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
             data=payload,
@@ -51,3 +51,47 @@ class TestKardexAPI:
         )
         assert response.status_code == status.HTTP_200_OK
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_portfolioWithSecuritiesExists_kardexPDFExportAPICalled_correctResponseReturned(
+        self, api_client_with_auth_header, securities, portfolio_with_owned_securities
+    ):
+        payload = {
+            'start_date': datetime.date(2023, 1, 1).isoformat(),
+            'end_date': datetime.date(2023, 3, 10).isoformat(),
+            'security_ids': [security.enigma_id for security in securities[0:2]],
+        }
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:securities:kardex-pdf-export',
+                kwargs={'portfolio_uuid': portfolio_with_owned_securities.uuid},
+            ),
+            data=payload,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert (
+            response.get('Content-Disposition')
+            == 'attachment; filename="Kardex-Report-from-1401-10-11-to-1401-12-19.pdf"'
+        )
+
+    @pytest.mark.django_db()
+    def test_portfolioWithSecuritiesExists_kardexExcelExportAPICalled_correctResponseReturned(
+        self, api_client_with_auth_header, securities, portfolio_with_owned_securities
+    ):
+        payload = {
+            'start_date': datetime.date(2023, 1, 1).isoformat(),
+            'end_date': datetime.date(2023, 3, 10).isoformat(),
+            'security_ids': [security.enigma_id for security in securities[0:2]],
+        }
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:securities:kardex-excel-export',
+                kwargs={'portfolio_uuid': portfolio_with_owned_securities.uuid},
+            ),
+            data=payload,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert (
+            response.get('Content-Disposition')
+            == 'attachment; filename="Kardex-Report-from-1401-10-11-to-1401-12-19.xlsx"'
+        )

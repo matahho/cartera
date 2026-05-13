@@ -17,6 +17,7 @@ class PortfolioExporterViewMixin:
     pdf_exporter = None
     excel_exporter = None
     report_base_name = None
+    data_fetch_method = 'list'
 
     def get_exporter_extra_kwargs(self) -> dict:
         """
@@ -94,7 +95,7 @@ class PortfolioExporterViewMixin:
         return title
 
     def _get_data_for_exporters(self, request, *args, **kwargs):
-        response = self.list(request, *args, **kwargs)
+        response = getattr(self, self.data_fetch_method)(request, *args, **kwargs)
         if not status.is_success(response.status_code):
             exc = APIException(detail=response.data)
             exc.status_code = response.status_code
@@ -117,9 +118,9 @@ class PortfolioExporterViewMixin:
             output.read(),
             content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         )
-        response[
-            'Content-Disposition'
-        ] = f'attachment; filename="{self.get_file_name()}.xlsx"'
+        response['Content-Disposition'] = (
+            f'attachment; filename="{self.get_file_name()}.xlsx"'
+        )
         return response
 
     @action(
@@ -138,7 +139,7 @@ class PortfolioExporterViewMixin:
             output.read(),
             content_type='application/pdf',
         )
-        response[
-            'Content-Disposition'
-        ] = f'attachment; filename="{self.get_file_name()}.pdf"'
+        response['Content-Disposition'] = (
+            f'attachment; filename="{self.get_file_name()}.pdf"'
+        )
         return response

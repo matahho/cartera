@@ -1,26 +1,34 @@
-from drf_spectacular.utils import extend_schema
+from django.utils.translation import gettext_noop
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import GenericAPIView
+from rest_framework.mixins import CreateModelMixin
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
+from accounts.permissions import HasCarteraAccess
+from portfolios.api.permissions import HasPortfolioViewAccess
+from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.api.v1.serializers.kardex import (
     KardexEntrySerializer,
     KardexRequestSerializer,
 )
+from securities.exporters.kardex_excel_exporter import KardexExcelExporter
+from securities.exporters.kardex_pdf_exporter import KardexPDFExporter
 from securities.reports.kardex.kardex import Kardex
 from securities.repository import SecurityRepository
 
 
-@extend_schema(
-    request=KardexRequestSerializer,
-    responses={200: KardexEntrySerializer(many=True)},
-    methods=['POST'],
-)
-class KardexAPIView(BasePortfolioViewMixin, GenericAPIView):
+class KardexViewSet(
+    BasePortfolioViewMixin, PortfolioExporterViewMixin, CreateModelMixin, GenericViewSet
+):
     serializer_class = KardexEntrySerializer
+    pdf_exporter = KardexPDFExporter
+    excel_exporter = KardexExcelExporter
+    report_base_name = gettext_noop('Kardex Report')
+    data_fetch_method = 'create'
 
-    def post(self, request, *args, **kwargs):
+    def create(self, request, *args, **kwargs):
         request_serializer = KardexRequestSerializer(data=request.data)
         request_serializer.is_valid(raise_exception=True)
 
@@ -44,3 +52,39 @@ class KardexAPIView(BasePortfolioViewMixin, GenericAPIView):
 
         response_serializer = self.get_serializer(queryset, many=True)
         return Response(response_serializer.data)
+
+    def get_report_metadata(self) -> dict:
+        metadata = super().get_report_metadata()
+        request_serializer = KardexRequestSerializer(data=self.request.data)
+        if request_serializer.is_valid():
+            start_date = request_serializer.validated_data['start_date']
+            end_date = request_serializer.validated_data['end_date']
+            metadata.update(
+                {
+                    'from_date': start_date,
+                    'to_date': end_date,
+                }
+            )
+        return metadata
+
+    @action(
+        detail=False,
+        url_path='excel-export',
+        url_name='excel-export',
+        methods=['POST'],
+        permission_classes=[HasCarteraAccess, HasPortfolioViewAccess],
+        pagination_class=None,
+    )
+    def excel_export(self, request, *args, **kwargs):
+        return super().excel_export(request, *args, **kwargs)
+
+    @action(
+        detail=False,
+        url_path='pdf-export',
+        url_name='pdf-export',
+        methods=['POST'],
+        permission_classes=[HasCarteraAccess, HasPortfolioViewAccess],
+        pagination_class=None,
+    )
+    def pdf_export(self, request, *args, **kwargs):
+        return super().pdf_export(request, *args, **kwargs)

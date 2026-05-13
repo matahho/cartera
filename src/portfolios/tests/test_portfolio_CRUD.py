@@ -24,7 +24,7 @@ class TestPortfolioAPI:
         PortfolioAccess.objects.all().update(has_edit_access=True)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'name': 'updated_portfolio'},
         )
 
@@ -45,7 +45,7 @@ class TestPortfolioAPI:
         PortfolioAccess.objects.all().update(has_edit_access=False)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'name': 'updated_portfolio'},
         )
 
@@ -68,7 +68,7 @@ class TestPortfolioAPI:
         PortfolioAccess.objects.all().update(has_edit_access=False)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.delete(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'name': 'updated_portfolio'},
         )
 
@@ -86,7 +86,7 @@ class TestPortfolioAPI:
         PortfolioAccess.objects.all().update(has_edit_access=True)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'bourse_code': 'new_bourse_code'},
         )
 
@@ -107,7 +107,7 @@ class TestPortfolioAPI:
         PortfolioAccess.objects.all().update(has_edit_access=True)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'status': PortfolioStatusChoice.INACTIVE},
         )
         portfolios[0].refresh_from_db()
@@ -117,7 +117,7 @@ class TestPortfolioAPI:
 
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'status': PortfolioStatusChoice.CHECKOUT_IN_PROGRESS},
         )
         portfolios[0].refresh_from_db()
