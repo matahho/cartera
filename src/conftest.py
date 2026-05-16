@@ -31,5 +31,6 @@ pytest_plugins = [
     'brokers.tests.fixtures.broker_fixtures',
     'notifications.tests.fixtures',
     'commissions.tests.fixtures',
+    'commissions.cashbacks.tests.fixtures',
     'xtra.tests.fixtures',
 ]

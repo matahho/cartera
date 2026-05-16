@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from actions.mixins import (
     ActionModelWithMeetingSideEffectMixin,
     PortfolioAndSecurityTypeDeNormalizationActionMixin,
+    CashbackMixin,
 )
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
@@ -18,6 +19,7 @@ from securities.models import Security, SecurityChange
 
 
 class Buy(
+    CashbackMixin,
     PortfolioAndSecurityTypeDeNormalizationActionMixin,
     BaseAction,
     CommissionRateAbstractModel,
@@ -47,6 +49,7 @@ class Buy(
     )
 
     def _apply_changes(self):
+
         BalanceChange.objects.create(
             portfolio=self.portfolio,
             change_amount=-self.total_value,

@@ -29,6 +29,7 @@ class SaleCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             'portfolio',
             'security',
             'commissions',
+            'cashback_amount',
         ]
 
     def validate_security_id(self, value):

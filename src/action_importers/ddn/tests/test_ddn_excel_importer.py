@@ -16,15 +16,19 @@ from action_importers.exceptions import (
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.dps.models import DPS
-from actions.models import BaseAction, ActionTypeChoice
+from actions.models import BaseAction, ActionTypeChoice, TradeTypeChoices
 from actions.sales.models import Sale
+from brokers.default_broker import get_default_broker
 from brokers.models import Broker
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
+from commissions.cashbacks.models import Cashback
+from commissions.models import TradeCommission
 from notifications.models import UserNotification
 from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import Security
+from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices
 from securities.models.underwrite_details import UnderwriteDetails
 from securities.repository import SecurityRepository
@@ -1317,3 +1321,286 @@ class TestDDNExcelImporter:
         ddn_import_request.refresh_from_db()
         snapshot.assert_match(ddn_import_request.warning_message)
         assert ddn_import_request.status == ImportStatusChoices.SUCCESS
+
+    @mock.patch(
+        'commissions.commission_calculator.CommissionCalculatorWithCache._get_trade_commission_object'
+    )
+    @pytest.mark.django_db()
+    def test_cashbackRecordExists_actionImporterIsCalled_cashbacksAreAppliedInBuyCorrectly(
+        self,
+        mocked_trade_commission_object,
+        mocked_records,
+        ddn_import_request,
+        ddn_json_records,
+        determined_security_with_market,
+    ):
+        brokers_commission_rate = 0.1
+
+        trade_commission_instance = TradeCommission.objects.create(
+            trade_type=TradeTypeChoices.BUY,
+            trade_market=MarketChoice.BOURSE,
+            start_date=datetime(1900, 1, 1).date(),
+            asset_type=SecurityTypeChoices.STOCK,
+            brokers_rate=str(brokers_commission_rate),
+            brokers_cap=300_000_000,
+            bourse_retail_trades_rate='0.00',
+            bourse_retail_trades_cap=0,
+            central_depository_rate='0.00',
+            central_depository_cap=0,
+            IT_management_rate='0.00',
+            IT_management_cap=0,
+            bourse_supervision_rate='0.00',
+            bourse_supervision_cap=0,
+            rayan_rate=0,
+            rayan_cap=0,
+            tax_rate=0,
+        )
+
+        mocked_trade_commission_object.return_value = trade_commission_instance
+
+        Cashback.objects.create(
+            start_date=date(1900, 8, 17),
+            end_date=date(2100, 8, 17),
+            portfolio=ddn_import_request.portfolio,
+            cashback_rate=0.5,
+            broker=get_default_broker(),
+        )
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': determined_security_with_market.symbol,
+                'security_symbol_12chars': '',
+                'date_str': '1398/05/26',
+                'buy_volume': 500,
+                'sale_volume': 0,
+                'buy_average_price': 20,
+                'sale_average_price': 0,
+                'broker_name': '',
+                'broker_csd_code': '',
+                'csd_transaction_id': 'IRP987654321',
+            },
+        ]
+
+        assert BaseAction.objects.count() == 0
+        TradeImportHandler(ddn_import_request).execute()
+        assert Buy.objects.count() == 1
+
+        buy_instance = Buy.objects.first()
+        assert buy_instance.broker == get_default_broker()
+        assert buy_instance.total_value == 10000 * (
+            1 + brokers_commission_rate
+        ) - 10000 * (brokers_commission_rate * 0.5)
+        assert buy_instance.cashback_amount == 10000 * (brokers_commission_rate * 0.5)
+
+    @mock.patch(
+        'commissions.commission_calculator.CommissionCalculatorWithCache._get_trade_commission_object'
+    )
+    @pytest.mark.django_db()
+    def test_cashbackRecordExists_actionImporterIsCalled_cashbacksAreAppliedInSaleCorrectly(
+        self,
+        mocked_trade_commission_object,
+        mocked_records,
+        ddn_import_request,
+        ddn_json_records,
+        determined_security_with_market,
+    ):
+        brokers_commission_rate = 0.1
+        TradeCommission.objects.all().delete()
+
+        trade_commission_instance = TradeCommission.objects.create(
+            trade_type=TradeTypeChoices.SALE,
+            trade_market=MarketChoice.BOURSE,
+            start_date=datetime(1900, 1, 1).date(),
+            asset_type=SecurityTypeChoices.STOCK,
+            brokers_rate=str(brokers_commission_rate),
+            brokers_cap=300_000_000,
+            bourse_retail_trades_rate='0.00',
+            bourse_retail_trades_cap=0,
+            central_depository_rate='0.00',
+            central_depository_cap=0,
+            IT_management_rate='0.00',
+            IT_management_cap=0,
+            bourse_supervision_rate='0.00',
+            bourse_supervision_cap=0,
+            rayan_rate=0,
+            rayan_cap=0,
+            tax_rate=0,
+        )
+
+        mocked_trade_commission_object.return_value = trade_commission_instance
+
+        Cashback.objects.create(
+            start_date=date(1900, 8, 17),
+            end_date=date(2100, 8, 17),
+            portfolio=ddn_import_request.portfolio,
+            cashback_rate=0.5,
+            broker=get_default_broker(),
+        )
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': determined_security_with_market.symbol,
+                'security_symbol_12chars': '',
+                'date_str': '1398/05/26',
+                'buy_volume': 0,
+                'sale_volume': 200,
+                'buy_average_price': 0,
+                'sale_average_price': 50,
+                'broker_name': '',
+                'broker_csd_code': '',
+                'csd_transaction_id': 'IRP987654321',
+            },
+        ]
+
+        assert BaseAction.objects.count() == 0
+        TradeImportHandler(ddn_import_request).execute()
+        assert Sale.objects.count() == 1
+
+        sale_instance = Sale.objects.first()
+        assert sale_instance.broker == get_default_broker()
+        assert sale_instance.cashback_amount == 10000 * (brokers_commission_rate * 0.5)
+        assert sale_instance.total_value == 10000 * (
+            1 - brokers_commission_rate
+        ) + 10000 * (brokers_commission_rate * 0.5)
+
+    @mock.patch(
+        'commissions.commission_calculator.CommissionCalculatorWithCache._get_trade_commission_object'
+    )
+    @pytest.mark.django_db()
+    def test_cashbackRecordExist_buyImportedWithBrokerCommissionCap_cashbacksCalculatedBasedOnTheCommissionCap(
+        self,
+        mocked_trade_commission_object,
+        mocked_records,
+        ddn_import_request,
+        ddn_json_records,
+        determined_security_with_market,
+    ):
+        brokers_commission_rate = 0.1
+        brokers_commission_cap = 1_000
+
+        trade_commission_instance = TradeCommission.objects.create(
+            trade_type=TradeTypeChoices.BUY,
+            trade_market=MarketChoice.BOURSE,
+            start_date=datetime(1900, 1, 1).date(),
+            asset_type=SecurityTypeChoices.STOCK,
+            brokers_rate=str(brokers_commission_rate),
+            brokers_cap=brokers_commission_cap,
+            bourse_retail_trades_rate='0.00',
+            bourse_retail_trades_cap=0,
+            central_depository_rate='0.00',
+            central_depository_cap=0,
+            IT_management_rate='0.00',
+            IT_management_cap=0,
+            bourse_supervision_rate='0.00',
+            bourse_supervision_cap=0,
+            rayan_rate=0,
+            rayan_cap=0,
+            tax_rate=0,
+        )
+
+        mocked_trade_commission_object.return_value = trade_commission_instance
+
+        Cashback.objects.create(
+            start_date=date(1900, 8, 17),
+            end_date=date(2100, 8, 17),
+            portfolio=ddn_import_request.portfolio,
+            cashback_rate=0.5,
+            broker=get_default_broker(),
+        )
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': determined_security_with_market.symbol,
+                'security_symbol_12chars': '',
+                'date_str': '1398/05/26',
+                'buy_volume': 5000,
+                'sale_volume': 0,
+                'buy_average_price': 200,
+                'sale_average_price': 0,
+                'broker_name': '',
+                'broker_csd_code': '',
+                'csd_transaction_id': 'IRP987654321',
+            },
+        ]
+
+        assert BaseAction.objects.count() == 0
+        TradeImportHandler(ddn_import_request).execute()
+        assert Buy.objects.count() == 1
+
+        buy_instance = Buy.objects.first()
+        assert buy_instance.broker == get_default_broker()
+        assert buy_instance.total_value == 1_000_000 + brokers_commission_cap - (
+            brokers_commission_cap * 0.5
+        )
+        assert buy_instance.cashback_amount == (brokers_commission_cap * 0.5)
+
+    @mock.patch(
+        'commissions.commission_calculator.CommissionCalculatorWithCache._get_trade_commission_object'
+    )
+    @pytest.mark.django_db()
+    def test_cashbackRecordExist_saleImportedWithBrokerCommissionCap_cashbacksCalculatedBasedOnTheCommissionCap(
+        self,
+        mocked_trade_commission_object,
+        mocked_records,
+        ddn_import_request,
+        ddn_json_records,
+        determined_security_with_market,
+    ):
+        brokers_commission_rate = 0.1
+        brokers_commission_cap = 1_000
+
+        trade_commission_instance = TradeCommission.objects.create(
+            trade_type=TradeTypeChoices.SALE,
+            trade_market=MarketChoice.BOURSE,
+            start_date=datetime(1900, 1, 1).date(),
+            asset_type=SecurityTypeChoices.STOCK,
+            brokers_rate=str(brokers_commission_rate),
+            brokers_cap=brokers_commission_cap,
+            bourse_retail_trades_rate='0.00',
+            bourse_retail_trades_cap=0,
+            central_depository_rate='0.00',
+            central_depository_cap=0,
+            IT_management_rate='0.00',
+            IT_management_cap=0,
+            bourse_supervision_rate='0.00',
+            bourse_supervision_cap=0,
+            rayan_rate=0,
+            rayan_cap=0,
+            tax_rate=0,
+        )
+
+        mocked_trade_commission_object.return_value = trade_commission_instance
+
+        Cashback.objects.create(
+            start_date=date(1900, 8, 17),
+            end_date=date(2100, 8, 17),
+            portfolio=ddn_import_request.portfolio,
+            cashback_rate=0.5,
+            broker=get_default_broker(),
+        )
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': determined_security_with_market.symbol,
+                'security_symbol_12chars': '',
+                'date_str': '1398/05/26',
+                'buy_volume': 0,
+                'sale_volume': 5000,
+                'buy_average_price': 0,
+                'sale_average_price': 200,
+                'broker_name': '',
+                'broker_csd_code': '',
+                'csd_transaction_id': 'IRP987654321',
+            },
+        ]
+
+        assert BaseAction.objects.count() == 0
+        TradeImportHandler(ddn_import_request).execute()
+        assert Sale.objects.count() == 1
+
+        sale_instance = Sale.objects.first()
+        assert sale_instance.broker == get_default_broker()
+        assert sale_instance.cashback_amount == (brokers_commission_cap * 0.5)
+        assert sale_instance.total_value == (1_000_000 - brokers_commission_cap) + (
+            brokers_commission_cap * 0.5
+        )

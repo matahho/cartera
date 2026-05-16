@@ -82,3 +82,12 @@ class PortfolioAndSecurityTypeDeNormalizationActionMixin(models.Model):
 
     class Meta:
         abstract = True
+
+
+class CashbackMixin(models.Model):
+    cashback_amount = models.PositiveBigIntegerField(
+        verbose_name=_('Cashback Amount'), default=0
+    )
+
+    class Meta:
+        abstract = True

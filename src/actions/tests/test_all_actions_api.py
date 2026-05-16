@@ -748,3 +748,25 @@ class TestAllActionsAPI:
         for item in response_json['results']:
             item.pop('id')
         snapshot.assert_match(response_json)
+
+    @pytest.mark.django_db()
+    def test_tradeActionsWithCashbacksExists_listAPICalled_cashbacksListedCorrectly(
+        self, snapshot, single_portfolio, api_client_with_auth_header, buy, sale
+    ):
+        buy.cashback_amount = 100
+        buy.datetime = datetime.datetime(2025, 1, 11, 12, 0, 0)
+        buy.save()
+
+        sale.cashback_amount = 200
+        sale.datetime = datetime.datetime(2025, 1, 12, 12, 0, 0)
+        sale.save()
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+        )
+
+        snapshot.assert_match(response.json())
+        assert response.data['count'] == 2
