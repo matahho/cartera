@@ -65,6 +65,7 @@ APPS = [
     'balance',
     'brokers',
     'commissions',
+    'commissions.cashbacks',
     'receivables',
     'units',
     'actions',

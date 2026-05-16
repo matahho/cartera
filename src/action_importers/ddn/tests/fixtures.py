@@ -1,5 +1,4 @@
 import datetime
-
 import pytest
 from model_bakery import baker
 

@@ -30,6 +30,7 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             'datetime',
             'security',
             'commissions',
+            'cashback_amount',
         ]
 
         read_only_fields = [

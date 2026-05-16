@@ -1,5 +1,4 @@
 from django.urls import path, include
-
 from core.routers import NoPutRouter
 from portfolios.api.v1.views import PortfolioViewSet
 from portfolios.api.v1.views.full_export import PortfolioFullExportViewSet
@@ -36,10 +35,15 @@ full_export_router.register(r'', PortfolioFullExportViewSet, basename='full-expo
 fiscal_year_router = NoPutRouter()
 fiscal_year_router.register(r'', PortfolioFiscalYearViewSet, basename='fiscal-years')
 
+
 urlpatterns = [
     path('<uuid:portfolio_uuid>/full-export/', include(full_export_router.urls)),
     path('<uuid:portfolio_uuid>/statistics/', include(statistics_router.urls)),
     path('<uuid:portfolio_uuid>/fiscal-years/', include(fiscal_year_router.urls)),
+    path(
+        '<uuid:portfolio_uuid>/commissions/cashbacks/',
+        include('commissions.cashbacks.api.v1.urls'),
+    ),
     path(
         'with-statistics/',
         PortfolioWithStatisticsListAPIView.as_view(),

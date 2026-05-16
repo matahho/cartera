@@ -1,5 +1,4 @@
 import logging
-
 from actions.models import ActionTypeChoice, TradeTypeChoices
 from commissions.default_commissions import DEFAULT_COMMISSIONS
 from commissions.models import (

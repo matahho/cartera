@@ -1,7 +1,8 @@
 import datetime
 import logging
-from typing import Type, Set
+from typing import Type, Set, List
 
+import math
 from django.db import IntegrityError
 from jdatetime import datetime as jdatetime
 from psycopg2 import errors
@@ -31,6 +32,7 @@ from actions.models import ActorChoice
 from actions.sales.models import Sale
 from actions.utils import get_default_time_of_action_type
 from commissions.commission_calculator import CommissionCalculatorWithCache
+from commissions.cashbacks.models import Cashback
 from securities.models.security import OPTION_TYPES
 
 logger = logging.getLogger('django')
@@ -55,6 +57,7 @@ class _TradeRow:
         ddn_import_request: DDNImportRequest,
         security_resolver: _CSDSecurityResolver,
         broker_cache: _BrokerCache,
+        cashbacks: List[Cashback],
     ):
         self.commission_calculator = CommissionCalculatorWithCache()
         self.volume = None
@@ -72,6 +75,7 @@ class _TradeRow:
         self.broker = self.broker_cache.get_or_create_broker(
             broker_csd_code=broker_csd_code
         )
+        self.cashbacks = cashbacks
 
         self.date = self._parse_date(date_str=date_str)
         (
@@ -114,6 +118,15 @@ class _TradeRow:
         else:
             raise DDNRowTradeTypeError()
 
+    def _get_cashback_rate(self):
+        for cashback in self.cashbacks:
+            if (
+                cashback.broker_id == self.broker.id
+                and cashback.start_date <= self.date <= cashback.end_date
+            ):
+                return cashback.cashback_rate
+        return 0
+
     def create_corresponding_action_in_memory(self):
         action_type = (
             ActionTypeChoice.BUY if self.action_class == Buy else ActionTypeChoice.SALE
@@ -136,10 +149,22 @@ class _TradeRow:
         )
         commission_with_sign = float(sum(commission_amount_breakdown.values()))
 
+        cashback_sign = math.copysign(1, commission_with_sign) * -1
+
+        cashback_amount_with_sign = (
+            int(
+                abs(commission_amount_breakdown.get('brokers_commission_amount', 0))
+                * self._get_cashback_rate()
+            )
+            * cashback_sign
+        )
+
         trade = self.action_class(
             volume=self.volume,
             inoperative_price=self.price,
-            total_value=self.gross_value + commission_with_sign,
+            total_value=self.gross_value
+            + commission_with_sign
+            + cashback_amount_with_sign,
             security=self.security,
             datetime=datetime.datetime.combine(
                 date=self.date,
@@ -149,6 +174,7 @@ class _TradeRow:
             tracing_number=self.ddn_import_request.uuid,
             broker=self.broker,
             csd_transaction_id=self.csd_transaction_id,
+            cashback_amount=abs(cashback_amount_with_sign),
             **commission_amount_breakdown,
             **commission_rate_breakdown,
         )
@@ -177,6 +203,12 @@ class DDNExcelImporter(BaseExcelImporter):
     def __init__(self, import_request):
         super().__init__(import_request)
         portfolio = self.import_request.portfolio
+        self.cashbacks = [
+            cashback
+            for cashback in Cashback.objects.filter(
+                portfolio=self.import_request.portfolio,
+            )
+        ]
         self.broker_cache = _BrokerCache(portfolio=portfolio)
         self.security_resolver = _CSDSecurityResolver()
 
@@ -200,6 +232,7 @@ class DDNExcelImporter(BaseExcelImporter):
             ddn_import_request=self.import_request,
             security_resolver=self.security_resolver,
             broker_cache=self.broker_cache,
+            cashbacks=self.cashbacks,
         )
 
     def _save_action_for_row_instance(self, action, row_number):
