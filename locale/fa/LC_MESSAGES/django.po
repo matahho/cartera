@@ -785,7 +785,7 @@ msgstr ""
 
 #: commissions/exceptions.py:8
 msgid "Cashback dates overlaps with an existing one."
-msgstr "بازهٔ بازگشت نقدی با بازهٔ موجود دیگر همپوشانی دارد."
+msgstr "بازه‌ی تاریخی انتخاب شده با یکی از بازه‌های تعریف شده از قبل تداخل دارد."
 
 #: commissions/exceptions.py:14
 msgid "Invalid date interval."

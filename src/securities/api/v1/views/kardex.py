@@ -1,4 +1,5 @@
 from django.utils.translation import gettext_noop
+from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.mixins import CreateModelMixin
@@ -35,6 +36,11 @@ class KardexViewSet(
             self._request_data = request_serializer.validated_data
         return self._request_data
 
+    @extend_schema(
+        request=KardexRequestSerializer,
+        responses={200: KardexEntrySerializer(many=True)},
+        methods=['POST'],
+    )
     def create(self, request, *args, **kwargs):
         request_data = self._get_request_data()
         security_enigma_ids = request_data['security_ids']
