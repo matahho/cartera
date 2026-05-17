@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-01 23:52+0330\n"
+"POT-Creation-Date: 2026-05-17 09:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -88,11 +88,11 @@ msgstr "سود و زیان یک سال گذشته"
 msgid "Value of Receivables"
 msgstr ""
 
-#: action_importers/base_excel_importer.py:30
+#: action_importers/base_excel_importer.py:32
 msgid "Bonus Share"
 msgstr "بهای تمام‌شده‌ی هر سهم"
 
-#: action_importers/base_excel_importer.py:31
+#: action_importers/base_excel_importer.py:33
 #: actions/capital_raise/models.py:41 actions/capital_raise/models.py:215
 #: actions/option_settlements/models.py:38
 #: actions/security_deposits/models.py:32
@@ -103,14 +103,9 @@ msgstr "بهای تمام‌شده‌ی هر سهم"
 msgid "Security"
 msgstr ""
 
-#: action_importers/base_excel_importer.py:32
+#: action_importers/base_excel_importer.py:34
 msgid "Farabourse_ETF"
 msgstr ""
-
-#: action_importers/brokers_importers/api/v1/serializers.py:36
-#, python-brace-format
-msgid "Broker {broker_name} does not have OMS configured."
-msgstr "کارگزاری {broker_name} OMS معتبری ندارد."
 
 #: action_importers/brokers_importers/importers/sahra/exceptions.py:8
 msgid "Invalid description string."
@@ -120,16 +115,20 @@ msgstr "مقدار شرح معتبر نیست"
 msgid "Invalid debtor or creditor amount."
 msgstr "مقدار بستانکار یا بدهکار معتبر نیست"
 
-#: action_importers/dara/dara_handler.py:41
-#: action_importers/trade_import_handler.py:78
+#: action_importers/brokers_importers/importers/sahra/exceptions.py:19
+msgid "Invalid date string. Date should be in YYYY/MM/DD format."
+msgstr ""
+
+#: action_importers/dara/dara_handler.py:45
+#: action_importers/trade_import_handler.py:80
 msgid "Unknown error."
 msgstr "خطای ناشناخته. با پشتیبانی تماس بگیرید."
 
-#: action_importers/dara/dara_handler.py:64
+#: action_importers/dara/dara_handler.py:68
 msgid "Dara Excel File Processed successfully"
 msgstr "پردازش فایل سبد دارایی سامانه ذینفعان با موفقیت انجام شد."
 
-#: action_importers/dara/dara_handler.py:77
+#: action_importers/dara/dara_handler.py:102
 msgid "An Error Occurred While Processing Dara Excel File"
 msgstr "پردازش فایل سبد دارایی سامانه ذینفعان با خطا مواجه شد."
 
@@ -192,7 +191,7 @@ msgstr ""
 msgid "Enigma-Core API Error."
 msgstr ""
 
-#: action_importers/trade_import_handler.py:106
+#: action_importers/trade_import_handler.py:108
 msgid "Trade Excel File Processed successfully"
 msgstr "پردازش فایل کارگزاری با موفقیت انجام شد."
 
@@ -411,10 +410,10 @@ msgstr "حداقل باید یک آورده دارایی یا آورده نقد�
 msgid "Portfolio Actions Report"
 msgstr "گزارش گردش حساب و رویدادها"
 
-#: actions/buys/api/v1/serializers/buy.py:42
+#: actions/buys/api/v1/serializers/buy.py:43
 #: actions/investment_yields/api/v1/serializers/investment_yield.py:31
 #: actions/option_settlements/api/v1/serializers/create_serializers.py:53
-#: actions/sales/api/v1/serializers/sale.py:37
+#: actions/sales/api/v1/serializers/sale.py:38
 #: actions/security_deposits/api/v1/serializers.py:39
 #: actions/security_withdrawals/api/v1/serializers.py:39
 #: actions/underwrites/api/v1/serializers/underwrite.py:35
@@ -422,28 +421,28 @@ msgstr "گزارش گردش حساب و رویدادها"
 msgid "Security does not exist"
 msgstr "سهمی با این مشخصات پیدا نشد."
 
-#: actions/buys/models.py:27 actions/sales/models.py:29
+#: actions/buys/models.py:29 actions/sales/models.py:31
 #: actions/underwrites/models.py:22
 #: securities/exporters/option_data_export_mixin.py:33
 msgid "Volume"
 msgstr "موقعیت‌های باز"
 
-#: actions/buys/models.py:28 actions/investment_yields/models.py:11
-#: actions/sales/models.py:30
+#: actions/buys/models.py:30 actions/investment_yields/models.py:11
+#: actions/sales/models.py:32
 msgid "Total Value"
 msgstr ""
 
-#: actions/buys/models.py:30 actions/sales/models.py:32
+#: actions/buys/models.py:32 actions/sales/models.py:34
 msgid "Inoperative Price Per Share"
 msgstr ""
 
-#: actions/buys/models.py:40 actions/deposits/models.py:19
-#: actions/sales/models.py:42 actions/withdrawals/models.py:21
+#: actions/buys/models.py:42 actions/deposits/models.py:19
+#: actions/sales/models.py:44 actions/withdrawals/models.py:21
 msgid "Broker"
 msgstr ""
 
-#: actions/buys/models.py:43 actions/option_settlements/models.py:53
-#: actions/sales/models.py:46
+#: actions/buys/models.py:45 actions/option_settlements/models.py:53
+#: actions/sales/models.py:48
 msgid "CSD Transaction ID"
 msgstr "شماره اعلامیه"
 
@@ -499,7 +498,7 @@ msgid "Registered Shares Count"
 msgstr ""
 
 #: actions/checkouts/models.py:18 actions/checkouts/models.py:61
-#: receivables/exporters/receivable_pdf_exporter.py:11
+#: receivables/exporters/receivable_pdf_exporter.py:8
 msgid "Receivable"
 msgstr "حساب‌های دریافتنی"
 
@@ -525,7 +524,8 @@ msgid "Issuance NAV per unit"
 msgstr ""
 
 #: actions/exporters/action_data_export_mixin.py:12
-#: securities/exporters/volume_trend_data_export_mixin.py:18
+#: securities/exporters/ptd_trades_data_export_mixin.py:21
+#: securities/exporters/volume_trend_data_export_mixin.py:17
 msgid "Action Type"
 msgstr "نوع تراکنش"
 
@@ -549,7 +549,7 @@ msgstr "بستانکار"
 msgid "Remaining Balance"
 msgstr "مانده"
 
-#: actions/exporters/action_pdf_exporter.py:9
+#: actions/exporters/action_pdf_exporter.py:8
 msgid "Actions"
 msgstr "گردش حساب و رویدادها"
 
@@ -563,16 +563,21 @@ msgstr "مبلغ"
 msgid "Income Description"
 msgstr ""
 
-#: actions/mixins.py:68 actions/models.py:160 balance/models.py:12
-#: portfolios/models/fiscal_year.py:15
+#: actions/mixins.py:67 actions/models.py:160 balance/models.py:12
+#: portfolios/models/fiscal_year.py:18
 #: portfolios/models/portfolio_statistics.py:13
 #: portfolios/models/preferences.py:25 receivables/models.py:33
 #: securities/models/security_change.py:12 units/models.py:12
 msgid "Portfolio"
 msgstr "سبد"
 
-#: actions/mixins.py:73 securities/models/security.py:30
+#: actions/mixins.py:72 securities/exporters/ptd_trades_data_export_mixin.py:59
+#: securities/models/security.py:30
 msgid "Security Type"
+msgstr "نوع سهم"
+
+#: actions/mixins.py:89
+msgid "Cashback Amount"
 msgstr ""
 
 #: actions/models.py:81
@@ -770,9 +775,21 @@ msgid "Action"
 msgstr ""
 
 #: balance/models.py:27 receivables/models.py:43
-#: securities/exporters/volume_trend_data_export_mixin.py:23 units/models.py:27
+#: securities/exporters/volume_trend_data_export_mixin.py:22 units/models.py:27
 msgid "Datetime"
 msgstr "تاریخ"
+
+#: commissions/cashbacks/models.py:25
+msgid "Broker Cashback Commission Rate"
+msgstr ""
+
+#: commissions/exceptions.py:8
+msgid "Cashback dates overlaps with an existing one."
+msgstr "بازهٔ بازگشت نقدی با بازهٔ موجود دیگر همپوشانی دارد."
+
+#: commissions/exceptions.py:14
+msgid "Invalid date interval."
+msgstr "بازهٔ تاریخ نامعتبر است"
 
 #: commissions/models/commission_amount_model_mixin.py:7
 msgid "Brokers Commission Amount"
@@ -896,28 +913,30 @@ msgid "Date must be in YYYY-MM-DD format."
 msgstr ""
 
 #: portfolios/api/v1/serializers/portfolio.py:42
-#: portfolios/models/portfolio.py:78
+#: portfolios/models/portfolio.py:77
 msgid "Portfolio with this name already exists."
 msgstr "سبدی با این نام موجود است"
 
-#: portfolios/api/v1/views/export_mixins.py:76
+#: portfolios/api/v1/views/export_mixins.py:77
 #, python-brace-format
 msgid " portfolio {portfolio_name}"
 msgstr " برای سبد {portfolio_name}"
 
-#: portfolios/api/v1/views/export_mixins.py:80
-#: securities/api/v1/views/value_trend.py:111
+#: portfolios/api/v1/views/export_mixins.py:81
+#: securities/api/v1/views/value_trend.py:113
+#: securities/api/v1/views/volume_trend.py:107
 #, python-brace-format
 msgid " from date {date}"
 msgstr " از تاریخ {date}"
 
-#: portfolios/api/v1/views/export_mixins.py:84
-#: securities/api/v1/views/value_trend.py:115
+#: portfolios/api/v1/views/export_mixins.py:85
+#: securities/api/v1/views/value_trend.py:117
+#: securities/api/v1/views/volume_trend.py:111
 #, python-brace-format
 msgid " to date {date}"
 msgstr " تا تاریخ {date}"
 
-#: portfolios/api/v1/views/export_mixins.py:88
+#: portfolios/api/v1/views/export_mixins.py:89
 #, python-brace-format
 msgid " at date {date}"
 msgstr " در تاریخ {date}"
@@ -934,7 +953,7 @@ msgstr ""
 msgid "Statistics Portfolio Report"
 msgstr "گزارش خلاصه سبد"
 
-#: portfolios/api/v1/views/portfolio_statistics.py:245
+#: portfolios/api/v1/views/portfolio_statistics.py:247
 msgid "Performance Report"
 msgstr "گزارش بازدهی پرتفو"
 
@@ -945,7 +964,8 @@ msgstr "سال مالی جدید با سال مالی‌های قبلی تداخ
 #: portfolios/exporters/performance_data_export_mixin.py:17
 #: portfolios/models/portfolio_statistics.py:18
 #: receivables/exporters/receivable_data_export_mixin.py:17
-#: securities/exporters/value_trend_data_export_mixin.py:17
+#: securities/exporters/ptd_trades_data_export_mixin.py:54
+#: securities/exporters/value_trend_data_export_mixin.py:16
 #: securities/models/market_change_log.py:22
 msgid "Date"
 msgstr "تاریخ"
@@ -989,7 +1009,7 @@ msgstr "دلار نیمایی"
 msgid "Bahar Azadi Coin"
 msgstr "سکه تمام بهار آزادی"
 
-#: portfolios/exporters/performance_pdf_exporter.py:13
+#: portfolios/exporters/performance_pdf_exporter.py:10
 msgid "Performances Table"
 msgstr "جدول بازدهی"
 
@@ -1063,47 +1083,51 @@ msgstr "بازده روز (TWRR)"
 msgid "Daily MWRR"
 msgstr "بازده روز (MWRR)"
 
-#: portfolios/exporters/statistics_pdf_exporter.py:13
+#: portfolios/exporters/statistics_pdf_exporter.py:10
 msgid "Portfolio Statistics"
 msgstr "خلاصه سبد"
 
-#: portfolios/exporters/statistics_pdf_exporter.py:64
+#: portfolios/exporters/statistics_pdf_exporter.py:61
 msgid "industry"
 msgstr ""
 
-#: portfolios/exporters/statistics_pdf_exporter.py:65
+#: portfolios/exporters/statistics_pdf_exporter.py:62
 msgid "stock"
 msgstr "سهام بورسی"
 
-#: portfolios/exporters/statistics_pdf_exporter.py:66
+#: portfolios/exporters/statistics_pdf_exporter.py:63
 msgid "asset"
 msgstr ""
 
-#: portfolios/models/fiscal_year.py:12
+#: portfolios/models/fiscal_year.py:15
 msgid "Start Date"
 msgstr ""
 
-#: portfolios/models/fiscal_year.py:13
+#: portfolios/models/fiscal_year.py:16
 msgid "End Date"
 msgstr "تاریخ پایان"
 
-#: portfolios/models/portfolio.py:26
+#: portfolios/models/fiscal_year.py:37
+msgid "End date cannot be before start date"
+msgstr ""
+
+#: portfolios/models/portfolio.py:25
 msgid "Portfolio Name"
 msgstr "نام سبد"
 
-#: portfolios/models/portfolio.py:37
+#: portfolios/models/portfolio.py:36
 msgid "Portfolio Manager"
 msgstr "کاربر"
 
-#: portfolios/models/portfolio.py:45
+#: portfolios/models/portfolio.py:44
 msgid "Last Action Deletion datetime"
 msgstr ""
 
-#: portfolios/models/portfolio.py:90
+#: portfolios/models/portfolio.py:89
 msgid "Has View Access"
 msgstr ""
 
-#: portfolios/models/portfolio.py:91
+#: portfolios/models/portfolio.py:90
 msgid "Has Edit Access"
 msgstr ""
 
@@ -1154,6 +1178,7 @@ msgstr "گزارش حساب‌های دریافتنی"
 #: receivables/exporters/receivable_data_export_mixin.py:12
 #: securities/exporters/kardex_data_export_mixin.py:13
 #: securities/exporters/option_data_export_mixin.py:18
+#: securities/exporters/ptd_trades_data_export_mixin.py:16
 #: securities/exporters/security_data_export_mixin.py:16
 msgid "Symbol"
 msgstr "نماد"
@@ -1179,17 +1204,17 @@ msgstr "تاریخ دریافت"
 msgid "Is CheckedOut"
 msgstr "تعیین وضعیت شده"
 
-#: receivables/exporters/receivable_data_export_mixin.py:51
+#: receivables/exporters/receivable_data_export_mixin.py:52
 msgid "Yes"
 msgstr "بله"
 
-#: receivables/exporters/receivable_data_export_mixin.py:53
+#: receivables/exporters/receivable_data_export_mixin.py:52
 msgid "No"
 msgstr "خیر"
 
 #: receivables/models.py:15 securities/exporters/kardex_data_export_mixin.py:96
-#: securities/exporters/value_trend_data_export_mixin.py:115
-#: securities/exporters/volume_trend_data_export_mixin.py:123
+#: securities/exporters/value_trend_data_export_mixin.py:87
+#: securities/exporters/volume_trend_data_export_mixin.py:95
 msgid "DPS"
 msgstr "سود تقسیمی"
 
@@ -1201,7 +1226,7 @@ msgstr "حق تقدم استفاده نشده"
 msgid "Causal Action"
 msgstr ""
 
-#: securities/api/v1/views/kardex.py:34
+#: securities/api/v1/views/kardex.py:28
 msgid "Kardex Report"
 msgstr "گزارش کاردکس"
 
@@ -1218,16 +1243,17 @@ msgstr ""
 msgid "Stock Portfolio Report"
 msgstr "گزارش ریز پرتفو سهام"
 
-#: securities/api/v1/views/value_trend.py:34
+#: securities/api/v1/views/value_trend.py:35
 msgid "Security Value Trend Report"
 msgstr "گزارش روند ارزش سهام"
 
-#: securities/api/v1/views/value_trend.py:107
+#: securities/api/v1/views/value_trend.py:109
+#: securities/api/v1/views/volume_trend.py:103
 #, python-brace-format
 msgid " security {security_name}"
 msgstr "نماد {security_name}"
 
-#: securities/api/v1/views/volume_trend.py:30
+#: securities/api/v1/views/volume_trend.py:33
 msgid "Security Volume Trend Report"
 msgstr "گزارش روند موجودی"
 
@@ -1268,9 +1294,9 @@ msgid "Bought Value"
 msgstr "مبلغ خرید"
 
 #: securities/exporters/kardex_data_export_mixin.py:60
-#: securities/exporters/value_trend_data_export_mixin.py:79
-#: securities/exporters/value_trend_data_export_mixin.py:109
-#: securities/exporters/volume_trend_data_export_mixin.py:117
+#: securities/exporters/value_trend_data_export_mixin.py:51
+#: securities/exporters/value_trend_data_export_mixin.py:81
+#: securities/exporters/volume_trend_data_export_mixin.py:89
 msgid "Sold Volume"
 msgstr "تعداد فروش"
 
@@ -1335,7 +1361,7 @@ msgstr "ارزش خالص انتهای دوره"
 msgid "End Break Even Price"
 msgstr "قیمت سر به سر انتهای دوره"
 
-#: securities/exporters/kardex_pdf_exporter.py:14
+#: securities/exporters/kardex_pdf_exporter.py:12
 msgid "Kardex"
 msgstr "کاردکس"
 
@@ -1346,8 +1372,8 @@ msgstr "نام"
 
 #: securities/exporters/option_data_export_mixin.py:39
 #: securities/exporters/security_data_export_mixin.py:81
-#: securities/exporters/value_trend_data_export_mixin.py:73
-#: securities/exporters/volume_trend_data_export_mixin.py:85
+#: securities/exporters/value_trend_data_export_mixin.py:45
+#: securities/exporters/volume_trend_data_export_mixin.py:57
 msgid "Cost"
 msgstr "بهای تمام شده"
 
@@ -1357,35 +1383,29 @@ msgstr "ارزش روز"
 
 #: securities/exporters/option_data_export_mixin.py:53
 #: securities/exporters/security_data_export_mixin.py:45
-#: securities/exporters/value_trend_data_export_mixin.py:40
-#: securities/exporters/volume_trend_data_export_mixin.py:52
 msgid "Percent of Portfolio"
 msgstr "درصد از پرتفو"
 
 #: securities/exporters/option_data_export_mixin.py:62
 #: securities/exporters/security_data_export_mixin.py:55
-#: securities/exporters/value_trend_data_export_mixin.py:49
-#: securities/exporters/volume_trend_data_export_mixin.py:61
 msgid "Percent of Total Assets"
 msgstr "درصد از کل دارایی"
 
 #: securities/exporters/option_data_export_mixin.py:71
 #: securities/exporters/security_data_export_mixin.py:65
-#: securities/exporters/value_trend_data_export_mixin.py:58
-#: securities/exporters/volume_trend_data_export_mixin.py:70
 msgid "Percent of Net Assets"
 msgstr "درصد از خالص دارایی"
 
 #: securities/exporters/option_data_export_mixin.py:80
 #: securities/exporters/security_data_export_mixin.py:32
-#: securities/exporters/value_trend_data_export_mixin.py:28
-#: securities/exporters/volume_trend_data_export_mixin.py:40
+#: securities/exporters/value_trend_data_export_mixin.py:27
+#: securities/exporters/volume_trend_data_export_mixin.py:39
 msgid "Close Price"
 msgstr "قیمت پایانی"
 
 #: securities/exporters/option_data_export_mixin.py:86
 #: securities/exporters/security_data_export_mixin.py:88
-#: securities/exporters/volume_trend_data_export_mixin.py:91
+#: securities/exporters/volume_trend_data_export_mixin.py:63
 msgid "Cost Per Share"
 msgstr "بهای تمام‌شده‌ی هر سهم"
 
@@ -1393,36 +1413,104 @@ msgstr "بهای تمام‌شده‌ی هر سهم"
 msgid "Expiration Date"
 msgstr "تاریخ سررسید"
 
-#: securities/exporters/option_pdf_exporter.py:9
+#: securities/exporters/option_pdf_exporter.py:8
 msgid "Options Portfolio"
 msgstr "پرتفو اختیار معامله"
 
+#: securities/exporters/ptd_trades_data_export_mixin.py:26
+msgid "Security Name"
+msgstr "سهم"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:31
+msgid "Broker Name"
+msgstr "کارگزاری‌"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:36
+msgid "Cost Before Sale"
+msgstr "بهای تمام‌شده"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:42
+msgid "Net PNL"
+msgstr "سود و زیان خالص"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:48
+msgid "Gross PNL"
+msgstr "سود و زیان ناخالص"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:64
+msgid "Trading Market Name"
+msgstr "بازار"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:69
+msgid "Industry Name"
+msgstr "صنعت"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:74
+msgid "Trade Volume"
+msgstr "تعداد"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:80
+msgid "Broker Fee"
+msgstr "کارمزد کارگزار"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:86
+msgid "Exchange Fee"
+msgstr "کارمزد سازمان"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:92
+msgid "Tax Fee"
+msgstr "مالیات"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:98
+msgid "Total Fee"
+msgstr "جمع کارمزدها"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:104
+msgid "Net Value"
+msgstr "ارزش خالص معامله"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:110
+msgid "Gross Value"
+msgstr "ارزش ناخالص معامله"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:116
+msgid "Gross Average Value"
+msgstr "میانگین قیمت ناخالص"
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:122
+msgid "Net Average Value"
+msgstr "میانگین قیمت خالص"
+
+#: securities/exporters/ptd_trades_pdf_exporter.py:13
+msgid "PTD Trades"
+msgstr "خرید و فروش طی دوره"
+
 #: securities/exporters/security_data_export_mixin.py:21
-#: securities/exporters/value_trend_data_export_mixin.py:22
-#: securities/exporters/volume_trend_data_export_mixin.py:34
+#: securities/exporters/value_trend_data_export_mixin.py:21
+#: securities/exporters/volume_trend_data_export_mixin.py:33
 msgid "Total Volume"
 msgstr "تعداد سهم"
 
 #: securities/exporters/security_data_export_mixin.py:38
-#: securities/exporters/value_trend_data_export_mixin.py:34
-#: securities/exporters/volume_trend_data_export_mixin.py:46
+#: securities/exporters/value_trend_data_export_mixin.py:33
+#: securities/exporters/volume_trend_data_export_mixin.py:45
 msgid "Value Minus Commission"
 msgstr "ارزش روز"
 
 #: securities/exporters/security_data_export_mixin.py:75
-#: securities/exporters/value_trend_data_export_mixin.py:67
-#: securities/exporters/volume_trend_data_export_mixin.py:79
+#: securities/exporters/value_trend_data_export_mixin.py:39
+#: securities/exporters/volume_trend_data_export_mixin.py:51
 msgid "Break Even Price"
 msgstr "قیمت سر به سر"
 
 #: securities/exporters/security_data_export_mixin.py:94
-#: securities/exporters/volume_trend_data_export_mixin.py:97
+#: securities/exporters/volume_trend_data_export_mixin.py:69
 msgid "Held Security Profit"
 msgstr "سود و زیان حاصل از مانده دارایی"
 
 #: securities/exporters/security_data_export_mixin.py:101
-#: securities/exporters/value_trend_data_export_mixin.py:97
-#: securities/exporters/volume_trend_data_export_mixin.py:103
+#: securities/exporters/value_trend_data_export_mixin.py:69
+#: securities/exporters/volume_trend_data_export_mixin.py:75
 msgid "Profit From Held Securities Percentage"
 msgstr "درصد سود حاصل از مانده دارایی"
 
@@ -1435,8 +1523,8 @@ msgid "Sold Volume Since Start"
 msgstr "تعداد فروش‌رفته"
 
 #: securities/exporters/security_data_export_mixin.py:122
-#: securities/exporters/value_trend_data_export_mixin.py:122
-#: securities/exporters/volume_trend_data_export_mixin.py:130
+#: securities/exporters/value_trend_data_export_mixin.py:94
+#: securities/exporters/volume_trend_data_export_mixin.py:102
 msgid "Profit From Sold Securities Minus Commission Since Start"
 msgstr "سود و زیان حاصل از فروش‌رفته"
 
@@ -1445,8 +1533,8 @@ msgid "Sold Value Minus Commission Since Start"
 msgstr "خالص ارزش فروش‌رفته"
 
 #: securities/exporters/security_data_export_mixin.py:141
-#: securities/exporters/value_trend_data_export_mixin.py:137
-#: securities/exporters/volume_trend_data_export_mixin.py:145
+#: securities/exporters/value_trend_data_export_mixin.py:109
+#: securities/exporters/volume_trend_data_export_mixin.py:117
 msgid "Today Profit"
 msgstr "سود و زیان امروز"
 
@@ -1454,48 +1542,48 @@ msgstr "سود و زیان امروز"
 msgid "Total Profit Since Start"
 msgstr "سود و زیان کل"
 
-#: securities/exporters/security_pdf_exporter.py:15
+#: securities/exporters/security_pdf_exporter.py:11
 msgid "Stock Portfolio"
 msgstr "پرتفو سهام"
 
-#: securities/exporters/value_trend_data_export_mixin.py:85
+#: securities/exporters/value_trend_data_export_mixin.py:57
 msgid "cost_per_share"
 msgstr "بهای تمام‌شده‌ی هر سهم"
 
-#: securities/exporters/value_trend_data_export_mixin.py:91
+#: securities/exporters/value_trend_data_export_mixin.py:63
 msgid "held_security_profit"
 msgstr "سود و زیان حاصل از مانده دارایی"
 
-#: securities/exporters/value_trend_data_export_mixin.py:103
-#: securities/exporters/volume_trend_data_export_mixin.py:111
+#: securities/exporters/value_trend_data_export_mixin.py:75
+#: securities/exporters/volume_trend_data_export_mixin.py:83
 msgid "Average Sold Price"
 msgstr "میانگین قیمت فروش‌رفته"
 
-#: securities/exporters/value_trend_data_export_mixin.py:131
-#: securities/exporters/volume_trend_data_export_mixin.py:139
+#: securities/exporters/value_trend_data_export_mixin.py:103
+#: securities/exporters/volume_trend_data_export_mixin.py:111
 msgid "Sold Value Minus Commission"
 msgstr "خالص ارزش فروش رفته"
 
-#: securities/exporters/value_trend_data_export_mixin.py:143
-#: securities/exporters/volume_trend_data_export_mixin.py:151
+#: securities/exporters/value_trend_data_export_mixin.py:115
+#: securities/exporters/volume_trend_data_export_mixin.py:123
 msgid "Total Profit"
 msgstr "سود و زیان کل"
 
-#: securities/exporters/value_trend_data_export_mixin.py:149
-#: securities/exporters/volume_trend_data_export_mixin.py:157
+#: securities/exporters/value_trend_data_export_mixin.py:121
+#: securities/exporters/volume_trend_data_export_mixin.py:129
 msgid "Total Profit Percentage"
 msgstr "درصد سود و زیان کل"
 
-#: securities/exporters/value_trend_pdf_exporter.py:16
+#: securities/exporters/value_trend_pdf_exporter.py:12
 msgid "Value Trend"
 msgstr "روند ارزش"
 
-#: securities/exporters/volume_trend_data_export_mixin.py:28
+#: securities/exporters/volume_trend_data_export_mixin.py:27
 #: securities/models/security_change.py:30 units/models.py:24
 msgid "Volume Change"
 msgstr ""
 
-#: securities/exporters/volume_trend_pdf_exporter.py:17
+#: securities/exporters/volume_trend_pdf_exporter.py:13
 msgid "Volume Trend"
 msgstr "روند موجودی"
 
