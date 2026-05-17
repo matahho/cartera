@@ -3,6 +3,7 @@ from unittest import mock
 
 import pytest
 from django.utils.timezone import make_aware
+from rest_framework import status
 from rest_framework.reverse import reverse
 
 from actions.buys.models import Buy
@@ -52,7 +53,7 @@ class TestPTDTradesAPI:
         )
         response = api_client_with_auth_header.post(
             reverse(
-                'portfolios:securities:ptd-trades',
+                'portfolios:securities:ptd-trades-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
             data={
@@ -148,7 +149,7 @@ class TestPTDTradesAPI:
             )
         response = api_client_with_auth_header.post(
             reverse(
-                'portfolios:securities:ptd-trades',
+                'portfolios:securities:ptd-trades-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
             data={
@@ -252,7 +253,7 @@ class TestPTDTradesAPI:
         data.pop(missing_input)
         response = api_client_with_auth_header.post(
             reverse(
-                'portfolios:securities:ptd-trades',
+                'portfolios:securities:ptd-trades-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
             data=data,
@@ -273,7 +274,7 @@ class TestPTDTradesAPI:
     ):
         response = api_client_with_auth_header.post(
             reverse(
-                'portfolios:securities:ptd-trades',
+                'portfolios:securities:ptd-trades-list',
                 kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
             data={
@@ -284,3 +285,49 @@ class TestPTDTradesAPI:
             },
         )
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_portfolioWithSecuritiesExists_ptdTradesPDFExportAPICalled_correctResponseReturned(
+        self, api_client_with_auth_header, securities, portfolio_with_owned_securities
+    ):
+        payload = {
+            'start_date': datetime.date(2023, 1, 1).isoformat(),
+            'end_date': datetime.date(2023, 3, 10).isoformat(),
+            'security_ids': [security.enigma_id for security in securities[0:2]],
+            'aggregate_by': 'order',
+        }
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:securities:ptd-trades-pdf-export',
+                kwargs={'portfolio_uuid': portfolio_with_owned_securities.uuid},
+            ),
+            data=payload,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert (
+            response.get('Content-Disposition')
+            == 'attachment; filename="PTD-Trades-Report-from-1401-10-11-to-1401-12-19.pdf"'
+        )
+
+    @pytest.mark.django_db()
+    def test_portfolioWithSecuritiesExists_ptdTradesExcelExportAPICalled_correctResponseReturned(
+        self, api_client_with_auth_header, securities, portfolio_with_owned_securities
+    ):
+        payload = {
+            'start_date': datetime.date(2023, 1, 1).isoformat(),
+            'end_date': datetime.date(2023, 3, 10).isoformat(),
+            'security_ids': [security.enigma_id for security in securities[0:2]],
+            'aggregate_by': 'order',
+        }
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:securities:ptd-trades-excel-export',
+                kwargs={'portfolio_uuid': portfolio_with_owned_securities.uuid},
+            ),
+            data=payload,
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert (
+            response.get('Content-Disposition')
+            == 'attachment; filename="PTD-Trades-Report-from-1401-10-11-to-1401-12-19.xlsx"'
+        )
