@@ -72,11 +72,15 @@ class CarteraJWTAuth(JWTAuthentication):
 
 def get_authentication_from_core(token):
     url = f'{settings.ENIGMA_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_INTERNAL_AUTH_PATH}'
-    response = requests.get(
-        url,
-        headers={'Authorization': f'Bearer {settings.ENIGMA_API_KEY}'},
-        params={'token': token},
-    )
+    try:
+        response = requests.get(
+            url,
+            headers={'Authorization': f'Bearer {settings.ENIGMA_API_KEY}'},
+            params={'token': token},
+            timeout=30,
+        )
+    except requests.ReadTimeout:
+        raise Exception('Timeout while getting authentication')
     return response.json(), response.status_code
 
 
