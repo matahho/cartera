@@ -20,7 +20,7 @@ class StockRightUsage(BaseAction, ActionModelWithMeetingSideEffectMixin):
         verbose_name=_('Stock Right Security'),
         related_name='+',
     )
-    used_volume = models.PositiveIntegerField(_('Used Volume'))
+    used_volume = models.PositiveBigIntegerField(_('Used Volume'))
 
     def _apply_changes(self):
         SecurityChange.objects.create(
