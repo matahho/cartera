@@ -19,7 +19,7 @@ class DeniedStockRightUsage(BaseAction, ActionModelWithMeetingSideEffectMixin):
         verbose_name=_('Original Security'),
         related_name='+',
     )
-    used_volume = models.PositiveIntegerField(_('Used Volume'))
+    used_volume = models.PositiveBigIntegerField(_('Used Volume'))
 
     def _apply_changes(self):
         SecurityChange.objects.create(
