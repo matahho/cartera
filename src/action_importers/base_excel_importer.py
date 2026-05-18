@@ -13,6 +13,7 @@ from action_importers.ddn.models import SecuritySymbolAlias
 from action_importers.exceptions import (
     ImporterRowErrorWrapper,
     ImporterRowError,
+    ImporterUnknownRowError,
 )
 from action_importers.exceptions import (
     ImporterTemplateError,
@@ -163,7 +164,8 @@ class BaseExcelImporter:
     def _create_row_instance(self, row, row_number):
         raise NotImplementedError
 
-    def create_all_actions(self) -> List[BaseAction]:
+    def create_all_actions(self) -> List[BaseAction]:  # NoQA: C901
+        # TODO: simplify this if possible
         json_records = self._convert_file_to_json()
         row_counter = 1
         row_instances = []
@@ -171,9 +173,9 @@ class BaseExcelImporter:
             if self._should_skip_json_record(row):
                 continue
             try:
-                row_instance = self._create_row_instance(row, row_counter)
-                if row_instance:
-                    row_instances.append((row_counter, row_instance))
+                action = self._create_row_instance(row, row_counter)
+                if action:
+                    row_instances.append((row_counter, action))
             except ImporterRowError as e:
                 self.exceptions.append(
                     ImporterRowErrorWrapper(
@@ -191,12 +193,25 @@ class BaseExcelImporter:
         ]
         saved_actions = []
         with transaction.atomic():
-            for row_number, row_instance in in_memory_actions:
-                created_action = self._save_action_for_row_instance(
-                    row_instance, row_number
-                )
-                if created_action:
-                    saved_actions.append(created_action)
+            for row_number, action in in_memory_actions:
+                try:
+                    created_action = self._save_in_memory_row_action(action, row_number)
+                    if created_action:
+                        saved_actions.append(created_action)
+                except ImporterRowError as e:
+                    self.exceptions.append(
+                        ImporterRowErrorWrapper(
+                            importer_exception=e, row_number=row_number
+                        )
+                    )
+                except Exception:
+                    self.exceptions.append(
+                        ImporterRowErrorWrapper(
+                            importer_exception=ImporterUnknownRowError(),
+                            row_number=row_number,
+                        )
+                    )
+
         return saved_actions
 
     @cache
@@ -270,7 +285,7 @@ class BaseExcelImporter:
                     )
                 )
 
-    def _save_action_for_row_instance(self, action, row_number):
+    def _save_in_memory_row_action(self, action, row_number):
         action.created = action.modified = timezone.now()
         action.save()
         return action

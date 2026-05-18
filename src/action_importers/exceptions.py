@@ -76,6 +76,13 @@ class DuplicateImportRequestError(Exception):
         super().__init__(self.message)
 
 
+class ImporterUnknownRowError(ImporterRowError):
+
+    def __init__(self):
+        self.message = _('Unknown Error.')
+        super().__init__(self.message)
+
+
 class ImporterUnknownError(Exception):
     pass
 

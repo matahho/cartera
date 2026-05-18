@@ -235,9 +235,9 @@ class DDNExcelImporter(BaseExcelImporter):
             cashbacks=self.cashbacks,
         )
 
-    def _save_action_for_row_instance(self, action, row_number):
+    def _save_in_memory_row_action(self, action, row_number):
         try:
-            return super()._save_action_for_row_instance(action, row_number)
+            return super()._save_in_memory_row_action(action, row_number)
         except IntegrityError as e:
             if isinstance(e.__cause__, errors.UniqueViolation):
                 warning = DDNRowDuplicationError(

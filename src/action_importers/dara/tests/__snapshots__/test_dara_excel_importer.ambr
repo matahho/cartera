@@ -11,8 +11,32 @@
 # name: TestDaraExcelImporter.test_daraRequestExists_daraExecutionFails_failNotificationCreated
   'An Error Occurred While Processing Dara Excel File'
 # ---
+# name: TestDaraExcelImporter.test_dataWithUnexpectedErrorExists_daraImporterExecuted_unknownErrorLoggedWithRowNumber
+  'Error in row 1: Unknown Error.'
+# ---
 # name: TestDaraExcelImporter.test_noActionExists_daraImporterFaceWithUnexpectedExceptionInBaseActionSaveMethod_handlerMarkRequestAsFailed
-  'Unknown error.'
+  '''
+  Error in row 1: Unknown Error.
+  Error in row 2: Unknown Error.
+  Error in row 3: Unknown Error.
+  Error in row 4: Unknown Error.
+  Error in row 5: Unknown Error.
+  Error in row 6: Unknown Error.
+  Error in row 7: Unknown Error.
+  Error in row 8: Unknown Error.
+  Error in row 9: Unknown Error.
+  Error in row 10: Unknown Error.
+  Error in row 11: Unknown Error.
+  Error in row 12: Unknown Error.
+  Error in row 13: Unknown Error.
+  Error in row 14: Unknown Error.
+  Error in row 15: Unknown Error.
+  Error in row 16: Unknown Error.
+  Error in row 17: Unknown Error.
+  Error in row 18: Unknown Error.
+  Error in row 19: Unknown Error.
+  Error in row 20: Unknown Error.
+  '''
 # ---
 # name: TestDaraExcelImporter.test_noActionExists_importActionsUsingDaraimporterWithNoSecuritySymbol_noActionCreated
   'Error in row 6: Invalid security symbol .'

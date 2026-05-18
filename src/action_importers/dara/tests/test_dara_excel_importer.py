@@ -1,24 +1,23 @@
+from unittest import mock
 from unittest.mock import patch
 
-from django.utils import timezone
-from unittest import mock
 import pytest
+from django.utils import timezone
+from model_bakery import baker
 
-from action_importers.dara.excel_importer import CSDAssetType
-from action_importers.dara.dara_handler import DaraHandler
 from action_importers.base_excel_importer import _CSDSecurityResolver
+from action_importers.dara.dara_handler import DaraHandler
+from action_importers.dara.excel_importer import CSDAssetType
+from action_importers.dara.models import ImportStatusChoices
 from action_importers.exceptions import (
     DuplicateImportRequestError,
-    ImporterUnknownError,
 )
-from action_importers.dara.models import ImportStatusChoices
-from actions.security_deposits.models import SecurityDeposit
-from securities.models.security import SecurityTypeChoices
-from units.models import UnitsChange
 from actions.models import BaseAction
+from actions.security_deposits.models import SecurityDeposit
 from notifications.models import UserNotification
 from securities.models import Security
-from model_bakery import baker
+from securities.models.security import SecurityTypeChoices
+from units.models import UnitsChange
 
 
 @mock.patch(
@@ -356,13 +355,13 @@ class TestDaraExcelImporter:
         assert UserNotification.objects.count() == 0
 
         with mock.patch('actions.models.BaseAction.save', side_effect=ValueError):
-            with pytest.raises(ImporterUnknownError):
-                assert BaseAction.objects.count() == 0
-                DaraHandler(dara_import_request).execute()
-                assert BaseAction.objects.count() == 0
 
-                for user in single_portfolio_multiple_users:
-                    assert UserNotification.objects.filter(user=user).count() == 1
+            assert BaseAction.objects.count() == 0
+            DaraHandler(dara_import_request).execute()
+            assert BaseAction.objects.count() == 0
+
+            for user in single_portfolio_multiple_users:
+                assert UserNotification.objects.filter(user=user).count() == 1
 
         assert dara_import_request.status == ImportStatusChoices.FAIL
         snapshot.assert_match(dara_import_request.error_message)
@@ -487,3 +486,26 @@ class TestDaraExcelImporter:
         security_deposit = SecurityDeposit.objects.first()
 
         assert security_deposit.deposit_volume == -50
+
+    @pytest.mark.django_db()
+    def test_dataWithUnexpectedErrorExists_daraImporterExecuted_unknownErrorLoggedWithRowNumber(
+        self,
+        mocked_records,
+        mocked_empty_core_meetings_api,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        call_security_1100,
+        snapshot,
+    ):
+        mocked_records.return_value = [
+            {
+                'security_symbol': call_security_1100.symbol,
+                'security_deposit_volume': 1,
+                'total_paid': 500_000_000_000_000,
+                'asset_type': CSDAssetType.OPTION_WRITE,
+            }
+        ]
+        DaraHandler(dara_import_request).execute()
+        dara_import_request.refresh_from_db()
+        assert snapshot == dara_import_request.error_message
