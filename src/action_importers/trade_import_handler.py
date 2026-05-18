@@ -79,7 +79,11 @@ class TradeImportHandler:
         except Exception as e:
             importer_error = ImporterUnknownError(_('Unknown error.'))
             self.trade_import_request.status = ImportStatusChoices.FAIL
-            self.trade_import_request.error_message = str(importer_error)
+            self.trade_import_request.error_message = (
+                self._export_exceptions()
+                if self.importer and self.importer.exceptions
+                else str(importer_error)
+            )
             self.trade_import_request.save(
                 update_fields=['status', 'error_message', 'warning_message']
             )

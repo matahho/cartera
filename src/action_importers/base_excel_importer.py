@@ -14,6 +14,7 @@ from action_importers.exceptions import (
     ImporterRowErrorWrapper,
     ImporterRowError,
     ImporterUnknownRowError,
+    ImporterFailError,
 )
 from action_importers.exceptions import (
     ImporterTemplateError,
@@ -198,19 +199,19 @@ class BaseExcelImporter:
                     created_action = self._save_in_memory_row_action(action, row_number)
                     if created_action:
                         saved_actions.append(created_action)
-                except ImporterRowError as e:
+                except Exception as e:
                     self.exceptions.append(
                         ImporterRowErrorWrapper(
-                            importer_exception=e, row_number=row_number
-                        )
-                    )
-                except Exception:
-                    self.exceptions.append(
-                        ImporterRowErrorWrapper(
-                            importer_exception=ImporterUnknownRowError(),
+                            importer_exception=(
+                                e
+                                if isinstance(e, ImporterUnknownRowError)
+                                else ImporterUnknownRowError()
+                            ),
                             row_number=row_number,
                         )
                     )
+        if self.exceptions:
+            raise ImporterFailError
 
         return saved_actions
 

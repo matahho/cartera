@@ -87,6 +87,10 @@ class ImporterUnknownError(Exception):
     pass
 
 
+class ImporterFailError(Exception):
+    pass
+
+
 class ImporterCoreAPIError(Exception):
     def __init__(self):
         self.message = _('Enigma-Core API Error.')

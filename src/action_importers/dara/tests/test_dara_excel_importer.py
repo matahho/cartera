@@ -11,6 +11,7 @@ from action_importers.dara.excel_importer import CSDAssetType
 from action_importers.dara.models import ImportStatusChoices
 from action_importers.exceptions import (
     DuplicateImportRequestError,
+    ImporterUnknownError,
 )
 from actions.models import BaseAction
 from actions.security_deposits.models import SecurityDeposit
@@ -357,7 +358,8 @@ class TestDaraExcelImporter:
         with mock.patch('actions.models.BaseAction.save', side_effect=ValueError):
 
             assert BaseAction.objects.count() == 0
-            DaraHandler(dara_import_request).execute()
+            with pytest.raises(ImporterUnknownError):
+                DaraHandler(dara_import_request).execute()
             assert BaseAction.objects.count() == 0
 
             for user in single_portfolio_multiple_users:
@@ -504,8 +506,17 @@ class TestDaraExcelImporter:
                 'security_deposit_volume': 1,
                 'total_paid': 500_000_000_000_000,
                 'asset_type': CSDAssetType.OPTION_WRITE,
-            }
+            },
+            {
+                'security_symbol': call_security_1100.symbol,
+                'security_deposit_volume': 1,
+                'total_paid': 5,
+                'asset_type': CSDAssetType.OPTION_WRITE,
+            },
         ]
-        DaraHandler(dara_import_request).execute()
+        with pytest.raises(ImporterUnknownError):
+            DaraHandler(dara_import_request).execute()
         dara_import_request.refresh_from_db()
-        assert snapshot == dara_import_request.error_message
+        assert dara_import_request.error_message == snapshot
+        assert dara_import_request.status == ImportStatusChoices.FAIL
+        assert BaseAction.objects.count() == 0

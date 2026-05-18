@@ -1,13 +1,14 @@
 import logging
+
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from action_importers.dara.excel_importer import DaraExcelImporter
+from action_importers.dara.models import DaraImportRequest, ImportStatusChoices
 from action_importers.exceptions import (
     DuplicateImportRequestError,
     ImporterUnknownError,
 )
-from action_importers.dara.models import DaraImportRequest, ImportStatusChoices
 from actions.models import BaseAction, ActorChoice
 from actions.reapply_meetings import (
     reapply_capital_raise_and_capital_raise_registration_meetings,
@@ -44,7 +45,11 @@ class DaraHandler:
         except Exception as e:
             dara_error = ImporterUnknownError(_('Unknown error.'))
             self.dara_import_request.status = ImportStatusChoices.FAIL
-            self.dara_import_request.error_message = str(dara_error)
+            self.dara_import_request.error_message = (
+                self._export_exceptions()
+                if self.importer and self.importer.exceptions
+                else str(dara_error)
+            )
             self.dara_import_request.save(update_fields=['status', 'error_message'])
             self._notify_user_of_error()
             raise dara_error from e
