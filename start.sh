@@ -11,7 +11,7 @@ fi
 PROCESS_TYPE=$1
 
 if [[ "$PROCESS_TYPE" = "server" ]]; then
-    /app2/src/manage.py migrate && /app2/src/manage.py collectstatic --noinput && /app2/src/manage.py compilemessages && echo "Starting web" && gunicorn  core.wsgi:application --workers 3 --bind 0.0.0.0:8000 --log-file "-" --access-logfile "-" --timeout 90
+    /app2/src/manage.py migrate && /app2/src/manage.py collectstatic --noinput && /app2/src/manage.py compilemessages && echo "Starting web" && gunicorn  core.wsgi:application --workers 9 --bind 0.0.0.0:8000 --log-file "-" --access-logfile "-" --timeout 90
 elif [[ "$PROCESS_TYPE" = "beat" ]]; then
     cd /app2/src && celery \
         -A core \
