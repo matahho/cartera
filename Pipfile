@@ -1,7 +1,7 @@
 [[source]]
-url = "https://pypi.org/simple/"
+url = "https://nexus.ops.enigmainvesting.ir/repository/pypi-hosted/simple/"
 verify_ssl = true
-name = "pypi"
+name = "arvan-nexus"
 
 [packages]
 django = "~=5.2.14"
@@ -51,6 +51,12 @@ syrupy = "~=5.1.0"
 jdatetime = "~=5.2.0"
 collectfasta = "~=3.3.3"
 flake8-eradicate = "~=1.5.0"
+django-treebeard = "~=5.1.0"
+faker = "~=40.15.0"
+fpdf2 = "~=2.8.7"
+markdown = "~=3.10.2"
+ofxtools = "~=0.9.5"
+pillow = "~=12.2.0"
 
 [dev-packages]
 black = { extras = ["d"], version = "*" }

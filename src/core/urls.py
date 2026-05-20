@@ -38,6 +38,7 @@ urlpatterns = [
 urlpatterns.extend(
     [
         path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+        path('ledger/', include('accounting.urls', namespace='accounting')),
         path(
             'api/schema/swagger-ui/',
             SpectacularSwaggerView.as_view(url_name='schema'),

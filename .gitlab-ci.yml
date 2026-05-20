@@ -34,8 +34,8 @@ flake8:
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
     - touch /.python_history && \
+    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-hosted/simple/
     - pip install flake8 flake8-eradicate
-    - cd src/
   script:
     - flake8 .
   rules:
@@ -43,6 +43,7 @@ flake8:
 
 django-tests:
   stage: test
+  cache: {}
   variables:
     POSTGRES_PASSWORD: cartera-pass
     POSTGRES_DB: cartera
@@ -73,6 +74,7 @@ django-tests:
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
     - touch /.python_history && \
+    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-hosted/simple/
     - pip install pipenv
     - pipenv install --deploy --ignore-pipfile
     - cp ci-env.cienv .env

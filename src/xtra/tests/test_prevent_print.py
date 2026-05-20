@@ -12,7 +12,7 @@ class TestAvoidPrint:
     def _find_print_statements_in_file(self, file_path):
         with open(file_path, 'r', encoding='utf-8') as file:
             for line_num, line in enumerate(file, start=1):
-                if 'print(' in line:
+                if 'print(' in line and 'blueprint(' not in line:
                     return file_path, line_num, line.strip()
         return None
 
