@@ -1,5 +1,6 @@
 [flake8]
 max-line-length = 120
+max-doc-length = 220
 exclude =
 # No need to traverse our git directory
     .git,
@@ -22,3 +23,5 @@ max-complexity = 10
 # W503: line break before binary operator (Black prefers this)
 extend-ignore = E203, E225, E226, W503
 extend-select = ERA
+per-file-ignores =
+    ./src/accounting/models/coa_default.py: E501
