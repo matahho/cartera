@@ -105,7 +105,8 @@
         },
         "charset-normalizer": {
             "hashes": [
-                "sha256:1c2aed2e5e41f24ea8ef1590b8e848a79b56f3a5564a65ceec43c9d692dc7d8a"
+                "sha256:1c2aed2e5e41f24ea8ef1590b8e848a79b56f3a5564a65ceec43c9d692dc7d8a",
+                "sha256:bd6c2a1c7573c64738d716488d2cdd3c00e340e4835707d8fdb8dc1a66ef164e"
             ],
             "markers": "python_version >= '3.7'",
             "version": "==3.4.7"
@@ -147,7 +148,8 @@
         },
         "confluent-kafka": {
             "hashes": [
-                "sha256:4fd75d53e0e36f7ff9c5454f7a3cf4a54790db3bfda169c3b582ddc97111f6f6"
+                "sha256:4fd75d53e0e36f7ff9c5454f7a3cf4a54790db3bfda169c3b582ddc97111f6f6",
+                "sha256:eb17528ec7b177ec5e38214852f3dadb5d77172e0fb25c7c992c0cbc3dcfbaa2"
             ],
             "index": "arvan-nexus",
             "markers": "python_version >= '3.8'",
@@ -158,7 +160,8 @@
                 "toml"
             ],
             "hashes": [
-                "sha256:380e8e9084d8eb38db3a9176a1a4f3c0082c3806fa0dc882d1d87abc3c789247"
+                "sha256:380e8e9084d8eb38db3a9176a1a4f3c0082c3806fa0dc882d1d87abc3c789247",
+                "sha256:6c36ddb64ed9d7e496028d1d00dfec3e428e0aabf4006583bb1839958d280510"
             ],
             "index": "arvan-nexus",
             "markers": "python_version >= '3.10'",
@@ -443,6 +446,7 @@
         },
         "fonttools": {
             "hashes": [
+                "sha256:8d337fdd49a79b0d51c4da87bc38169d21c3abbf0c1aa9367eff5c6656fb6dae",
                 "sha256:bd13b7999d59c5eb1c2b442eb2d0c427cb517a0b7a1f5798fc5c9e003f5ff782"
             ],
             "markers": "python_version >= '3.10'",
@@ -465,7 +469,8 @@
         },
         "greenlet": {
             "hashes": [
-                "sha256:55fa7ea52771be44af0de27d8b80c02cd18c2c3cddde6c847ecebdf72418b6a1"
+                "sha256:55fa7ea52771be44af0de27d8b80c02cd18c2c3cddde6c847ecebdf72418b6a1",
+                "sha256:8f52a464e4ed91780bdfbbdd2b97197f3accaa629b98c200f4dffada759f3ae7"
             ],
             "markers": "python_version >= '3.10'",
             "version": "==3.5.0"
@@ -654,6 +659,7 @@
         },
         "pillow": {
             "hashes": [
+                "sha256:4bfd07bc812fbd20395212969e41931001fd59eb55a60658b0e5710872e95286",
                 "sha256:8cbeb542b2ebc6fcdacabf8aca8c1a97c9b3ad3927d46b8723f9d4f033288a0f"
             ],
             "index": "arvan-nexus",
@@ -669,7 +675,8 @@
         },
         "playwright": {
             "hashes": [
-                "sha256:8c881a19377d2b900af855fb525b5f22a27bf3cfbecba6d1edb36766d56cb100"
+                "sha256:8c881a19377d2b900af855fb525b5f22a27bf3cfbecba6d1edb36766d56cb100",
+                "sha256:c5792aad9e22b91a09264b9edbc18553cf05ea5a39404d65dc19a012c6b2e51d"
             ],
             "index": "arvan-nexus",
             "markers": "python_version >= '3.9'",
@@ -706,6 +713,7 @@
         },
         "psycopg2-binary": {
             "hashes": [
+                "sha256:863f5d12241ebe1c76a72a04c2113b6dc905f90b9cef0e9be0efd994affd9354",
                 "sha256:a99eaab34a9010f1a086b126de467466620a750634d114d20455f3a824aae033"
             ],
             "index": "arvan-nexus",
@@ -769,7 +777,8 @@
         },
         "pymongo": {
             "hashes": [
-                "sha256:2db66aa8dd253a0fc1fad3b0d23d5b3993f7ebde02fbbd7727128debf2853675"
+                "sha256:2db66aa8dd253a0fc1fad3b0d23d5b3993f7ebde02fbbd7727128debf2853675",
+                "sha256:320b34457b20bbcc79997801f95d25ce00472915ca5241167242b42c4359e027"
             ],
             "index": "arvan-nexus",
             "markers": "python_version >= '3.9'",
@@ -858,7 +867,8 @@
         },
         "pyyaml": {
             "hashes": [
-                "sha256:501a031947e3a9025ed4405a168e6ef5ae3126c59f90ce0cd6f2bfc477be31b7"
+                "sha256:501a031947e3a9025ed4405a168e6ef5ae3126c59f90ce0cd6f2bfc477be31b7",
+                "sha256:c458b6d084f9b935061bc36216e8a69a7e293a2f1e68bf956dcd9e6cbcd143f5"
             ],
             "markers": "python_version >= '3.8'",
             "version": "==6.0.3"
@@ -886,6 +896,7 @@
         },
         "rpds-py": {
             "hashes": [
+                "sha256:47e77dc9822d3ad616c3d5759ea5631a75e5809d5a28707744ef79d7a1bcfcad",
                 "sha256:f251c812357a3fed308d684a5079ddfb9d933860fc6de89f2b7ab00da481e65f"
             ],
             "markers": "python_version >= '3.10'",
@@ -917,7 +928,8 @@
         },
         "sqlalchemy": {
             "hashes": [
-                "sha256:57ca426a48eb2c682dae8204cd89ea8ab7031e2675120a47924fabc7caacbc2a"
+                "sha256:57ca426a48eb2c682dae8204cd89ea8ab7031e2675120a47924fabc7caacbc2a",
+                "sha256:685e93e9c8f399b0c96a624799820176312f5ceef958c0f88215af4013d29066"
             ],
             "markers": "python_version >= '3.7'",
             "version": "==2.0.49"
@@ -959,7 +971,8 @@
         },
         "tornado": {
             "hashes": [
-                "sha256:435319e9e340276428bbdb4e7fa732c2d399386d1de5686cb331ec8eee754f07"
+                "sha256:435319e9e340276428bbdb4e7fa732c2d399386d1de5686cb331ec8eee754f07",
+                "sha256:e74c92e8e65086b338fd56333fb9a68b9f6f2fe7ad532645a290a464bcf46be5"
             ],
             "markers": "python_version >= '3.9'",
             "version": "==6.5.5"
@@ -1046,6 +1059,7 @@
         },
         "aiohttp": {
             "hashes": [
+                "sha256:241a94f7de7c0c3b616627aaad530fe2cb620084a8b144d3be7b6ecfe95bae3b",
                 "sha256:ecc26751323224cf8186efcf7fbcbc30f4e1d8c7970659daf25ad995e4032a56"
             ],
             "markers": "python_version >= '3.9'",
@@ -1070,7 +1084,8 @@
                 "d"
             ],
             "hashes": [
-                "sha256:2bd5aa94fc267d38bb21a70d7410a89f1a1d318841855f698746f8e7f51acd1b"
+                "sha256:2bd5aa94fc267d38bb21a70d7410a89f1a1d318841855f698746f8e7f51acd1b",
+                "sha256:b07fc0dab849d24a80a29cfab8d8a19187d1c4685d8a5e6385a5ce323c1f015f"
             ],
             "markers": "python_version >= '3.10'",
             "version": "==26.3.1"
@@ -1084,7 +1099,8 @@
         },
         "frozenlist": {
             "hashes": [
-                "sha256:778a11b15673f6f1df23d9586f83c4846c471a8af693a22e066508b77d201ec8"
+                "sha256:778a11b15673f6f1df23d9586f83c4846c471a8af693a22e066508b77d201ec8",
+                "sha256:cba69cb73723c3f329622e34bdbf5ce1f80c21c290ff04256cff1cd3c2036ed2"
             ],
             "markers": "python_version >= '3.9'",
             "version": "==1.8.0"
@@ -1098,6 +1114,7 @@
         },
         "multidict": {
             "hashes": [
+                "sha256:7eee46ccb30ff48a1e35bb818cc90846c6be2b68240e42a78599166722cea709",
                 "sha256:97231140a50f5d447d3164f994b86a0bed7cd016e2682f8650d6a9158e14fd31"
             ],
             "markers": "python_version >= '3.9'",
@@ -1133,24 +1150,26 @@
         },
         "propcache": {
             "hashes": [
-                "sha256:ba57fffe4ac99c5d30076161b5866336d97600769bad35cc68f7774b15298a4e"
+                "sha256:ba57fffe4ac99c5d30076161b5866336d97600769bad35cc68f7774b15298a4e",
+                "sha256:e00820e192c8dbebcafb383ebbf99030895f09905e7a0eb2e0340a0bcc2bc825"
             ],
             "markers": "python_version >= '3.10'",
             "version": "==0.5.2"
         },
         "pytokens": {
             "hashes": [
-                "sha256:97f50fd18543be72da51dd505e2ed20d2228c74e0464e4262e4899797803d7fa"
+                "sha256:97f50fd18543be72da51dd505e2ed20d2228c74e0464e4262e4899797803d7fa",
+                "sha256:dc74c035f9bfca0255c1af77ddd2d6ae8419012805453e4b0e7513e17904545d"
             ],
             "markers": "python_version >= '3.8'",
             "version": "==0.4.1"
         },
         "yarl": {
             "hashes": [
-                "sha256:c4a80f77dc1acaaa61f0934176fccca7096d9b1ff08c8ba9cddf5ae034a24319"
+                "sha256:e51b2cf5ec89a8b8470177641ed62a3ba22d74e1e898e06ad53aa77972487208"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==1.23.0"
+            "version": "==1.24.2"
         }
     }
 }
