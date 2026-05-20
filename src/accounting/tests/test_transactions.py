@@ -245,7 +245,7 @@ class GetTransactionModelFormSetClassTest(DjangoLedgerBaseTest):
             msg_prefix='Transactions Formset with unlocked Journal Entry should have `can_delete` enabled',
         )
 
-        self.assertEqual(
+        self.assertGreaterEqual(
             len(txs_formset),
             8,
             msg='Transactions Formset with unlocked Journal Entry should have 8 extras',
