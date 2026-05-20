@@ -95,6 +95,7 @@ APPS = [
     'action_importers.brokers_importers',
     'notifications',
     'xtra',
+    'accounting',
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS
@@ -141,6 +142,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'accounting.context.django_ledger_context',
             ],
         },
     },
