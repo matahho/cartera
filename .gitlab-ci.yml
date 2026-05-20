@@ -43,7 +43,6 @@ flake8:
 
 django-tests:
   stage: test
-  cache: {}
   variables:
     POSTGRES_PASSWORD: cartera-pass
     POSTGRES_DB: cartera
