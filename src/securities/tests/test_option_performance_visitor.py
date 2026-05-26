@@ -396,3 +396,140 @@ class TestOptionPerformanceVisitor:
         assert visitor.security_performance.sold_volume == 0
         assert visitor.security_performance.sold_value == 0
         assert visitor.security_performance.total_spent_since_first_action == 22_000_000
+
+    @pytest.mark.django_db()
+    def test_buyAndPartialSettlementWithDefaultedVolume_visitAllActions_costReducedProportionally(
+        self, single_portfolio, call_security_1100
+    ):
+        performance = SecurityPerformance(
+            security_with_trade_market=call_security_1100,
+            target_datetime=timezone.now(),
+            portfolio=single_portfolio,
+        )
+        visitor = OptionPerformanceActionVisitor(
+            {'portfolio': single_portfolio},
+            security_performance=performance,
+        )
+        underlying_asset = call_security_1100.option_detail.underlying_asset
+        actions = [
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                inoperative_price=23_000,
+                volume=2_000,
+                total_value=2_000 * 23_000,
+                datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+            ),
+            OptionSettlement.objects.create_manual(
+                security=call_security_1100,
+                underlying_asset=underlying_asset,
+                strike_price=1000,
+                contract_size=1000,
+                underlying_asset_price=1200,
+                dismissed_volume=0,
+                cash_settlement_volume=0,
+                physical_settlement_volume=500,
+                defaulted_volume=500,
+                option_type=OptionTypeChoices.CALL,
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.security_performance.total_volume == 1_000
+        assert visitor.security_performance.cost == 2_000 * 23_000 * 0.5
+
+    @pytest.mark.django_db()
+    def test_buyAndFullSettlementWithDefaultedVolume_visitAllActions_positionClosed(
+        self, single_portfolio, call_security_1100
+    ):
+        performance = SecurityPerformance(
+            security_with_trade_market=call_security_1100,
+            target_datetime=timezone.now(),
+            portfolio=single_portfolio,
+        )
+        visitor = OptionPerformanceActionVisitor(
+            {'portfolio': single_portfolio},
+            security_performance=performance,
+        )
+        underlying_asset = call_security_1100.option_detail.underlying_asset
+        actions = [
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                inoperative_price=23_000,
+                volume=2_000,
+                total_value=2_000 * 23_000,
+                datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+            ),
+            OptionSettlement.objects.create_manual(
+                security=call_security_1100,
+                underlying_asset=underlying_asset,
+                strike_price=1000,
+                contract_size=1000,
+                underlying_asset_price=1200,
+                dismissed_volume=0,
+                cash_settlement_volume=0,
+                physical_settlement_volume=1_000,
+                defaulted_volume=1_000,
+                option_type=OptionTypeChoices.CALL,
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.security_performance.total_volume == 0
+        assert visitor.security_performance.cost == 0
+        assert visitor.security_performance.sold_volume == 0
+        assert visitor.security_performance.sold_value == 0
+
+    @pytest.mark.django_db()
+    def test_buyAndOnlyDefaultedSettlement_visitAllActions_optionVolumeReducedWithNoUnderlyingChange(
+        self, single_portfolio, call_security_1100
+    ):
+        performance = SecurityPerformance(
+            security_with_trade_market=call_security_1100,
+            target_datetime=timezone.now(),
+            portfolio=single_portfolio,
+        )
+        visitor = OptionPerformanceActionVisitor(
+            {'portfolio': single_portfolio},
+            security_performance=performance,
+        )
+        underlying_asset = call_security_1100.option_detail.underlying_asset
+        actions = [
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=call_security_1100,
+                inoperative_price=23_000,
+                volume=2_000,
+                total_value=2_000 * 23_000,
+                datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+            ),
+            OptionSettlement.objects.create_manual(
+                security=call_security_1100,
+                underlying_asset=underlying_asset,
+                strike_price=1000,
+                contract_size=1000,
+                underlying_asset_price=1200,
+                dismissed_volume=0,
+                cash_settlement_volume=0,
+                physical_settlement_volume=0,
+                defaulted_volume=1_000,
+                option_type=OptionTypeChoices.CALL,
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 5, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.security_performance.total_volume == 1_000
+        assert visitor.security_performance.cost == 2_000 * 23_000 * 0.5
