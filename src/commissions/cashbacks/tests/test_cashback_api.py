@@ -105,8 +105,8 @@ class TestCashbackAPI:
                 },
             ),
             data=dict(
-                start_date=datetime.date(2026, 11, 1),
-                end_date=datetime.date(2027, 11, 1),
+                start_date=cashback.end_date,
+                end_date=cashback.end_date + datetime.timedelta(days=365),
                 cashback_rate=0.40,
                 broker_id=broker.pk,
             ),

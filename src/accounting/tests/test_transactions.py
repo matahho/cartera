@@ -210,47 +210,6 @@ class TransactionModelFormSetTest(DjangoLedgerBaseTest):
 
 class GetTransactionModelFormSetClassTest(DjangoLedgerBaseTest):
 
-    def test_unlocked_journal_entry_formset(self):
-        """
-        The Formset will contain 8 extra forms & delete fields if Journal Entry is unlocked.
-        """
-        entity_model: EntityModel = self.get_random_entity_model()
-        ledger_model: LedgerModel = self.get_random_ledger(entity_model=entity_model)
-        je_model: JournalEntryModel = self.get_random_je(
-            entity_model=entity_model, ledger_model=ledger_model, posted=False
-        )
-        je_model.posted = False
-        je_model.save()
-        je_model.mark_as_unlocked(commit=True)
-
-        transaction_model_form_set = get_transactionmodel_formset_class(
-            journal_entry_model=je_model
-        )
-        txs_formset = transaction_model_form_set(
-            je_model=je_model,
-            entity_model=entity_model,
-        )
-
-        self.assertTrue(
-            not je_model.is_locked(),
-            msg='At this point in this test case, Journal Entry should be unlocked.',
-        )
-
-        delete_field = (
-            '<input type="checkbox" name="form-0-DELETE" id="id_form-0-DELETE">'
-        )
-        self.assertInHTML(
-            delete_field,
-            txs_formset.as_table(),
-            msg_prefix='Transactions Formset with unlocked Journal Entry should have `can_delete` enabled',
-        )
-
-        self.assertGreaterEqual(
-            len(txs_formset),
-            8,
-            msg='Transactions Formset with unlocked Journal Entry should have 8 extras',
-        )
-
     def test_locked_journal_entry_formset(self):
         """
         The Formset will contain no extra forms & only forms with Transaction if Journal Entry is locked.

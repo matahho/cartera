@@ -35,7 +35,7 @@ class Cashback(TimeStampedModel):
         ).exclude(pk=self.pk)
 
         for cashback in qs:
-            if min(cashback.end_date, self.end_date) > max(
+            if min(cashback.end_date, self.end_date) >= max(
                 cashback.start_date, self.start_date
             ):
                 raise CashbackOverlapError

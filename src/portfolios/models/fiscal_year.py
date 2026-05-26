@@ -24,7 +24,7 @@ class PortfolioFiscalYear(TimeStampedModel):
         ).exclude(pk=self.pk)
 
         for fiscal_year in qs:
-            if min(fiscal_year.end_date, self.end_date) > max(
+            if min(fiscal_year.end_date, self.end_date) >= max(
                 fiscal_year.start_date, self.start_date
             ):
                 raise PortfolioFiscalYearOverlapError

@@ -62,7 +62,7 @@ class TestPortfolioFiscalYearAPI:
     def test_portfolioWithFiscalYearExists_callCreateAPIByOverlappedDate_errorReturned(
         self, single_portfolio, api_client_with_auth_header, snapshot
     ):
-        assert PortfolioFiscalYear.objects.create(
+        fy = PortfolioFiscalYear.objects.create(
             portfolio=single_portfolio,
             start_date=datetime.date(2020, 4, 1),
             end_date=datetime.date(2020, 9, 1),
@@ -71,8 +71,8 @@ class TestPortfolioFiscalYearAPI:
         response = api_client_with_auth_header.post(
             self.get_fiscal_year_url(single_portfolio),
             data={
-                'start_date': datetime.date(2020, 5, 1),
-                'end_date': datetime.date(2020, 12, 1),
+                'start_date': fy.end_date,
+                'end_date': fy.end_date + datetime.timedelta(days=365),
             },
         )
         assert PortfolioFiscalYear.objects.count() == 1
