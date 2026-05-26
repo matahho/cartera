@@ -10,6 +10,7 @@ class OptionSettlementRetrieveSerializer(serializers.ModelSerializer):
     dismissed_volume = serializers.SerializerMethodField()
     cash_settlement_volume = serializers.SerializerMethodField()
     physical_settlement_volume = serializers.SerializerMethodField()
+    defaulted_volume = serializers.SerializerMethodField()
     security = SecurityMinimalSerializer(read_only=True)
     underlying_asset = SecurityMinimalSerializer(read_only=True)
 
@@ -25,6 +26,7 @@ class OptionSettlementRetrieveSerializer(serializers.ModelSerializer):
             'dismissed_volume',
             'cash_settlement_volume',
             'physical_settlement_volume',
+            'defaulted_volume',
             'position',
         )
 
@@ -33,6 +35,7 @@ class OptionSettlementRetrieveSerializer(serializers.ModelSerializer):
             obj.dismissed_volume
             + obj.physical_settlement_volume
             + obj.cash_settlement_volume
+            + obj.defaulted_volume
         )
         if total_volume < 0:
             return OptionPositionChoices.Short
@@ -46,3 +49,6 @@ class OptionSettlementRetrieveSerializer(serializers.ModelSerializer):
 
     def get_physical_settlement_volume(self, obj):
         return abs(obj.physical_settlement_volume)
+
+    def get_defaulted_volume(self, obj):
+        return abs(obj.defaulted_volume)

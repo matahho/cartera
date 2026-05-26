@@ -49,6 +49,23 @@ class OptionSettlement(PortfolioAndSecurityTypeDeNormalizationActionMixin, BaseA
     dismissed_volume = models.IntegerField(_('Dismissed Volume'))
     cash_settlement_volume = models.IntegerField(_('Cash Settlement Volume'))
     physical_settlement_volume = models.IntegerField(_('Physical Settlement Volume'))
+    defaulted_volume = models.BigIntegerField(_('Defaulted Volume'), default=0)
+    settlement_commission_amount = models.BigIntegerField(
+        _('Settlement Commission Amount'), default=0
+    )
+    settlement_commission_rate = models.DecimalField(
+        _('Settlement Commission Rate'), max_digits=12, decimal_places=10, default=0
+    )
+    defaulted_commission_amount = models.BigIntegerField(
+        _('Defaulted Option Commission Amount'), default=0
+    )
+    defaulted_commission_rate = models.DecimalField(
+        _('Defaulted Option Commission Rate'),
+        max_digits=12,
+        decimal_places=10,
+        default=0,
+    )
+
     csd_transaction_id = models.CharField(
         verbose_name=_('CSD Transaction ID'),
         max_length=50,
@@ -81,18 +98,56 @@ class OptionSettlement(PortfolioAndSecurityTypeDeNormalizationActionMixin, BaseA
     def _set_type(self):
         self.action_type = ActionTypeChoice.OPTION_SETTLEMENT
 
-    def get_physical_strike_cost(self):
-        return self.strike_price * self.physical_settlement_volume * self.contract_size
+    def get_physical_settlement_value(self):
+        return (
+            self.strike_price
+            * self.physical_settlement_volume
+            * self.contract_size
+            * (1 if self.option_type == OptionTypeChoices.CALL else -1)
+        )
 
     def get_cash_settlement_value(self):
         return self.get_moneyness() * self.cash_settlement_volume * self.contract_size
 
     def get_moneyness(self):
-        return self.underlying_asset_price - self.strike_price
+        return (self.underlying_asset_price - self.strike_price) * (
+            1 if self.option_type == OptionTypeChoices.CALL else -1
+        )
+
+    def get_defaulted_balance_change(self):
+        """
+        Fine received by buyer (positive for long, negative for short) when the seller defaults.
+
+        If buyer exercises OTM, the seller only pays the 1% penalty — no moneyness differential.
+        (Related-Link:
+            https://optionbaaz.ir/article/26/%D9%86%DA%A9%D9%88%D9%84-
+            %D9%82%D8%B1%D8%A7%D8%B1%D8%AF%D8%A7%D8%AF-
+            %D8%A7%D8%AE%D8%AA%DB%8C%D8%A7%D8%B1-
+            %D9%85%D8%B9%D8%A7%D9%85%D9%84%D9%87
+        )
+
+        Formula: (max(0, moneyness) × defaulted_volume × contract_size) +
+                    (1% × strike_price × defaulted_volume × contract_size)
+        """
+        moneyness_part = (
+            max(0, self.get_moneyness()) * self.defaulted_volume * self.contract_size
+        )
+        penalty_part = (
+            self.strike_price * self.defaulted_volume * self.contract_size // 100
+        )
+        return moneyness_part + penalty_part
+
+    def _get_total_commission_amount(self):
+        return self.settlement_commission_amount + self.defaulted_commission_amount
 
     def get_total_balance_change(self):
-        return (self.get_cash_settlement_value() - self.get_physical_strike_cost()) * (
-            1 if self.option_type == OptionTypeChoices.CALL else -1
+        regular_settlement = self.get_cash_settlement_value() - (
+            self.get_physical_settlement_value()
+        )
+        return (
+            regular_settlement
+            + self.get_defaulted_balance_change()
+            + self._get_total_commission_amount()
         )
 
     def get_underlying_asset_change(self):
@@ -105,6 +160,7 @@ class OptionSettlement(PortfolioAndSecurityTypeDeNormalizationActionMixin, BaseA
             self.physical_settlement_volume
             + self.cash_settlement_volume
             + self.dismissed_volume
+            + self.defaulted_volume
         )
 
     class Meta:

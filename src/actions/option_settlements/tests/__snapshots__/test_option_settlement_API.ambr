@@ -1,4 +1,7 @@
 # serializer version: 1
+# name: TestOptionSettlementAPI.test_longCallOptionExists_settlementAPICalledWithDefaultedVolume_settledSuccessfully
+  b'{"security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset_price":1300,"dismissed_volume":0,"cash_settlement_volume":0,"physical_settlement_volume":40,"defaulted_volume":30,"datetime":"2023-10-11T12:00:00Z"}'
+# ---
 # name: TestOptionSettlementAPI.test_longCallOptionExists_settlementAPICalledWithInvalidInputs_errorReturned
   b'{"dismissed_volume":["Ensure this value is greater than or equal to 0."]}'
 # ---
@@ -8,29 +11,44 @@
 # name: TestOptionSettlementAPI.test_longCallOptionExists_settlementAPICalledWithInvalidInputs_errorReturned.2
   b'{"physical_settlement_volume":["Ensure this value is greater than or equal to 0."]}'
 # ---
+# name: TestOptionSettlementAPI.test_longCallOptionExists_settlementAPICalledWithNegativeDefaultedVolume_errorReturned
+  b'{"defaulted_volume":["Ensure this value is greater than or equal to 0."]}'
+# ---
 # name: TestOptionSettlementAPI.test_longCallOptionExists_settlementAPICalled_settledSuccesfully
-  b'{"security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset_price":1300,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"datetime":"2023-10-11T12:00:00Z"}'
+  b'{"security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset_price":1300,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"defaulted_volume":0,"datetime":"2023-10-11T12:00:00Z"}'
 # ---
 # name: TestOptionSettlementAPI.test_longCallSettlementExists_upateAPICalled_modelUpdatedCorrectly
-  b'{"underlying_asset_price":800,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"datetime":"2023-10-11T12:00:00Z"}'
+  b'{"underlying_asset_price":800,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"defaulted_volume":0,"datetime":"2023-10-11T12:00:00Z"}'
+# ---
+# name: TestOptionSettlementAPI.test_longCallSettlementExists_updateAPICalledWithDefaultedVolume_modelUpdatedCorrectly
+  b'{"underlying_asset_price":1200,"dismissed_volume":0,"cash_settlement_volume":30,"physical_settlement_volume":50,"defaulted_volume":20,"datetime":"2023-10-11T12:00:00Z"}'
 # ---
 # name: TestOptionSettlementAPI.test_longPutOptionExists_settlementAPICalled_settledSuccesfully
-  b'{"security":{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck","security_type":"insurer_option"},"underlying_asset_price":800,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"datetime":"2023-10-11T12:00:00Z"}'
+  b'{"security":{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck","security_type":"insurer_option"},"underlying_asset_price":800,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"defaulted_volume":0,"datetime":"2023-10-11T12:00:00Z"}'
 # ---
 # name: TestOptionSettlementAPI.test_longPutSettlementExists_upateAPICalled_modelUpdatedCorrectly
-  b'{"underlying_asset_price":800,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"datetime":"2023-10-11T12:00:00Z"}'
+  b'{"underlying_asset_price":800,"dismissed_volume":20,"cash_settlement_volume":40,"physical_settlement_volume":40,"defaulted_volume":0,"datetime":"2023-10-11T12:00:00Z"}'
+# ---
+# name: TestOptionSettlementAPI.test_shortCallOptionExists_settlementAPICalledWithDefaultedVolume_settledSuccessfully
+  b'{"security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset_price":1300,"dismissed_volume":0,"cash_settlement_volume":0,"physical_settlement_volume":-40,"defaulted_volume":-30,"datetime":"2023-10-11T12:00:00Z"}'
+# ---
+# name: TestOptionSettlementAPI.test_shortCallOptionExists_settlementAPICalledWithNegativeDefaultedVolume_errorReturned
+  b'{"defaulted_volume":["Ensure this value is greater than or equal to 0."]}'
 # ---
 # name: TestOptionSettlementAPI.test_shortCallOptionExists_settlementAPICalled_settledSuccesfully
-  b'{"security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset_price":1300,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"datetime":"2023-10-11T12:00:00Z"}'
+  b'{"security":{"id":"9029","name":"pullout-stock","symbol":"\xd8\xb6unluck","security_type":"option"},"underlying_asset_price":1300,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"defaulted_volume":0,"datetime":"2023-10-11T12:00:00Z"}'
 # ---
 # name: TestOptionSettlementAPI.test_shortCallSettlementExists_upateAPICalledWithInvalidFields_invalidFieldsIgnored
-  b'{"underlying_asset_price":800,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"datetime":"2023-10-11T12:00:00Z"}'
+  b'{"underlying_asset_price":800,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"defaulted_volume":0,"datetime":"2023-10-11T12:00:00Z"}'
 # ---
 # name: TestOptionSettlementAPI.test_shortCallSettlementExists_upateAPICalledWithSomeFields_invalidFieldsIgnored
-  b'{"underlying_asset_price":800,"dismissed_volume":0,"cash_settlement_volume":-40,"physical_settlement_volume":-50,"datetime":"2023-10-11T12:00:00Z"}'
+  b'{"underlying_asset_price":800,"dismissed_volume":0,"cash_settlement_volume":-40,"physical_settlement_volume":-50,"defaulted_volume":0,"datetime":"2023-10-11T12:00:00Z"}'
 # ---
 # name: TestOptionSettlementAPI.test_shortCallSettlementExists_upateAPICalled_modelUpdatedCorrectly
-  b'{"underlying_asset_price":800,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"datetime":"2023-10-11T12:00:00Z"}'
+  b'{"underlying_asset_price":800,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"defaulted_volume":0,"datetime":"2023-10-11T12:00:00Z"}'
+# ---
+# name: TestOptionSettlementAPI.test_shortCallSettlementExists_updateAPICalledWithDefaultedVolume_defaultedVolumeNegated
+  b'{"underlying_asset_price":1200,"dismissed_volume":0,"cash_settlement_volume":-30,"physical_settlement_volume":-50,"defaulted_volume":-20,"datetime":"2023-10-11T12:00:00Z"}'
 # ---
 # name: TestOptionSettlementAPI.test_shortPutOptionExists_settlementAPICalledWithInvalidInput_errorReturned
   b'{"dismissed_volume":["Ensure this value is greater than or equal to 0."]}'
@@ -42,8 +60,8 @@
   b'{"physical_settlement_volume":["Ensure this value is greater than or equal to 0."]}'
 # ---
 # name: TestOptionSettlementAPI.test_shortPutOptionExists_settlementAPICalled_settledSuccesfully
-  b'{"security":{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck","security_type":"insurer_option"},"underlying_asset_price":800,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"datetime":"2023-10-11T12:00:00Z"}'
+  b'{"security":{"id":"9089","name":"putin-stock","symbol":"\xd8\xb7unluck","security_type":"insurer_option"},"underlying_asset_price":800,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"defaulted_volume":0,"datetime":"2023-10-11T12:00:00Z"}'
 # ---
 # name: TestOptionSettlementAPI.test_shortPutSettlementExists_upateAPICalled_modelUpdatedCorrectly
-  b'{"underlying_asset_price":800,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"datetime":"2023-10-11T12:00:00Z"}'
+  b'{"underlying_asset_price":800,"dismissed_volume":-20,"cash_settlement_volume":-40,"physical_settlement_volume":-40,"defaulted_volume":0,"datetime":"2023-10-11T12:00:00Z"}'
 # ---
