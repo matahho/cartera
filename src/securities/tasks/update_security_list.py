@@ -12,7 +12,6 @@ from securities.exceptions import (
 )
 from securities.models.security import SecurityTypeChoices
 from securities.price_v2 import Price
-from securities.repository import SecurityRepository
 
 logger = logging.getLogger('django')
 
@@ -83,8 +82,7 @@ def update_security_list_task():
     yesterday_price_mapping = {}
     target_date = timezone.now().date()
     for security_data in securities_data:
-        sec = SecurityRepository().get_by_enigma_id(security_data['enigma_id'])
-        if sec.security_type != SecurityTypeChoices.OUT_OF_EXCHANGE_FUND:
+        if security_data['security_type'] != SecurityTypeChoices.OUT_OF_EXCHANGE_FUND:
             if security_data['live_close_price'] is not None:
                 close_price_mapping[security_data['enigma_id']] = security_data[
                     'live_close_price'
