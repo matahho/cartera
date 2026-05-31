@@ -1,8 +1,11 @@
 import io
+
+import jdatetime
+from django.conf import settings
 from django.template.loader import render_to_string
+from django.utils.timezone import make_naive
 from playwright.sync_api import sync_playwright
 
-from core.utils.jalali import jalali_datetime
 from django.utils import timezone
 from xtra.exporters.base_exporter import BaseExporter
 
@@ -44,7 +47,9 @@ class BasePDFExporter(BaseExporter):
         """
         footer_html = render_to_string('pdf_exports/footer.html')
         footer_html = footer_html.format(
-            jalali_timestamp=jalali_datetime(datetime_obj=timezone.now())
+            jalali_timestamp=jdatetime.datetime.fromgregorian(
+                datetime=make_naive(timezone.now())
+            ).strftime(settings.EXPORT_WATERMARK_DATETIME_FORMAT),
         )
         return {
             'format': 'A4',

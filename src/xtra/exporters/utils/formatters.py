@@ -1,5 +1,10 @@
 from decimal import Decimal, InvalidOperation
-from core.utils.jalali import jalali_date, jalali_datetime
+
+import jdatetime
+from django.conf import settings
+from django.utils.timezone import make_naive
+
+from core.utils.jalali import jalali_date
 from dateutil import parser
 
 
@@ -94,7 +99,11 @@ def safe_jalali_datetime(datetime_str: str) -> str:
         return '-'
     try:
         datetime_obj = parser.isoparse(datetime_str) if datetime_str else None
-        if jalali_datetime_str := jalali_datetime(datetime_obj=datetime_obj):
+        if jalali_datetime_str := jdatetime.datetime.fromgregorian(
+            datetime=make_naive(datetime_obj).strftime(
+                settings.EXPORT_WATERMARK_DATETIME_FORMAT
+            )
+        ):
             return jalali_datetime_str
     except ValueError:
         return '-'
