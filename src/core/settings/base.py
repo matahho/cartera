@@ -418,3 +418,5 @@ SNAPSHOTS_MONGO_DB_NAME = environ.get('SNAPSHOTS_MONGO_DB_NAME', 'cartera')
 CORS_EXPOSE_HEADERS = [
     'X-Chart-Up-To-Date',
 ]
+
+EXPORT_WATERMARK_DATETIME_FORMAT = '%Y/%m/%d %H:%M:%S'

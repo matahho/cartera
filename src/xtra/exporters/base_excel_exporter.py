@@ -1,14 +1,16 @@
 import io
 from string import ascii_uppercase as auc
 
+import jdatetime
+from django.conf import settings
 from django.utils import timezone
+from django.utils.timezone import make_naive
 from openpyxl.styles import Font
 from openpyxl.styles.alignment import Alignment
 from openpyxl.styles.fills import PatternFill
 from openpyxl.worksheet.worksheet import Worksheet
 from openpyxl.workbook import Workbook
 
-from core.utils.jalali import jalali_datetime
 from xtra.exporters.base_exporter import BaseExporter
 
 
@@ -49,7 +51,9 @@ class BaseExcelExporter(BaseExporter):
         jalali_timestamp_index = jalali_timestamp_offset + row_index + 1
         for _ in range(jalali_timestamp_offset):
             worksheet.append([])
-        jalali_timestamp = jalali_datetime(datetime_obj=timezone.now())
+        jalali_timestamp = jdatetime.datetime.fromgregorian(
+            datetime=make_naive(timezone.now())
+        ).strftime(settings.EXPORT_WATERMARK_DATETIME_FORMAT)
         worksheet.append(['زمان گزارش', f'{jalali_timestamp}'])
 
         gray_fill = PatternFill(
