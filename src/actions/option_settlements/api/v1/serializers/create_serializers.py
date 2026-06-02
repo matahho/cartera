@@ -3,13 +3,15 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from actions.option_settlements.models import OptionSettlement
-from actions.serializers import ManualActionModelSerializer
+from actions.serializers import ManualActionWithMeetingSideEffectModelSerializer
 from portfolios.serializers_utils import CurrentPortfolioDefault
 from securities.api.v1.serializers import SecurityMinimalSerializer
 from securities.models import Security
 
 
-class LongOptionSettlementCreateSerializer(ManualActionModelSerializer):
+class LongOptionSettlementCreateSerializer(
+    ManualActionWithMeetingSideEffectModelSerializer
+):
     position_volume_coefficient = 1
     security_id = serializers.CharField(write_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
