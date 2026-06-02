@@ -218,16 +218,13 @@ class BaseExcelImporter:
     @cache
     def _convert_file_to_json(self):
         necessary_titles = self._get_necessary_titles()
-        excel_file = self.import_request.import_file
-        workbook = load_workbook(excel_file)
-        sheet = workbook[workbook.sheetnames[0]]
         data = []
-        self._validate_excel_template(sheet=sheet)
         if self.exceptions:
             return []
         row_counter = 1
         headers = list(self.columns_info.keys())
-        for row in sheet.iter_rows(min_row=2, values_only=True):
+        rows = self._validate_and_get_rows_from_excel_file()
+        for row in rows:
             row_data = {}
             if self._should_skip_row(row):
                 continue
@@ -246,6 +243,13 @@ class BaseExcelImporter:
             return []
         return data
 
+    def _validate_and_get_rows_from_excel_file(self):
+        excel_file = self.import_request.import_file
+        workbook = load_workbook(excel_file)
+        sheet = workbook[workbook.sheetnames[0]]
+        self._validate_excel_template(sheet=sheet)
+        return list(sheet.iter_rows(min_row=2, values_only=True))
+
     def _get_necessary_titles(self) -> Set[str]:
         raise NotImplementedError
 
@@ -256,7 +260,7 @@ class BaseExcelImporter:
                 cell_value = cell_value.replace(',', '')
             return expected_type(cell_value) if cell_value is not None else ''
         except (ValueError, TypeError):
-            raise ImporterRowCellTypeError(expected_type, type(cell_value), header)
+            raise ImporterRowCellTypeError(expected_type, header, cell_value)
 
     def _should_skip_json_record(self, json_record: dict[str, str]) -> bool:
         is_empty_record = all(

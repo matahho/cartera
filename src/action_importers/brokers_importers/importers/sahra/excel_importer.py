@@ -132,7 +132,7 @@ class _SahraTradeRow:
         )
         if security:
             return security.id
-        raise ImporterRowSecurityError(f'({security_name_str_before_normalization})')
+        raise ImporterRowSecurityError(security_name_str_before_normalization)
 
     def _normalize_security_name_str(self, security_name_str: str) -> str:
         security_name_str = normalize_str(security_name_str)

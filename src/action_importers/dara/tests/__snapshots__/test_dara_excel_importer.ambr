@@ -38,8 +38,17 @@
   Error in row 20: Unknown Error.
   '''
 # ---
+# name: TestDaraExcelImporter.test_noActionExists_importActionContainingNoneInTotalPaid_errorSavedCorrectly
+  '''
+  Error in row 1: Unable to cast cell at column total_paid to int. cell value inside parentheses: ()
+  Error in row 2: Unable to cast cell at column total_paid to int. cell value inside parentheses: ()
+  Error in row 3: Unable to cast cell at column total_paid to int. cell value inside parentheses: ()
+  Error in row 4: Unable to cast cell at column total_paid to int. cell value inside parentheses: ()
+  Error in row 5: Unable to cast cell at column total_paid to int. cell value inside parentheses: ()
+  '''
+# ---
 # name: TestDaraExcelImporter.test_noActionExists_importActionsUsingDaraimporterWithNoSecuritySymbol_noActionCreated
-  'Error in row 6: Invalid security symbol .'
+  'Error in row 6: Invalid security symbol ().'
 # ---
 # name: TestDaraExcelImporter.test_noActionExists_importActionsUsingDaraimporterWithWrongPrice_noActionCreated
   'Error in row 6: Invalid total paid.'

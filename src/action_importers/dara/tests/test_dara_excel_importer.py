@@ -21,10 +21,11 @@ from securities.models.security import SecurityTypeChoices
 from units.models import UnitsChange
 
 
-@mock.patch(
-    'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
-)
 class TestDaraExcelImporter:
+
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     @pytest.mark.django_db()
     def test_noActionExists_importActionUsingDaraimporter_allCreatedCorrectly(
         self,
@@ -45,6 +46,31 @@ class TestDaraExcelImporter:
             assert security_deposit.datetime.date() == dara_import_request.apply_date
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._validate_and_get_rows_from_excel_file'
+    )
+    def test_noActionExists_importActionContainingNoneInTotalPaid_errorSavedCorrectly(
+        self,
+        mocked_rows,
+        snapshot,
+        mocked_empty_core_meetings_api,
+        dara_import_request,
+        ddn_securities,
+        dara_json_rows_with_none_total_paid,
+    ):
+        mocked_rows.return_value = dara_json_rows_with_none_total_paid
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 0
+        dara_import_request.refresh_from_db()
+        assert snapshot == dara_import_request.error_message
+
+    @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_importActionUsingDaraimporterContainingBonusShareSecurity_allCreatedCorrectly(
         self,
         mocked_records,
@@ -79,6 +105,9 @@ class TestDaraExcelImporter:
             )
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_importActionUsingDaraimporterContainingOnlyOneSecurity_allCreatedCorrectly(
         self,
         mocked_records,
@@ -100,6 +129,9 @@ class TestDaraExcelImporter:
         assert security_deposit.is_tradable
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_importActionUsingDaraimporterContainingAFaraBourseSecurity_allCreatedCorrectly(
         self,
         mocked_records,
@@ -126,6 +158,9 @@ class TestDaraExcelImporter:
         assert security_deposit.is_tradable
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_daraRequestExists_daraExecutedCorrectly_successNotificationCreated(
         self,
         mocked_records,
@@ -146,6 +181,9 @@ class TestDaraExcelImporter:
         snapshot.assert_match(notif.content)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_daraRequestExistsForAPortfolioWhichMultipleUsersHaveAccessToIt_daraExecutedCorrectly_successNotificationCreated(  # NoQA
         self,
         mocked_records,
@@ -173,6 +211,9 @@ class TestDaraExcelImporter:
             assert user_notifications.filter(user=user).count() == 1
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_daraRequestExists_daraExecutionFails_failNotificationCreated(
         self,
         mocked_records,
@@ -199,6 +240,9 @@ class TestDaraExcelImporter:
             assert user_notifications.filter(user=user).count() == 1
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_someActionsCreatedUsingDaraImporter_tryToDeleteAllInABlink_deletedCorrectlyUsingTracingNumber(
         self,
         mocked_records,
@@ -231,6 +275,9 @@ class TestDaraExcelImporter:
         assert BaseAction.objects.count() == 1
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_importActionsUsingDaraimporterWithNoSecuritySymbol_noActionCreated(
         self,
         mocked_records,
@@ -250,6 +297,9 @@ class TestDaraExcelImporter:
         snapshot.assert_match(dara_import_request.error_message)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_importActionsUsingDaraimporterWithWrongVolume_noActionCreated(
         self,
         mocked_records,
@@ -274,6 +324,9 @@ class TestDaraExcelImporter:
         snapshot.assert_match(dara_import_request.error_message)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_importActionsUsingDaraimporterWithWrongPrice_noActionCreated(
         self,
         mocked_records,
@@ -293,6 +346,9 @@ class TestDaraExcelImporter:
         snapshot.assert_match(dara_import_request.error_message)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_DaraRequestImportedBefore_tryToCreateItAgain_failed(
         self,
         mocked_records,
@@ -318,6 +374,9 @@ class TestDaraExcelImporter:
         assert BaseAction.objects.count() == 20
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_tryToImportDaraExcelWithMultipleErrors_allExceptionsReturned(
         self,
         mocked_records,
@@ -341,6 +400,9 @@ class TestDaraExcelImporter:
         snapshot.assert_match(dara_import_request.error_message)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_daraImporterFaceWithUnexpectedExceptionInBaseActionSaveMethod_handlerMarkRequestAsFailed(
         self,
         mocked_records,
@@ -369,6 +431,9 @@ class TestDaraExcelImporter:
         snapshot.assert_match(dara_import_request.error_message)
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_importActionUsingDaraimporter_unitsCalculateCorrectly(
         self,
         mocked_records,
@@ -393,6 +458,9 @@ class TestDaraExcelImporter:
         )
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_importActionsUsingDaraimporter_queryOnSecurityCoverBonusShareSymbolCorrectly(
         self,
         mocked_records,
@@ -427,6 +495,9 @@ class TestDaraExcelImporter:
         assert SecurityDeposit.objects.first().security == the_security
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_noActionExists_importActionsUsingDaraimporter_queryOnSecurityCoverAlternativeETFSymbolCorrectly(
         self,
         mocked_records,
@@ -461,6 +532,9 @@ class TestDaraExcelImporter:
         assert SecurityDeposit.objects.first().security == the_security
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_daraImporterIsCalled_writingOptionExistsInExcelReport_depositWithNegativeVolumeAdded(
         self,
         mocked_records,
@@ -490,6 +564,9 @@ class TestDaraExcelImporter:
         assert security_deposit.deposit_volume == -50
 
     @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_dataWithUnexpectedErrorExists_daraImporterExecuted_unknownErrorLoggedWithRowNumber(
         self,
         mocked_records,
