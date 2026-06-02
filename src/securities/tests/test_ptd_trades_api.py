@@ -288,8 +288,39 @@ class TestPTDTradesAPI:
 
     @pytest.mark.django_db()
     def test_portfolioWithSecuritiesExists_ptdTradesPDFExportAPICalled_correctResponseReturned(
-        self, api_client_with_auth_header, securities, portfolio_with_owned_securities
+        self,
+        api_client_with_auth_header,
+        securities,
+        single_portfolio,
+        determined_security,
     ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            volume=20,
+            inoperative_price=100,
+            total_value=20 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 3, 12, 0, 0)),
+            uuid='892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            datetime=make_aware(datetime.datetime(2023, 1, 4, 12, 0, 0)),
+            volume=10,
+            inoperative_price=90,
+            total_value=10 * 90,
+            uuid='892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            volume=10,
+            inoperative_price=100,
+            total_value=20 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 7, 15, 0, 0)),
+            uuid='892dccda-12a5-2e8e-8b16-a1d64a9bf3db',
+        )
         payload = {
             'start_date': datetime.date(2023, 1, 1).isoformat(),
             'end_date': datetime.date(2023, 3, 10).isoformat(),
@@ -299,7 +330,7 @@ class TestPTDTradesAPI:
         response = api_client_with_auth_header.post(
             reverse(
                 'portfolios:securities:ptd-trades-pdf-export',
-                kwargs={'portfolio_uuid': portfolio_with_owned_securities.uuid},
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
             data=payload,
         )
@@ -311,8 +342,39 @@ class TestPTDTradesAPI:
 
     @pytest.mark.django_db()
     def test_portfolioWithSecuritiesExists_ptdTradesExcelExportAPICalled_correctResponseReturned(
-        self, api_client_with_auth_header, securities, portfolio_with_owned_securities
+        self,
+        api_client_with_auth_header,
+        securities,
+        single_portfolio,
+        determined_security,
     ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            volume=20,
+            inoperative_price=100,
+            total_value=20 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 3, 12, 0, 0)),
+            uuid='892dccda-12a5-4e8e-8b16-a1d64a9bf3db',
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            datetime=make_aware(datetime.datetime(2023, 1, 4, 12, 0, 0)),
+            volume=10,
+            inoperative_price=90,
+            total_value=10 * 90,
+            uuid='892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            volume=10,
+            inoperative_price=100,
+            total_value=20 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 7, 15, 0, 0)),
+            uuid='892dccda-12a5-2e8e-8b16-a1d64a9bf3db',
+        )
         payload = {
             'start_date': datetime.date(2023, 1, 1).isoformat(),
             'end_date': datetime.date(2023, 3, 10).isoformat(),
@@ -322,7 +384,7 @@ class TestPTDTradesAPI:
         response = api_client_with_auth_header.post(
             reverse(
                 'portfolios:securities:ptd-trades-excel-export',
-                kwargs={'portfolio_uuid': portfolio_with_owned_securities.uuid},
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
             ),
             data=payload,
         )

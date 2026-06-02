@@ -1,6 +1,6 @@
 from django.utils.translation import gettext
 from actions.models import ActionTypeChoice
-from xtra.exporters.utils.formatters import safe_jalali_date, format_number
+from xtra.exporters.utils.formatters import date_str_to_jalali_date_str, format_number
 from xtra.exporters.base_exporter import Column
 
 
@@ -20,7 +20,7 @@ class ActionDataExportMixin:
             Column(
                 name='action_date',
                 verbose_name=gettext('Action Date'),
-                getter=lambda row: safe_jalali_date(row['datetime']),
+                getter=lambda row: date_str_to_jalali_date_str(row['datetime']),
             ),
             Column(
                 name='debtor',

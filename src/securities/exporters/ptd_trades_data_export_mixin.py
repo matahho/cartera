@@ -3,7 +3,7 @@ from securities.models.market_change_log import MarketChoice
 from securities.models.security import SecurityTypeChoices
 from xtra.exporters.utils.formatters import (
     format_number,
-    safe_jalali_date,
+    date_str_to_jalali_date_str,
 )
 from django.utils.translation import gettext
 from xtra.exporters.base_exporter import Column
@@ -53,7 +53,7 @@ class PTDTadesDataExportMixin:
             Column(
                 name='jalali_date',
                 verbose_name=gettext('Date'),
-                getter=lambda row: safe_jalali_date(row['datetime']),
+                getter=lambda row: date_str_to_jalali_date_str(row['datetime']),
             ),
             Column(
                 name='security_type',
