@@ -105,3 +105,59 @@ class TestPortfolioFiscalYearAPI:
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_someFiscalYearsExistsForAPortfolio_updateAPICalled_objectUpdatedSuccessfully(
+        self, api_client_with_auth_header, portfolio_with_fiscal_years
+    ):
+        fiscal_year = PortfolioFiscalYear.objects.filter(
+            portfolio=portfolio_with_fiscal_years
+        ).first()
+
+        response = api_client_with_auth_header.patch(
+            reverse(
+                'portfolios:fiscal-years-detail',
+                kwargs={
+                    'portfolio_uuid': portfolio_with_fiscal_years.uuid,
+                    'uuid': fiscal_year.uuid,
+                },
+            ),
+            data={
+                'start_date': datetime.date(2026, 1, 1),
+                'end_date': datetime.date(2026, 12, 31),
+            },
+        )
+
+        fiscal_year.refresh_from_db()
+        assert response.status_code == status.HTTP_200_OK
+        assert fiscal_year.start_date == datetime.date(2026, 1, 1)
+        assert fiscal_year.end_date == datetime.date(2026, 12, 31)
+
+    @pytest.mark.django_db()
+    def test_someFiscalYearsExistsForAPortfolio_updateAPICalledWithOverlap_errorReturned(
+        self, api_client_with_auth_header, portfolio_with_fiscal_years, snapshot
+    ):
+        fiscal_year = PortfolioFiscalYear.objects.filter(
+            portfolio=portfolio_with_fiscal_years
+        ).first()
+        start_date_before = fiscal_year.start_date
+        end_date_before = fiscal_year.end_date
+        response = api_client_with_auth_header.patch(
+            reverse(
+                'portfolios:fiscal-years-detail',
+                kwargs={
+                    'portfolio_uuid': portfolio_with_fiscal_years.uuid,
+                    'uuid': fiscal_year.uuid,
+                },
+            ),
+            data={
+                'start_date': datetime.date(2024, 12, 30),
+                'end_date': datetime.date(2026, 12, 31),
+            },
+        )
+
+        fiscal_year.refresh_from_db()
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert fiscal_year.start_date == start_date_before
+        assert fiscal_year.end_date == end_date_before
+        assert snapshot == response.content

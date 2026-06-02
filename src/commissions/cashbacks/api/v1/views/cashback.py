@@ -1,4 +1,9 @@
-from rest_framework.mixins import ListModelMixin, CreateModelMixin, DestroyModelMixin
+from rest_framework.mixins import (
+    CreateModelMixin,
+    DestroyModelMixin,
+    ListModelMixin,
+    UpdateModelMixin,
+)
 from rest_framework.viewsets import GenericViewSet
 
 from commissions.cashbacks.api.v1.serializers.cashback import CashbackSerializer
@@ -11,6 +16,7 @@ class CashbackViewSet(
     GenericViewSet,
     ListModelMixin,
     CreateModelMixin,
+    UpdateModelMixin,
     DestroyModelMixin,
 ):
     serializer_class = CashbackSerializer

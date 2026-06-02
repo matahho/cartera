@@ -1,4 +1,9 @@
-from rest_framework.mixins import DestroyModelMixin, ListModelMixin, CreateModelMixin
+from rest_framework.mixins import (
+    CreateModelMixin,
+    DestroyModelMixin,
+    ListModelMixin,
+    UpdateModelMixin,
+)
 from rest_framework.viewsets import GenericViewSet
 
 from portfolios.api.v1.serializers.fiscal_year import PortfolioFiscalYearSerializer
@@ -11,6 +16,7 @@ class PortfolioFiscalYearViewSet(
     GenericViewSet,
     ListModelMixin,
     CreateModelMixin,
+    UpdateModelMixin,
     DestroyModelMixin,
 ):
     serializer_class = PortfolioFiscalYearSerializer

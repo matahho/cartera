@@ -39,3 +39,6 @@
     }),
   ])
 # ---
+# name: TestPortfolioFiscalYearAPI.test_someFiscalYearsExistsForAPortfolio_updateAPICalledWithOverlap_errorReturned
+  b'["Fiscal year overlaps with an existing fiscal year."]'
+# ---
