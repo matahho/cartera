@@ -1,7 +1,7 @@
 from xtra.exporters.utils.formatters import (
     round_and_format_number,
     format_percent,
-    safe_jalali_date,
+    date_str_to_jalali_date_str,
     format_number,
     as_percent,
 )
@@ -15,7 +15,7 @@ class PerformanceDataExportMixin:
             Column(
                 name='date',
                 verbose_name=gettext('Date'),
-                getter=lambda row: safe_jalali_date(row['date']),
+                getter=lambda row: date_str_to_jalali_date_str(row['date']),
             ),
             Column(
                 name='aum',

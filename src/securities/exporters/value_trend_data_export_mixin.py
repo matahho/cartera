@@ -1,11 +1,12 @@
-from core.utils.jalali import jalali_date
+from django.utils.translation import gettext
+
+from xtra.exporters.base_exporter import Column
 from xtra.exporters.utils.formatters import (
     format_number,
     round_and_format_number,
     format_percent,
+    date_str_to_jalali_date_str,
 )
-from django.utils.translation import gettext
-from xtra.exporters.base_exporter import Column
 
 
 class ValueTrendDataExportMixin:
@@ -14,7 +15,7 @@ class ValueTrendDataExportMixin:
             Column(
                 name='date',
                 verbose_name=gettext('Date'),
-                getter=lambda row: jalali_date(row['date']),
+                getter=lambda row: date_str_to_jalali_date_str(row['date']),
             ),
             Column(
                 name='total_volume',

@@ -82,7 +82,7 @@ def to_title_case(field: str) -> str:
     return ' '.join(word.capitalize() for word in field.split('_'))
 
 
-def safe_jalali_date(datetime_str: str) -> str:
+def date_str_to_jalali_date_str(datetime_str: str) -> str:
     if not datetime_str:
         return '-'
     try:

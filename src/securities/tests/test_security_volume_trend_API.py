@@ -368,7 +368,11 @@ class TestSecurityVolumeTrendAPI:
 
     @pytest.mark.django_db()
     def test_portfolioWithSecuritiesExists_volumeTrendPDFExportAPICalled_correctResponseReturned(
-        self, api_client_with_auth_header, single_portfolio, determined_security
+        self,
+        api_client_with_auth_header,
+        single_portfolio,
+        determined_security,
+        fixed_datetime_buy,
     ):
         start_date = '2025-01-21'
         end_date = '2026-01-11'
@@ -393,7 +397,11 @@ class TestSecurityVolumeTrendAPI:
 
     @pytest.mark.django_db()
     def test_portfolioWithSecuritiesExists_volumeTrendExcelExportAPICalled_correctResponseReturned(
-        self, api_client_with_auth_header, determined_security, single_portfolio
+        self,
+        api_client_with_auth_header,
+        determined_security,
+        single_portfolio,
+        fixed_datetime_buy,
     ):
         start_date = '2025-01-21'
         end_date = '2026-01-11'
