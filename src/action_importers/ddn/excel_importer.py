@@ -73,7 +73,8 @@ class _TradeRow:
             raise ImporterRowSecurityError(security_symbol, security_symbol_12chars)
 
         self.broker = self.broker_cache.get_or_create_broker(
-            broker_csd_code=broker_csd_code
+            broker_csd_code=broker_csd_code,
+            broker_name=broker_name,
         )
         self.cashbacks = cashbacks
 

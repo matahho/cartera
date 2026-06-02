@@ -142,14 +142,19 @@ class _BrokerCache:
 
         return broker_map
 
-    def get_or_create_broker(self, broker_csd_code: str) -> Broker:
+    def get_or_create_broker(
+        self, broker_csd_code: str, broker_name: str | None = None
+    ) -> Broker:
         if not broker_csd_code:
             return get_portfolio_preferences(
                 portfolio=self._portfolio, date=timezone.now().date()
             ).default_broker
         founded_broker = self._broker_map.get(broker_csd_code)
         if not founded_broker:
-            founded_broker = Broker.objects.create(csd_code=broker_csd_code)
+            founded_broker = Broker.objects.create(
+                csd_code=broker_csd_code,
+                proposed_name=broker_name,
+            )
             self._broker_map[broker_csd_code] = founded_broker
         return founded_broker
 

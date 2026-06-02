@@ -1149,13 +1149,12 @@ class TestDDNExcelImporter:
         assert Sale.objects.first().broker == brokers[1]
 
     @pytest.mark.django_db()
-    def test_importActionsUsingDDNimporter_BrokerCSDCodeDoesNotExistsInDB_newBrokerIsCreatedWithoutAnyNameJustCode(
+    def test_brokerCSDCodeDoesNotExist_importActionsUsingDDNImporter_newBrokerCreatedWithProposedName(
         self,
         mocked_records,
         ddn_import_request,
         ddn_securities,
         ddn_json_records,
-        snapshot,
         commissions,
     ):
         assert (
@@ -1199,8 +1198,10 @@ class TestDDNExcelImporter:
         assert Broker.objects.count() == 3
         assert Sale.objects.first().broker.csd_code == 'RANDOM-WEIRD-BROKER-CODE2'
         assert Sale.objects.first().broker.name is None
+        assert Sale.objects.first().broker.proposed_name == 'RANDOM-WEIRD-BROKER-NAME2'
         assert Buy.objects.first().broker.csd_code == 'RANDOM-WEIRD-BROKER-CODE1'
         assert Buy.objects.first().broker.name is None
+        assert Buy.objects.first().broker.proposed_name == 'RANDOM-WEIRD-BROKER-NAME1'
 
     @pytest.mark.django_db()
     def test_importActionsUsingDDNimporter_brokerCSDCodeAndNameAreEmpty_defaultBrokerOfPortfolioIsUsed(
