@@ -9,6 +9,12 @@
     'Invalid date interval.',
   ])
 # ---
+# name: TestCashbackAPI.test_noCashbackExists_tryToCreateOneWithInvalidRate_errorReturned
+  b'{"cashback_rate":["Cashback rate must be between 0 and 1."]}'
+# ---
+# name: TestCashbackAPI.test_noCashbackExists_tryToCreateOneWithInvalidRate_errorReturned.1
+  b'{"cashback_rate":["Cashback rate must be between 0 and 1."]}'
+# ---
 # name: TestCashbackAPI.test_someCashbackExists_anotherUserWithoutPortfolioPermissionTryToDeleteIt_notAllowed
   b'{"detail":"No PortfolioAccess matches the given query."}'
 # ---
@@ -27,4 +33,7 @@
       'start_date': '2026-01-01',
     }),
   ])
+# ---
+# name: TestCashbackAPI.test_someCashbackExists_tryToUpdateOneThatConflictWithOther_errorReturned
+  b'["Cashback dates overlaps with an existing one."]'
 # ---

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-01 13:13+0000\n"
+"POT-Creation-Date: 2026-06-02 15:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2414,7 +2414,7 @@ msgstr ""
 #: portfolios/models/portfolio_statistics.py:18
 #: receivables/exporters/receivable_data_export_mixin.py:17
 #: securities/exporters/ptd_trades_data_export_mixin.py:55
-#: securities/exporters/value_trend_data_export_mixin.py:16
+#: securities/exporters/value_trend_data_export_mixin.py:17
 #: securities/models/market_change_log.py:22
 msgid "Date"
 msgstr "تاریخ"
@@ -4852,7 +4852,9 @@ msgstr "فرمت تاریخ اشتباه است."
 msgid ""
 "Unable to cast cell at column {column_title} to {expected_type}. cell value "
 "inside parentheses: ({cell_value})"
-msgstr "خطا در تبدیل مقدار در ستون {column_title} به {expected_type}. مقدار درون فایل: ({cell_value}) "
+msgstr ""
+"خطا در تبدیل مقدار در ستون {column_title} به {expected_type}. مقدار درون "
+"فایل: ({cell_value}) "
 
 #: action_importers/exceptions.py:63
 #, python-brace-format
@@ -5456,7 +5458,12 @@ msgstr ""
 msgid "Datetime"
 msgstr "تاریخ"
 
-#: commissions/cashbacks/models.py:25
+#: commissions/cashbacks/api/v1/serializers/cashback.py:27
+#: commissions/cashbacks/api/v1/serializers/cashback.py:28
+msgid "Cashback rate must be between 0 and 1."
+msgstr "ضریب بازگشت کارمزد باید مقداری بین صفر و یک باشد."
+
+#: commissions/cashbacks/models.py:26
 msgid "Broker Cashback Commission Rate"
 msgstr ""
 
@@ -5863,20 +5870,20 @@ msgstr "تعداد"
 msgid "Checkout Date"
 msgstr "تاریخ دریافت"
 
-#: receivables/exporters/receivable_data_export_mixin.py:50
+#: receivables/exporters/receivable_data_export_mixin.py:52
 msgid "Is CheckedOut"
 msgstr "تعیین وضعیت شده"
 
-#: receivables/exporters/receivable_data_export_mixin.py:52
+#: receivables/exporters/receivable_data_export_mixin.py:54
 msgid "Yes"
 msgstr "بله"
 
-#: receivables/exporters/receivable_data_export_mixin.py:52
+#: receivables/exporters/receivable_data_export_mixin.py:54
 msgid "No"
 msgstr "خیر"
 
 #: receivables/models.py:15 securities/exporters/kardex_data_export_mixin.py:96
-#: securities/exporters/value_trend_data_export_mixin.py:87
+#: securities/exporters/value_trend_data_export_mixin.py:88
 #: securities/exporters/volume_trend_data_export_mixin.py:95
 msgid "DPS"
 msgstr "سود تقسیمی"
@@ -5956,8 +5963,8 @@ msgid "Bought Value"
 msgstr "مبلغ خرید"
 
 #: securities/exporters/kardex_data_export_mixin.py:60
-#: securities/exporters/value_trend_data_export_mixin.py:51
-#: securities/exporters/value_trend_data_export_mixin.py:81
+#: securities/exporters/value_trend_data_export_mixin.py:52
+#: securities/exporters/value_trend_data_export_mixin.py:82
 #: securities/exporters/volume_trend_data_export_mixin.py:89
 msgid "Sold Volume"
 msgstr "تعداد فروش"
@@ -6029,7 +6036,7 @@ msgstr "کاردکس"
 
 #: securities/exporters/option_data_export_mixin.py:39
 #: securities/exporters/security_data_export_mixin.py:81
-#: securities/exporters/value_trend_data_export_mixin.py:45
+#: securities/exporters/value_trend_data_export_mixin.py:46
 #: securities/exporters/volume_trend_data_export_mixin.py:57
 msgid "Cost"
 msgstr "بهای تمام شده"
@@ -6055,7 +6062,7 @@ msgstr "درصد از خالص دارایی"
 
 #: securities/exporters/option_data_export_mixin.py:80
 #: securities/exporters/security_data_export_mixin.py:32
-#: securities/exporters/value_trend_data_export_mixin.py:27
+#: securities/exporters/value_trend_data_export_mixin.py:28
 #: securities/exporters/volume_trend_data_export_mixin.py:39
 msgid "Close Price"
 msgstr "قیمت پایانی"
@@ -6143,19 +6150,19 @@ msgid "PTD Trades"
 msgstr "خرید و فروش طی دوره"
 
 #: securities/exporters/security_data_export_mixin.py:21
-#: securities/exporters/value_trend_data_export_mixin.py:21
+#: securities/exporters/value_trend_data_export_mixin.py:22
 #: securities/exporters/volume_trend_data_export_mixin.py:33
 msgid "Total Volume"
 msgstr "تعداد سهم"
 
 #: securities/exporters/security_data_export_mixin.py:38
-#: securities/exporters/value_trend_data_export_mixin.py:33
+#: securities/exporters/value_trend_data_export_mixin.py:34
 #: securities/exporters/volume_trend_data_export_mixin.py:45
 msgid "Value Minus Commission"
 msgstr "ارزش روز"
 
 #: securities/exporters/security_data_export_mixin.py:75
-#: securities/exporters/value_trend_data_export_mixin.py:39
+#: securities/exporters/value_trend_data_export_mixin.py:40
 #: securities/exporters/volume_trend_data_export_mixin.py:51
 msgid "Break Even Price"
 msgstr "قیمت سر به سر"
@@ -6166,7 +6173,7 @@ msgid "Held Security Profit"
 msgstr "سود و زیان حاصل از مانده دارایی"
 
 #: securities/exporters/security_data_export_mixin.py:101
-#: securities/exporters/value_trend_data_export_mixin.py:69
+#: securities/exporters/value_trend_data_export_mixin.py:70
 #: securities/exporters/volume_trend_data_export_mixin.py:75
 msgid "Profit From Held Securities Percentage"
 msgstr "درصد سود حاصل از مانده دارایی"
@@ -6180,7 +6187,7 @@ msgid "Sold Volume Since Start"
 msgstr "تعداد فروش‌رفته"
 
 #: securities/exporters/security_data_export_mixin.py:122
-#: securities/exporters/value_trend_data_export_mixin.py:94
+#: securities/exporters/value_trend_data_export_mixin.py:95
 #: securities/exporters/volume_trend_data_export_mixin.py:102
 msgid "Profit From Sold Securities Minus Commission Since Start"
 msgstr "سود و زیان حاصل از فروش‌رفته"
@@ -6190,7 +6197,7 @@ msgid "Sold Value Minus Commission Since Start"
 msgstr "خالص ارزش فروش‌رفته"
 
 #: securities/exporters/security_data_export_mixin.py:141
-#: securities/exporters/value_trend_data_export_mixin.py:109
+#: securities/exporters/value_trend_data_export_mixin.py:110
 #: securities/exporters/volume_trend_data_export_mixin.py:117
 msgid "Today Profit"
 msgstr "سود و زیان امروز"
@@ -6203,30 +6210,30 @@ msgstr "سود و زیان کل"
 msgid "Stock Portfolio"
 msgstr "پرتفو سهام"
 
-#: securities/exporters/value_trend_data_export_mixin.py:57
+#: securities/exporters/value_trend_data_export_mixin.py:58
 msgid "cost_per_share"
 msgstr "بهای تمام‌شده‌ی هر سهم"
 
-#: securities/exporters/value_trend_data_export_mixin.py:63
+#: securities/exporters/value_trend_data_export_mixin.py:64
 msgid "held_security_profit"
 msgstr "سود و زیان حاصل از مانده دارایی"
 
-#: securities/exporters/value_trend_data_export_mixin.py:75
+#: securities/exporters/value_trend_data_export_mixin.py:76
 #: securities/exporters/volume_trend_data_export_mixin.py:83
 msgid "Average Sold Price"
 msgstr "میانگین قیمت فروش‌رفته"
 
-#: securities/exporters/value_trend_data_export_mixin.py:103
+#: securities/exporters/value_trend_data_export_mixin.py:104
 #: securities/exporters/volume_trend_data_export_mixin.py:111
 msgid "Sold Value Minus Commission"
 msgstr "خالص ارزش فروش رفته"
 
-#: securities/exporters/value_trend_data_export_mixin.py:115
+#: securities/exporters/value_trend_data_export_mixin.py:116
 #: securities/exporters/volume_trend_data_export_mixin.py:123
 msgid "Total Profit"
 msgstr "سود و زیان کل"
 
-#: securities/exporters/value_trend_data_export_mixin.py:121
+#: securities/exporters/value_trend_data_export_mixin.py:122
 #: securities/exporters/volume_trend_data_export_mixin.py:129
 msgid "Total Profit Percentage"
 msgstr "درصد سود و زیان کل"
@@ -6399,19 +6406,3 @@ msgstr ""
 #: xtra/view_mixins.py:26
 msgid "None"
 msgstr ""
-
-#, python-brace-format
-#~ msgid "Invalid security symbol {symbol} or {symbol_12chars}."
-#~ msgstr "سهم با نماد {symbol} یا کد {symbol_12chars} پیدا نشد."
-
-#, python-brace-format
-#~ msgid "Invalid security symbol {symbol}."
-#~ msgstr "سهم با نام {symbol} پیدا نشد."
-
-#, python-brace-format
-#~ msgid ""
-#~ "Invalid cell type. Expected {expected}, got {actual_type} in "
-#~ "{column_title} column."
-#~ msgstr ""
-#~ "در ستون {column_title} به جای فرمت داده {expected} از فرمت {actual_type} "
-#~ "استفاده شده است."

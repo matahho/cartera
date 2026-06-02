@@ -1,4 +1,5 @@
 from django.db import models, transaction
+from django.db.models import CheckConstraint, Q
 from model_utils.models import TimeStampedModel
 from django.utils.translation import gettext_lazy as _
 import uuid
@@ -48,3 +49,11 @@ class Cashback(TimeStampedModel):
             Portfolio.objects.select_for_update().get(pk=self.portfolio.pk)
             self.check_overlap()
             super().save(*args, **kwargs)
+
+    class Meta:
+        constraints = [
+            CheckConstraint(
+                condition=Q(cashback_rate__gte=0) & Q(cashback_rate__lte=1),
+                name='cashback_rate_range_constraint',
+            )
+        ]
