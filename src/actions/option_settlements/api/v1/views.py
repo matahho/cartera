@@ -1,6 +1,7 @@
 from rest_framework import mixins
 from rest_framework.viewsets import GenericViewSet
 
+from actions.mixins import DestroyActionWithMeetingSideEffectModelMixin
 from actions.option_settlements.api.v1.serializers import (
     LongOptionSettlementCreateSerializer,
     ShortOptionSettlementCreateSerializer,
@@ -18,7 +19,7 @@ class OptionSettlementBaseAPIView(
     GenericViewSet,
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
-    mixins.DestroyModelMixin,
+    DestroyActionWithMeetingSideEffectModelMixin,
 ):
     queryset = OptionSettlement.objects.all()
     lookup_field = 'uuid'

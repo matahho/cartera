@@ -1,10 +1,12 @@
 from rest_framework import serializers
 
 from actions.option_settlements.models import OptionSettlement
-from actions.serializers import ManualActionModelSerializer
+from actions.serializers import ManualActionWithMeetingSideEffectModelSerializer
 
 
-class LongOptionSettlementUpdateSerializer(ManualActionModelSerializer):
+class LongOptionSettlementUpdateSerializer(
+    ManualActionWithMeetingSideEffectModelSerializer
+):
     dismissed_volume = serializers.IntegerField(min_value=0)
     cash_settlement_volume = serializers.IntegerField(min_value=0)
     physical_settlement_volume = serializers.IntegerField(min_value=0)
@@ -22,7 +24,9 @@ class LongOptionSettlementUpdateSerializer(ManualActionModelSerializer):
         )
 
 
-class ShortOptionSettlementUpdateSerializer(ManualActionModelSerializer):
+class ShortOptionSettlementUpdateSerializer(
+    ManualActionWithMeetingSideEffectModelSerializer
+):
     dismissed_volume = serializers.IntegerField(min_value=0)
     cash_settlement_volume = serializers.IntegerField(min_value=0)
     physical_settlement_volume = serializers.IntegerField(min_value=0)

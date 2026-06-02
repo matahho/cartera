@@ -112,8 +112,15 @@ class TradeImportHandler:
             content=_('Trade Excel File Processed successfully'),
         )
 
-    def _get_securities_affected_by_meetings(self, created_trades):
-        securities_list = list(set([trade.security for trade in created_trades]))
+    def _get_securities_affected_by_meetings(self, created_actions):
+        securities_list = list(
+            set(
+                [
+                    created_action.get_affected_security()
+                    for created_action in created_actions
+                ]
+            )
+        )
         desired_underwrite_conversions = UnderwriteConversion.objects.filter(
             tracing_number=self.trade_import_request.uuid
         ).select_related('underlying_asset')

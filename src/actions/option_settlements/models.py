@@ -3,14 +3,21 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from actions.mixins import PortfolioAndSecurityTypeDeNormalizationActionMixin
+from actions.mixins import (
+    ActionModelWithMeetingSideEffectMixin,
+    PortfolioAndSecurityTypeDeNormalizationActionMixin,
+)
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from securities.models import SecurityChange
 from securities.models.option_details import OptionTypeChoices
 
 
-class OptionSettlement(PortfolioAndSecurityTypeDeNormalizationActionMixin, BaseAction):
+class OptionSettlement(
+    PortfolioAndSecurityTypeDeNormalizationActionMixin,
+    BaseAction,
+    ActionModelWithMeetingSideEffectMixin,
+):
     """
     In this model all volumes can be negative. A negative volume indicates settlement of a short position:
     In case of:
@@ -97,6 +104,9 @@ class OptionSettlement(PortfolioAndSecurityTypeDeNormalizationActionMixin, BaseA
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.OPTION_SETTLEMENT
+
+    def get_affected_security(self):
+        return self.underlying_asset
 
     def get_physical_settlement_value(self):
         return (
