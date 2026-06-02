@@ -12,7 +12,7 @@
   'An Error Occurred While Processing Trade Excel File'
 # ---
 # name: TestDDNExcelImporter.test_ddnWithAppliDPSAndCapitalRaise_tradesFailedToCreate_noDPSAndCapitalRaiseApplied
-  'Error in row 1: Invalid security symbol Random.'
+  'Error in row 1: Invalid security symbol (Random).'
 # ---
 # name: TestDDNExcelImporter.test_noActionExists_importActionsUsingDDNimporterWithInvalidDate_noActionCreated
   'Error in row 6: Invalid date string.'
@@ -21,7 +21,7 @@
   'Error in row 6: Invalid date string.'
 # ---
 # name: TestDDNExcelImporter.test_noActionExists_importActionsUsingDDNimporterWithNoSecuritySymbol12CharsAndWrongSymbol_noActionCreated
-  'Error in row 6: Invalid security symbol Random.'
+  'Error in row 6: Invalid security symbol (Random).'
 # ---
 # name: TestDDNExcelImporter.test_noActionExists_importActionsUsingDDNimporterWithWrongPrice_noActionCreated
   'Error in row 6: Invalid action type.'

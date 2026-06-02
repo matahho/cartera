@@ -1,7 +1,8 @@
-import pytest
-from model_bakery import baker
 import datetime
 from unittest import mock
+
+import pytest
+from model_bakery import baker
 
 from action_importers.dara.excel_importer import CSDAssetType
 from action_importers.dara.models import (
@@ -35,6 +36,26 @@ def dara_json_records(ddn_securities):
             'asset_type': CSDAssetType.NORMAL,
         }
         for i in range(1, 21)
+    ]
+
+
+@pytest.fixture
+def dara_json_rows_with_none_total_paid(ddn_securities):
+    return [
+        [
+            str(i + 1),  # row_number
+            'nonsense',  # share_holder_code
+            ddn_securities[i % 3].symbol,  # security_symbol
+            'a company',  # company_name
+            str(i * 100),  # security_deposit_volume
+            str(i * 100),  # tradeable_volume
+            '',  # total_paid
+            '1',  # percentage
+            CSDAssetType.NORMAL,  # asset_type,
+            'Robin Hood',  # broker_name
+            'Normal',  # status
+        ]
+        for i in range(1, 6)
     ]
 
 
