@@ -11,11 +11,12 @@ from core.admin import (
 class BrokerAdmin(PMAdminDefaultPermissionsMixin, ModelAdmin):
     list_display = [
         'name',
+        'proposed_name',
         'csd_code',
         'modified',
         'created',
     ]
-    search_fields = ['name', 'csd_code']
+    search_fields = ['name', 'proposed_name', 'csd_code']
 
 
 pm_admin_site.register(Broker, BrokerAdmin)
