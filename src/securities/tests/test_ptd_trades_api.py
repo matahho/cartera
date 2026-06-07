@@ -296,7 +296,7 @@ class TestPTDTradesAPI:
     ):
         Buy.objects.create_manual(
             portfolio=single_portfolio,
-            security=determined_security,
+            security=securities[0],
             volume=20,
             inoperative_price=100,
             total_value=20 * 100,
@@ -305,7 +305,7 @@ class TestPTDTradesAPI:
         )
         Sale.objects.create_manual(
             portfolio=single_portfolio,
-            security=determined_security,
+            security=securities[0],
             datetime=make_aware(datetime.datetime(2023, 1, 4, 12, 0, 0)),
             volume=10,
             inoperative_price=90,
@@ -314,7 +314,7 @@ class TestPTDTradesAPI:
         )
         Buy.objects.create_manual(
             portfolio=single_portfolio,
-            security=determined_security,
+            security=securities[1],
             volume=10,
             inoperative_price=100,
             total_value=20 * 100,
@@ -350,7 +350,7 @@ class TestPTDTradesAPI:
     ):
         Buy.objects.create_manual(
             portfolio=single_portfolio,
-            security=determined_security,
+            security=securities[0],
             volume=20,
             inoperative_price=100,
             total_value=20 * 100,
@@ -359,7 +359,7 @@ class TestPTDTradesAPI:
         )
         Sale.objects.create_manual(
             portfolio=single_portfolio,
-            security=determined_security,
+            security=securities[0],
             datetime=make_aware(datetime.datetime(2023, 1, 4, 12, 0, 0)),
             volume=10,
             inoperative_price=90,
@@ -368,7 +368,7 @@ class TestPTDTradesAPI:
         )
         Buy.objects.create_manual(
             portfolio=single_portfolio,
-            security=determined_security,
+            security=securities[1],
             volume=10,
             inoperative_price=100,
             total_value=20 * 100,
