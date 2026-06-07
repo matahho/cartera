@@ -185,6 +185,7 @@ def recalculate_portfolio_statistics_from_a_date(
             'fiscal_year_twrr',
             'fiscal_year_mwrr',
             'fiscal_year_gain',
+            'modified',
         ],
     )
 
