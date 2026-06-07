@@ -15,7 +15,7 @@ class PTDTadesDataExportMixin:
             Column(
                 name='symbol',
                 verbose_name=gettext('Symbol'),
-                getter=lambda row: row['security']['symbol'],
+                getter=lambda row: row['symbol'],
             ),
             Column(
                 name='action_type',
