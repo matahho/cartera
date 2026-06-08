@@ -192,3 +192,81 @@ def security_symbol_aliases():
     }
     for key, value in special_cases.items():
         SecuritySymbolAlias.objects.create(text_to_replace=key, replaced_text=value)
+
+
+@pytest.fixture
+def ddn_call_and_put_securities(determined_security):
+    call_security_herm = baker.make(
+        'securities.Security',
+        name='Ahrom call option',
+        symbol='ضهرم0120',
+        industry_code=1,
+        security_type=SecurityTypeChoices.OPTION,
+    )
+    baker.make(
+        'securities.OptionDetail',
+        security=call_security_herm,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2025, 4, 16),
+        strike_price=24000,
+        option_type=OptionTypeChoices.CALL,
+    )
+
+    call_security_seta = baker.make(
+        'securities.Security',
+        name='Shasta call option',
+        symbol='ضستا2041',
+        industry_code=1,
+        security_type=SecurityTypeChoices.OPTION,
+    )
+    baker.make(
+        'securities.OptionDetail',
+        security=call_security_seta,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2025, 4, 30),
+        strike_price=1500,
+        option_type=OptionTypeChoices.CALL,
+    )
+
+    put_security_khod = baker.make(
+        'securities.Security',
+        name='Khod put option',
+        symbol='طخود3098',
+        industry_code=1,
+        security_type=SecurityTypeChoices.INSURER_OPTION,
+    )
+    baker.make(
+        'securities.OptionDetail',
+        security=put_security_khod,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2025, 5, 28),
+        strike_price=588,
+        option_type=OptionTypeChoices.PUT,
+    )
+
+    put_security_behpak = baker.make(
+        'securities.Security',
+        name='Behpak insurer put option',
+        symbol='طبهپاک1',
+        industry_code=1,
+        security_type=SecurityTypeChoices.INSURER_OPTION,
+    )
+    baker.make(
+        'securities.OptionDetail',
+        security=put_security_behpak,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2025, 5, 19),
+        strike_price=4080,
+        option_type=OptionTypeChoices.PUT,
+    )
+
+    return [
+        call_security_herm,
+        call_security_seta,
+        put_security_khod,
+        put_security_behpak,
+    ]

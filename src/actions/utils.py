@@ -15,6 +15,9 @@ def get_default_time_of_action_type(action_type: ActionTypeChoice):
         ActionTypeChoice.SALE: datetime.time(
             hour=12, minute=0, second=0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
         ),
+        ActionTypeChoice.OPTION_SETTLEMENT: datetime.time(
+            hour=12, minute=0, second=0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+        ),
     }
     return ACTION_DEFAULT_TIME.get(
         action_type,

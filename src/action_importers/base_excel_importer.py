@@ -2,13 +2,14 @@ import logging
 from functools import cache
 from typing import Dict
 from typing import Set, List
-
+from action_importers.ddn.action_creation_strategy.ddn_option_settlement_creation_strategy import (
+    OPTION_SETTLEMENT_CHARACTER_PARAMS,
+)
 from django.db import models
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from openpyxl import load_workbook
-
 from action_importers.ddn.models import SecuritySymbolAlias
 from action_importers.exceptions import (
     ImporterRowErrorWrapper,
@@ -54,39 +55,60 @@ class _CSDSecurityResolver:
         securities_map_by_symbol.update(securities_map_by_symbol_12chars)
         self.preloaded_security_map = securities_map_by_symbol
 
-    def get_security(self, symbol_or_symbol_12chars) -> tuple:
-        all_possible_symbols = self.all_possible_normalized_symbol(
-            symbol=symbol_or_symbol_12chars
-        )
-
-        for possible_symbol in all_possible_symbols:
-            security = self.preloaded_security_map.get(possible_symbol)
-            if security:
-                return security, DaraSecurityTypeChoices.SECURITY
-
-            if possible_symbol.startswith(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS):
-                stripped_symbol = self._remove_alternative_etf_symbol_first_chars(
-                    possible_symbol
-                )
-                security = self.preloaded_security_map.get(stripped_symbol)
-                if security:
-                    return security, DaraSecurityTypeChoices.FARABOURSE_ETF
-
-            if possible_symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
-                stripped_symbol = self._remove_farabourse_symbol_first_char(
-                    possible_symbol
-                )
-                security = self.preloaded_security_map.get(stripped_symbol)
-                if security:
-                    return security, DaraSecurityTypeChoices.FARABOURSE_ETF
-
-            if possible_symbol.endswith(self.BONUS_SHARE_SYMBOL_LAST_CHAR):
-                stripped_symbol = self._remove_bonus_symbol_last_char(possible_symbol)
-                security = self.preloaded_security_map.get(stripped_symbol)
-                if security:
-                    return security, DaraSecurityTypeChoices.BONUS_SHARE
-
+    def get_security_by_symbol_12chars(self, symbol_12chars: str):
+        security = self.preloaded_security_map.get(symbol_12chars)
+        if security:
+            return security, None
         return None, None
+
+    def get_security_by_symbol(self, symbol) -> tuple:  # NoQA: C901
+        symbol = self._replace_option_settlement_character(symbol)
+        normalized_symbols = self.all_possible_normalized_symbol(symbol=symbol)
+
+        for possible_symbol in normalized_symbols:
+            for candidate_symbol, dara_security_type in self._get_lookup_candidates(
+                possible_symbol
+            ):
+                security = self.preloaded_security_map.get(candidate_symbol)
+                if security:
+                    return security, dara_security_type
+        return None, None
+
+    def _get_lookup_candidates(self, symbol):
+        candidates = [
+            (symbol, DaraSecurityTypeChoices.SECURITY),
+            (
+                self._remove_alternative_etf_symbol_first_chars(symbol),
+                DaraSecurityTypeChoices.FARABOURSE_ETF,
+            ),
+            (
+                self._remove_farabourse_symbol_first_char(symbol),
+                DaraSecurityTypeChoices.FARABOURSE_ETF,
+            ),
+            (
+                self._remove_bonus_symbol_last_char(symbol),
+                DaraSecurityTypeChoices.BONUS_SHARE,
+            ),
+        ]
+
+        deduplicated_candidates = []
+        seen_symbols = set()
+        for candidate_symbol, dara_security_type in candidates:
+            if candidate_symbol in seen_symbols:
+                continue
+            seen_symbols.add(candidate_symbol)
+            deduplicated_candidates.append((candidate_symbol, dara_security_type))
+        return deduplicated_candidates
+
+    def _replace_option_settlement_character(self, symbol):
+        for option_settlement_prefix in OPTION_SETTLEMENT_CHARACTER_PARAMS.keys():
+            symbol = symbol.replace(
+                option_settlement_prefix,
+                OPTION_SETTLEMENT_CHARACTER_PARAMS[
+                    option_settlement_prefix
+                ].persian_replacement_character,
+            )
+        return symbol
 
     def _remove_bonus_symbol_last_char(self, symbol):
         if symbol.endswith(self.BONUS_SHARE_SYMBOL_LAST_CHAR):

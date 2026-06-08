@@ -42,8 +42,8 @@ class _SecurityDepositRow:
     ):
         self.security_resolver = security_resolver
         self.dara_import_request = dara_import_request
-        self.security, self.dara_security_type = self.security_resolver.get_security(
-            security_symbol
+        self.security, self.dara_security_type = (
+            self.security_resolver.get_security_by_symbol(security_symbol)
         )
         self.action_class = SecurityDeposit
         self.asset_type = asset_type

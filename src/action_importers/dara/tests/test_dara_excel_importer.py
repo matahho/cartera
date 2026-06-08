@@ -5,7 +5,10 @@ import pytest
 from django.utils import timezone
 from model_bakery import baker
 
-from action_importers.base_excel_importer import _CSDSecurityResolver
+from action_importers.base_excel_importer import (
+    DaraSecurityTypeChoices,
+    _CSDSecurityResolver,
+)
 from action_importers.dara.dara_handler import DaraHandler
 from action_importers.dara.excel_importer import CSDAssetType
 from action_importers.dara.models import ImportStatusChoices
@@ -156,6 +159,38 @@ class TestDaraExcelImporter:
         security_deposit = SecurityDeposit.objects.first()
         assert security_deposit.datetime.date() == dara_import_request.apply_date
         assert security_deposit.is_tradable
+
+    @pytest.mark.django_db()
+    @pytest.mark.parametrize(
+        'raw_symbol,dara_security_type',
+        [
+            ('Cunluck', DaraSecurityTypeChoices.SECURITY),
+            (
+                _CSDSecurityResolver.FARABOURSE_SYMBOL_FIRST_CHAR + 'Cunluck',
+                DaraSecurityTypeChoices.FARABOURSE_ETF,
+            ),
+            (
+                _CSDSecurityResolver.FARABOURSE_ETF_SYMBOL_FIRST_CHARS + 'Cunluck',
+                DaraSecurityTypeChoices.FARABOURSE_ETF,
+            ),
+            (
+                'Cunluck' + _CSDSecurityResolver.BONUS_SHARE_SYMBOL_LAST_CHAR,
+                DaraSecurityTypeChoices.BONUS_SHARE,
+            ),
+        ],
+    )
+    def test_getSecurity_optionSettlementPrefixAfterCsdNormalization_returnsSecurity(
+        self,
+        raw_symbol,
+        dara_security_type,
+        call_security_1100,
+    ):
+        security, resolved_dara_security_type = (
+            _CSDSecurityResolver().get_security_by_symbol(raw_symbol)
+        )
+
+        assert security == call_security_1100
+        assert resolved_dara_security_type == dara_security_type
 
     @pytest.mark.django_db()
     @mock.patch(
