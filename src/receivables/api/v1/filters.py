@@ -15,8 +15,7 @@ class ReceivablesFilter(filters.FilterSet):
     min_date = filters.DateFilter(method='filter_by_min_date')
     security_id = filters.CharFilter(field_name='security', lookup_expr='enigma_id')
     security_type = filters.MultipleChoiceFilter(
-        field_name='security',
-        method='filter_by_security_type',
+        field_name='security__security_type',
         choices=SecurityTypeChoices.choices,
     )
 
@@ -49,6 +48,3 @@ class ReceivablesFilter(filters.FilterSet):
                 Q(checkout_and_deposit__isnull=False)
                 | Q(checkout_and_withdrawal__isnull=False)
             )
-
-    def filter_by_security_type(self, qs, field_name, security_type_list):
-        return qs.filter(security__security_type__in=security_type_list)

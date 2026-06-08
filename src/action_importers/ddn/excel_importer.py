@@ -1,8 +1,6 @@
 import datetime
 import logging
-from typing import Type, Set, List
-
-import math
+from typing import Set
 from django.db import IntegrityError
 from jdatetime import datetime as jdatetime
 from psycopg2 import errors
@@ -12,35 +10,34 @@ from action_importers.base_excel_importer import (
     _CSDSecurityResolver,
     _BrokerCache,
 )
+
+from action_importers.ddn.action_creation_strategy import (
+    OptionSettlementCreationStrategy,
+    DDNBuyCreationStrategy,
+    DDNSaleCreationStrategy,
+)
+from action_importers.ddn.action_creation_strategy.ddn_option_settlement_creation_strategy import (
+    OPTION_SETTLEMENT_CHARACTER_PARAMS,
+)
+
 from action_importers.ddn.exceptions import (
     DDNRowDuplicationError,
-)
-from action_importers.ddn.exceptions import (
     DDNRowTradeTypeError,
 )
 from action_importers.ddn.models import DDNImportRequest
 from action_importers.exceptions import (
     ImporterRowDateStrError,
     ImporterRowSecurityError,
-)
-from action_importers.exceptions import (
     ImporterRowErrorWrapper,
 )
-from actions.buys.models import Buy
-from actions.models import ActionTypeChoice
 from actions.models import ActorChoice
-from actions.sales.models import Sale
-from actions.utils import get_default_time_of_action_type
-from commissions.commission_calculator import CommissionCalculatorWithCache
-from commissions.cashbacks.models import Cashback
-from securities.models.security import OPTION_TYPES
+from commissions.cashbacks.repository import CashbackRepository
 
 logger = logging.getLogger('django')
 
 
-class _TradeRow:
+class _ActionRow:
     DDN_DATE_STR_FORMAT = '%Y/%m/%d'
-    Action_type_mapping = {Buy: ActionTypeChoice.BUY, Sale: ActionTypeChoice.SALE}
 
     def __init__(
         self,
@@ -55,45 +52,31 @@ class _TradeRow:
         broker_csd_code: str,
         csd_transaction_id: str,
         ddn_import_request: DDNImportRequest,
-        security_resolver: _CSDSecurityResolver,
         broker_cache: _BrokerCache,
-        cashbacks: List[Cashback],
     ):
-        self.commission_calculator = CommissionCalculatorWithCache()
-        self.volume = None
-        self.price = None
-        self.gross_value = None
-        self.security_resolver = security_resolver
-        self.broker_cache = broker_cache
+
+        self.buy_volume = buy_volume
+        self.buy_average_price = buy_average_price
+        self.sale_volume = sale_volume
+        self.sale_average_price = sale_average_price
         self.ddn_import_request = ddn_import_request
-        self.security, _ = self.security_resolver.get_security(security_symbol_12chars)
+        self.security_symbol = security_symbol
+        security_resolver = _CSDSecurityResolver()
+
+        self.security, _ = security_resolver.get_security_by_symbol_12chars(
+            security_symbol_12chars
+        )
         if not self.security:
-            self.security, _ = self.security_resolver.get_security(security_symbol)
+            self.security, _ = security_resolver.get_security_by_symbol(security_symbol)
         if not self.security:
             raise ImporterRowSecurityError(security_symbol, security_symbol_12chars)
 
-        self.broker = self.broker_cache.get_or_create_broker(
-            broker_csd_code=broker_csd_code,
-            broker_name=broker_name,
+        self.broker = broker_cache.get_or_create_broker(
+            broker_csd_code=broker_csd_code, broker_name=broker_name
         )
-        self.cashbacks = cashbacks
-
         self.date = self._parse_date(date_str=date_str)
-        (
-            self.action_class,
-            self.price,
-            self.volume,
-        ) = self._get_action_class_price_volume(
-            buy_volume, sale_volume, buy_average_price, sale_average_price
-        )
-        if self.security.security_type in OPTION_TYPES:
-            self.gross_value = (
-                self.price * self.volume * self.security.option_detail.contract_size
-            )
-        else:
-            self.gross_value = self.price * self.volume
-
         self.csd_transaction_id = csd_transaction_id
+        self.action_creation_strategy = self._get_action_creation_strategy()
 
     def _parse_date(self, date_str: str) -> datetime.date:
         try:
@@ -105,83 +88,34 @@ class _TradeRow:
         except (ValueError, TypeError):
             raise ImporterRowDateStrError()
 
-    def _get_action_class_price_volume(
-        self,
-        buy_volume: int,
-        sale_volume: int,
-        buy_average_price: int,
-        sale_average_price: int,
-    ) -> tuple[Type[Buy | Sale], int, int]:
-        if buy_volume and buy_average_price:
-            return Buy, buy_average_price, buy_volume
-        elif sale_volume and sale_average_price:
-            return Sale, sale_average_price, sale_volume
-        else:
-            raise DDNRowTradeTypeError()
+    def _get_action_creation_strategy(self):
+        if self._has_option_settlement_character():
+            return OptionSettlementCreationStrategy(self)
 
-    def _get_cashback_rate(self):
-        for cashback in self.cashbacks:
-            if (
-                cashback.broker_id == self.broker.id
-                and cashback.start_date <= self.date <= cashback.end_date
-            ):
-                return cashback.cashback_rate
-        return 0
+        is_buy = self.buy_volume and self.buy_average_price
+        is_sale = self.sale_volume and self.sale_average_price
+        if is_buy and not is_sale:
+            return DDNBuyCreationStrategy(self)
+        if is_sale and not is_buy:
+            return DDNSaleCreationStrategy(self)
+
+        raise DDNRowTradeTypeError()
+
+    def _has_option_settlement_character(self):
+        if not self.security_symbol:
+            return False
+        return any(
+            option_settlement_special_char in self.security_symbol
+            for option_settlement_special_char in OPTION_SETTLEMENT_CHARACTER_PARAMS.keys()
+        )
 
     def create_corresponding_action_in_memory(self):
-        action_type = (
-            ActionTypeChoice.BUY if self.action_class == Buy else ActionTypeChoice.SALE
+        action_class = self.action_creation_strategy.action_class
+        in_memory_action = action_class(
+            **self.action_creation_strategy.get_action_fields_kwargs()
         )
-
-        commission_rate_breakdown = (
-            self.commission_calculator.get_commission_rate_breakdown(
-                self.security,
-                action_type,
-                self.date,
-            )
-        )
-        commission_amount_breakdown = (
-            self.commission_calculator.get_commission_amount_breakdown_with_sign(
-                self.security,
-                action_type,
-                self.date,
-                total_traded_value=self.gross_value,
-            )
-        )
-        commission_with_sign = float(sum(commission_amount_breakdown.values()))
-
-        cashback_sign = math.copysign(1, commission_with_sign) * -1
-
-        cashback_amount_with_sign = (
-            int(
-                abs(commission_amount_breakdown.get('brokers_commission_amount', 0))
-                * self._get_cashback_rate()
-            )
-            * cashback_sign
-        )
-
-        trade = self.action_class(
-            volume=self.volume,
-            inoperative_price=self.price,
-            total_value=self.gross_value
-            + commission_with_sign
-            + cashback_amount_with_sign,
-            security=self.security,
-            datetime=datetime.datetime.combine(
-                date=self.date,
-                time=(get_default_time_of_action_type(action_type)),
-            ),
-            portfolio=self.ddn_import_request.portfolio,
-            tracing_number=self.ddn_import_request.uuid,
-            broker=self.broker,
-            csd_transaction_id=self.csd_transaction_id,
-            cashback_amount=abs(cashback_amount_with_sign),
-            **commission_amount_breakdown,
-            **commission_rate_breakdown,
-        )
-        trade.set_actor(ActorChoice.DDN_IMPORTER)
-
-        return trade
+        in_memory_action.set_actor(ActorChoice.DDN_IMPORTER)
+        return in_memory_action
 
 
 class DDNExcelImporter(BaseExcelImporter):
@@ -204,14 +138,8 @@ class DDNExcelImporter(BaseExcelImporter):
     def __init__(self, import_request):
         super().__init__(import_request)
         portfolio = self.import_request.portfolio
-        self.cashbacks = [
-            cashback
-            for cashback in Cashback.objects.filter(
-                portfolio=self.import_request.portfolio,
-            )
-        ]
         self.broker_cache = _BrokerCache(portfolio=portfolio)
-        self.security_resolver = _CSDSecurityResolver()
+        CashbackRepository.invalidate_instance()
 
     def _get_necessary_titles(self) -> Set[str]:
         return {
@@ -228,12 +156,10 @@ class DDNExcelImporter(BaseExcelImporter):
         }
 
     def _create_row_instance(self, row, row_number):
-        return _TradeRow(
+        return _ActionRow(
             **row,
             ddn_import_request=self.import_request,
-            security_resolver=self.security_resolver,
             broker_cache=self.broker_cache,
-            cashbacks=self.cashbacks,
         )
 
     def _save_in_memory_row_action(self, action, row_number):

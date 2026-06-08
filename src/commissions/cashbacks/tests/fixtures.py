@@ -3,6 +3,12 @@ import datetime
 import pytest
 
 from commissions.cashbacks.models import Cashback
+from commissions.cashbacks.repository import CashbackRepository
+
+
+@pytest.fixture(autouse=True)
+def clear_cashback_repo():
+    CashbackRepository._instances = {}
 
 
 @pytest.fixture
