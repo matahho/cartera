@@ -185,5 +185,20 @@ class OptionSettlement(
                 fields=['re_portfolio', 'csd_transaction_id'],
                 name='unique_portfolio_csd_transaction_id_for_option_settlements',
                 condition=Q(csd_transaction_id__isnull=False),
-            )
+            ),
+            models.CheckConstraint(
+                name='option_settlement_volumes_must_have_same_sign',
+                check=(
+                    Q(dismissed_volume__gte=0)
+                    & Q(cash_settlement_volume__gte=0)
+                    & Q(physical_settlement_volume__gte=0)
+                    & Q(defaulted_volume__gte=0)
+                )
+                | (
+                    Q(dismissed_volume__lte=0)
+                    & Q(cash_settlement_volume__lte=0)
+                    & Q(physical_settlement_volume__lte=0)
+                    & Q(defaulted_volume__lte=0)
+                ),
+            ),
         ]
