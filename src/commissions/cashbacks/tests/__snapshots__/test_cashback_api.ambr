@@ -1,4 +1,18 @@
 # serializer version: 1
+# name: TestCashbackAPI.test_aCashbackExists_tryToRetriveOne_detailsAreRetrivedCorrectly
+  dict({
+    'broker': dict({
+      'csd_code': 'DEFAULT_BROKER_CSD_IRAN_CODE',
+      'id': 'f5cab324-665c-49a7-b4a5-6ba823982251',
+      'name': 'کارگزاری پیش فرض',
+      'oms': 'Sahra',
+    }),
+    'cashback_rate': '0.4000000000',
+    'end_date': '2027-01-01',
+    'id': 'a168b2e3-dd0a-4e7f-aec5-48292fd83c76',
+    'start_date': '2026-01-01',
+  })
+# ---
 # name: TestCashbackAPI.test_cashbackExists_tryToCreateNewWithWithOverlap_failedToBeCreated
   list([
     'Cashback dates overlaps with an existing one.',

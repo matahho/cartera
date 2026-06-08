@@ -3,6 +3,7 @@ from rest_framework.mixins import (
     DestroyModelMixin,
     ListModelMixin,
     UpdateModelMixin,
+    RetrieveModelMixin,
 )
 from rest_framework.viewsets import GenericViewSet
 
@@ -18,6 +19,7 @@ class CashbackViewSet(
     CreateModelMixin,
     UpdateModelMixin,
     DestroyModelMixin,
+    RetrieveModelMixin,
 ):
     serializer_class = CashbackSerializer
     queryset = Cashback.objects.all().order_by('start_date')

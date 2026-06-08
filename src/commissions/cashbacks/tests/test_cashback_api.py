@@ -264,3 +264,22 @@ class TestCashbackAPI:
         )
 
         assert response.status_code == status.HTTP_201_CREATED
+
+    @pytest.mark.django_db()
+    def test_aCashbackExists_tryToRetriveOne_detailsAreRetrivedCorrectly(
+        self, api_client_with_auth_header, single_portfolio, cashback, snapshot
+    ):
+        assert Cashback.objects.count() == 1
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:cashback-detail',
+                kwargs={
+                    'id': cashback.uuid,
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            )
+        )
+
+        assert response.status_code == 200
+        assert Cashback.objects.count() == 1
+        snapshot.assert_match(response.json())
