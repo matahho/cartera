@@ -2,14 +2,16 @@ import logging
 from functools import cache
 from typing import Dict
 from typing import Set, List
-from action_importers.ddn.action_creation_strategy.ddn_option_settlement_creation_strategy import (
-    OPTION_SETTLEMENT_CHARACTER_PARAMS,
-)
+
 from django.db import models
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from openpyxl import load_workbook
+
+from action_importers.ddn.action_creation_strategy.ddn_option_settlement_creation_strategy import (
+    OPTION_SETTLEMENT_CHARACTER_PARAMS,
+)
 from action_importers.ddn.models import SecuritySymbolAlias
 from action_importers.exceptions import (
     ImporterRowErrorWrapper,
@@ -62,9 +64,7 @@ class _CSDSecurityResolver:
         return None, None
 
     def get_security_by_symbol(self, symbol) -> tuple:  # NoQA: C901
-        symbol = self._replace_option_settlement_character(symbol)
         normalized_symbols = self.all_possible_normalized_symbol(symbol=symbol)
-
         for possible_symbol in normalized_symbols:
             for candidate_symbol, dara_security_type in self._get_lookup_candidates(
                 possible_symbol
@@ -100,16 +100,6 @@ class _CSDSecurityResolver:
             deduplicated_candidates.append((candidate_symbol, dara_security_type))
         return deduplicated_candidates
 
-    def _replace_option_settlement_character(self, symbol):
-        for option_settlement_prefix in OPTION_SETTLEMENT_CHARACTER_PARAMS.keys():
-            symbol = symbol.replace(
-                option_settlement_prefix,
-                OPTION_SETTLEMENT_CHARACTER_PARAMS[
-                    option_settlement_prefix
-                ].persian_replacement_character,
-            )
-        return symbol
-
     def _remove_bonus_symbol_last_char(self, symbol):
         if symbol.endswith(self.BONUS_SHARE_SYMBOL_LAST_CHAR):
             return symbol.rstrip(self.BONUS_SHARE_SYMBOL_LAST_CHAR)
@@ -141,6 +131,18 @@ class _CSDSecurityResolver:
         all_permutations = set(base_permutations).union(
             space_permutations, no_space_permutations
         )
+        option_settlement_permutations = set()
+        for sym in all_permutations:
+            option_settlement_permutations = option_settlement_permutations.union(
+                {
+                    sym.replace(
+                        settlement_char,
+                        settlement_data_class.persian_replacement_character,
+                    )
+                    for settlement_char, settlement_data_class in OPTION_SETTLEMENT_CHARACTER_PARAMS.items()
+                }
+            )
+        all_permutations = all_permutations.union(option_settlement_permutations)
         to_ret = set()
         for symbol in all_permutations:
             to_ret.add(self._lookup_special_cases(symbol))
