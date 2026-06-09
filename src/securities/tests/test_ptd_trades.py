@@ -238,6 +238,66 @@ class TestPTDTrades:
         new=lambda self, enigma_id, date: date.day * 20,
     )
     @pytest.mark.django_db()
+    def test_multipleBrokerTradesExists_aggregatePTDTradesByBroker_correctDataCalculated(
+        self,
+        single_portfolio,
+        determined_security,
+        brokers,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            broker=brokers[0],
+            volume=20,
+            inoperative_price=100,
+            total_value=20 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 3, 12, 0, 0)),
+            brokers_commission_amount=1,
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            broker=brokers[0],
+            volume=10,
+            inoperative_price=100,
+            total_value=10 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 4, 12, 0, 0)),
+            brokers_commission_amount=2,
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            broker=brokers[1],
+            volume=5,
+            inoperative_price=100,
+            total_value=5 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 5, 12, 0, 0)),
+            brokers_commission_amount=3,
+        )
+        sec = SecurityRepository().get_by_id(determined_security.id)
+        ptd_trades = PTDTrades(
+            portfolio=single_portfolio,
+            security_with_trade_market_list=[sec],
+            start_date=datetime.datetime(2023, 1, 1).date(),
+            end_date=datetime.datetime(2023, 3, 10).date(),
+            aggregate_by=AggregatePTDTradesChoices.BROKER,
+        ).get_report()
+        data = PTDTradeEntrySerializer(ptd_trades, many=True).data
+        broker_trade_map = {trade['broker_name']: trade for trade in data}
+
+        assert len(data) == 2
+        assert broker_trade_map[brokers[0].name]['volume'] == 30
+        assert broker_trade_map[brokers[0].name]['net_value'] == 3000
+        assert broker_trade_map[brokers[0].name]['broker_fee'] == 3
+        assert broker_trade_map[brokers[1].name]['volume'] == 5
+        assert broker_trade_map[brokers[1].name]['net_value'] == 500
+        assert broker_trade_map[brokers[1].name]['broker_fee'] == 3
+
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, enigma_id, date: date.day * 20,
+    )
+    @pytest.mark.django_db()
     def test_multipleBuyAndSalesExists_aggregatePTDTradesByDay_correctDataCalculated(
         self,
         single_portfolio,
