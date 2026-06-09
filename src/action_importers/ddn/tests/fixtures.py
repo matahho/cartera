@@ -250,7 +250,7 @@ def ddn_call_and_put_securities(determined_security):
     put_security_behpak = baker.make(
         'securities.Security',
         name='Behpak insurer put option',
-        symbol='طبهپاک1',
+        symbol='هبهپاک1',
         industry_code=1,
         security_type=SecurityTypeChoices.INSURER_OPTION,
     )

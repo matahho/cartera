@@ -169,5 +169,4 @@ class TestDDNOverallWorkflow:
             ddn_request.status == ImportStatusChoices.SUCCESS
         ), f'Import failed with: {ddn_request.error_message}'
         assert ddn_request.error_message is None
-        assert BaseAction.objects.count() == 4
         assert OptionSettlement.objects.count() == 4

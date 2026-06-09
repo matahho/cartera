@@ -69,7 +69,7 @@ OPTION_SETTLEMENT_CHARACTER_PARAMS = {
         strike_price_attr='buy_average_price',
         physical_volume_attr='buy_volume',
         defaulted_volume_attr=None,
-        persian_replacement_character='ط',
+        persian_replacement_character='ه',
         settlement_type_choice=SettlementTypeChoices.PHYSICAL_INSURER_PUT,
     ),
     'D': _OptionSettlementPrefixParams(

@@ -170,6 +170,28 @@ def put_security_900(determined_security):
         symbol='ط' + 'unluck',
         industry_code=1,
         name='putin-stock',
+        security_type=SecurityTypeChoices.OPTION,
+    )
+    baker.make(
+        'securities.OptionDetail',
+        security=sec,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2024, 1, 1),
+        strike_price=900,
+        option_type=OptionTypeChoices.PUT,
+    )
+    return sec
+
+
+@pytest.fixture()
+def insurer_security_900(determined_security):
+    sec = baker.make(
+        'securities.Security',
+        enigma_id='9082',
+        symbol='ه' + 'unluck',
+        industry_code=1,
+        name='putin-stock',
         security_type=SecurityTypeChoices.INSURER_OPTION,
     )
     baker.make(

@@ -129,7 +129,7 @@ class _CSDSecurityResolver:
             replace_half_space_with('', perm) for perm in base_permutations
         }
         all_permutations = set(base_permutations).union(
-            space_permutations, no_space_permutations
+            space_permutations, no_space_permutations, {symbol}
         )
         option_settlement_permutations = set()
         for sym in all_permutations:

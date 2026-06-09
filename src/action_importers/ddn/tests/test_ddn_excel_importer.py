@@ -1708,13 +1708,13 @@ class TestDDNExcelImporter:
         mocked_underlying_asset_price,
         mocked_records,
         ddn_import_request,
-        put_security_900,
+        insurer_security_900,
         broker,
     ):
         mocked_underlying_asset_price.return_value = 909
         mocked_records.return_value = [
             {
-                'security_symbol': 'R' + put_security_900.symbol[1:],
+                'security_symbol': 'R' + insurer_security_900.symbol[1:],
                 'security_symbol_12chars': '',
                 'date_str': '1404/03/07',
                 'buy_volume': 5000,
@@ -1735,7 +1735,7 @@ class TestDDNExcelImporter:
 
         settlement = OptionSettlement.objects.first()
         assert settlement.option_type == OptionTypeChoices.PUT
-        assert settlement.security == put_security_900
+        assert settlement.security == insurer_security_900
         assert settlement.underlying_asset_price == 909
         assert settlement.strike_price == 588
         assert settlement.physical_settlement_volume == 5000
@@ -2004,13 +2004,13 @@ class TestDDNExcelImporter:
         mocked_underlying_asset_price,
         mocked_records,
         ddn_import_request,
-        put_security_900,
+        insurer_security_900,
         commissions,
         broker,
     ):
         mocked_underlying_asset_price.return_value = 123
 
-        ddn_security_fucking_symbol = 'ذ' + 'R' + put_security_900.symbol[1:]
+        ddn_security_fucking_symbol = 'ذ' + 'R' + insurer_security_900.symbol[1:]
 
         mocked_records.return_value = [
             {
@@ -2032,6 +2032,6 @@ class TestDDNExcelImporter:
         assert BaseAction.objects.count() == 1
         assert OptionSettlement.objects.count() == 1
         option_settlement = OptionSettlement.objects.first()
-        assert option_settlement.security == put_security_900
+        assert option_settlement.security == insurer_security_900
         assert option_settlement.underlying_asset_price == 123
         assert option_settlement.strike_price == 3939
