@@ -20,6 +20,7 @@ class AggregatePTDTradesChoices(models.TextChoices):
     ORDER = 'order'
     DAY = 'day'
     SECURITY = 'security'
+    BROKER = 'broker'
 
 
 class PTDTrades:

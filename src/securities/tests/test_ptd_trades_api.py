@@ -166,6 +166,70 @@ class TestPTDTradesAPI:
         new=lambda self, enigma_id, date: date.day * 20,
     )
     @pytest.mark.django_db()
+    def test_multipleBrokerTradesExists_callPTDTradesAPIAggregateByBroker_correctDataCalculated(
+        self,
+        api_client_with_auth_header,
+        single_portfolio,
+        determined_security,
+        brokers,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            broker=brokers[0],
+            volume=20,
+            inoperative_price=100,
+            total_value=20 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 3, 12, 0, 0)),
+            brokers_commission_amount=1,
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            broker=brokers[0],
+            volume=10,
+            inoperative_price=100,
+            total_value=10 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 4, 12, 0, 0)),
+            brokers_commission_amount=2,
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            broker=brokers[1],
+            volume=5,
+            inoperative_price=100,
+            total_value=5 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 5, 12, 0, 0)),
+            brokers_commission_amount=3,
+        )
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:securities:ptd-trades-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={
+                'aggregate_by': AggregatePTDTradesChoices.BROKER,
+                'start_date': '2023-01-01',
+                'end_date': '2023-01-31',
+                'security_ids': [determined_security.enigma_id],
+            },
+        )
+        assert response.status_code == status.HTTP_200_OK
+
+        broker_trade_map = {trade['broker_name']: trade for trade in response.data}
+
+        assert len(response.data) == 2
+        assert broker_trade_map[brokers[0].name]['volume'] == 30
+        assert broker_trade_map[brokers[0].name]['net_value'] == 3000
+        assert broker_trade_map[brokers[1].name]['volume'] == 5
+        assert broker_trade_map[brokers[1].name]['net_value'] == 500
+
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, enigma_id, date: date.day * 20,
+    )
+    @pytest.mark.django_db()
     @pytest.mark.parametrize(
         'missing_input',
         [

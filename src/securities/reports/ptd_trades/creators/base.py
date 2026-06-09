@@ -114,6 +114,8 @@ class BasePTDTradeEntryCreator:
 
         if self.aggregate_by == AggregatePTDTradesChoices.SECURITY:
             return action.security.id, action.action_type
+        if self.aggregate_by == AggregatePTDTradesChoices.BROKER:
+            return action.security.id, action.broker_id, action.action_type
         if self.aggregate_by == AggregatePTDTradesChoices.ORDER:
             return (
                 action.security.id,
