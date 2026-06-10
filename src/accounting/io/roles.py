@@ -141,12 +141,12 @@ ROOT_GROUP_META = {
         'balance_type': CREDIT,
     },
     ROOT_COGS: {
-        'code': '05000000',
+        'code': '08000000',
         'title': 'COGS Accounts Root Node',
         'balance_type': DEBIT,
     },
     ROOT_EXPENSES: {
-        'code': '06000000',
+        'code': '05000000',
         'title': 'Expense Accounts Root Node',
         'balance_type': DEBIT,
     },
@@ -656,8 +656,8 @@ BS_BUCKETS = {
     '2': 'Liability',
     '3': 'Capital',
     '4': 'Income',
-    '5': 'COGS',
-    '6': 'Expenses',
+    '5': 'Expenses',
+    '8': 'COGS',
 }
 BS_BUCKETS_ORDER = [v for _, v in BS_BUCKETS.items() if v != 'Root']
 

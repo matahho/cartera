@@ -1,8 +1,9 @@
 from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
-from django.utils import timezone
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
 from actions.mixins import (
     ActionModelWithMeetingSideEffectMixin,
     PortfolioAndSecurityTypeDeNormalizationActionMixin,

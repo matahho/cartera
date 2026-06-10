@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from accounting.io.io_context import IODigestContextManager
 from accounting.models.ledger import LedgerModel
 from accounting.models.unit import EntityUnitModel
-from accounting.templatetags.django_ledger import currency_symbol, currency_format
+from accounting.templatetags.accounting import currency_symbol, currency_format
 
 from fpdf import FPDF, XPos, YPos
 

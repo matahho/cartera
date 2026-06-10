@@ -81,6 +81,7 @@ from accounting.io.roles import (
     ROOT_LIABILITIES,
     ROOT_CAPITAL,
     ROOT_INCOME,
+    ROOT_COGS,
     ROOT_EXPENSES,
     ROOT_COA,
     VALID_PARENTS,
@@ -954,8 +955,8 @@ class AccountModelAbstract(MP_Node, CreateUpdateMixIn):
         str
             The code prefix for the account type. The possible values are:
             '1' for assets, '2' for liabilities, '3' for capital,
-            '4' for income, '5' for cost of goods sold (COGS),
-            '6' for expenses.
+            '4' for income, '5' for expenses,
+            '8' for cost of goods sold (COGS).
 
         Raises
         ------
@@ -971,9 +972,9 @@ class AccountModelAbstract(MP_Node, CreateUpdateMixIn):
         elif self.is_income():
             return '4'
         elif self.is_cogs():
-            return '5'
+            return '8'
         elif self.is_expense():
-            return '6'
+            return '5'
         raise AccountModelValidationError(f'Invalid role match for role {self.role}...')
 
     def get_root_role(self) -> str:
@@ -999,7 +1000,7 @@ class AccountModelAbstract(MP_Node, CreateUpdateMixIn):
         elif self.is_income():
             return ROOT_INCOME
         elif self.is_cogs():
-            return ROOT_GROUP
+            return ROOT_COGS
         elif self.is_expense():
             return ROOT_EXPENSES
         elif self.is_coa_root():
@@ -1054,7 +1055,7 @@ class AccountModelAbstract(MP_Node, CreateUpdateMixIn):
 
     def generate_random_code(self):
         """
-        Generates a random code for the account adding a prefix 1-6 depending on account role.
+        Generates a random code for the account using a role-based prefix.
 
         Raises
         ------

@@ -4,7 +4,7 @@ from core.utils.time import (
     get_timezone_adjusted_min_datetime_of_a_date,
     get_timezone_adjusted_max_datetime_of_a_date,
 )
-from securities.models.security import SecurityTypeChoices
+from securities.models.security import SecurityTypeChoices, OPTION_TYPES
 from securities.reports.kardex.enrichers.option_kardex_enricher import (
     OptionKardexEntryEnricher,
 )
@@ -46,7 +46,7 @@ class Kardex:
             if item.security_type == SecurityTypeChoices.STOCK_RIGHT:
                 stock_rights.append(item)
                 continue
-            if item.security_type == SecurityTypeChoices.OPTION:
+            if item.security_type in OPTION_TYPES:
                 options.append(item)
                 continue
             stocks.append(item)

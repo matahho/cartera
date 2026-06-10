@@ -860,6 +860,13 @@ class EntityModelAbstract(
     )
     picture = models.ImageField(blank=True, null=True)
     meta = models.JSONField(default=dict, null=True, blank=True)
+    portfolio = models.OneToOneField(
+        'portfolios.Portfolio',
+        on_delete=models.CASCADE,
+        related_name='entity',
+        null=True,
+        blank=True,
+    )
     objects = EntityModelManager.from_queryset(queryset_class=EntityModelQuerySet)()
 
     class Meta:

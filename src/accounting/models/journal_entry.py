@@ -452,6 +452,13 @@ class JournalEntryModelAbstract(CreateUpdateMixIn):
         related_name='journal_entries',
         on_delete=models.CASCADE,
     )
+    action = models.OneToOneField(
+        'actions.BaseAction',
+        on_delete=models.CASCADE,
+        related_name='journal_entry',
+        blank=True,
+        null=True,
+    )
 
     # Custom manager
     objects = JournalEntryModelManager.from_queryset(
