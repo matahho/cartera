@@ -4,7 +4,7 @@ from typing import Optional, Dict, Union
 from accounting.io.io_context import IODigestContextManager
 from accounting.report.core import BaseReportSupport, PDFReportValidationError
 from accounting.settings import DJANGO_LEDGER_CURRENCY_SYMBOL
-from accounting.templatetags.django_ledger import currency_format
+from accounting.templatetags.accounting import currency_format
 
 
 class CashFlowStatementReport(BaseReportSupport):

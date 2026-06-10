@@ -222,6 +222,9 @@ class BaseAction(TimeStampedModel):
     def _apply_changes(self):
         raise NotImplementedError
 
+    def _create_journal_entries(self):
+        raise NotImplementedError
+
     def _set_type(self):
         raise NotImplementedError
 

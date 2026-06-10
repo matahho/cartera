@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-02 15:33+0000\n"
+"POT-Creation-Date: 2026-06-10 17:18+0330\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -56,7 +56,7 @@ msgstr ""
 msgid "Enter SWIFT number..."
 msgstr ""
 
-#: accounting/forms/bank_account.py:101 accounting/models/accounts.py:491
+#: accounting/forms/bank_account.py:101 accounting/models/accounts.py:492
 #: accounting/templates/django_ledger/journal_entry/tags/je_txs_table.html:12
 #: accounting/templates/django_ledger/journal_entry/tags/je_txs_table.html:62
 #: accounting/templates/django_ledger/transactions/tags/txs_table.html:12
@@ -460,7 +460,7 @@ msgstr ""
 msgid "Cannot create new Journal Entries on a locked Ledger."
 msgstr ""
 
-#: accounting/forms/journal_entry.py:61 accounting/models/entity.py:3430
+#: accounting/forms/journal_entry.py:61 accounting/models/entity.py:3437
 #: accounting/templates/django_ledger/bills/bill_detail.html:102
 #: accounting/templates/django_ledger/data_import/tags/import_job_txs_pending.html:12
 msgid "Entity Unit"
@@ -643,8 +643,9 @@ msgid "Deferred Revenue"
 msgstr ""
 
 #: accounting/io/roles.py:482 accounting/io/roles.py:581
+#: accounting/models/coa_default.py:230
 msgid "Other Liabilities"
-msgstr ""
+msgstr "سایر بدهی‌ها"
 
 #: accounting/io/roles.py:484 accounting/io/roles.py:583
 msgid "Long Term Notes Payable"
@@ -734,12 +735,12 @@ msgstr ""
 msgid "Other Expense"
 msgstr ""
 
-#: accounting/models/accounts.py:451
+#: accounting/models/accounts.py:452
 #, python-format
 msgid "Account code must be alpha numeric, got {%s}"
 msgstr ""
 
-#: accounting/models/accounts.py:483 accounting/models/transactions.py:496
+#: accounting/models/accounts.py:484 accounting/models/transactions.py:496
 #: accounting/templates/django_ledger/account/tags/account_txs_table.html:11
 #: accounting/templates/django_ledger/journal_entry/tags/je_txs_table.html:14
 #: accounting/templates/django_ledger/journal_entry/tags/je_txs_table.html:63
@@ -749,7 +750,7 @@ msgstr ""
 msgid "Credit"
 msgstr ""
 
-#: accounting/models/accounts.py:483 accounting/models/transactions.py:496
+#: accounting/models/accounts.py:484 accounting/models/transactions.py:496
 #: accounting/templates/django_ledger/account/tags/account_txs_table.html:12
 #: accounting/templates/django_ledger/journal_entry/tags/je_txs_table.html:15
 #: accounting/templates/django_ledger/journal_entry/tags/je_txs_table.html:64
@@ -759,23 +760,23 @@ msgstr ""
 msgid "Debit"
 msgstr ""
 
-#: accounting/models/accounts.py:488
+#: accounting/models/accounts.py:489
 msgid "Account Code"
 msgstr ""
 
-#: accounting/models/accounts.py:493
+#: accounting/models/accounts.py:494
 msgid "Account Role"
 msgstr ""
 
-#: accounting/models/accounts.py:496
+#: accounting/models/accounts.py:497
 msgid "Coa Role Default Account"
 msgstr ""
 
-#: accounting/models/accounts.py:499
+#: accounting/models/accounts.py:500
 msgid "Account Balance Type"
 msgstr ""
 
-#: accounting/models/accounts.py:501 accounting/models/journal_entry.py:447
+#: accounting/models/accounts.py:502 accounting/models/journal_entry.py:447
 #: accounting/templates/django_ledger/account/tags/accounts_table.html:12
 #: accounting/templates/django_ledger/account/tags/accounts_table.html:61
 #: accounting/templates/django_ledger/journal_entry/includes/card_journal_entry.html:25
@@ -787,7 +788,7 @@ msgstr ""
 msgid "Locked"
 msgstr ""
 
-#: accounting/models/accounts.py:502
+#: accounting/models/accounts.py:503
 #: accounting/templates/django_ledger/account/tags/accounts_table.html:50
 #: accounting/templates/django_ledger/bank_account/tags/bank_accounts_table.html:14
 #: accounting/templates/django_ledger/bank_account/tags/bank_accounts_table.html:28
@@ -802,11 +803,11 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: accounting/models/accounts.py:506 accounting/models/chart_of_accounts.py:259
+#: accounting/models/accounts.py:507 accounting/models/chart_of_accounts.py:259
 msgid "Chart of Accounts"
 msgstr ""
 
-#: accounting/models/accounts.py:513 accounting/models/transactions.py:512
+#: accounting/models/accounts.py:514 accounting/models/transactions.py:512
 #: accounting/templates/django_ledger/account/tags/accounts_table.html:9
 #: accounting/templates/django_ledger/bank_account/bank_account_update.html:13
 #: accounting/templates/django_ledger/closing_entry/tags/closing_entry_txs_table.html:9
@@ -822,16 +823,16 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: accounting/models/accounts.py:514
+#: accounting/models/accounts.py:515
 #: accounting/templates/django_ledger/chart_of_accounts/includes/coa_card.html:54
 msgid "Accounts"
 msgstr ""
 
-#: accounting/models/accounts.py:520
+#: accounting/models/accounts.py:521
 msgid "Account codes must be unique for each Chart of Accounts Model."
 msgstr ""
 
-#: accounting/models/accounts.py:527
+#: accounting/models/accounts.py:528
 msgid "Only one default account for role permitted."
 msgstr ""
 
@@ -840,7 +841,7 @@ msgid "Must pass EntityModel slug or EntityModel UUID"
 msgstr ""
 
 #: accounting/models/bank_account.py:149 accounting/models/closing_entry.py:96
-#: accounting/models/closing_entry.py:471 accounting/models/entity.py:3425
+#: accounting/models/closing_entry.py:471 accounting/models/entity.py:3432
 #: accounting/models/estimate.py:299
 msgid "Entity Model"
 msgstr ""
@@ -972,7 +973,7 @@ msgstr ""
 msgid "Canceled Date"
 msgstr ""
 
-#: accounting/models/bill.py:438 accounting/models/entity.py:3416
+#: accounting/models/bill.py:438 accounting/models/entity.py:3423
 #: accounting/templates/django_ledger/bills/includes/card_bill.html:11
 #: accounting/templates/django_ledger/bills/includes/card_bill.html:61
 msgid "Bill"
@@ -1014,8 +1015,8 @@ msgstr ""
 msgid "Do you want to mark Bill %s as Canceled?"
 msgstr ""
 
-#: accounting/models/chart_of_accounts.py:245 accounting/models/entity.py:868
-#: accounting/models/entity.py:3485 accounting/models/purchase_order.py:261
+#: accounting/models/chart_of_accounts.py:245 accounting/models/entity.py:875
+#: accounting/models/entity.py:3492 accounting/models/purchase_order.py:261
 msgid "Entity"
 msgstr ""
 
@@ -1103,6 +1104,226 @@ msgstr ""
 #: accounting/models/closing_entry.py:500
 msgid "Closing Entry Model"
 msgstr ""
+
+#: accounting/models/coa_default.py:51
+msgid "Short Term Banks"
+msgstr "حساب های بانکی کوتاه مدت"
+
+#: accounting/models/coa_default.py:58
+msgid "Long Term Banks"
+msgstr "سپرده های بانکی بلند مدت"
+
+#: accounting/models/coa_default.py:65
+msgid "Bank Receivables"
+msgstr "سود دریافتنی سپرده بانکی"
+
+#: accounting/models/coa_default.py:72
+msgid "Stock Receivables"
+msgstr "سود سهام دریافتنی"
+
+#: accounting/models/coa_default.py:79
+msgid "Fixed Income Receivables"
+msgstr "سود دریافتنی اوراق با درآمد ثابت"
+
+#: accounting/models/coa_default.py:86
+msgid "Current Brokers Balances"
+msgstr "جاری کارگزاران"
+
+#: accounting/models/coa_default.py:94
+msgid "Other Receivables"
+msgstr "سایر حساب های دریافتنی"
+
+#: accounting/models/coa_default.py:101
+msgid "Fund Receivables"
+msgstr "سود دریافتنی از صندوق های سرمایه گذاری"
+
+#: accounting/models/coa_default.py:108
+msgid "Bourse Securities"
+msgstr "سهام و حق تقدم بورسی"
+
+#: accounting/models/coa_default.py:115
+msgid "Bourse Security Valuations"
+msgstr "ارزشیابی سهام و حق تقدم بورسی"
+
+#: accounting/models/coa_default.py:122
+msgid "Fara Bourse Securities"
+msgstr "سهام و حق تقدم فرابورسی"
+
+#: accounting/models/coa_default.py:129
+msgid "Fara Bourse Security Valuations"
+msgstr "ارزشیابی سهام و حق تقدم فرابورسی"
+
+#: accounting/models/coa_default.py:136
+msgid "ETFs"
+msgstr "صندوق های سرمایه گذاری قابل معامله"
+
+#: accounting/models/coa_default.py:143
+msgid "ETF Valuations"
+msgstr "ارزشیابی صندوق های سرمایه گذاری قابل معامله"
+
+#: accounting/models/coa_default.py:150
+msgid "Fixed Income Securities"
+msgstr "اوراق با درآمد ثابت"
+
+#: accounting/models/coa_default.py:157
+msgid "Fixed Income Security Valuations"
+msgstr "ارزشیابی اوراق با درآمد ثابت"
+
+#: accounting/models/coa_default.py:164
+msgid "non-Exchange Funds"
+msgstr "صندوق های صدور و ابطالی"
+
+#: accounting/models/coa_default.py:171
+msgid "non-Exchange Fund Valuations"
+msgstr "ارزشیابی صندوق های صدور و ابطالی"
+
+#: accounting/models/coa_default.py:178
+msgid "Options"
+msgstr "اختیار معامله"
+
+#: accounting/models/coa_default.py:185
+msgid "Option Valuations"
+msgstr "ارزشیابی اختیار معامله"
+
+#: accounting/models/coa_default.py:192
+msgid "Cash Prepaid"
+msgstr "پیش پرداخت نقدی"
+
+#: accounting/models/coa_default.py:202
+msgid "Portfolio Manager Fees"
+msgstr "ذخیره کارمزد سبدگردان"
+
+#: accounting/models/coa_default.py:209
+msgid "Bank Receivable Discounts"
+msgstr "ذخیره تنزیل سود بانکی دریافتنی"
+
+#: accounting/models/coa_default.py:216
+msgid "Stock Receivable Discounts"
+msgstr "ذخیره تنزیل سود سهام دریافتنی"
+
+#: accounting/models/coa_default.py:223
+msgid "Commission Adjustment"
+msgstr "بدهی بابت کارمزد متغیر"
+
+#: accounting/models/coa_default.py:237
+msgid "Credit Lines"
+msgstr "تسهیلات مالی دریافتی"
+
+#: accounting/models/coa_default.py:247
+msgid "Investor Deposit"
+msgstr "آورده مشتری"
+
+#: accounting/models/coa_default.py:254
+msgid "Commission Deposit"
+msgstr "واریز جهت کارمزد"
+
+#: accounting/models/coa_default.py:261
+msgid "Investor Withdrawal"
+msgstr "برداشت مشتری"
+
+#: accounting/models/coa_default.py:268
+msgid "Performance Account"
+msgstr "حساب عملکرد"
+
+#: accounting/models/coa_default.py:276
+msgid "Stock and Stock Right Sale"
+msgstr "درآمد فروش سهام و حق تقدم سهام"
+
+#: accounting/models/coa_default.py:283
+msgid "Security Sale"
+msgstr "درآمد فروش اوراق"
+
+#: accounting/models/coa_default.py:290
+msgid "ETF Sale"
+msgstr "درآمد فروش صندوق های قابل معامله"
+
+#: accounting/models/coa_default.py:297
+msgid "non-ETF Funds Sale"
+msgstr "درآمد فروش صندوق های صدور و ابطالی"
+
+#: accounting/models/coa_default.py:304
+msgid "Option Position Close"
+msgstr "درآمد ناشی از بستن موقعیت اختیار معامله"
+
+#: accounting/models/coa_default.py:311
+msgid "Option Settlement Income"
+msgstr "عدم اعمال اختیار معامله/درآمد اعمال"
+
+#: accounting/models/coa_default.py:318
+msgid "Bank Dividend Income"
+msgstr "درآمد سود سپرده بانکی"
+
+#: accounting/models/coa_default.py:325
+msgid "Security Dividend Income"
+msgstr "درآمد سود سهام"
+
+#: accounting/models/coa_default.py:332
+msgid "Fixed Income Securities Income"
+msgstr "درآمد سود اوراق با درآمد ثابت"
+
+#: accounting/models/coa_default.py:339
+msgid "Fund dividends"
+msgstr "درآمد سود صندوق های سرمایه گذاری"
+
+#: accounting/models/coa_default.py:346
+msgid "Stock and Stock Right Valuation"
+msgstr "درآمد تغییر ارزش سهام و حق تقدم سهام"
+
+#: accounting/models/coa_default.py:353
+msgid "Fixed Income Security Valuation"
+msgstr "درآمد تغییر ارزش اوراق با درآمد ثابت"
+
+#: accounting/models/coa_default.py:360
+msgid "ETF Funds Valuation"
+msgstr "درآمد تغییر ارزش صندوق های قابل معامله"
+
+#: accounting/models/coa_default.py:367
+msgid "non-ETF Funds Valuation"
+msgstr "درآمد تغییر ارزش صندوق های صدور و ابطالی"
+
+#: accounting/models/coa_default.py:374
+msgid "Other Incomes"
+msgstr "سایر درآمد ها"
+
+#: accounting/models/coa_default.py:382
+msgid "Security Sale Commission"
+msgstr "هزینه کارمزد فروش اوراق بهادار"
+
+#: accounting/models/coa_default.py:389
+msgid "Portfolio Manager Fix Commission"
+msgstr "هزینه کارمزد سبدگردان"
+
+#: accounting/models/coa_default.py:396
+msgid "Portfolio Manager Dynamic Commission"
+msgstr "هزینه کارمزد متغیر سبدگردان"
+
+#: accounting/models/coa_default.py:403
+msgid "Security Sale Tax"
+msgstr "هزینه مالیات فروش اوراق بهادار"
+
+#: accounting/models/coa_default.py:410
+msgid "Bank Interest Depreciation"
+msgstr "هزینه تنزیل سود دریافتنی بانک"
+
+#: accounting/models/coa_default.py:417
+msgid "Security Dividend Depreciation"
+msgstr "هزینه تنزیل سود دریافتنی سهام"
+
+#: accounting/models/coa_default.py:424
+msgid "Bank Commission"
+msgstr "هزینه کارمزد بانکی"
+
+#: accounting/models/coa_default.py:431
+msgid "Bank Cost of Borrow"
+msgstr "هزینه تسهیلات"
+
+#: accounting/models/coa_default.py:438
+msgid "Other Expenses"
+msgstr "سایر هزینه ها"
+
+#: accounting/models/coa_default.py:446
+msgid "COGS"
+msgstr "هزینه فروش"
 
 #: accounting/models/customer.py:227
 #: accounting/templates/django_ledger/customer/tags/customer_table.html:9
@@ -1291,76 +1512,76 @@ msgstr ""
 msgid "Last Closing Entry Date"
 msgstr ""
 
-#: accounting/models/entity.py:869
+#: accounting/models/entity.py:876
 msgid "Entities"
 msgstr ""
 
-#: accounting/models/entity.py:938 accounting/models/entity.py:949
+#: accounting/models/entity.py:945 accounting/models/entity.py:956
 msgid "Invalid Parent Entity. "
 msgstr ""
 
-#: accounting/models/entity.py:963
+#: accounting/models/entity.py:970
 msgid "Only slug, UUID or EntityModel allowed."
 msgstr ""
 
-#: accounting/models/entity.py:1471
+#: accounting/models/entity.py:1478
 msgid "No default_coa found."
 msgstr ""
 
-#: accounting/models/entity.py:3098
+#: accounting/models/entity.py:3105
 msgid ""
 "Closing books must be called by providing closing_date or "
 "closing_entry_model, not both."
 msgstr ""
 
-#: accounting/models/entity.py:3104
+#: accounting/models/entity.py:3111
 msgid ""
 "Closing books must be called by providing closing_date or "
 "closing_entry_model."
 msgstr ""
 
-#: accounting/models/entity.py:3414 accounting/models/journal_entry.py:464
+#: accounting/models/entity.py:3421 accounting/models/journal_entry.py:471
 #: accounting/models/transactions.py:506
 #: accounting/templates/django_ledger/receipt/receipt_detail.html:46
 msgid "Journal Entry"
 msgstr ""
 
-#: accounting/models/entity.py:3415
+#: accounting/models/entity.py:3422
 msgid "Purchase Order"
 msgstr ""
 
-#: accounting/models/entity.py:3417 accounting/models/invoice.py:419
+#: accounting/models/entity.py:3424 accounting/models/invoice.py:419
 #: accounting/templates/django_ledger/invoice/includes/card_invoice.html:10
 msgid "Invoice"
 msgstr ""
 
-#: accounting/models/entity.py:3418
+#: accounting/models/entity.py:3425
 #: accounting/templates/django_ledger/estimate/includes/card_estimate.html:9
 #: accounting/templates/django_ledger/estimate/includes/estimate_table.html:9
 msgid "Estimate"
 msgstr ""
 
-#: accounting/models/entity.py:3435
+#: accounting/models/entity.py:3442
 msgid "Fiscal Year"
 msgstr ""
 
-#: accounting/models/entity.py:3476
+#: accounting/models/entity.py:3483
 msgid "Read Permissions"
 msgstr ""
 
-#: accounting/models/entity.py:3477
+#: accounting/models/entity.py:3484
 msgid "Read/Write Permissions"
 msgstr ""
 
-#: accounting/models/entity.py:3478
+#: accounting/models/entity.py:3485
 msgid "No Permissions"
 msgstr ""
 
-#: accounting/models/entity.py:3491
+#: accounting/models/entity.py:3498
 msgid "Manager"
 msgstr ""
 
-#: accounting/models/entity.py:3498
+#: accounting/models/entity.py:3505
 msgid "Permission Level"
 msgstr ""
 
@@ -1907,13 +2128,13 @@ msgstr ""
 msgid "Ledger"
 msgstr ""
 
-#: accounting/models/journal_entry.py:465
+#: accounting/models/journal_entry.py:472
 #: accounting/templates/django_ledger/ledger/tags/ledgers_table.html:11
 #: accounting/views/journal_entry.py:97
 msgid "Journal Entries"
 msgstr ""
 
-#: accounting/models/journal_entry.py:890
+#: accounting/models/journal_entry.py:897
 msgid "Cannot post an empty Journal Entry."
 msgstr ""
 
@@ -3973,7 +4194,7 @@ msgid "Value"
 msgstr ""
 
 #: accounting/templates/django_ledger/inventory/tags/inventory_table.html:27
-#: actions/buys/models.py:30 actions/investment_yields/models.py:11
+#: actions/buys/models.py:31 actions/investment_yields/models.py:11
 #: actions/sales/models.py:32
 msgid "Total Value"
 msgstr ""
@@ -4767,13 +4988,13 @@ msgstr "سود و زیان یک سال گذشته"
 msgid "Value of Receivables"
 msgstr ""
 
-#: action_importers/base_excel_importer.py:34
+#: action_importers/base_excel_importer.py:37
 msgid "Bonus Share"
 msgstr "بهای تمام‌شده‌ی هر سهم"
 
-#: action_importers/base_excel_importer.py:35
+#: action_importers/base_excel_importer.py:38
 #: actions/capital_raise/models.py:41 actions/capital_raise/models.py:215
-#: actions/option_settlements/models.py:38
+#: actions/option_settlements/models.py:45
 #: actions/security_deposits/models.py:32
 #: actions/security_withdrawals/models.py:32
 #: actions/stock_right_dismissals/models.py:14 receivables/models.py:39
@@ -4782,7 +5003,7 @@ msgstr "بهای تمام‌شده‌ی هر سهم"
 msgid "Security"
 msgstr ""
 
-#: action_importers/base_excel_importer.py:36
+#: action_importers/base_excel_importer.py:39
 msgid "Farabourse_ETF"
 msgstr ""
 
@@ -4878,7 +5099,7 @@ msgstr ""
 msgid "Trade Excel File Processed successfully"
 msgstr "پردازش فایل کارگزاری با موفقیت انجام شد."
 
-#: action_importers/trade_import_handler.py:170
+#: action_importers/trade_import_handler.py:177
 msgid "An Error Occurred While Processing Trade Excel File"
 msgstr "پردازش فایل کارگزاری با خطا مواجه شد."
 
@@ -5095,7 +5316,7 @@ msgstr "گزارش گردش حساب و رویدادها"
 
 #: actions/buys/api/v1/serializers/buy.py:43
 #: actions/investment_yields/api/v1/serializers/investment_yield.py:31
-#: actions/option_settlements/api/v1/serializers/create_serializers.py:56
+#: actions/option_settlements/api/v1/serializers/create_serializers.py:58
 #: actions/sales/api/v1/serializers/sale.py:38
 #: actions/security_deposits/api/v1/serializers.py:39
 #: actions/security_withdrawals/api/v1/serializers.py:39
@@ -5104,22 +5325,22 @@ msgstr "گزارش گردش حساب و رویدادها"
 msgid "Security does not exist"
 msgstr "سهمی با این مشخصات پیدا نشد."
 
-#: actions/buys/models.py:29 actions/sales/models.py:31
+#: actions/buys/models.py:30 actions/sales/models.py:31
 #: actions/underwrites/models.py:22
 #: securities/exporters/option_data_export_mixin.py:33
 msgid "Volume"
 msgstr "موقعیت‌های باز"
 
-#: actions/buys/models.py:32 actions/sales/models.py:34
+#: actions/buys/models.py:33 actions/sales/models.py:34
 msgid "Inoperative Price Per Share"
 msgstr ""
 
-#: actions/buys/models.py:42 actions/deposits/models.py:19
+#: actions/buys/models.py:43 actions/deposits/models.py:19
 #: actions/sales/models.py:44 actions/withdrawals/models.py:21
 msgid "Broker"
 msgstr ""
 
-#: actions/buys/models.py:45 actions/option_settlements/models.py:70
+#: actions/buys/models.py:46 actions/option_settlements/models.py:77
 #: actions/sales/models.py:48
 msgid "CSD Transaction ID"
 msgstr "شماره اعلامیه"
@@ -5340,58 +5561,58 @@ msgstr ""
 msgid "Tracing Number"
 msgstr ""
 
-#: actions/option_settlements/models.py:32
+#: actions/option_settlements/models.py:39
 #: securities/exporters/option_data_export_mixin.py:28
 msgid "Option Type"
 msgstr "نوع اختیار"
 
-#: actions/option_settlements/models.py:44
+#: actions/option_settlements/models.py:51
 msgid "Underlying Asset"
 msgstr ""
 
-#: actions/option_settlements/models.py:46
+#: actions/option_settlements/models.py:53
 #: securities/exporters/option_data_export_mixin.py:92
 msgid "Strike Price"
 msgstr "قیمت اعمال"
 
-#: actions/option_settlements/models.py:47
+#: actions/option_settlements/models.py:54
 msgid "Contract Size"
 msgstr ""
 
-#: actions/option_settlements/models.py:48
+#: actions/option_settlements/models.py:55
 msgid "Underlying Asset Price"
 msgstr ""
 
-#: actions/option_settlements/models.py:49
+#: actions/option_settlements/models.py:56
 #: actions/stock_right_dismissals/models.py:17
 msgid "Dismissed Volume"
 msgstr ""
 
-#: actions/option_settlements/models.py:50
+#: actions/option_settlements/models.py:57
 msgid "Cash Settlement Volume"
 msgstr ""
 
-#: actions/option_settlements/models.py:51
+#: actions/option_settlements/models.py:58
 msgid "Physical Settlement Volume"
 msgstr ""
 
-#: actions/option_settlements/models.py:52
+#: actions/option_settlements/models.py:59
 msgid "Defaulted Volume"
 msgstr ""
 
-#: actions/option_settlements/models.py:54
+#: actions/option_settlements/models.py:61
 msgid "Settlement Commission Amount"
 msgstr ""
 
-#: actions/option_settlements/models.py:57
+#: actions/option_settlements/models.py:64
 msgid "Settlement Commission Rate"
 msgstr ""
 
-#: actions/option_settlements/models.py:60
+#: actions/option_settlements/models.py:67
 msgid "Defaulted Option Commission Amount"
 msgstr ""
 
-#: actions/option_settlements/models.py:63
+#: actions/option_settlements/models.py:70
 msgid "Defaulted Option Commission Rate"
 msgstr ""
 

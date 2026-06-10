@@ -31,6 +31,8 @@ Use this skill when adding or changing tests. Start from the expected behavior, 
   - Given: existing state or fixture setup.
   - When: action under test.
   - Then: expected behavior or result.
+- Do not include given, when or then in the test name. this is not acceptable for example:
+  - `test_givenExpenseAccount_whenGetCodePrefixCalled_thenLocalizedValuesReturned`
 
 ## Local Test Style
 
@@ -65,3 +67,9 @@ Use this skill when adding or changing tests. Start from the expected behavior, 
 - Mention whether the test is BDD-style or why a unit test was necessary.
 - Name the existing tests or fixture patterns used as guidance.
 - When adding production code after a test, keep the implementation scoped to making the behavior pass.
+
+
+## Test Library and testing conventions of this project
+- Always use pytest, never use unittest for new tests.
+- there are some tests in the project that are written by unittests, those should be removed and replaced by pytest over time. but do not change them from unittest to pytest unless asked specifically.
+- always put test cases inside a class, do not leave tests as functions without a class.

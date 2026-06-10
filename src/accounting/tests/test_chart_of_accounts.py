@@ -46,8 +46,8 @@ class ChartOfAccountsTests(DjangoLedgerBaseTest):
             '02000000',  # liability accounts root
             '03000000',  # capital accounts root
             '04000000',  # income accounts root
-            '05000000',  # cogs accounts root
-            '06000000',  # expenses accounts root
+            '05000000',  # expenses accounts root
+            '08000000',  # cogs accounts root
         ]
 
         for account in account_model_qs:
