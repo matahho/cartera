@@ -23,6 +23,7 @@ from securities.repository import SecurityRepository
 class PTDTradesViewSet(
     BasePortfolioViewMixin, PortfolioExporterViewMixin, CreateModelMixin, GenericViewSet
 ):
+    permission_classes = [HasCarteraAccess, HasPortfolioViewAccess]
     serializer_class = PTDTradeFilterSerializer
     pdf_exporter = PTDTradesPDFExporter
     excel_exporter = PTDTradesExcelExporter
