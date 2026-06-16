@@ -2,9 +2,15 @@ from securities.security_performance import SecurityPerformance
 
 
 class SecurityPerformanceVisitorMixin:
-    def __init__(self, filter_kwargs, security_performance: SecurityPerformance):
+    def __init__(
+        self,
+        filter_kwargs,
+        security_performance: SecurityPerformance,
+        calculation_context=None,
+    ):
         self.filter_kwargs = filter_kwargs
         self.security_performance = security_performance
+        self.calculation_context = calculation_context
 
     def visit_deposit(self, deposit):
         pass

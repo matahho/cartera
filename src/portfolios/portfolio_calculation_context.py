@@ -1,6 +1,7 @@
 import logging
 from itertools import chain
 from operator import attrgetter
+from functools import cache
 
 from django.db.models import Q, Sum, Min
 from django.db.models.functions import TruncMinute
@@ -17,10 +18,14 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from balance.models import BalanceChange
 from portfolios.models.fiscal_year import PortfolioFiscalYear
 from receivables.models import Receivable
+from securities.exceptions import InvalidActionTypeForTargetSecurity
 from securities.models import (
     SecurityChange,
 )
-from securities.models.security import OPTION_TYPES
+from securities.models.security import OPTION_TYPES, SecurityTypeChoices
+from securities.query_utils.options_query_utils import OptionQueryUtils
+from securities.query_utils.stock_query_utils import StockQueryUtils
+from securities.query_utils.stock_right_query_utils import StockRightQueryUtils
 from securities.repository import SecurityRepository
 from securities.security_aggregation import SecurityAggregation
 from securities.utils import get_security_sales_dict_of_a_portfolio
@@ -246,3 +251,67 @@ class CalculationContext:
         if first_action:
             return first_action.datetime
         return self._portfolio.created
+
+    def get_actions_for_security(self, security):
+        if security.security_type == SecurityTypeChoices.STOCK_RIGHT:
+            return self._get_stock_right_action_map().get(security.id, [])
+        if security.security_type in OPTION_TYPES:
+            return self._get_option_action_map().get(security.id, [])
+        return self._get_stock_action_map().get(security.id, [])
+
+    @cache
+    def _get_stock_action_map(self):
+        stocks = [
+            sec
+            for sec in self.owned_securities
+            if sec.security_type != SecurityTypeChoices.STOCK_RIGHT
+            and sec.security_type not in OPTION_TYPES
+        ]
+        if not stocks or not self._portfolio:
+            return {}
+        return self._get_action_map(
+            StockQueryUtils,
+            StockQueryUtils.get_related_actions_for_a_portfolio(
+                portfolio=self._portfolio,
+                securities_with_trade_market=stocks,
+                target_datetime=self.target_datetime,
+            ),
+        )
+
+    @cache
+    def _get_option_action_map(self):
+        return self._get_action_map(OptionQueryUtils, self.derivative_actions)
+
+    @cache
+    def _get_stock_right_action_map(self):
+        stock_rights = [
+            sec
+            for sec in self.owned_securities
+            if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
+        ]
+        if not stock_rights or not self._portfolio:
+            return {}
+        return self._get_action_map(
+            StockRightQueryUtils,
+            StockRightQueryUtils.get_related_actions_for_a_portfolio(
+                portfolio=self._portfolio,
+                securities_with_trade_market=stock_rights,
+                target_datetime=self.target_datetime,
+            ),
+        )
+
+    def _get_action_map(self, query_util, actions):
+        security_map = {sec.id: sec for sec in self.owned_securities}
+        action_map = {}
+        for action in actions:
+            try:
+                security_attr = query_util.get_security_attr_of_action(action)
+            except InvalidActionTypeForTargetSecurity:
+                logger.warning('Invalid action for security performance %s', action)
+                continue
+            security = security_map.get(getattr(action, f'{security_attr}_id'))
+            if not security:
+                continue
+            setattr(action, security_attr, security)
+            action_map.setdefault(security.id, []).append(action)
+        return action_map

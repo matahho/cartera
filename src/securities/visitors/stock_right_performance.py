@@ -30,23 +30,27 @@ class StockRightPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVi
                 portfolio=self.filter_kwargs['portfolio'],
                 target_datetime=capital_raise.datetime
                 - datetime.timedelta(microseconds=1),
+                calculation_context=self.calculation_context,
             )
             analyzer_after = PortfolioSecurityAnalyzer(
                 security=capital_raise.security,
                 portfolio=self.filter_kwargs['portfolio'],
                 target_datetime=capital_raise.datetime,
+                calculation_context=self.calculation_context,
             )
         else:
             analyzer_after = PortfolioManagerSecurityAnalyzer(
                 security=capital_raise.security,
                 portfolio_manager=self.filter_kwargs['portfolio__portfolio_manager'],
                 target_datetime=capital_raise.datetime,
+                calculation_context=self.calculation_context,
             )
             analyzer_before = PortfolioManagerSecurityAnalyzer(
                 security=capital_raise.security,
                 portfolio_manager=self.filter_kwargs['portfolio__portfolio_manager'],
                 target_datetime=capital_raise.datetime
                 - datetime.timedelta(microseconds=1),
+                calculation_context=self.calculation_context,
             )
 
         analyzer_after.calculate_all()

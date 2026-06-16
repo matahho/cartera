@@ -8,11 +8,11 @@ class BaseSecurityAnalyzer:
         self,
         target_datetime,
         security,
-        base_actions_qs=None,
         update_snapshot=False,
         rehydrated_at=None,
+        calculation_context=None,
     ):
-        self._base_actions_qs = base_actions_qs and list(base_actions_qs)
+        self.calculation_context = calculation_context
         self._security_performance_strategy = None
         self.target_datetime = target_datetime
         self.security = security
@@ -49,7 +49,7 @@ class BaseSecurityAnalyzer:
                 filter_kwargs=self.filter_kwargs,
                 target_datetime=self.target_datetime,
                 security=self.security,
-                actions=self._base_actions_qs,
+                calculation_context=self.calculation_context,
             )
 
     def _create_filter_kwargs(self):
