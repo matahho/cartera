@@ -229,6 +229,9 @@ class BaseExcelImporter:
                     if created_action:
                         saved_actions.append(created_action)
                 except Exception as e:
+                    logger.info(
+                        f'Error saving row for request: {self.import_request.uuid} {row_number}: {e}'
+                    )
                     self.exceptions.append(
                         ImporterRowErrorWrapper(
                             importer_exception=(

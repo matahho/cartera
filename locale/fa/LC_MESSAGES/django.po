@@ -5089,7 +5089,7 @@ msgstr ""
 
 #: action_importers/exceptions.py:80
 msgid "Unknown Error."
-msgstr ""
+msgstr "خطای ناشناخته."
 
 #: action_importers/exceptions.py:94
 msgid "Enigma-Core API Error."
