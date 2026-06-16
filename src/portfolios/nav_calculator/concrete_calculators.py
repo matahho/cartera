@@ -48,7 +48,7 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
                 security=owned_derivative.security,
                 target_datetime=datetime,
                 portfolio=self.portfolio,
-                base_actions_qs=self.calculation_context.derivative_actions,
+                calculation_context=self.calculation_context,
             )
             analyzer.calculate_all()
             total_value += analyzer.security_performance.cost
@@ -97,7 +97,7 @@ class PortfolioManagerNAVCalculator(BaseNAVCalculator):
                 security=owned_derivative.security,
                 target_datetime=datetime,
                 portfolio_manager=self.portfolio_manager,
-                base_actions_qs=self.calculation_context.derivative_actions,
+                calculation_context=self.calculation_context,
             )
             analyzer.calculate_all()
             total_value += analyzer.security_performance.cost

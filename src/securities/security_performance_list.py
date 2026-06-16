@@ -1,18 +1,10 @@
-import logging
-
+from portfolios.portfolio_calculation_context import CalculationContext
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.analyzer.repository.mongo import (
     PortfolioSecurityAnalyzerMongoRepository,
 )
-from securities.exceptions import InvalidActionTypeForTargetSecurity
-from securities.models.security import SecurityTypeChoices
-from securities.query_utils.options_query_utils import OptionQueryUtils
-from securities.query_utils.stock_query_utils import StockQueryUtils
-from securities.query_utils.stock_right_query_utils import StockRightQueryUtils
 from securities.repository import SecurityRepository
 from securities.security_aggregation import SecurityAggregation
-
-logger = logging.getLogger('django')
 
 
 def get_all_security_performances_of_a_portfolio(
@@ -42,35 +34,16 @@ def get_all_security_performances_of_a_portfolio(
             security_performances.append(performance)
 
     if securities_without_up_to_date_snapshot_map:
-        stock_action_map = _get_stock_action_map(
-            portfolio,
-            [
-                sec
-                for sec in securities_without_up_to_date_snapshot_map.values()
-                if sec.security_type != SecurityTypeChoices.STOCK_RIGHT
-            ],
-            target_datetime,
-        )
-
-        stock_right_action_map = _get_stock_right_action_map(
-            portfolio,
-            [
-                sec
-                for sec in securities_without_up_to_date_snapshot_map.values()
-                if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
-            ],
-            target_datetime,
+        calculation_context = CalculationContext(
+            portfolio=portfolio,
+            target_datetime=target_datetime,
         )
         for enigma_id, security in securities_without_up_to_date_snapshot_map.items():
-            if security.security_type == SecurityTypeChoices.STOCK_RIGHT:
-                actions_qs = stock_right_action_map.get(security.id)
-            else:
-                actions_qs = stock_action_map.get(security.id)
             analyzer = PortfolioSecurityAnalyzer(
                 target_datetime=target_datetime,
                 security=security,
                 portfolio=portfolio,
-                base_actions_qs=actions_qs,
+                calculation_context=calculation_context,
                 update_snapshot=True,
                 rehydrated_at=snapshots_rehydrated_at,
             )
@@ -109,19 +82,17 @@ def get_all_option_performances_of_a_portfolio(
             security_performances.append(performance)
 
     if securities_without_up_to_date_snapshot_map:
-        option_action_map = _get_option_action_map(
-            portfolio,
-            [sec for sec in securities_without_up_to_date_snapshot_map.values()],
-            target_datetime,
+        calculation_context = CalculationContext(
+            portfolio=portfolio,
+            target_datetime=target_datetime,
         )
 
         for enigma_id, security in securities_without_up_to_date_snapshot_map.items():
-            actions_qs = option_action_map.get(security.id)
             analyzer = PortfolioSecurityAnalyzer(
                 target_datetime=target_datetime,
                 security=security,
                 portfolio=portfolio,
-                base_actions_qs=actions_qs,
+                calculation_context=calculation_context,
                 update_snapshot=True,
                 rehydrated_at=snapshots_rehydrated_at,
             )
@@ -140,74 +111,3 @@ def _get_snapshots_and_min_rehydration_datetime(portfolio, target_datetime):
     )
 
     return snapshots_dict, snapshots_rehydrated_at
-
-
-def _get_stock_action_map(portfolio, stocks, target_datetime):
-    stock_actions = StockQueryUtils.get_related_actions_for_a_portfolio(
-        portfolio=portfolio,
-        securities_with_trade_market=[
-            sec
-            for sec in stocks
-            if sec.security_type != SecurityTypeChoices.STOCK_RIGHT
-        ],
-        target_datetime=target_datetime,
-    )
-
-    stock_action_map = dict()
-    for item in stock_actions:
-        try:
-            sec = StockQueryUtils.get_related_security_of_action(item)
-        except InvalidActionTypeForTargetSecurity:
-            logger.warning("Invalid action for stock '%s'", item)
-            continue
-        if sec.id in stock_action_map:
-            stock_action_map[sec.id].append(item)
-        else:
-            stock_action_map[sec.id] = [item]
-    return stock_action_map
-
-
-def _get_option_action_map(portfolio, options, target_datetime):
-    option_actions = OptionQueryUtils.get_related_actions_for_a_portfolio(
-        portfolio=portfolio,
-        securities_with_trade_market=options,
-        target_datetime=target_datetime,
-    )
-
-    option_action_map = dict()
-    for item in option_actions:
-        try:
-            sec = StockQueryUtils.get_related_security_of_action(item)
-        except InvalidActionTypeForTargetSecurity:
-            logger.warning("Invalid action for stock '%s'", item)
-            continue
-        if sec.id in option_action_map:
-            option_action_map[sec.id].append(item)
-        else:
-            option_action_map[sec.id] = [item]
-    return option_action_map
-
-
-def _get_stock_right_action_map(portfolio, stock_rights, target_datetime):
-    stock_right_actions = StockRightQueryUtils.get_related_actions_for_a_portfolio(
-        portfolio=portfolio,
-        securities_with_trade_market=[
-            sec
-            for sec in stock_rights
-            if sec.security_type == SecurityTypeChoices.STOCK_RIGHT
-        ],
-        target_datetime=target_datetime,
-    )
-
-    stock_right_action_map = dict()
-    for item in stock_right_actions:
-        try:
-            sec = StockRightQueryUtils.get_related_security_of_action(item)
-        except InvalidActionTypeForTargetSecurity:
-            logger.warning(f'Invalid action for stock right {item}')
-            continue
-        if sec.id in stock_right_action_map:
-            stock_right_action_map[sec.id].append(item)
-        else:
-            stock_right_action_map[sec.id] = [item]
-    return stock_right_action_map

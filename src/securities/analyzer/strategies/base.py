@@ -8,7 +8,6 @@ from actions.models import ActionTypeChoice
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
-from securities.exceptions import InvalidActionTypeForTargetSecurity
 from securities.security_performance import SecurityPerformance
 
 
@@ -16,15 +15,21 @@ class BaseSecurityPerformanceStrategy:
     query_util = None
     visitor_class = None
 
-    def __init__(self, security, target_datetime, filter_kwargs, actions=None):
+    def __init__(
+        self,
+        security,
+        target_datetime,
+        filter_kwargs,
+        calculation_context=None,
+    ):
         self.security = security
         self.filter_kwargs = filter_kwargs
         self.target_datetime = target_datetime
         self.performance_visitor = None
-        self.actions = actions
+        self.calculation_context = calculation_context
 
     def get_queryset(self):
-        if self.actions:
+        if self.calculation_context is not None:
             return self._get_queryset_from_cached_qs()
         return self.get_queryset_from_db()
 
@@ -41,25 +46,14 @@ class BaseSecurityPerformanceStrategy:
         return self._get_queryset_from_db_with_kwargs()
 
     def _get_queryset_from_cached_qs(self):
-        actions = []
-        for action in self.actions:
-            security_attr = self._get_security_attr_from_action(action)
-            if not security_attr:
-                continue
-            action_security_id = getattr(action, f'{security_attr}_id')
-            if action_security_id == self.security.id:
-                actions.append(action)
-        actions = sorted(
-            actions,
-            key=attrgetter('datetime'),
-        )
-        return actions
-
-    def _get_security_attr_from_action(self, action) -> str:
-        try:
-            return self.query_util.get_security_attr_of_action(action)
-        except InvalidActionTypeForTargetSecurity:
-            return None
+        actions = [
+            action
+            for action in self.calculation_context.get_actions_for_security(
+                self.security
+            )
+            if action.datetime <= self.target_datetime
+        ]
+        return sorted(actions, key=attrgetter('datetime'))
 
     def _get_queryset_from_db_for_a_portfolio(self, portfolio):
         return self.query_util.get_related_actions_for_a_portfolio(
@@ -154,4 +148,5 @@ class BaseSecurityPerformanceStrategy:
                 security_with_trade_market=security_with_trade_market,
                 target_datetime=self.target_datetime,
             ),
+            calculation_context=self.calculation_context,
         )

@@ -72,6 +72,7 @@ class StockPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor
                 # We want to analyze the security and find it's cost right before applying this action
                 target_datetime=stock_right_usage.datetime
                 - datetime.timedelta(microseconds=1),
+                calculation_context=self.calculation_context,
             )
         else:
             stock_right_analyzer = PortfolioManagerSecurityAnalyzer(
@@ -80,6 +81,7 @@ class StockPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor
                 # We want to analyze the security and find it's cost right before applying this action
                 target_datetime=stock_right_usage.datetime
                 - datetime.timedelta(microseconds=1),
+                calculation_context=self.calculation_context,
             )
 
         stock_right_analyzer.calculate_all()
