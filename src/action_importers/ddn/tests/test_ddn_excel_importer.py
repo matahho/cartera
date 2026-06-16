@@ -1,16 +1,21 @@
 import zoneinfo
 from datetime import datetime, date
 from unittest import mock
+
 import jdatetime
 import pytest
 from django.db.models import Sum
 from model_bakery import baker
-from action_importers.trade_import_handler import TradeImportHandler
+
+from action_importers.ddn.action_creation_strategy.ddn_option_settlement_creation_strategy import (
+    _OptionSettlementDataExtractor,
+)
 from action_importers.ddn.models import ImportStatusChoices
 from action_importers.exceptions import (
     DuplicateImportRequestError,
     ImporterUnknownError,
 )
+from action_importers.trade_import_handler import TradeImportHandler
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.dps.models import DPS
@@ -19,11 +24,11 @@ from actions.option_settlements.models import OptionSettlement
 from actions.sales.models import Sale
 from brokers.default_broker import get_default_broker
 from brokers.models import Broker
+from commissions.cashbacks.models import Cashback
 from commissions.cashbacks.repository import CashbackRepository
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
-from commissions.cashbacks.models import Cashback
 from commissions.models import TradeCommission
 from notifications.models import UserNotification
 from portfolios.preferences_utils import get_portfolio_preferences
@@ -1654,6 +1659,18 @@ class TestDDNExcelImporter:
         )
         assert settlement.underlying_asset_price == 293
         assert settlement.physical_settlement_volume == 10000
+        assert (
+            settlement.settlement_commission_amount
+            == 10000
+            * 24000
+            * 1000
+            * _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
+            * -1
+        )
+        assert (
+            settlement.settlement_commission_rate
+            == _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
+        )
         assert settlement.cash_settlement_volume == 0
         assert settlement.dismissed_volume == 0
         assert settlement.defaulted_volume == 0
@@ -1742,6 +1759,23 @@ class TestDDNExcelImporter:
         assert settlement.cash_settlement_volume == 0
         assert settlement.dismissed_volume == 0
         assert settlement.defaulted_volume == 0
+        assert (
+            settlement.settlement_commission_amount
+            == 5000
+            * 588
+            * 1000
+            * _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
+            * -1
+        )
+        assert (
+            settlement.settlement_commission_rate
+            == _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
+        )
+        assert settlement.defaulted_penalty_amount == 0
+        assert (
+            settlement.defaulted_penalty_rate
+            == _OptionSettlementDataExtractor.DEFAULT_PENALTY_RATE
+        )
 
     @pytest.mark.django_db()
     @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
@@ -1784,6 +1818,23 @@ class TestDDNExcelImporter:
         assert settlement.cash_settlement_volume == 0
         assert settlement.dismissed_volume == 0
         assert settlement.defaulted_volume == 13000
+        assert settlement.settlement_commission_amount == 0
+        assert (
+            settlement.settlement_commission_rate
+            == _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
+        )
+        assert (
+            settlement.defaulted_penalty_amount
+            == _OptionSettlementDataExtractor.DEFAULT_PENALTY_RATE
+            * 13000
+            * 24000
+            * 1000
+            * -1
+        )
+        assert (
+            settlement.defaulted_penalty_rate
+            == _OptionSettlementDataExtractor.DEFAULT_PENALTY_RATE
+        )
 
     @pytest.mark.django_db()
     @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')

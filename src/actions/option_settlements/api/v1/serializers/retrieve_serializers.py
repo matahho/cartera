@@ -13,6 +13,7 @@ class OptionSettlementRetrieveSerializer(serializers.ModelSerializer):
     defaulted_volume = serializers.SerializerMethodField()
     security = SecurityMinimalSerializer(read_only=True)
     underlying_asset = SecurityMinimalSerializer(read_only=True)
+    commissions = serializers.SerializerMethodField()
 
     class Meta:
         model = OptionSettlement
@@ -28,6 +29,7 @@ class OptionSettlementRetrieveSerializer(serializers.ModelSerializer):
             'physical_settlement_volume',
             'defaulted_volume',
             'position',
+            'commissions',
         )
 
     def get_position(self, obj: OptionSettlement) -> OptionPositionChoices.choices:
@@ -52,3 +54,11 @@ class OptionSettlementRetrieveSerializer(serializers.ModelSerializer):
 
     def get_defaulted_volume(self, obj):
         return abs(obj.defaulted_volume)
+
+    def get_commissions(self, obj):
+        return {
+            'settlement_commission_amount': obj.settlement_commission_amount,
+            'settlement_commission_rate': obj.settlement_commission_rate,
+            'defaulted_penalty_amount': obj.defaulted_penalty_amount,
+            'defaulted_penalty_rate': obj.defaulted_penalty_rate,
+        }
