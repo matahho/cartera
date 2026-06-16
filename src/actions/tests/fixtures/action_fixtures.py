@@ -1,29 +1,30 @@
 import datetime
 
 import pytest
-from model_bakery import baker
 from django.utils.timezone import make_aware
+from model_bakery import baker
+
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
-from actions.cost_amendments.models import CostAmendment
-from actions.income.models import Income
 from actions.checkouts.models import CheckoutAndDeposit, CheckoutAndWithdrawal
+from actions.cost_amendments.models import CostAmendment
+from actions.denied_stock_right_usages.models import DeniedStockRightUsage
 from actions.deposits.models import Deposit
 from actions.dps.models import DPS
 from actions.financial_costs.models import FinancialCost
+from actions.income.models import Income
+from actions.investment_yields.models import InvestmentYield
 from actions.models import ActorChoice
 from actions.option_settlements.models import OptionSettlement
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
+from actions.receivable_transfers.models import ReceivableTransfer
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
-from actions.denied_stock_right_usages.models import DeniedStockRightUsage
 from actions.underwrites.models import UnderwriteConversion
 from actions.withdrawals.models import Withdrawal
-from actions.investment_yields.models import InvestmentYield
-from actions.receivable_transfers.models import ReceivableTransfer
 from receivables.models import Receivable
 from securities.models.option_details import OptionTypeChoices
 
@@ -200,6 +201,10 @@ def all_actions(
             option_type=OptionTypeChoices.CALL,
             datetime=make_aware(datetime.datetime(2023, 10, 10, 13, 0, 0)),
             uuid='5b2ce62c-8431-4f28-be44-a8174fbf2d18',
+            settlement_commission_amount=-1,
+            settlement_commission_rate='0.1',
+            defaulted_penalty_amount=-2,
+            defaulted_penalty_rate='0.2',
         ),
         UnderwriteConversion.objects.create_manual(
             underwrite_security=underwrite_security,

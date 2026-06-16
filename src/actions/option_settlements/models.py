@@ -63,11 +63,11 @@ class OptionSettlement(
     settlement_commission_rate = models.DecimalField(
         _('Settlement Commission Rate'), max_digits=12, decimal_places=10, default=0
     )
-    defaulted_commission_amount = models.BigIntegerField(
-        _('Defaulted Option Commission Amount'), default=0
+    defaulted_penalty_amount = models.BigIntegerField(
+        _('Defaulted Option Penalty Amount'), default=0
     )
-    defaulted_commission_rate = models.DecimalField(
-        _('Defaulted Option Commission Rate'),
+    defaulted_penalty_rate = models.DecimalField(
+        _('Defaulted Option Penalty Rate'),
         max_digits=12,
         decimal_places=10,
         default=0,
@@ -148,7 +148,7 @@ class OptionSettlement(
         return moneyness_part + penalty_part
 
     def _get_total_commission_amount(self):
-        return self.settlement_commission_amount + self.defaulted_commission_amount
+        return self.settlement_commission_amount + self.defaulted_penalty_amount
 
     def get_total_balance_change(self):
         regular_settlement = self.get_cash_settlement_value() - (

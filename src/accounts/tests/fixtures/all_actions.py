@@ -185,6 +185,10 @@ def all_portfolio_manager_actions(
             option_type=OptionTypeChoices.CALL,
             datetime=make_aware(datetime.datetime(2023, 10, 10, 13, 0, 0)),
             uuid='5b2ce62c-8431-4f28-be44-a8174fbf9d18',
+            settlement_commission_amount=-3,
+            settlement_commission_rate='0.3',
+            defaulted_penalty_amount=-4,
+            defaulted_penalty_rate='0.4',
         ),
         UnderwriteConversion.objects.create_manual(
             underwrite_security=underwrite_security,
