@@ -3,6 +3,7 @@ import datetime
 from actions.capital_raise.models import CapitalRaise
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.visitors.base_visitor import BaseVisitor
+from securities.repository import SecurityRepository
 from securities.visitors.base import SecurityPerformanceVisitorMixin
 
 
@@ -24,29 +25,31 @@ class StockRightPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVi
             PortfolioManagerSecurityAnalyzer,
         )
 
+        original_security = SecurityRepository().get_by_id(capital_raise.security_id)
         if 'portfolio' in self.filter_kwargs:
+
             analyzer_before = PortfolioSecurityAnalyzer(
-                security=capital_raise.security,
+                security=original_security,
                 portfolio=self.filter_kwargs['portfolio'],
                 target_datetime=capital_raise.datetime
                 - datetime.timedelta(microseconds=1),
                 calculation_context=self.calculation_context,
             )
             analyzer_after = PortfolioSecurityAnalyzer(
-                security=capital_raise.security,
+                security=original_security,
                 portfolio=self.filter_kwargs['portfolio'],
                 target_datetime=capital_raise.datetime,
                 calculation_context=self.calculation_context,
             )
         else:
             analyzer_after = PortfolioManagerSecurityAnalyzer(
-                security=capital_raise.security,
+                security=original_security,
                 portfolio_manager=self.filter_kwargs['portfolio__portfolio_manager'],
                 target_datetime=capital_raise.datetime,
                 calculation_context=self.calculation_context,
             )
             analyzer_before = PortfolioManagerSecurityAnalyzer(
-                security=capital_raise.security,
+                security=original_security,
                 portfolio_manager=self.filter_kwargs['portfolio__portfolio_manager'],
                 target_datetime=capital_raise.datetime
                 - datetime.timedelta(microseconds=1),

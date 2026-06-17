@@ -4,6 +4,7 @@ from actions.capital_raise.models import CapitalRaise
 from actions.portfolio_manager_commissions.models import PortfolioManagerCommission
 from actions.visitors.base_visitor import BaseVisitor
 from securities.models import Security
+from securities.repository import SecurityRepository
 from securities.visitors.base import SecurityPerformanceVisitorMixin
 
 
@@ -65,9 +66,12 @@ class StockPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor
             PortfolioManagerSecurityAnalyzer,
         )
 
+        stock_right_security = SecurityRepository().get_by_id(
+            stock_right_usage.stock_right_security_id
+        )
         if 'portfolio' in self.filter_kwargs:
             stock_right_analyzer = PortfolioSecurityAnalyzer(
-                security=stock_right_usage.stock_right_security,
+                security=stock_right_security,
                 portfolio=self.filter_kwargs['portfolio'],
                 # We want to analyze the security and find it's cost right before applying this action
                 target_datetime=stock_right_usage.datetime
@@ -76,7 +80,7 @@ class StockPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor
             )
         else:
             stock_right_analyzer = PortfolioManagerSecurityAnalyzer(
-                security=stock_right_usage.stock_right_security,
+                security=stock_right_security,
                 portfolio_manager=self.filter_kwargs['portfolio__portfolio_manager'],
                 # We want to analyze the security and find it's cost right before applying this action
                 target_datetime=stock_right_usage.datetime
