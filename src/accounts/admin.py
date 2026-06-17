@@ -1,5 +1,4 @@
 from django.contrib.admin import ModelAdmin
-from django.contrib.auth.admin import UserAdmin
 
 from accounts.models import User
 from core.admin import (
@@ -31,5 +30,5 @@ class UserPMAdmin(PMAdminDefaultPermissionsMixin, ModelAdmin):
         return True
 
 
-superuser_admin_site.register(User, UserAdmin)
+superuser_admin_site.register(User, UserPMAdmin)
 pm_admin_site.register(User, UserPMAdmin)
