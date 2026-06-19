@@ -298,6 +298,7 @@ class BaseAction(TimeStampedModel):
             BTreeIndex(fields=['portfolio', 'action_type']),
             BTreeIndex(fields=['action_type']),
             models.Index(fields=['portfolio', 'action_type', 'datetime']),
+            models.Index(fields=['tracing_number']),
         )
 
 
