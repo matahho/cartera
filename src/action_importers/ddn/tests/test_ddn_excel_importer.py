@@ -1615,7 +1615,7 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
-    def test_ddnRowWithCPrefix_physicalCallSettlementRow_optionSettlementCreatedCorrectly(
+    def test_ddnRowWithCPrefix_physicalLongCallSettlementRow_optionSettlementCreatedCorrectly(
         self,
         mocked_price_of_underlying_asset,
         mocked_records,
@@ -1678,7 +1678,70 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
-    def test_ddnRowWithPPrefix_physicalPutSettlementRow_optionSettlementCreatedCorrectly(
+    def test_ddnRowWithCPrefix_physicalShortCallSettlementRow_optionSettlementCreatedCorrectly(
+        self,
+        mocked_price_of_underlying_asset,
+        mocked_records,
+        ddn_import_request,
+        call_security_1100,
+        broker,
+    ):
+        mocked_price_of_underlying_asset.return_value = 293
+        mocked_records.return_value = [
+            {
+                'security_symbol': 'C' + call_security_1100.symbol[1:],
+                'security_symbol_12chars': '',
+                'date_str': '1404/01/27',
+                'buy_volume': 0,
+                'sale_volume': 10000,
+                'buy_average_price': 0,
+                'sale_average_price': 24000,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRPT1560835975',
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        TradeImportHandler(ddn_import_request).execute()
+
+        assert OptionSettlement.objects.count() == 1
+        assert Buy.objects.count() == 0
+        assert Sale.objects.count() == 0
+
+        settlement = OptionSettlement.objects.first()
+        assert settlement.option_type == OptionTypeChoices.CALL
+        assert settlement.security == call_security_1100
+        assert (
+            settlement.underlying_asset
+            == call_security_1100.option_detail.underlying_asset
+        )
+        assert settlement.strike_price == 24000
+        assert (
+            settlement.contract_size == call_security_1100.option_detail.contract_size
+        )
+        assert settlement.underlying_asset_price == 293
+        assert settlement.physical_settlement_volume == -10000
+        assert (
+            settlement.settlement_commission_amount
+            == 10000
+            * 24000
+            * 1000
+            * _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
+            * -1
+        )
+        assert (
+            settlement.settlement_commission_rate
+            == _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
+        )
+        assert settlement.cash_settlement_volume == 0
+        assert settlement.dismissed_volume == 0
+        assert settlement.defaulted_volume == 0
+        assert settlement.csd_transaction_id == 'IRPT1560835975'
+
+    @pytest.mark.django_db()
+    @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
+    def test_ddnRowWithPPrefix_physicalShortPutSettlementRow_optionSettlementCreatedCorrectly(
         self,
         mocked_underlying_asset_price,
         mocked_records,
@@ -1696,6 +1759,48 @@ class TestDDNExcelImporter:
                 'sale_volume': 0,
                 'buy_average_price': 588,
                 'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRPT1928349776',
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        TradeImportHandler(ddn_import_request).execute()
+
+        assert OptionSettlement.objects.count() == 1
+        assert Buy.objects.count() == 0
+
+        settlement = OptionSettlement.objects.first()
+        assert settlement.option_type == OptionTypeChoices.PUT
+        assert settlement.security == put_security_900
+        assert settlement.strike_price == 588
+        assert settlement.underlying_asset_price == 295
+        assert settlement.physical_settlement_volume == -5000
+        assert settlement.cash_settlement_volume == 0
+        assert settlement.dismissed_volume == 0
+        assert settlement.defaulted_volume == 0
+
+    @pytest.mark.django_db()
+    @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
+    def test_ddnRowWithPPrefix_physicalLongPutSettlementRow_optionSettlementCreatedCorrectly(
+        self,
+        mocked_underlying_asset_price,
+        mocked_records,
+        ddn_import_request,
+        put_security_900,
+        broker,
+    ):
+        mocked_underlying_asset_price.return_value = 295
+        mocked_records.return_value = [
+            {
+                'security_symbol': 'P' + put_security_900.symbol[1:],
+                'security_symbol_12chars': '',
+                'date_str': '1404/03/07',
+                'buy_volume': 0,
+                'sale_volume': 5000,
+                'buy_average_price': 0,
+                'sale_average_price': 588,
                 'broker_name': broker.name,
                 'broker_csd_code': broker.csd_code,
                 'csd_transaction_id': 'IRPT1928349776',
@@ -1779,7 +1884,7 @@ class TestDDNExcelImporter:
 
     @pytest.mark.django_db()
     @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
-    def test_ddnRowWithDPrefix_defaultedCallRow_optionSettlementCreatedCorrectly(
+    def test_ddnRowWithDPrefix_defaultedLongCallRow_optionSettlementCreatedCorrectly(
         self,
         mocked_underlying_asset_price,
         mocked_records,
@@ -1818,6 +1923,64 @@ class TestDDNExcelImporter:
         assert settlement.cash_settlement_volume == 0
         assert settlement.dismissed_volume == 0
         assert settlement.defaulted_volume == 13000
+        assert settlement.settlement_commission_amount == 0
+        assert (
+            settlement.settlement_commission_rate
+            == _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
+        )
+        assert (
+            settlement.defaulted_penalty_amount
+            == _OptionSettlementDataExtractor.DEFAULT_PENALTY_RATE
+            * 13000
+            * 24000
+            * 1000
+        )
+        assert (
+            settlement.defaulted_penalty_rate
+            == _OptionSettlementDataExtractor.DEFAULT_PENALTY_RATE
+        )
+
+    @pytest.mark.django_db()
+    @mock.patch('securities.price_v2.Price.get_price_of_security_for_a_date')
+    def test_ddnRowWithDPrefix_defaultedShortCallRow_optionSettlementCreatedCorrectly(
+        self,
+        mocked_underlying_asset_price,
+        mocked_records,
+        ddn_import_request,
+        call_security_1100,
+        broker,
+    ):
+        mocked_underlying_asset_price.return_value = 900
+        mocked_records.return_value = [
+            {
+                'security_symbol': 'D' + call_security_1100.symbol[1:],
+                'security_symbol_12chars': '',
+                'date_str': '1404/01/27',
+                'buy_volume': 13000,
+                'sale_volume': 0,
+                'buy_average_price': 24000,
+                'sale_average_price': 0,
+                'broker_name': broker.name,
+                'broker_csd_code': broker.csd_code,
+                'csd_transaction_id': 'IRPT1560837219',
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        TradeImportHandler(ddn_import_request).execute()
+        assert OptionSettlement.objects.count() == 1
+        assert Buy.objects.count() == 0
+        assert Sale.objects.count() == 0
+
+        settlement = OptionSettlement.objects.first()
+        assert settlement.option_type == OptionTypeChoices.CALL
+        assert settlement.security == call_security_1100
+        assert settlement.underlying_asset_price == 900
+        assert settlement.strike_price == 24000
+        assert settlement.physical_settlement_volume == 0
+        assert settlement.cash_settlement_volume == 0
+        assert settlement.dismissed_volume == 0
+        assert settlement.defaulted_volume == -13000
         assert settlement.settlement_commission_amount == 0
         assert (
             settlement.settlement_commission_rate
