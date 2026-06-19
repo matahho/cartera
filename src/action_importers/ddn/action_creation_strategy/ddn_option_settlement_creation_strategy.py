@@ -25,25 +25,25 @@ class SettlementTypeChoices(models.TextChoices):
 @dataclass
 class _OptionSettlementDataExtractor:
     option_type: OptionTypeChoices
-    strike_price_attr: str
-    physical_volume_attr: str | None
-    defaulted_volume_attr: str | None
+    long_position_attr: str | None
+    is_defaulted: bool
     persian_replacement_character: str
     settlement_type_choice: SettlementTypeChoices
     SETTLEMENT_COMMISSION_RATE = decimal.Decimal('0.0005')
     DEFAULT_PENALTY_RATE = decimal.Decimal('0.01')
 
     def from_row(self, row):
+        is_long = getattr(row, self.long_position_attr) != 0
+        settlement_volume = row.buy_volume or row.sale_volume
+        strike_price = row.buy_average_price or row.sale_average_price
+        settlement_sign = 1 if is_long else -1
         option_detail = row.security.option_detail
         physical_settlement_volume = (
-            getattr(row, self.physical_volume_attr) if self.physical_volume_attr else 0
+            settlement_volume * settlement_sign if not self.is_defaulted else 0
         )
         defaulted_volume = (
-            getattr(row, self.defaulted_volume_attr)
-            if self.defaulted_volume_attr
-            else 0
+            settlement_volume * settlement_sign if self.is_defaulted else 0
         )
-        strike_price = getattr(row, self.strike_price_attr)
         return dict(
             security=row.security,
             portfolio=row.ddn_import_request.portfolio,
@@ -65,17 +65,21 @@ class _OptionSettlementDataExtractor:
             defaulted_volume=defaulted_volume,
             strike_price=strike_price,
             option_type=self.option_type,
-            settlement_commission_amount=physical_settlement_volume
-            * strike_price
-            * option_detail.contract_size
-            * self.SETTLEMENT_COMMISSION_RATE
+            settlement_commission_amount=abs(
+                physical_settlement_volume
+                * strike_price
+                * option_detail.contract_size
+                * self.SETTLEMENT_COMMISSION_RATE
+            )
             * -1,
             settlement_commission_rate=self.SETTLEMENT_COMMISSION_RATE,
-            defaulted_penalty_amount=defaulted_volume
-            * strike_price
-            * option_detail.contract_size
-            * self.DEFAULT_PENALTY_RATE
-            * -1,
+            defaulted_penalty_amount=abs(
+                defaulted_volume
+                * strike_price
+                * option_detail.contract_size
+                * self.DEFAULT_PENALTY_RATE
+            )
+            * settlement_sign,
             defaulted_penalty_rate=self.DEFAULT_PENALTY_RATE,
             contract_size=option_detail.contract_size,
         )
@@ -84,33 +88,29 @@ class _OptionSettlementDataExtractor:
 OPTION_SETTLEMENT_CHARACTER_PARAMS = {
     'C': _OptionSettlementDataExtractor(
         option_type=OptionTypeChoices.CALL,
-        strike_price_attr='buy_average_price',
-        physical_volume_attr='buy_volume',
-        defaulted_volume_attr=None,
+        long_position_attr='buy_volume',
+        is_defaulted=False,
         persian_replacement_character='ض',
         settlement_type_choice=SettlementTypeChoices.PHYSICAL_CALL,
     ),
     'P': _OptionSettlementDataExtractor(
         option_type=OptionTypeChoices.PUT,
-        strike_price_attr='buy_average_price',
-        physical_volume_attr='buy_volume',
-        defaulted_volume_attr=None,
+        long_position_attr='sale_volume',
+        is_defaulted=False,
         persian_replacement_character='ط',
         settlement_type_choice=SettlementTypeChoices.PHYSICAL_PUT,
     ),
     'R': _OptionSettlementDataExtractor(
         option_type=OptionTypeChoices.PUT,
-        strike_price_attr='sale_average_price',
-        physical_volume_attr='sale_volume',
-        defaulted_volume_attr=None,
+        long_position_attr='sale_volume',
+        is_defaulted=False,
         persian_replacement_character='ه',
         settlement_type_choice=SettlementTypeChoices.PHYSICAL_INSURER_PUT,
     ),
     'D': _OptionSettlementDataExtractor(
         option_type=OptionTypeChoices.CALL,
-        strike_price_attr='sale_average_price',
-        physical_volume_attr=None,
-        defaulted_volume_attr='sale_volume',
+        long_position_attr='sale_volume',
+        is_defaulted=True,
         persian_replacement_character='ض',
         settlement_type_choice=SettlementTypeChoices.DEFAULTED_CALL,
     ),
