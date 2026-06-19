@@ -39,7 +39,9 @@ class _OptionSettlementDataExtractor:
         settlement_sign = 1 if is_long else -1
         option_detail = row.security.option_detail
         physical_settlement_volume = (
-            settlement_volume * settlement_sign if not self.is_defaulted else 0
+            int(settlement_volume * settlement_sign / option_detail.contract_size)
+            if not self.is_defaulted
+            else 0
         )
         defaulted_volume = (
             settlement_volume * settlement_sign if self.is_defaulted else 0

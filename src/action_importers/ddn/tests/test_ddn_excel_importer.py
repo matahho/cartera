@@ -1658,12 +1658,11 @@ class TestDDNExcelImporter:
             settlement.contract_size == call_security_1100.option_detail.contract_size
         )
         assert settlement.underlying_asset_price == 293
-        assert settlement.physical_settlement_volume == 10000
+        assert settlement.physical_settlement_volume == 10
         assert (
             settlement.settlement_commission_amount
             == 10000
             * 24000
-            * 1000
             * _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
             * -1
         )
@@ -1721,12 +1720,11 @@ class TestDDNExcelImporter:
             settlement.contract_size == call_security_1100.option_detail.contract_size
         )
         assert settlement.underlying_asset_price == 293
-        assert settlement.physical_settlement_volume == -10000
+        assert settlement.physical_settlement_volume == -10
         assert (
             settlement.settlement_commission_amount
             == 10000
             * 24000
-            * 1000
             * _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
             * -1
         )
@@ -1776,7 +1774,7 @@ class TestDDNExcelImporter:
         assert settlement.security == put_security_900
         assert settlement.strike_price == 588
         assert settlement.underlying_asset_price == 295
-        assert settlement.physical_settlement_volume == -5000
+        assert settlement.physical_settlement_volume == -5
         assert settlement.cash_settlement_volume == 0
         assert settlement.dismissed_volume == 0
         assert settlement.defaulted_volume == 0
@@ -1818,7 +1816,7 @@ class TestDDNExcelImporter:
         assert settlement.security == put_security_900
         assert settlement.strike_price == 588
         assert settlement.underlying_asset_price == 295
-        assert settlement.physical_settlement_volume == 5000
+        assert settlement.physical_settlement_volume == 5
         assert settlement.cash_settlement_volume == 0
         assert settlement.dismissed_volume == 0
         assert settlement.defaulted_volume == 0
@@ -1860,7 +1858,7 @@ class TestDDNExcelImporter:
         assert settlement.security == insurer_security_900
         assert settlement.underlying_asset_price == 909
         assert settlement.strike_price == 588
-        assert settlement.physical_settlement_volume == 5000
+        assert settlement.physical_settlement_volume == 5
         assert settlement.cash_settlement_volume == 0
         assert settlement.dismissed_volume == 0
         assert settlement.defaulted_volume == 0
@@ -1868,7 +1866,6 @@ class TestDDNExcelImporter:
             settlement.settlement_commission_amount
             == 5000
             * 588
-            * 1000
             * _OptionSettlementDataExtractor.SETTLEMENT_COMMISSION_RATE
             * -1
         )
