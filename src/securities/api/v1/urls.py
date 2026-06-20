@@ -3,7 +3,10 @@ from django.urls import path
 from core.routers import NoPutRouter
 from securities.api.v1.views.kardex import KardexViewSet
 from securities.api.v1.views.options import PortfolioOptionsViewSet
-from securities.api.v1.views.owned_securities import OwnedSecuritiesListAPIView
+from securities.api.v1.views.owned_securities import (
+    OwnedSecuritiesListAPIView,
+    TempRecalculateChart,
+)
 from securities.api.v1.views.ptd_trades import PTDTradesViewSet
 from securities.api.v1.views.security_performance import SecurityViewSet
 from securities.api.v1.views.value_trend import SecurityValueTrendViewSet
@@ -32,5 +35,10 @@ urlpatterns = [
         'owned-securities/',
         OwnedSecuritiesListAPIView.as_view(),
         name='owned-securities',
+    ),
+    path(
+        'temp-recalc/',
+        TempRecalculateChart.as_view(),
+        name='temp-recalc',
     ),
 ] + router.urls
