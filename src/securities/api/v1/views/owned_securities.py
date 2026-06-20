@@ -1,4 +1,5 @@
 from rest_framework.generics import ListAPIView
+from silk.profiling.profiler import silk_profile
 
 from portfolios.tasks import recalculate_portfolio_statistics_from_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
@@ -21,7 +22,8 @@ class TempRecalculateChart(BasePortfolioViewMixin, ListAPIView):
     serializer_class = SecurityMinimalSerializer
 
     def get_queryset(self):
-        recalculate_portfolio_statistics_from_a_date(
-            self.request.portfolio.id, '2026-06-15'
-        )
-        return Security.objects.none()
+        with silk_profile():
+            recalculate_portfolio_statistics_from_a_date(
+                self.request.portfolio.id, '2026-06-15'
+            )
+            return Security.objects.none()
