@@ -22,7 +22,7 @@ class TempRecalculateChart(BasePortfolioViewMixin, ListAPIView):
     serializer_class = SecurityMinimalSerializer
 
     def get_queryset(self):
-        with silk_profile():
+        with silk_profile(name='recalculate'):
             recalculate_portfolio_statistics_from_a_date(
                 self.request.portfolio.id, '2026-06-15'
             )
