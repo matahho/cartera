@@ -116,15 +116,15 @@ def recalculate_portfolio_statistics_from_a_date(
     price = Price()
     logger.info('Start Prewarming price cache')
     price.clear_prefetched_close_price_cache()
-    price.prewarm_close_price_cache(
-        security_enigma_ids=[item.enigma_id for item in all_time_owned_securities],
-        start_date=start_date,
-        end_date=today,
-    )
     logger.info('Prewarming price cache done')
     calculation_context = CalculationContext(
         portfolio=portfolio,
         target_datetime=timezone.now(),
+    )
+    price.prewarm_close_price_cache(
+        security_enigma_ids=[item.enigma_id for item in all_time_owned_securities],
+        start_date=calculation_context.portfolio_start_datetime.date(),
+        end_date=today,
     )
     stat_objs = []
     counter = 0

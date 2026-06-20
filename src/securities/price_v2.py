@@ -29,9 +29,6 @@ class Price(metaclass=SingletonMetaClass):
                 if prefetched_price:
                     return int(prefetched_price)
                 return None
-            logger.info(
-                f'Missed price cache: {security_enigma_id} - {date.isoformat()}'
-            )
             prices_of_a_date = self._get_all_prices_of_a_date(date)
         price = prices_of_a_date.get(security_enigma_id.encode())
         if price:

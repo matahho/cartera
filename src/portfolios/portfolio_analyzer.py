@@ -64,7 +64,9 @@ class PortfolioPerformanceAnalyzer:
         self._calculate_all()
 
     def _calculate_all(self):
-        self.portfolio_start_datetime = self._get_portfolio_start_datetime()
+        self.portfolio_start_datetime = (
+            self._calculation_context.portfolio_start_datetime
+        )
         if self.target_datetime < self.portfolio_start_datetime:
             return
         self.portfolio_fiscal_year_calculation_start_date = (
@@ -382,9 +384,6 @@ class PortfolioPerformanceAnalyzer:
         ) / (start_of_interval_nav_plus_cash_flow)
         return mwrr
 
-    def _get_portfolio_start_datetime(self):
-        return self._calculation_context.portfolio_start_datetime
-
     def _get_portfolio_fiscal_year_calculation_start_date(self, target_datetime):
         target_fiscal_year = next(
             filter(
@@ -402,7 +401,7 @@ class PortfolioPerformanceAnalyzer:
 
     def _calculate_average_capital(self):
         total_days = (
-            self.target_datetime - self._get_portfolio_start_datetime()
+            self.target_datetime - self._calculation_context.portfolio_start_datetime
         ).days + 1
         weighted_total_capital = 0
         for cash_flow in self._calculation_context.cash_flow_actions:
