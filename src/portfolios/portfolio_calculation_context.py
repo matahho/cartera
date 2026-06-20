@@ -1,7 +1,7 @@
 import logging
+from functools import cache
 from itertools import chain
 from operator import attrgetter
-from functools import cache
 
 from django.db.models import Q, Sum, Min
 from django.db.models.functions import TruncMinute
@@ -18,6 +18,9 @@ from actions.security_withdrawals.models import SecurityWithdrawal
 from balance.models import BalanceChange
 from portfolios.models.fiscal_year import PortfolioFiscalYear
 from receivables.models import Receivable
+from securities.analyzer.repository.mongo import (
+    PortfolioSecurityAnalyzerMongoRepository,
+)
 from securities.exceptions import InvalidActionTypeForTargetSecurity
 from securities.models import (
     SecurityChange,
@@ -43,7 +46,7 @@ class CalculationContext:
         ), 'Either portfolio or portfolio_manager must be provided and cannot provide both'
         self._portfolio = portfolio
         self._portfolio_manager = portfolio_manager
-        self._min_rehydration_datetime = None
+        self.min_rehydration_datetime = None
         if self._portfolio:
             self.filter_kwargs = {'portfolio': self._portfolio}
             self.min_rehydration_datetime = (
@@ -315,3 +318,15 @@ class CalculationContext:
             setattr(action, security_attr, security)
             action_map.setdefault(security.id, []).append(action)
         return action_map
+
+    @cached_property
+    def all_snapshots_of_a_portfolio(self):
+        if not self._portfolio:
+            return []
+        return (
+            PortfolioSecurityAnalyzerMongoRepository().get_all_snapshots_of_a_portfolio(
+                max_datetime=self.target_datetime,
+                portfolio=self._portfolio,
+                min_rehydration_datetime=self.min_rehydration_datetime,
+            )
+        )

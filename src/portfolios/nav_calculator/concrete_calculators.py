@@ -7,9 +7,6 @@ from securities.analyzer.concrete_analyzers import (
     PortfolioSecurityAnalyzer,
     PortfolioManagerSecurityAnalyzer,
 )
-from securities.analyzer.repository.mongo import (
-    PortfolioSecurityAnalyzerMongoRepository,
-)
 
 
 class PortfolioNAVCalculator(BaseNAVCalculator):
@@ -23,15 +20,12 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
             self.calculation_context = CalculationContext(
                 portfolio=self.portfolio, target_datetime=self.target_datetime
             )
-        repo = PortfolioSecurityAnalyzerMongoRepository()
         self._min_rehydration_datetime = (
             self.calculation_context.min_rehydration_datetime
             or self.portfolio.get_min_rehydration_datetime()
         )
-        self._all_portfolio_security_snapshots = repo.get_all_snapshots_of_a_portfolio(
-            max_datetime=self.target_datetime,
-            min_rehydration_datetime=self._min_rehydration_datetime,
-            portfolio=self.portfolio,
+        self._all_portfolio_security_snapshots = (
+            self.calculation_context.all_snapshots_of_a_portfolio
         )
 
     def _create_filter_of_changes(self):

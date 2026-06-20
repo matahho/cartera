@@ -124,7 +124,7 @@ def recalculate_portfolio_statistics_from_a_date(
     logger.info('Prewarming price cache done')
     calculation_context = CalculationContext(
         portfolio=portfolio,
-        target_datetime=today,
+        target_datetime=timezone.now(),
     )
     stat_objs = []
     counter = 0
