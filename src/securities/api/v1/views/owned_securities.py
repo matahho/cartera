@@ -22,6 +22,6 @@ class TempRecalculateChart(BasePortfolioViewMixin, ListAPIView):
 
     def get_queryset(self):
         recalculate_portfolio_statistics_from_a_date(
-            self.request.portfolio.id, '2026-05-01'
+            self.request.portfolio.id, '2026-06-15'
         )
         return Security.objects.none()
