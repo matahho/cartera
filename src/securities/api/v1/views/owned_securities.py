@@ -2,7 +2,8 @@ from rest_framework.generics import ListAPIView
 
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.api.v1.serializers import SecurityMinimalSerializer
-from securities.models import Security, SecurityChange
+from securities.models import Security
+from securities.security_aggregation import SecurityAggregation
 
 
 class OwnedSecuritiesListAPIView(BasePortfolioViewMixin, ListAPIView):
@@ -10,11 +11,6 @@ class OwnedSecuritiesListAPIView(BasePortfolioViewMixin, ListAPIView):
     queryset = Security.objects.all()
 
     def get_queryset(self):
-        owned_securities = (
-            SecurityChange.objects.filter(
-                portfolio=self.request.portfolio,
-            )
-            .distinct('security')
-            .select_related('security')
+        return SecurityAggregation.get_all_time_owned_securities_of_a_portfolio(
+            self.request.portfolio
         )
-        return [sec_change.security for sec_change in owned_securities]

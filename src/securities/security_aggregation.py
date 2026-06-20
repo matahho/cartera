@@ -2,6 +2,7 @@ from django.db.models import Sum, Q
 
 from securities.models import SecurityChange
 from securities.models.security import OPTION_TYPES
+from securities.repository import SecurityRepository
 
 
 class SecurityAggregation:
@@ -141,3 +142,14 @@ class SecurityAggregation:
             return 0, 0
 
         return data['tradable_volume'], data['non_tradable_volume']
+
+    @staticmethod
+    def get_all_time_owned_securities_of_a_portfolio(
+        portfolio,
+    ):
+        owned_securities = SecurityChange.objects.filter(
+            portfolio=portfolio,
+        ).distinct('security')
+        return SecurityRepository().get_many_by_id(
+            [sec_change.security_id for sec_change in owned_securities]
+        )
