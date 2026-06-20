@@ -1,4 +1,6 @@
 import logging
+from bisect import bisect_right
+from collections import defaultdict
 from functools import lru_cache
 
 from actions.models import ActionTypeChoice, TradeTypeChoices
@@ -28,9 +30,25 @@ GOLD_COIN_SYMBOL_KEYWORD = 'سکه'
 
 
 class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
+
     @ttl_cache(ttl_in_seconds=60 * 10)
-    def get_commission_cache(self):
-        return list(TradeCommission.objects.all().order_by('-start_date'))
+    def _get_commission_index(self):
+        buckets = defaultdict(list)
+        for commission in list(TradeCommission.objects.all().order_by('-start_date')):
+            key = (
+                commission.trade_type,
+                commission.trade_market,
+                commission.asset_type,
+            )
+            buckets[key].append(commission)
+        index = {}
+        for key, commissions_instances_descending in buckets.items():
+            commissions_instances_ascending = list(
+                reversed(commissions_instances_descending)
+            )
+            start_dates_asc = [c.start_date for c in commissions_instances_ascending]
+            index[key] = (commissions_instances_ascending, start_dates_asc)
+        return index
 
     def get_commission_rate_breakdown(
         self,
@@ -132,24 +150,16 @@ class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
         asset_type = self.get_commission_asset_type_of_a_security(
             security_with_trade_market, market, date
         )
-        commission_match_conditions = [
-            lambda x: x.trade_type == action_type,
-            lambda x: x.trade_market == market,
-            lambda x: x.start_date <= date,
-            lambda x: x.asset_type == asset_type,
-        ]
-        try:
-            commission = next(
-                item
-                for item in self.get_commission_cache()
-                if all([condition(item) for condition in commission_match_conditions])
-            )
-        except StopIteration:
-            raise CommissionDoesNotExists(
-                f'commission for this combination does not exits, '
-                f'security: {security_with_trade_market} -- trade type: {action_type} -- date: {date}'
-            )
-        return commission
+        bucket = self._get_commission_index().get((action_type, market, asset_type))
+        if bucket is not None:
+            commissions_asc, start_dates_asc = bucket
+            idx = bisect_right(start_dates_asc, date) - 1
+            if idx >= 0:
+                return commissions_asc[idx]
+        raise CommissionDoesNotExists(
+            f'commission for this combination does not exits, '
+            f'security: {security_with_trade_market} -- trade type: {action_type} -- date: {date}'
+        )
 
     def get_commission_asset_type_of_a_security(
         self, security: SecurityWithTradeMarket, market, date
