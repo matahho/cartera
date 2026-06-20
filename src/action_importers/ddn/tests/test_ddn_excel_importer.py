@@ -1919,7 +1919,7 @@ class TestDDNExcelImporter:
         assert settlement.physical_settlement_volume == 0
         assert settlement.cash_settlement_volume == 0
         assert settlement.dismissed_volume == 0
-        assert settlement.defaulted_volume == 13000
+        assert settlement.defaulted_volume == 13
         assert settlement.settlement_commission_amount == 0
         assert (
             settlement.settlement_commission_rate
@@ -1927,10 +1927,7 @@ class TestDDNExcelImporter:
         )
         assert (
             settlement.defaulted_penalty_amount
-            == _OptionSettlementDataExtractor.DEFAULT_PENALTY_RATE
-            * 13000
-            * 24000
-            * 1000
+            == _OptionSettlementDataExtractor.DEFAULT_PENALTY_RATE * 13 * 24000 * 1000
         )
         assert (
             settlement.defaulted_penalty_rate
@@ -1977,7 +1974,7 @@ class TestDDNExcelImporter:
         assert settlement.physical_settlement_volume == 0
         assert settlement.cash_settlement_volume == 0
         assert settlement.dismissed_volume == 0
-        assert settlement.defaulted_volume == -13000
+        assert settlement.defaulted_volume == -13
         assert settlement.settlement_commission_amount == 0
         assert (
             settlement.settlement_commission_rate
@@ -1986,7 +1983,7 @@ class TestDDNExcelImporter:
         assert (
             settlement.defaulted_penalty_amount
             == _OptionSettlementDataExtractor.DEFAULT_PENALTY_RATE
-            * 13000
+            * 13
             * 24000
             * 1000
             * -1

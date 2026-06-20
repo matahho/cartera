@@ -44,7 +44,9 @@ class _OptionSettlementDataExtractor:
             else 0
         )
         defaulted_volume = (
-            settlement_volume * settlement_sign if self.is_defaulted else 0
+            int(settlement_volume * settlement_sign / option_detail.contract_size)
+            if self.is_defaulted
+            else 0
         )
         return dict(
             security=row.security,
