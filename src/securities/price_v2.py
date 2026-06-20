@@ -11,13 +11,24 @@ from core.singleton import SingletonMetaClass
 from xtra.ttl_cache import ttl_cache
 
 logger = logging.getLogger('django')
+PREFETCHED_CLOSE_PRICE_CACHE_MISS = object()
 
 
 class Price(metaclass=SingletonMetaClass):
+    def __init__(self):
+        self._prefetched_close_price_cache = {}
+
     def get_price_of_security_for_a_date(self, security_enigma_id, date):
         if date == timezone.now().date():
             prices_of_a_date = self._get_today_all_prices()
         else:
+            prefetched_price = self._get_prefetched_close_price_of_security_for_a_date(
+                security_enigma_id, date
+            )
+            if prefetched_price is not PREFETCHED_CLOSE_PRICE_CACHE_MISS:
+                if prefetched_price:
+                    return int(prefetched_price)
+                return None
             prices_of_a_date = self._get_all_prices_of_a_date(date)
         price = prices_of_a_date.get(security_enigma_id.encode())
         if price:
@@ -38,6 +49,26 @@ class Price(metaclass=SingletonMetaClass):
         for i in range(len(date_str_list)):
             price_dict[date_str_list[i]] = price_list[i]
         return price_dict
+
+    def prewarm_close_price_cache(self, start_date, end_date, security_enigma_ids):
+        pipeline = price_redis_db.pipeline()
+        cache_keys = []
+        for date_time in rrule(DAILY, dtstart=start_date, until=end_date):
+            date_str = date_time.date().strftime(settings.DATE_STR_FORMAT)
+            for security_enigma_id in security_enigma_ids:
+                cache_keys.append((date_str, security_enigma_id))
+                pipeline.hget(date_str, security_enigma_id)
+        price_list = pipeline.execute()
+        for index, cache_key in enumerate(cache_keys):
+            date_str, security_enigma_id = cache_key
+            if date_str not in self._prefetched_close_price_cache:
+                self._prefetched_close_price_cache[date_str] = {}
+            self._prefetched_close_price_cache[date_str][security_enigma_id] = (
+                price_list[index]
+            )
+
+    def clear_prefetched_close_price_cache(self):
+        self._prefetched_close_price_cache = {}
 
     def get_yesterday_price_of_a_security_for_a_range_date(
         self, security_enigma_id, start_date, end_date
@@ -168,3 +199,14 @@ class Price(metaclass=SingletonMetaClass):
             name=self._get_yesterday_price_cache_key_of_a_date(date),
             mapping=security_yesterday_price_mapping,
         )
+
+    def _get_prefetched_close_price_of_security_for_a_date(
+        self, security_enigma_id, date
+    ):
+        date_str = date.strftime(settings.DATE_STR_FORMAT)
+        prices_of_a_date = self._prefetched_close_price_cache.get(date_str)
+        if prices_of_a_date is None:
+            return PREFETCHED_CLOSE_PRICE_CACHE_MISS
+        if security_enigma_id not in prices_of_a_date:
+            return PREFETCHED_CLOSE_PRICE_CACHE_MISS
+        return prices_of_a_date[security_enigma_id]

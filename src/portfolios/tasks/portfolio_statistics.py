@@ -11,6 +11,8 @@ from portfolios import statistics_management
 from portfolios.models import PortfolioStatistics, Portfolio
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
 from portfolios.portfolio_calculation_context import CalculationContext
+from securities.price_v2 import Price
+from securities.security_aggregation import SecurityAggregation
 
 logger = logging.getLogger('django')
 
@@ -108,6 +110,18 @@ def recalculate_portfolio_statistics_from_a_date(
     ).date()
     day = start_date
     today = timezone.now().date()
+    all_time_owned_securities = (
+        SecurityAggregation.get_all_time_owned_securities_of_a_portfolio(portfolio)
+    )
+    price = Price()
+    logger.info('Start Prewarming price cache')
+    price.clear_prefetched_close_price_cache()
+    price.prewarm_close_price_cache(
+        security_enigma_ids=[item.enigma_id for item in all_time_owned_securities],
+        start_date=start_date,
+        end_date=today,
+    )
+    logger.info('Prewarming price cache done')
     calculation_context = CalculationContext(
         portfolio=portfolio,
         target_datetime=today,
