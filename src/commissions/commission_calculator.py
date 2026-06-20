@@ -1,4 +1,6 @@
 import logging
+from functools import lru_cache
+
 from actions.models import ActionTypeChoice, TradeTypeChoices
 from commissions.default_commissions import DEFAULT_COMMISSIONS
 from commissions.models import (
@@ -114,6 +116,7 @@ class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
         )
         return amount_breakdown
 
+    @lru_cache(maxsize=1000)
     def _get_trade_commission_object(
         self,
         security_with_trade_market: SecurityWithTradeMarket,

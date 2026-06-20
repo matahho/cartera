@@ -208,5 +208,5 @@ class Price(metaclass=SingletonMetaClass):
         if prices_of_a_date is None:
             return PREFETCHED_CLOSE_PRICE_CACHE_MISS
         if security_enigma_id not in prices_of_a_date:
-            return PREFETCHED_CLOSE_PRICE_CACHE_MISS
+            return None
         return prices_of_a_date[security_enigma_id]
