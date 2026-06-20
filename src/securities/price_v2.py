@@ -1,5 +1,4 @@
 import datetime
-import logging
 from functools import lru_cache
 
 from dateutil.rrule import rrule, DAILY
@@ -10,7 +9,6 @@ from core.redis import price_redis_db
 from core.singleton import SingletonMetaClass
 from xtra.ttl_cache import ttl_cache
 
-logger = logging.getLogger('django')
 PREFETCHED_CLOSE_PRICE_CACHE_MISS = object()
 
 
