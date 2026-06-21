@@ -6,7 +6,6 @@ from action_importers.base_excel_importer import (
     BaseExcelImporter,
     _CSDSecurityResolver,
     DaraSecurityTypeChoices,
-    _BrokerCache,
 )
 from action_importers.dara.exceptions import (
     DaraInvalidTotalPaidError,
@@ -20,6 +19,8 @@ from actions.models import ActionTypeChoice
 from actions.models import ActorChoice
 from actions.security_deposits.models import SecurityDeposit
 from actions.utils import get_default_time_of_action_type
+from brokers.repository import BrokerRepository
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.price_v2 import Price
 
 logger = logging.getLogger('django')
@@ -39,6 +40,7 @@ class _SecurityDepositRow:
         asset_type: str,
         dara_import_request: DaraImportRequest,
         security_resolver: _CSDSecurityResolver,
+        broker_name: str,
     ):
         self.security_resolver = security_resolver
         self.dara_import_request = dara_import_request
@@ -75,6 +77,14 @@ class _SecurityDepositRow:
 
         self.deposited_security_price = total_paid / security_deposit_volume
 
+        self.broker = (
+            BrokerRepository().get_by_name(broker_name=broker_name)
+            or get_portfolio_preferences(
+                portfolio=self.dara_import_request.portfolio,
+                date=self.dara_import_request.apply_date,
+            ).default_broker
+        )
+
     def create_corresponding_action_in_memory(self):
         action_type = ActionTypeChoice.SECURITY_DEPOSIT
 
@@ -91,6 +101,7 @@ class _SecurityDepositRow:
             portfolio=self.dara_import_request.portfolio,
             tracing_number=self.dara_import_request.uuid,
             is_tradable=self.dara_security_type != DaraSecurityTypeChoices.BONUS_SHARE,
+            broker=self.broker,
         )
         security_deposit_action.set_actor(ActorChoice.DARA_IMPORTER)
         return security_deposit_action
@@ -113,8 +124,6 @@ class DaraExcelImporter(BaseExcelImporter):
 
     def __init__(self, import_request):
         super().__init__(import_request)
-        portfolio = self.import_request.portfolio
-        self.broker_cache = _BrokerCache(portfolio=portfolio)
         self.security_resolver = _CSDSecurityResolver()
 
     def _get_necessary_titles(self) -> Set[str]:
@@ -123,7 +132,11 @@ class DaraExcelImporter(BaseExcelImporter):
             'security_deposit_volume',
             'total_paid',
             'asset_type',
+            'broker_name',
         }
+
+    def _get_half_space_normalized_titles(self) -> Set[str]:
+        return {'broker_name'}
 
     def _create_row_instance(self, row, row_number):
         return _SecurityDepositRow(

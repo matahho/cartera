@@ -29,6 +29,10 @@ def normalize_str(str_input):
     return str_input
 
 
+def replace_half_space_with(target_char, symbol):
+    return symbol.replace('\u200c', target_char).replace('\u200f', target_char)
+
+
 def str_permutations(word):
     """
      lu_sequence returns a list witch contains arabic and persian letter for every letter in the given word say we want

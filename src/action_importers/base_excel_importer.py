@@ -23,11 +23,8 @@ from action_importers.exceptions import (
     ImporterTemplateError,
     ImporterRowCellTypeError,
 )
-from action_importers.utils import replace_half_space_with
 from actions.models import BaseAction
-from brokers.models import Broker
-from core.utils.persian import str_permutations
-from portfolios.preferences_utils import get_portfolio_preferences
+from core.utils.persian import str_permutations, replace_half_space_with
 from securities.repository import SecurityRepository
 
 logger = logging.getLogger('django')
@@ -149,40 +146,6 @@ class _CSDSecurityResolver:
         return to_ret
 
 
-class _BrokerCache:
-    def __init__(self, portfolio):
-        self._broker_map = self._preload_broker_map()
-        self._portfolio = portfolio
-
-    def _get_all_brokers(self) -> List[Broker]:
-        return list(Broker.objects.all())
-
-    def _preload_broker_map(self):
-        self.brokers = self._get_all_brokers()
-
-        broker_map = {}
-        for broker in self.brokers:
-            broker_map[broker.csd_code] = broker
-
-        return broker_map
-
-    def get_or_create_broker(
-        self, broker_csd_code: str, broker_name: str | None = None
-    ) -> Broker:
-        if not broker_csd_code:
-            return get_portfolio_preferences(
-                portfolio=self._portfolio, date=timezone.now().date()
-            ).default_broker
-        founded_broker = self._broker_map.get(broker_csd_code)
-        if not founded_broker:
-            founded_broker = Broker.objects.create(
-                csd_code=broker_csd_code,
-                proposed_name=broker_name,
-            )
-            self._broker_map[broker_csd_code] = founded_broker
-        return founded_broker
-
-
 class BaseExcelImporter:
     columns_info: Dict[str, Dict[str, str]]
 
@@ -194,12 +157,28 @@ class BaseExcelImporter:
     def _create_row_instance(self, row, row_number):
         raise NotImplementedError
 
+    def _get_half_space_normalized_titles(self) -> Set[str]:
+        return set()
+
+    def _normalize_json_record(self, json_record):
+        normalized_titles = self._get_half_space_normalized_titles()
+        if not normalized_titles:
+            return json_record
+
+        normalized_record = json_record.copy()
+        for title in normalized_titles:
+            value = normalized_record.get(title)
+            if isinstance(value, str):
+                normalized_record[title] = replace_half_space_with(' ', value)
+        return normalized_record
+
     def create_all_actions(self) -> List[BaseAction]:  # NoQA: C901
         # TODO: simplify this if possible
         json_records = self._convert_file_to_json()
         row_counter = 1
         row_instances = []
         for row in json_records:
+            row = self._normalize_json_record(row)
             if self._should_skip_json_record(row):
                 continue
             try:

@@ -19,6 +19,7 @@ from action_importers.exceptions import (
 from actions.models import BaseAction
 from actions.security_deposits.models import SecurityDeposit
 from notifications.models import UserNotification
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import Security
 from securities.models.security import SecurityTypeChoices
 from units.models import UnitsChange
@@ -37,6 +38,7 @@ class TestDaraExcelImporter:
         dara_import_request,
         ddn_securities,
         dara_json_records,
+        brokers,
     ):
         mocked_records.return_value = dara_json_records
 
@@ -47,6 +49,56 @@ class TestDaraExcelImporter:
         assert SecurityDeposit.objects.count() == 20
         for security_deposit in SecurityDeposit.objects.all():
             assert security_deposit.datetime.date() == dara_import_request.apply_date
+
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
+    @pytest.mark.django_db()
+    def test_manyBrokerExists_importActionUsingDaraimporter_securityDepositCreatedWithBroker(
+        self,
+        mocked_records,
+        mocked_empty_core_meetings_api,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        brokers,
+    ):
+        dara_json_records[0]['broker_name'] = brokers[0].name
+        dara_json_records[1]['broker_name'] = brokers[1].name
+        mocked_records.return_value = dara_json_records[:2]
+
+        DaraHandler(dara_import_request).execute()
+
+        assert SecurityDeposit.objects.count() == 2
+        SecurityDeposit.objects.first().broker == brokers[0]
+        assert SecurityDeposit.objects.last().broker == brokers[1]
+
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
+    @pytest.mark.django_db()
+    def test_brokerNameContainsHalfSpace_importActionUsingDaraImporter_existingBrokerAssigned(
+        self,
+        mocked_records,
+        mocked_empty_core_meetings_api,
+        dara_import_request,
+        ddn_securities,
+        brokers,
+    ):
+        mocked_records.return_value = [
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_deposit_volume': 50,
+                'total_paid': 500,
+                'asset_type': CSDAssetType.NORMAL,
+                'broker_name': brokers[0].name.replace(' ', '\u200c'),
+            }
+        ]
+
+        DaraHandler(dara_import_request).execute()
+
+        assert SecurityDeposit.objects.count() == 1
+        assert SecurityDeposit.objects.first().broker == brokers[0]
 
     @pytest.mark.django_db()
     @mock.patch(
@@ -502,6 +554,7 @@ class TestDaraExcelImporter:
         mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
+        brokers,
     ):
         baker.make(
             'securities.Security',
@@ -520,6 +573,7 @@ class TestDaraExcelImporter:
                 'security_deposit_volume': 100,
                 'total_paid': 1000,
                 'asset_type': CSDAssetType.NORMAL,
+                'broker_name': brokers[1].name,
             }
         ]
 
@@ -539,6 +593,7 @@ class TestDaraExcelImporter:
         mocked_empty_core_meetings_api,
         dara_import_request,
         ddn_securities,
+        broker,
     ):
         baker.make(
             'securities.Security',
@@ -557,6 +612,7 @@ class TestDaraExcelImporter:
                 'security_deposit_volume': 50,
                 'total_paid': 500,
                 'asset_type': CSDAssetType.NORMAL,
+                'broker_name': broker.name,
             }
         ]
 
@@ -578,6 +634,7 @@ class TestDaraExcelImporter:
         ddn_securities,
         dara_json_records,
         call_security_1100,
+        broker,
     ):
         mocked_records.return_value = [
             {
@@ -585,6 +642,7 @@ class TestDaraExcelImporter:
                 'security_deposit_volume': 50,
                 'total_paid': 500,
                 'asset_type': CSDAssetType.OPTION_WRITE,
+                'broker_name': broker.name,
             }
         ]
 
@@ -611,6 +669,7 @@ class TestDaraExcelImporter:
         dara_json_records,
         call_security_1100,
         snapshot,
+        brokers,
     ):
         mocked_records.return_value = [
             {
@@ -618,12 +677,14 @@ class TestDaraExcelImporter:
                 'security_deposit_volume': 1,
                 'total_paid': 500_000_000_000_000,
                 'asset_type': CSDAssetType.OPTION_WRITE,
+                'broker_name': brokers[0].name,
             },
             {
                 'security_symbol': call_security_1100.symbol,
                 'security_deposit_volume': 1,
                 'total_paid': 5,
                 'asset_type': CSDAssetType.OPTION_WRITE,
+                'broker_name': brokers[1].name,
             },
         ]
         with pytest.raises(ImporterUnknownError):
@@ -632,3 +693,75 @@ class TestDaraExcelImporter:
         assert dara_import_request.error_message == snapshot
         assert dara_import_request.status == ImportStatusChoices.FAIL
         assert BaseAction.objects.count() == 0
+
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
+    @pytest.mark.django_db()
+    def test_manyBrokerExists_importActionWithInvalidBrokerName_defaultBrokerChosedForTheSecurityDeposit(
+        self,
+        mocked_records,
+        mocked_empty_core_meetings_api,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+    ):
+        mocked_records.return_value = [
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_deposit_volume': 50,
+                'total_paid': 500,
+                'asset_type': CSDAssetType.NORMAL,
+                'broker_name': 'Random-Incorrect-Broker-Name',
+            }
+        ]
+
+        DaraHandler(dara_import_request).execute()
+        assert BaseAction.objects.count() == 1
+        dara_import_request.refresh_from_db()
+        created_security_deposit = SecurityDeposit.objects.first()
+        assert (
+            created_security_deposit.broker
+            == get_portfolio_preferences(
+                portfolio=dara_import_request.portfolio,
+                date=dara_import_request.apply_date,
+            ).default_broker
+        )
+
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
+    @pytest.mark.django_db()
+    def test_manyBrokerExists_importActionWithoutBrokerName_defaultBrokerChosedForTheSecurityDeposit(
+        self,
+        mocked_records,
+        mocked_empty_core_meetings_api,
+        dara_import_request,
+        ddn_securities,
+        dara_json_records,
+        snapshot,
+    ):
+
+        mocked_records.return_value = [
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_deposit_volume': 50,
+                'total_paid': 500,
+                'asset_type': CSDAssetType.NORMAL,
+                'broker_name': '',
+            }
+        ]
+
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 1
+        dara_import_request.refresh_from_db()
+
+        created_security_deposit = SecurityDeposit.objects.first()
+        assert (
+            created_security_deposit.broker
+            == get_portfolio_preferences(
+                portfolio=dara_import_request.portfolio,
+                date=dara_import_request.apply_date,
+            ).default_broker
+        )

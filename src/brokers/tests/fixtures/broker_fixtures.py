@@ -7,7 +7,7 @@ from brokers.repository import BrokerRepository
 
 @pytest.fixture(autouse=True)
 def clear_broker_repo():
-    BrokerRepository._instances = {}
+    BrokerRepository.invalidate_instance()
 
 
 @pytest.fixture(autouse=True)

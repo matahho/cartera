@@ -3,6 +3,7 @@ import logging
 from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from actions.mixins import (
@@ -14,6 +15,7 @@ from actions.models import BaseAction, ActionTypeChoice
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import SecurityChange
 from securities.price_v2 import Price
 from securities.repository import SecurityRepository
@@ -40,6 +42,13 @@ class SecurityDeposit(
     )
     net_cash_flow = models.BigIntegerField(
         verbose_name=_('Net Cash Flow'),
+    )
+    broker = models.ForeignKey(
+        to='brokers.Broker',
+        on_delete=models.PROTECT,
+        verbose_name=_('Broker'),
+        null=True,
+        blank=True,
     )
 
     def _apply_changes(self):
@@ -102,6 +111,13 @@ class SecurityDeposit(
         if self.net_cash_flow is None:
             self.net_cash_flow = self._calculate_net_cash_flow_from_inputs()
         return super().full_clean(*args, **kwargs)
+
+    def save(self, *args, **kwargs):
+        if self.broker_id is None:
+            self.broker = get_portfolio_preferences(
+                portfolio=self.portfolio.id, date=timezone.now().date()
+            ).default_broker
+        super().save(*args, **kwargs)
 
     class Meta:
         constraints = [

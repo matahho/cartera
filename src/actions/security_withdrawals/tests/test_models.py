@@ -3,6 +3,7 @@ from datetime import datetime
 import pytest
 
 from actions.security_withdrawals.models import SecurityWithdrawal
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import SecurityChange
 from units.models import UnitsChange
 
@@ -26,6 +27,12 @@ class TestSecurityWithdrawalModel:
             security_change.volume_change == security_withdrawal.withdrawal_volume * -1
         )
         assert security_change.volume_change <= 0
+
+        default_broker = get_portfolio_preferences(
+            portfolio=portfolio_with_change_data.id,
+            date=security_withdrawal.datetime.date(),
+        ).default_broker
+        assert security_withdrawal.broker == default_broker
 
         assert (
             unit_change.volume_change
