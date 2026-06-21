@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
@@ -7,6 +8,9 @@ from actions.buys.models import Buy
 from actions.underwrites.utils import reapply_underwrites_side_effect
 from actions.serializers import (
     ManualActionWithMeetingSideEffectModelSerializer,
+)
+from commissions.api.v1.serializers.commission_breakdown import (
+    TradeCommissionAmountBreakdownForSwaggerSerializer,
 )
 from portfolios.serializers_utils import CurrentPortfolioDefault
 from securities.api.v1.serializers import SecurityMinimalSerializer
@@ -50,6 +54,7 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             reapply_underwrites_side_effect(instance)
             return instance
 
+    @extend_schema_field(TradeCommissionAmountBreakdownForSwaggerSerializer)
     def get_commissions(self, obj: Buy):
         amount_breakdown = obj.retrieve_commission_amount_breakdown_from_db()
         return amount_breakdown
@@ -78,6 +83,7 @@ class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             reapply_underwrites_side_effect(instance)
             return instance
 
+    @extend_schema_field(TradeCommissionAmountBreakdownForSwaggerSerializer)
     def get_commissions(self, obj: Buy):
         amount_breakdown = obj.retrieve_commission_amount_breakdown_from_db()
         return amount_breakdown
