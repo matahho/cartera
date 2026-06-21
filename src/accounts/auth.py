@@ -71,7 +71,7 @@ class CarteraJWTAuth(JWTAuthentication):
 
 
 def get_authentication_from_core(token):
-    url = f'{settings.ENIGMA_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_INTERNAL_AUTH_PATH}'
+    url = f'{settings.ENIGMA_AUTH_SERVICE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_INTERNAL_AUTH_PATH}'
     try:
         response = requests.get(
             url,
