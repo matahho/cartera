@@ -1,8 +1,27 @@
 import sys
 
+from django.core.exceptions import ImproperlyConfigured
+
 from .base import *
 
 DEBUG = False
+
+REQUIRED_ENV_SETTINGS = {
+    'ENIGMA_SECURITY_CORE_BASE_URL': ENIGMA_SECURITY_CORE_BASE_URL,
+    'ENIGMA_AUTH_SERVICE_BASE_URL': ENIGMA_AUTH_SERVICE_BASE_URL,
+}
+
+MISSING_ENIGMA_ENV_SETTINGS = [
+    setting_name
+    for setting_name, setting_value in REQUIRED_ENV_SETTINGS.items()
+    if not setting_value
+]
+
+if MISSING_ENIGMA_ENV_SETTINGS:
+    raise ImproperlyConfigured(
+        'Missing required production settings environment: %s'
+        % ', '.join(MISSING_ENIGMA_ENV_SETTINGS)
+    )
 
 AWS_S3_CUSTOM_DOMAIN = environ.get('AWS_S3_CUSTOM_DOMAIN', '')
 

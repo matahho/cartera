@@ -77,7 +77,7 @@ Use **single quotes** everywhere. The `double-quote-string-fixer` pre-commit hoo
 
 ### Authentication
 
-JWT tokens are **not validated locally** in production. `CarteraJWTAuth` (in `accounts/auth.py`) calls out to `ENIGMA_CORE_BASE_URL` (the enigma-core service) to validate tokens and check `has_cartera_access`. In tests, `CarteraJWTLocalAuth` is substituted (`core/settings/test.py`) to validate tokens locally without the external call.
+JWT tokens are **not validated locally** in production. `CarteraJWTAuth` (in `accounts/auth.py`) calls out to `ENIGMA_AUTH_SERVICE_BASE_URL` (the enigma-core service) to validate tokens and check `has_cartera_access`. In tests, `CarteraJWTLocalAuth` is substituted (`core/settings/test.py`) to validate tokens locally without the external call.
 
 Two Django admin sites exist: `superuser_admin_site` at `/admin/` and `pm_admin_site` at `/pm-admin/`.
 
@@ -113,8 +113,8 @@ Kafka consumers handle DPS and capital raise events as separate processes (`dps_
 
 ### External services (configured via env vars)
 
-- `ENIGMA_CORE_BASE_URL` — auth validation, security master data, DPS/capital raise lists
-- `ENIGMA_SECURITY_CORE_BASE_URL` — security option/fund details
+- `ENIGMA_AUTH_SERVICE_BASE_URL` - auth validation
+- `ENIGMA_SECURITY_CORE_BASE_URL` — security option/fund details, security master data, DPS/capital raise lists
 - `PRESTO_BASE_URL` — live market indices
 
 ### Settings

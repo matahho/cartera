@@ -285,9 +285,8 @@ CELERY_TASK_QUEUES = (
 FLOWER_USER = environ.get('FLOWER_USER', 'cartera')
 FLOWER_PASSWORD = environ.get('FLOWER_PASSWORD', 'cartera')
 
-ENIGMA_CORE_BASE_URL = environ.get(
-    'ENIGMA_CORE_BASE_URL', 'https://core.uat.enigmainvesting.ir'
-)
+ENIGMA_AUTH_SERVICE_BASE_URL = environ.get('ENIGMA_AUTH_SERVICE_BASE_URL')
+
 ENIGMA_API_KEY = environ.get('ENIGMA_API_KEY')
 
 ENIGMA_SECURITY_CORE_BASE_URL = environ.get('ENIGMA_SECURITY_CORE_BASE_URL')
