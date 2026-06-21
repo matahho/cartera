@@ -63,9 +63,9 @@ class TestOptionExcelExporter:
         )
 
         exporter = OptionExcelExporter(
-            value_of_stocks_minus_commission=portfolio_analyzer.nav_calculator.value_of_stocks_minus_commission,
-            aum_minus_commission=portfolio_analyzer.nav_calculator.aum_minus_commission,
-            total_nav_minus_commission=portfolio_analyzer.nav_calculator.total_nav_minus_commission,
+            value_of_stocks_minus_commission=portfolio_analyzer.nav_components.value_of_stocks_minus_commission,
+            aum_minus_commission=portfolio_analyzer.nav_components.aum_minus_commission,
+            total_nav_minus_commission=portfolio_analyzer.nav_components.total_nav_minus_commission,
             serialized_data=serializer.data,
             title='',
         )
@@ -115,9 +115,9 @@ class TestOptionExcelExporter:
             single_portfolio, target_date=target_date
         )
         exporter = OptionExcelExporter(
-            value_of_stocks_minus_commission=portfolio_analyzer.nav_calculator.value_of_stocks_minus_commission,
-            aum_minus_commission=portfolio_analyzer.nav_calculator.aum_minus_commission,
-            total_nav_minus_commission=portfolio_analyzer.nav_calculator.total_nav_minus_commission,
+            value_of_stocks_minus_commission=portfolio_analyzer.nav_components.value_of_stocks_minus_commission,
+            aum_minus_commission=portfolio_analyzer.nav_components.aum_minus_commission,
+            total_nav_minus_commission=portfolio_analyzer.nav_components.total_nav_minus_commission,
             serialized_data=serializer.data,
             title='',
         )

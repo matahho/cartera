@@ -113,7 +113,7 @@ class PortfolioOptionsViewSet(
             target_date=self.get_target_datetime(),
         )
         return {
-            'value_of_stocks_minus_commission': analyzer.nav_calculator.value_of_stocks_minus_commission,
-            'aum_minus_commission': analyzer.nav_calculator.aum_minus_commission,
-            'total_nav_minus_commission': analyzer.nav_calculator.total_nav_minus_commission,
+            'value_of_stocks_minus_commission': analyzer.nav_components.value_of_stocks_minus_commission,
+            'aum_minus_commission': analyzer.nav_components.aum_minus_commission,
+            'total_nav_minus_commission': analyzer.nav_components.total_nav_minus_commission,
         }

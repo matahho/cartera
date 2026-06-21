@@ -17,6 +17,10 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from balance.models import BalanceChange
 from portfolios.models.fiscal_year import PortfolioFiscalYear
+from portfolios.nav_calculator.concrete_calculators import (
+    PortfolioNAVCalculator,
+    PortfolioManagerNAVCalculator,
+)
 from receivables.models import Receivable
 from securities.analyzer.repository.mongo import (
     PortfolioSecurityAnalyzerMongoRepository,
@@ -329,4 +333,16 @@ class CalculationContext:
                 portfolio=self._portfolio,
                 min_rehydration_datetime=self.min_rehydration_datetime,
             )
+        )
+
+    @cached_property
+    def nav_calculator(self):
+        if self._portfolio:
+            return PortfolioNAVCalculator(
+                calculation_context=self,
+                portfolio=self._portfolio,
+            )
+        return PortfolioManagerNAVCalculator(
+            portfolio_manager=self._portfolio_manager,
+            calculation_context=self,
         )

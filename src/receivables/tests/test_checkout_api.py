@@ -3,11 +3,12 @@ import zoneinfo
 from unittest import mock
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.reverse import reverse
 
 from actions.checkouts.models import CheckoutAndWithdrawal
-from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
+from portfolios.portfolio_calculation_context import CalculationContext
 from receivables.models import Receivable
 from securities.models import SecurityChange
 
@@ -51,13 +52,16 @@ class TestReceivableCheckoutAndDepositAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
-        calculator = PortfolioNAVCalculator(
+        context = CalculationContext(
+            target_datetime=timezone.now(),
             portfolio=single_portfolio,
         )
-        calculator.calculate_all()
-        assert calculator.value_of_receivables == 0
-        assert calculator.units == 0
-        assert calculator.total_nav == 200_000
+        nav_components = context.nav_calculator.calculate_all_for_a_datetime(
+            context.target_datetime
+        )
+        assert nav_components.value_of_receivables == 0
+        assert nav_components.units == 0
+        assert nav_components.total_nav == 200_000
         assert receivable.get_checkout_action() is not None
 
     @pytest.mark.django_db()
@@ -183,11 +187,14 @@ class TestReceivableCheckoutAndDepositAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
-        calculator = PortfolioNAVCalculator(
+        context = CalculationContext(
+            target_datetime=timezone.now(),
             portfolio=single_portfolio,
         )
-        calculator.calculate_all()
-        assert calculator.value_of_receivables >= 0
+        nav_components = context.nav_calculator.calculate_all_for_a_datetime(
+            context.target_datetime
+        )
+        assert nav_components.value_of_receivables >= 0
 
 
 class TestReceivableCheckoutAndWithdrawAPI:
@@ -230,13 +237,16 @@ class TestReceivableCheckoutAndWithdrawAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
-        calculator = PortfolioNAVCalculator(
+        context = CalculationContext(
+            target_datetime=timezone.now(),
             portfolio=single_portfolio,
         )
-        calculator.calculate_all()
-        assert calculator.value_of_receivables == 0
-        assert calculator.units == -200
-        assert calculator.total_nav == 0
+        nav_components = context.nav_calculator.calculate_all_for_a_datetime(
+            context.target_datetime
+        )
+        assert nav_components.value_of_receivables == 0
+        assert nav_components.units == -200
+        assert nav_components.total_nav == 0
         assert receivable.get_checkout_action() is not None
 
     @pytest.mark.django_db()
@@ -370,8 +380,11 @@ class TestReceivableCheckoutAndWithdrawAPI:
         response_json = response.json()
         response_json.pop('id')
         snapshot.assert_match(response_json)
-        calculator = PortfolioNAVCalculator(
+        context = CalculationContext(
+            target_datetime=timezone.now(),
             portfolio=single_portfolio,
         )
-        calculator.calculate_all()
-        assert calculator.value_of_receivables >= 0
+        nav_components = context.nav_calculator.calculate_all_for_a_datetime(
+            context.target_datetime
+        )
+        assert nav_components.value_of_receivables >= 0

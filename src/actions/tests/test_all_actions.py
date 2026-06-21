@@ -160,11 +160,11 @@ class TestAllActions:
             ).date()
             analyzer = PortfolioPerformanceAnalyzer(single_portfolio, target_date=date)
             assert int(item['nav_last'].replace(',', '')) == pytest.approx(
-                analyzer.nav_calculator.total_nav
+                analyzer.nav_components.total_nav
                 / (
-                    analyzer.nav_calculator.units
+                    analyzer.nav_components.units
                     or PortfolioStatistics.INITIAL_NAV_PER_UNIT
                 ),
                 abs=1e4,
             )
-            assert analyzer.nav_calculator.units == int(item['units'].replace(',', ''))
+            assert analyzer.nav_components.units == int(item['units'].replace(',', ''))

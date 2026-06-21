@@ -53,7 +53,7 @@ class TestOptionSettlementAPI:
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert (
-            analyzer.nav_calculator.balance
+            analyzer.nav_components.balance
             == -100 * 100 * 1000 - 40 * 1000 * 1100 + 40 * (1300 - 1100) * 1000
         )
         assert (
@@ -103,7 +103,7 @@ class TestOptionSettlementAPI:
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert (
-            analyzer.nav_calculator.balance
+            analyzer.nav_components.balance
             == -10 * 100 * 1000 + 40 * 900 * 1000 + 40 * (900 - 800) * 1000
         )
         assert (
@@ -153,7 +153,7 @@ class TestOptionSettlementAPI:
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert (
-            analyzer.nav_calculator.balance
+            analyzer.nav_components.balance
             == 100 * 100 * 1000 + 40 * 1100 * 1000 - 40 * (1300 - 1100) * 1000
         )
         assert (
@@ -204,7 +204,7 @@ class TestOptionSettlementAPI:
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert (
-            analyzer.nav_calculator.balance
+            analyzer.nav_components.balance
             == 10 * 100 * 1000 - 40 * 900 * 1000 - 40 * (900 - 800) * 1000
         )
         assert (
@@ -636,7 +636,7 @@ class TestOptionSettlementAPI:
         )
         assert response.status_code == status.HTTP_201_CREATED
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.balance == (
+        assert analyzer.nav_components.balance == (
             -100 * 100 * 1000
             - 40 * 1000 * 1100
             + (1300 - 1100) * 30 * 1000
@@ -690,7 +690,7 @@ class TestOptionSettlementAPI:
         )
         assert response.status_code == status.HTTP_201_CREATED
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.balance == (
+        assert analyzer.nav_components.balance == (
             100 * 100 * 1000
             + 40 * 1000 * 1100
             - (1300 - 1100) * 30 * 1000
