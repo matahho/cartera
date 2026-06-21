@@ -3,20 +3,16 @@ from dataclasses import dataclass
 from functools import cache
 
 from django.db.models import Q
-from django.utils import timezone
 
 from actions.models import ActionTypeChoice
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
-from portfolios.portfolio_calculation_context import CalculationContext
 from securities.models import (
     Security,
 )
 from securities.models.security import OPTION_TYPES
 from securities.price_v2 import Price
-from securities.security_aggregation import SecurityAggregation
-from securities.repository import SecurityRepository
 
 logger = logging.getLogger('django')
 
@@ -27,39 +23,30 @@ class _OwnedSecurity:
     volume: int
 
 
+@dataclass
+class NAVComponents:
+    units: int
+    balance: int
+    value_of_receivables: int
+    value_of_stocks: int
+    value_of_derivatives: int
+    value_of_stocks_minus_commission: int
+    total_nav: int
+    total_nav_minus_commission: int
+    aum: int
+    aum_minus_commission: int
+
+
 class BaseNAVCalculator:
     OPTION_QUERY_FILTER = Q(security__security_type__in=OPTION_TYPES)
 
     def __init__(
         self,
-        target_datetime=None,
-        calculation_context: CalculationContext = None,
+        calculation_context,
     ):
         self.filter_of_changes = self._create_filter_of_changes()
-        self.target_datetime = target_datetime or timezone.now()
-        self.units = None
-        self.balance = None
-        self.value_of_receivables = None
-        self.value_of_stocks = None
-        self.value_of_derivatives = None
-        self.value_of_stocks_minus_commission = None
-        self.total_nav = None
-        self.total_nav_minus_commission = None
-        self.aum = None
-        self.aum_minus_commission = None
         self.commission_calculator = CommissionCalculatorWithCache()
         self.calculation_context = calculation_context
-
-    def _initialize_owned_securities_dict(self):
-        owned_securities_dict = SecurityAggregation.get_traded_stocks_for_a_datetime(
-            datetime=self.target_datetime,
-            filter_kwargs=self.filter_of_changes,
-            include_sold=True,
-        )
-        owned_securities = SecurityRepository().get_many_by_enigma_id(
-            owned_securities_dict.keys()
-        )
-        return {sec.enigma_id: sec for sec in owned_securities}
 
     def _get_units_for_a_datetime(self, datetime):
         return sum(
@@ -196,9 +183,9 @@ class BaseNAVCalculator:
 
         return aum
 
-    def get_total_net_cash_flow(self, start_datetime):
+    def get_total_net_cash_flow(self, start_datetime, target_datetime):
         target_actions = filter(
-            lambda x: start_datetime < x.datetime <= self.target_datetime,
+            lambda x: start_datetime < x.datetime <= target_datetime,
             self.calculation_context.cash_flow_actions,
         )
         to_return = 0
@@ -206,34 +193,28 @@ class BaseNAVCalculator:
             to_return += item.get_subclass_related_instance().get_net_cash_flow()
         return to_return
 
-    def calculate_all(self):
-        assert (
-            self.target_datetime is not None
-        ), 'target_date should be set in order to use calculate_all method'
-        self.units = self._get_units_for_a_datetime(self.target_datetime)
-        self.balance = self._get_balance_for_a_datetime(self.target_datetime)
-        self.value_of_receivables = self._get_receivables_total_value_for_a_datetime(
-            self.target_datetime
-        )
-        self.value_of_stocks = (
-            self._get_value_of_stocks_for_a_datetime(self.target_datetime) or 0
-        )
-        self.value_of_stocks_minus_commission = (
-            self._get_value_of_stocks_minus_commission_for_a_datetime(
-                self.target_datetime
-            )
-            or 0
-        )
-        self.value_of_derivatives = (
-            self._get_value_of_derivatives_for_a_datetime(self.target_datetime) or 0
-        )
-        self.total_nav = self.get_total_nav_for_a_datetime(self.target_datetime)
-        self.total_nav_minus_commission = (
-            self.get_total_nav_minus_commission_for_a_datetime(self.target_datetime)
-        )
-        self.aum = self._get_aum_for_a_datetime(self.target_datetime)
-        self.aum_minus_commission = self._get_aum_minus_commission_for_a_datetime(
-            self.target_datetime
+    def calculate_all_for_a_datetime(self, datetime):
+        return NAVComponents(
+            units=self._get_units_for_a_datetime(datetime),
+            balance=self._get_balance_for_a_datetime(datetime),
+            value_of_receivables=self._get_receivables_total_value_for_a_datetime(
+                datetime
+            ),
+            value_of_stocks=self._get_value_of_stocks_for_a_datetime(datetime) or 0,
+            value_of_stocks_minus_commission=(
+                self._get_value_of_stocks_minus_commission_for_a_datetime(datetime) or 0
+            ),
+            value_of_derivatives=(
+                self._get_value_of_derivatives_for_a_datetime(datetime) or 0
+            ),
+            total_nav=self.get_total_nav_for_a_datetime(datetime),
+            total_nav_minus_commission=(
+                self.get_total_nav_minus_commission_for_a_datetime(datetime)
+            ),
+            aum=self._get_aum_for_a_datetime(datetime),
+            aum_minus_commission=self._get_aum_minus_commission_for_a_datetime(
+                datetime
+            ),
         )
 
     def _get_owned_securities_for_a_datetime(self, datetime, security_change_qs):

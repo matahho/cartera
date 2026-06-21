@@ -37,16 +37,16 @@ class TestPortfolioAnalyzer:
     def test_portfolioWithNoAction_portfolioAnalyzed_noExceptionRaised(
         self, single_portfolio
     ):
-        p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.nav_calculator.aum == 0
-        assert p.nav_calculator.total_nav == 0
-        assert p.nav_calculator.balance == 0
-        assert p.nav_calculator.units == 0
-        assert p.nav_calculator.value_of_receivables == 0
-        assert p.nav_calculator.value_of_derivatives == 0
-        assert p.nav_calculator.value_of_stocks == 0
-        assert p.twrr is None
-        assert p.mwrr is None
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert analyzer.nav_components.aum == 0
+        assert analyzer.nav_components.total_nav == 0
+        assert analyzer.nav_components.balance == 0
+        assert analyzer.nav_components.units == 0
+        assert analyzer.nav_components.value_of_receivables == 0
+        assert analyzer.nav_components.value_of_derivatives == 0
+        assert analyzer.nav_components.value_of_stocks == 0
+        assert analyzer.twrr is None
+        assert analyzer.mwrr is None
 
     @pytest.mark.django_db()
     def test_portfolioOwningOption_portfolioAnalyzed_valueOfOptionsCalculatedCorrectly(
@@ -68,11 +68,11 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
-        p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.nav_calculator.value_of_stocks == 0
-        assert p.nav_calculator.value_of_derivatives == -100 * 1000
-        assert p.nav_calculator.aum == 0
-        assert p.nav_calculator.total_nav == 0
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert analyzer.nav_components.value_of_stocks == 0
+        assert analyzer.nav_components.value_of_derivatives == -100 * 1000
+        assert analyzer.nav_components.aum == 0
+        assert analyzer.nav_components.total_nav == 0
 
     @pytest.mark.django_db()
     def test_portfolioOwingOption_portfolioAnalyzed_aumCalculatedCorrectly(
@@ -86,11 +86,11 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
-        p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.nav_calculator.value_of_derivatives == -200 * 1000
-        assert p.nav_calculator.value_of_stocks == 0
-        assert p.nav_calculator.aum == 0
-        assert p.nav_calculator.total_nav == 0
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert analyzer.nav_components.value_of_derivatives == -200 * 1000
+        assert analyzer.nav_components.value_of_stocks == 0
+        assert analyzer.nav_components.aum == 0
+        assert analyzer.nav_components.total_nav == 0
 
     @pytest.mark.django_db()
     def test_portfolioOwingOptionAndSecurityExists_portfolioAnalyzed_valueOfNavMinusCommissionCalculatedCorrectly(
@@ -122,13 +122,17 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
-        p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.nav_calculator.value_of_stocks == 100 * 1_000
-        assert p.nav_calculator.value_of_derivatives == -200 * 1_000
-        assert p.nav_calculator.value_of_stocks == 1_000 * 100
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert analyzer.nav_components.value_of_stocks == 100 * 1_000
+        assert analyzer.nav_components.value_of_derivatives == -200 * 1_000
+        assert analyzer.nav_components.value_of_stocks == 1_000 * 100
 
-        assert p.nav_calculator.aum == p.nav_calculator.total_nav == 10_000 * 10_000
-        assert p.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+        assert (
+            analyzer.nav_components.aum
+            == analyzer.nav_components.total_nav
+            == 10_000 * 10_000
+        )
+        assert analyzer._calculation_context.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
             timezone.now()
         ) == 10_000 * 10_000 - (
             1_000 * 100 * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
@@ -161,7 +165,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.balance == 4_000_000
+        assert analyzer.nav_components.balance == 4_000_000
 
     @pytest.mark.django_db()
     def test_portfolioWithOverallMinusBalanceChanges_checkIfBalanceIsCalculatedCorrectly_allOK(
@@ -190,7 +194,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.balance == -10_000_000
+        assert analyzer.nav_components.balance == -10_000_000
 
     @pytest.mark.django_db()
     def test_portfolioWithUnitsChanges_checkIfUnitsAreCalculatedCorrectly_allOK(
@@ -219,7 +223,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == 4
+        assert analyzer.nav_components.units == 4
 
     @pytest.mark.django_db()
     def test_portfolioWithTotalNegativeUnitsChanges_checkIfUnitsAreCalculatedCorrectly_allOK(
@@ -248,7 +252,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == -5
+        assert analyzer.nav_components.units == -5
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')
@@ -299,7 +303,7 @@ class TestPortfolioAnalyzer:
         analyzer = PortfolioPerformanceAnalyzer(
             single_portfolio, target_date=datetime.date(2023, 1, 2)
         )
-        assert analyzer.nav_calculator.value_of_receivables == 4_800_000
+        assert analyzer.nav_components.value_of_receivables == 4_800_000
 
     @pytest.mark.django_db()
     def test_portfolioWithSecurities_checkIfSecuritiesValueIsCalculatedCorrectly_allOK(
@@ -340,8 +344,8 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.value_of_stocks == 80_000
-        assert analyzer.nav_calculator.value_of_derivatives == 0
+        assert analyzer.nav_components.value_of_stocks == 80_000
+        assert analyzer.nav_components.value_of_derivatives == 0
 
     @pytest.mark.django_db()
     def test_portfolioWithAllChanges_checkNAVandAUMisCalculatedCorrectly_allOK(
@@ -362,9 +366,9 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2024, 1, 4, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == 1000
-        assert analyzer.nav_calculator.total_nav == 100_000
-        assert analyzer.nav_calculator.aum == 100_000
+        assert analyzer.nav_components.units == 1000
+        assert analyzer.nav_components.total_nav == 100_000
+        assert analyzer.nav_components.aum == 100_000
 
         baker.make(
             'balance.BalanceChange',
@@ -382,9 +386,9 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2024, 1, 6, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == 1000
-        assert analyzer.nav_calculator.total_nav == 100_000
-        assert analyzer.nav_calculator.aum == 100_000
+        assert analyzer.nav_components.units == 1000
+        assert analyzer.nav_components.total_nav == 100_000
+        assert analyzer.nav_components.aum == 100_000
 
         baker.make(
             'balance.BalanceChange',
@@ -402,9 +406,9 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2024, 1, 8, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == 1000
-        assert analyzer.nav_calculator.total_nav == 100_000
-        assert analyzer.nav_calculator.aum == 100_000
+        assert analyzer.nav_components.units == 1000
+        assert analyzer.nav_components.total_nav == 100_000
+        assert analyzer.nav_components.aum == 100_000
 
     @pytest.mark.django_db()
     def test_portfolioWithWithdrawalAndDepositActions_checkUnitsAndNAVCalculatedCorrectly_allOK(
@@ -422,12 +426,12 @@ class TestPortfolioAnalyzer:
         deposit.set_actor(ActorChoice.MANUAL)
         deposit.save()
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == deposit.issued_units
+        assert analyzer.nav_components.units == deposit.issued_units
         assert (
-            analyzer.nav_calculator.total_nav
+            analyzer.nav_components.total_nav
             == deposit.issued_units * deposit.issuance_nav_per_unit
         )
-        assert analyzer.nav_calculator.aum == 45_000_000
+        assert analyzer.nav_components.aum == 45_000_000
 
         withdrawal = baker.prepare(
             Withdrawal,
@@ -442,16 +446,16 @@ class TestPortfolioAnalyzer:
         withdrawal.save()
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
         assert (
-            analyzer.nav_calculator.units
+            analyzer.nav_components.units
             == deposit.issued_units - withdrawal.redeemed_units
         )
         assert (
-            analyzer.nav_calculator.total_nav
+            analyzer.nav_components.total_nav
             == deposit.issued_units * deposit.issuance_nav_per_unit
             - withdrawal.redeemed_units * withdrawal.redemption_nav_per_unit
         )
 
-        assert analyzer.nav_calculator.aum == 25_000_000
+        assert analyzer.nav_components.aum == 25_000_000
 
     @pytest.mark.django_db()
     def test_portfolioWithOverallMinusBalanceChanges_getAUMAndNAV_AUMIsGreaterThanNAV(
@@ -488,8 +492,8 @@ class TestPortfolioAnalyzer:
             security=determined_security,
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.aum == 10_000_000
-        assert analyzer.nav_calculator.total_nav == 0
+        assert analyzer.nav_components.aum == 10_000_000
+        assert analyzer.nav_components.total_nav == 0
 
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
@@ -1490,12 +1494,12 @@ class TestPortfolioAnalyzer:
             security=fara_bourse_security,
         )
 
-        p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.nav_calculator.value_of_stocks == 2_000
-        assert p.nav_calculator.value_of_stocks_minus_commission == 1000 * (
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        assert analyzer.nav_components.value_of_stocks == 2_000
+        assert analyzer.nav_components.value_of_stocks_minus_commission == 1000 * (
             1 - 0.5038
         ) + 1000 * (1 - 0.0088)
-        assert p.nav_calculator.total_nav_minus_commission == 1000 * (
+        assert analyzer.nav_components.total_nav_minus_commission == 1000 * (
             1 - 0.5038
         ) + 1000 * (1 - 0.0088)
 

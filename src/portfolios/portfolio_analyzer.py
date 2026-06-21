@@ -12,7 +12,6 @@ from portfolios.cash_flow_interval import (
     DateTimeAccurateCashFlowInterval,
     DateAccurateCashFlowInterval,
 )
-from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
 from portfolios.portfolio_calculation_context import CalculationContext
 from securities.models.security import OPTION_TYPES
 
@@ -33,12 +32,11 @@ class PortfolioPerformanceAnalyzer:
         self._calculation_context = calculation_context or CalculationContext(
             portfolio=self.portfolio, target_datetime=self.target_datetime
         )
-        self.nav_calculator = PortfolioNAVCalculator(
-            calculation_context=self._calculation_context,
-            portfolio=self.portfolio,
-            target_datetime=self.target_datetime,
+        self.nav_components = (
+            self._calculation_context.nav_calculator.calculate_all_for_a_datetime(
+                self.target_datetime
+            )
         )
-        self.nav_calculator.calculate_all()
         self.portfolio_start_datetime = None
         self.portfolio_fiscal_year_calculation_start_date = None
         self.average_capital = None
@@ -96,15 +94,17 @@ class PortfolioPerformanceAnalyzer:
         if not start_date:
             start_date = self.portfolio_start_datetime
         start_datetime = get_timezone_adjusted_max_datetime_of_a_date(start_date)
-        end_total_nav = (
-            self.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
-                self.target_datetime
-            )
+        end_total_nav = self._calculation_context.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+            self.target_datetime
         )
-        start_nav = self.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+        start_nav = self._calculation_context.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
             start_datetime
         )
-        net_cash_flow = self.nav_calculator.get_total_net_cash_flow(start_datetime)
+        net_cash_flow = (
+            self._calculation_context.nav_calculator.get_total_net_cash_flow(
+                start_datetime, self.target_datetime
+            )
+        )
         return end_total_nav - start_nav - net_cash_flow
 
     def _calculate_monthly_gain(self):
@@ -238,7 +238,7 @@ class PortfolioPerformanceAnalyzer:
                         merged_cash_flow_actions[i][0].datetime,
                         merged_cash_flow_actions[i + 1][0].datetime,
                         cash_flow_base_actions=cash_flow_actions,
-                        nav_calculator=self.nav_calculator,
+                        nav_calculator=self._calculation_context.nav_calculator,
                     )
                 )
             if self.target_datetime > merged_cash_flow_actions[-1][0].datetime:
@@ -248,7 +248,7 @@ class PortfolioPerformanceAnalyzer:
                         merged_cash_flow_actions[-1][0].datetime,
                         self.target_datetime,
                         cash_flow_base_actions=cash_flow_actions,
-                        nav_calculator=self.nav_calculator,
+                        nav_calculator=self._calculation_context.nav_calculator,
                     )
                 )
             if start_datetime < merged_cash_flow_actions[0][0].datetime:
@@ -258,7 +258,7 @@ class PortfolioPerformanceAnalyzer:
                         start_datetime,
                         merged_cash_flow_actions[0][0].datetime,
                         cash_flow_base_actions=cash_flow_actions,
-                        nav_calculator=self.nav_calculator,
+                        nav_calculator=self._calculation_context.nav_calculator,
                     )
                 ] + cash_flow_intervals
         else:
@@ -268,7 +268,7 @@ class PortfolioPerformanceAnalyzer:
                     start_datetime,
                     self.target_datetime,
                     cash_flow_base_actions=cash_flow_actions,
-                    nav_calculator=self.nav_calculator,
+                    nav_calculator=self._calculation_context.nav_calculator,
                 )
             ]
 
@@ -296,7 +296,7 @@ class PortfolioPerformanceAnalyzer:
                         cash_flow_dates[i],
                         cash_flow_dates[i + 1],
                         base_actions_qs=cash_flows,
-                        nav_calculator=self.nav_calculator,
+                        nav_calculator=self._calculation_context.nav_calculator,
                     )
                 )
             if self.target_datetime.date() > cash_flow_dates[-1]:
@@ -306,7 +306,7 @@ class PortfolioPerformanceAnalyzer:
                         cash_flow_dates[-1],
                         self.target_datetime.date(),
                         base_actions_qs=cash_flows,
-                        nav_calculator=self.nav_calculator,
+                        nav_calculator=self._calculation_context.nav_calculator,
                     )
                 )
             if start_date < cash_flow_dates[0]:
@@ -316,7 +316,7 @@ class PortfolioPerformanceAnalyzer:
                         start_date,
                         cash_flow_dates[0],
                         base_actions_qs=cash_flows,
-                        nav_calculator=self.nav_calculator,
+                        nav_calculator=self._calculation_context.nav_calculator,
                     )
                 ] + cash_flow_intervals
         else:
@@ -326,7 +326,7 @@ class PortfolioPerformanceAnalyzer:
                     start_date,
                     self.target_datetime.date(),
                     base_actions_qs=cash_flows,
-                    nav_calculator=self.nav_calculator,
+                    nav_calculator=self._calculation_context.nav_calculator,
                 )
             ]
 
@@ -347,9 +347,12 @@ class PortfolioPerformanceAnalyzer:
             start_datetime = self.portfolio_start_datetime
         else:
             start_datetime = get_timezone_adjusted_min_datetime_of_a_date(start_date)
-        total_net_cash_flow = self.nav_calculator.get_total_net_cash_flow(
-            get_timezone_adjusted_min_datetime_of_a_date(
-                start_datetime.date() + datetime.timedelta(days=1)
+        total_net_cash_flow = (
+            self._calculation_context.nav_calculator.get_total_net_cash_flow(
+                get_timezone_adjusted_min_datetime_of_a_date(
+                    start_datetime.date() + datetime.timedelta(days=1)
+                ),
+                self.target_datetime,
             )
         )
         cash_flow_intervals = self._get_cash_flow_intervals_date_accurate(

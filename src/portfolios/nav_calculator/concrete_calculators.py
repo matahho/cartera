@@ -2,7 +2,6 @@ from functools import cache
 
 from portfolios.models.preferences import PortfolioPreferencesLog
 from portfolios.nav_calculator.base import BaseNAVCalculator
-from portfolios.portfolio_calculation_context import CalculationContext
 from securities.analyzer.concrete_analyzers import (
     PortfolioSecurityAnalyzer,
     PortfolioManagerSecurityAnalyzer,
@@ -16,10 +15,6 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
             PortfolioPreferencesLog.get_list_for_a_portfolio(self.portfolio)
         )
         super().__init__(*args, **kwargs)
-        if self.calculation_context is None:
-            self.calculation_context = CalculationContext(
-                portfolio=self.portfolio, target_datetime=self.target_datetime
-            )
         self._min_rehydration_datetime = (
             self.calculation_context.min_rehydration_datetime
             or self.portfolio.get_min_rehydration_datetime()
@@ -71,11 +66,6 @@ class PortfolioManagerNAVCalculator(BaseNAVCalculator):
     def __init__(self, portfolio_manager, *args, **kwargs):
         self.portfolio_manager = portfolio_manager
         super().__init__(*args, **kwargs)
-        if self.calculation_context is None:
-            self.calculation_context = CalculationContext(
-                portfolio_manager=self.portfolio_manager,
-                target_datetime=self.target_datetime,
-            )
 
     def _create_filter_of_changes(self):
         return {'portfolio__portfolio_manager': self.portfolio_manager}

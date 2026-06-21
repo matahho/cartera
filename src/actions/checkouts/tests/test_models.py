@@ -7,7 +7,7 @@ from django.utils import timezone
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
 from actions.models import ActorChoice
 from balance.models import BalanceChange
-from portfolios.nav_calculator.concrete_calculators import PortfolioNAVCalculator
+from portfolios.portfolio_calculation_context import CalculationContext
 from receivables.api.exceptions import AlreadyCheckedOutError
 from units.models import UnitsChange
 
@@ -38,13 +38,17 @@ class TestCheckoutAndDepositModel:
     ):
         checkout_and_deposit.delete()
         assert BalanceChange.objects.count() == 2
-        calculator = PortfolioNAVCalculator(
+
+        context = CalculationContext(
+            target_datetime=timezone.now(),
             portfolio=single_portfolio,
         )
-        calculator.calculate_all()
-        assert calculator.value_of_receivables == receivable.get_amount()
-        assert calculator.balance == 2000
-        assert calculator.units == 2
+        nav_components = context.nav_calculator.calculate_all_for_a_datetime(
+            context.target_datetime
+        )
+        assert nav_components.value_of_receivables == receivable.get_amount()
+        assert nav_components.balance == 2000
+        assert nav_components.units == 2
 
 
 class TestCheckoutAndWithdrawalModel:
@@ -54,13 +58,16 @@ class TestCheckoutAndWithdrawalModel:
     ):
         checkout_and_withdraw.delete()
         assert BalanceChange.objects.count() == 2
-        calculator = PortfolioNAVCalculator(
+        context = CalculationContext(
+            target_datetime=timezone.now(),
             portfolio=single_portfolio,
         )
-        calculator.calculate_all()
-        assert calculator.value_of_receivables == receivable.get_amount()
-        assert calculator.balance == 2000
-        assert calculator.units == 2
+        nav_components = context.nav_calculator.calculate_all_for_a_datetime(
+            context.target_datetime
+        )
+        assert nav_components.value_of_receivables == receivable.get_amount()
+        assert nav_components.balance == 2000
+        assert nav_components.units == 2
 
     @pytest.mark.django_db()
     def test_portfolioExists_checkoutActionWithoutDepositCreated_changesCreatedCorrectly(
