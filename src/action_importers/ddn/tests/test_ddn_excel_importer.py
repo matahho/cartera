@@ -1156,6 +1156,35 @@ class TestDDNExcelImporter:
         assert Sale.objects.first().broker == brokers[1]
 
     @pytest.mark.django_db()
+    def test_brokerNameContainsHalfSpace_importActionsUsingDDNImporter_existingBrokerAssigned(
+        self,
+        mocked_records,
+        ddn_import_request,
+        ddn_securities,
+        commissions,
+        brokers,
+    ):
+        mocked_records.return_value = [
+            {
+                'security_symbol': ddn_securities[0].symbol,
+                'security_symbol_12chars': ddn_securities[0].symbol_12chars,
+                'date_str': '1398/05/26',
+                'buy_volume': 500,
+                'sale_volume': 0,
+                'buy_average_price': 50,
+                'sale_average_price': 0,
+                'broker_name': brokers[0].name.replace(' ', '\u200c'),
+                'broker_csd_code': '',
+                'csd_transaction_id': 'IRP987654321',
+            },
+        ]
+
+        TradeImportHandler(ddn_import_request).execute()
+
+        assert Buy.objects.count() == 1
+        assert Buy.objects.first().broker == brokers[0]
+
+    @pytest.mark.django_db()
     def test_brokerCSDCodeDoesNotExist_importActionsUsingDDNImporter_newBrokerCreatedWithProposedName(
         self,
         mocked_records,

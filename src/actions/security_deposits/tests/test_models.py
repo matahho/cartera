@@ -6,6 +6,7 @@ import pytest
 from actions.models import ActionTypeChoice
 from actions.security_deposits.models import SecurityDeposit
 from commissions.commission_calculator import DEFAULT_COMMISSIONS
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import SecurityChange
 from units.models import UnitsChange
 
@@ -29,6 +30,12 @@ class TestSecurityDepositModel:
 
         assert security_change.volume_change == security_deposit.deposit_volume
         assert security_change.volume_change >= 0
+
+        default_broker = get_portfolio_preferences(
+            portfolio=portfolio_with_change_data.id,
+            date=security_deposit.datetime.date(),
+        ).default_broker
+        assert security_deposit.broker == default_broker
 
         assert (
             unit_change.volume_change

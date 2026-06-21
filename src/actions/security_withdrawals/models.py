@@ -3,6 +3,7 @@ import logging
 from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from actions.mixins import (
@@ -14,6 +15,7 @@ from actions.models import BaseAction, ActionTypeChoice
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
 )
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import SecurityChange
 from securities.price_v2 import Price
 from securities.repository import SecurityRepository
@@ -35,6 +37,13 @@ class SecurityWithdrawal(
     withdrawal_price = models.PositiveIntegerField(_('Withdrawal Price'))
     redemption_nav_per_unit = models.FloatField(
         verbose_name=_('Redemption NAV per unit')
+    )
+    broker = models.ForeignKey(
+        to='brokers.Broker',
+        on_delete=models.PROTECT,
+        verbose_name=_('Broker'),
+        null=True,
+        blank=True,
     )
 
     def _apply_changes(self):
@@ -83,6 +92,13 @@ class SecurityWithdrawal(
 
     def get_affected_security(self):
         return self.security
+
+    def save(self, *args, **kwargs):
+        if self.broker_id is None:
+            self.broker = get_portfolio_preferences(
+                portfolio=self.portfolio.id, date=timezone.now().date()
+            ).default_broker
+        super().save(*args, **kwargs)
 
     class Meta:
         constraints = [

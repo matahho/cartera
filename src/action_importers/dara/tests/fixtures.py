@@ -27,13 +27,14 @@ def dara_import_request(single_portfolio) -> DaraImportRequest:
 
 
 @pytest.fixture
-def dara_json_records(ddn_securities):
+def dara_json_records(ddn_securities, brokers):
     return [
         {
             'security_symbol': ddn_securities[i % 3].symbol,
             'security_deposit_volume': i * 100,
             'total_paid': i * 1000,
             'asset_type': CSDAssetType.NORMAL,
+            'broker_name': str(brokers[i % 3].name),
         }
         for i in range(1, 21)
     ]

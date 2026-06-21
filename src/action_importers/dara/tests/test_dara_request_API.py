@@ -218,6 +218,7 @@ class TestDaraImportRequestAPI:
         single_portfolio,
         snapshot,
         mocked_dara_import_on_commit,
+        brokers,
     ):
         mocked_records.return_value = [
             {
@@ -225,6 +226,7 @@ class TestDaraImportRequestAPI:
                 'security_deposit_volume': 100,
                 'total_paid': 1000,
                 'asset_type': CSDAssetType.NORMAL,
+                'broker_name': brokers[1].name,
             }
         ]
         mocked_dps_data.return_value = [

@@ -52,6 +52,7 @@ class TestDARAOverallWorkflow:
         dps_data_from_core,
         capital_raise_data_from_core,
         capital_raise_registration_data_from_core,
+        brokers,
     ):
         mocked_dps_data.return_value = dps_data_from_core
         mocked_capital_raises_data.return_value = capital_raise_data_from_core
@@ -81,12 +82,12 @@ class TestDARAOverallWorkflow:
 
         dara_request.save()
         dara_request.refresh_from_db()
+        assert dara_request.error_message is None
 
         assert (
             dara_request.status == ImportStatusChoices.SUCCESS
         ), f'Import failed with: {dara_request.error_message}'
 
-        assert dara_request.error_message is None
         assert SecurityDeposit.objects.count() == 3
 
         assert DPS.objects.count() == 1

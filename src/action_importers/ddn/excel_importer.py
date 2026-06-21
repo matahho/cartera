@@ -5,11 +5,7 @@ from django.db import IntegrityError
 from jdatetime import datetime as jdatetime
 from psycopg2 import errors
 
-from action_importers.base_excel_importer import (
-    BaseExcelImporter,
-    _CSDSecurityResolver,
-    _BrokerCache,
-)
+from action_importers.base_excel_importer import BaseExcelImporter, _CSDSecurityResolver
 
 from action_importers.ddn.action_creation_strategy import (
     OptionSettlementCreationStrategy,
@@ -32,6 +28,10 @@ from action_importers.exceptions import (
 )
 from actions.models import ActorChoice
 from commissions.cashbacks.repository import CashbackRepository
+from brokers.models import Broker
+from brokers.repository import BrokerRepository
+from portfolios.preferences_utils import get_portfolio_preferences
+from django.utils import timezone
 
 logger = logging.getLogger('django')
 
@@ -52,7 +52,6 @@ class _ActionRow:
         broker_csd_code: str,
         csd_transaction_id: str,
         ddn_import_request: DDNImportRequest,
-        broker_cache: _BrokerCache,
     ):
 
         self.buy_volume = buy_volume
@@ -71,10 +70,14 @@ class _ActionRow:
         if not self.security:
             raise ImporterRowSecurityError(security_symbol, security_symbol_12chars)
 
-        self.broker = broker_cache.get_or_create_broker(
-            broker_csd_code=broker_csd_code, broker_name=broker_name
-        )
         self.date = self._parse_date(date_str=date_str)
+
+        self.broker = self._get_or_create_broker(
+            broker_csd_code=broker_csd_code,
+            broker_name=broker_name,
+            target_date=self.date,
+        )
+
         self.csd_transaction_id = csd_transaction_id
         self.action_creation_strategy = self._get_action_creation_strategy()
 
@@ -109,6 +112,33 @@ class _ActionRow:
             for option_settlement_special_char in OPTION_SETTLEMENT_CHARACTER_PARAMS.keys()
         )
 
+    def _get_or_create_broker(
+        self,
+        broker_csd_code: str,
+        broker_name: str | None = None,
+        target_date=timezone.now().date(),
+    ) -> Broker:
+        if not broker_csd_code and not broker_name:
+
+            return get_portfolio_preferences(
+                portfolio=self.ddn_import_request.portfolio, date=target_date
+            ).default_broker
+
+        broker_repository = BrokerRepository()
+
+        founded_broker = broker_repository.get_by_csd_code(
+            broker_csd_code
+        ) or broker_repository.get_by_name(broker_name)
+
+        if not founded_broker:
+            founded_broker = Broker.objects.create(
+                csd_code=broker_csd_code,
+                proposed_name=broker_name,
+            )
+            BrokerRepository.invalidate_instance()
+
+        return founded_broker
+
     def create_corresponding_action_in_memory(self):
         action_class = self.action_creation_strategy.action_class
         in_memory_action = action_class(
@@ -137,8 +167,6 @@ class DDNExcelImporter(BaseExcelImporter):
 
     def __init__(self, import_request):
         super().__init__(import_request)
-        portfolio = self.import_request.portfolio
-        self.broker_cache = _BrokerCache(portfolio=portfolio)
         CashbackRepository.invalidate_instance()
 
     def _get_necessary_titles(self) -> Set[str]:
@@ -155,11 +183,13 @@ class DDNExcelImporter(BaseExcelImporter):
             'csd_transaction_id',
         }
 
+    def _get_half_space_normalized_titles(self) -> Set[str]:
+        return {'broker_name'}
+
     def _create_row_instance(self, row, row_number):
         return _ActionRow(
             **row,
             ddn_import_request=self.import_request,
-            broker_cache=self.broker_cache,
         )
 
     def _save_in_memory_row_action(self, action, row_number):
