@@ -1,0 +1,19 @@
+# serializer version: 1
+# name: TestStockRightDismissalsAPI.test_securityIsNotStockRight_createDismissalAPICalled_badRequestErrorReturned
+  b'{"stock_right_security_id":["Provided security is not type of a stock right security"]}'
+# ---
+# name: TestStockRightDismissalsAPI.test_stockRightDismissalExists_deleteDismissalAPICalled_deletedSuccessfully
+  b''
+# ---
+# name: TestStockRightDismissalsAPI.test_stockRightDismissalExists_editDismissalAPICalledWithNewSecurityID_editedSuccessfullyAndSecurityIgnored
+  b'{"dismissed_volume":2000,"total_receivable_amount":6000000,"stock_right_security":{"id":"9090","name":"sec2-stock-right","symbol":"bar\xd8\xad","security_type":"stock_right"},"datetime":"2023-10-10T12:00:00Z"}'
+# ---
+# name: TestStockRightDismissalsAPI.test_stockRightDismissalExists_editDismissalAPICalled_deletedSuccessfully
+  b'{"dismissed_volume":2000,"total_receivable_amount":6000000,"stock_right_security":{"id":"9090","name":"sec2-stock-right","symbol":"bar\xd8\xad","security_type":"stock_right"},"datetime":"2023-10-10T12:00:00Z"}'
+# ---
+# name: TestStockRightDismissalsAPI.test_stockRightDoesNotExists_createDismissalAPICalled_badRequestReturned
+  b'{"stock_right_security_id":["Security with given ID does not exists"]}'
+# ---
+# name: TestStockRightDismissalsAPI.test_stockRightExists_createDismissalsAPICalled_dismissalCreated
+  b'{"dismissed_volume":1000,"total_receivable_amount":2000000,"stock_right_security":{"id":"9090","name":"sec2-stock-right","symbol":"bar\xd8\xad","security_type":"stock_right"},"datetime":"2023-10-10T12:00:00Z"}'
+# ---

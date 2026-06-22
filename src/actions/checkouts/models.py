@@ -105,7 +105,7 @@ class CheckoutAndWithdrawal(BaseAction, BaseCashFlowAction):
     class Meta:
         constraints = [
             CheckConstraint(
-                check=Q(redemption_nav_per_unit__gt=0),
+                condition=Q(redemption_nav_per_unit__gt=0),
                 name='redemption_nav_per_unit must be greater than zero',
             )
         ]

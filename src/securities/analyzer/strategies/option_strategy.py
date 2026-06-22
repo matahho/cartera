@@ -5,6 +5,4 @@ from securities.visitors import OptionPerformanceActionVisitor
 
 class OptionStrategy(BaseSecurityPerformanceStrategy):
     query_util = OptionQueryUtils
-
-    def _initialize_performance_visitor(self):
-        return OptionPerformanceActionVisitor(filter_kwargs=self.filter_kwargs)
+    visitor_class = OptionPerformanceActionVisitor

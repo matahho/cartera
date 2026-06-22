@@ -57,19 +57,20 @@ class PortfolioStatisticsViewSet(
         analyzer = PortfolioPerformanceAnalyzer(
             self.request.portfolio, target_date=date
         )
+        analyzer.calculate_all()
 
         self.check_object_permissions(self.request, self.request.portfolio)
 
         obj = PortfolioStatistics(
             portfolio=analyzer.portfolio,
             date=date,
-            units=analyzer.nav_calculator.units,
-            total_nav=analyzer.nav_calculator.total_nav,
-            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
-            aum=analyzer.nav_calculator.aum,
-            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
-            value_of_stocks=analyzer.nav_calculator.value_of_stocks,
-            value_of_derivatives=analyzer.nav_calculator.value_of_derivatives,
+            units=analyzer.nav_components.units,
+            total_nav=analyzer.nav_components.total_nav,
+            total_nav_minus_commission=analyzer.nav_components.total_nav_minus_commission,
+            aum=analyzer.nav_components.aum,
+            aum_minus_commission=analyzer.nav_components.aum_minus_commission,
+            value_of_stocks=analyzer.nav_components.value_of_stocks,
+            value_of_derivatives=analyzer.nav_components.value_of_derivatives,
             twrr=analyzer.twrr,
             mwrr=analyzer.mwrr,
             monthly_mwrr=analyzer.monthly_mwrr,
@@ -82,8 +83,8 @@ class PortfolioStatisticsViewSet(
             daily_gain=analyzer.daily_gain,
             monthly_gain=analyzer.monthly_gain,
             annual_gain=analyzer.annual_gain,
-            value_of_receivables=analyzer.nav_calculator.value_of_receivables,
-            value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
+            value_of_receivables=analyzer.nav_components.value_of_receivables,
+            value_of_stocks_minus_commission=analyzer.nav_components.value_of_stocks_minus_commission,
             average_capital=analyzer.average_capital,
             fiscal_year_twrr=analyzer.fiscal_year_twrr,
             fiscal_year_mwrr=analyzer.fiscal_year_mwrr,
@@ -158,13 +159,14 @@ class PortfolioAUMSummaryAPIView(BasePortfolioViewMixin, RetrieveAPIView):
         analyzer = PortfolioPerformanceAnalyzer(
             self.request.portfolio, target_date=date
         )
+        analyzer.calculate_all()
 
         self.check_object_permissions(self.request, self.request.portfolio)
 
         obj = PortfolioStatistics(
             portfolio=analyzer.portfolio,
             date=date,
-            aum=analyzer.nav_calculator.aum,
+            aum=analyzer.nav_components.aum,
         )
         return obj
 
@@ -174,7 +176,9 @@ class PortfolioAUMSummaryAPIView(BasePortfolioViewMixin, RetrieveAPIView):
         target_date = self._extract_target_date_from_kwargs()
 
         prev_date_portfolio_statistics_obj = (
-            PortfolioStatistics.objects.filter(date__lt=target_date)
+            PortfolioStatistics.objects.filter(
+                date__lt=target_date, portfolio=self.request.portfolio
+            )
             .order_by('-date')
             .first()
         )

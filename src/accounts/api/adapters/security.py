@@ -2,8 +2,9 @@ from functools import cached_property
 
 from django.utils import timezone
 
-from securities.models import SecurityChange, SecurityWithTradeMarket
-from securities.performance_utils import get_security_performance_for_a_datetime
+from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
+from securities.models import SecurityChange
+from securities.repository import SecurityRepository
 
 
 class PortfolioManagerSecurityAdapter:
@@ -24,20 +25,14 @@ class PortfolioManagerSecurityAdapter:
             portfolio__portfolio_manager=self.portfolio_manager,
             security=self.security,
         ).distinct('security', 'portfolio')
-        sec_map = (
-            SecurityWithTradeMarket.objects.filter(
-                id__in=[item.security_id for item in security_changes],
-            )
-            .select_related('underwrite_detail', 'fund_detail')
-            .in_bulk(field_name='id')
-        )
+        sec_map = SecurityRepository().get_security_cache_map_by_id()
 
         return [
-            get_security_performance_for_a_datetime(
+            PortfolioSecurityAnalyzer(
                 portfolio=item.portfolio,
-                security_with_trade_market=sec_map[item.security_id],
-                datetime=target_datetime,
-            )
+                security=sec_map[item.security_id],
+                target_datetime=target_datetime,
+            ).calculate_all()
             for item in security_changes
         ]
 
@@ -69,8 +64,7 @@ class AggregatedPerformanceAdapter:
     def cost_per_share(self):
         total_cost = sum(performance.cost for performance in self.performances)
         total_volume = sum(
-            performance.security_aggregation.total_volume
-            for performance in self.performances
+            performance.total_volume for performance in self.performances
         )
         return total_cost / total_volume if total_volume > 0 else 0
 
@@ -122,15 +116,17 @@ class AggregatedPerformanceAdapter:
         return self.sold_value / sold_volume
 
     @property
-    def sold_volume_since_start(self) -> int:
+    def sold_volume_since_first_action(self) -> int:
         return sum(
-            performance.sold_volume_since_start for performance in self.performances
+            performance.sold_volume_since_first_action
+            for performance in self.performances
         )
 
     @property
-    def sold_value_since_start(self) -> int:
+    def sold_value_since_first_action(self) -> int:
         return sum(
-            performance.sold_value_since_start for performance in self.performances
+            performance.sold_value_since_first_action
+            for performance in self.performances
         )
 
     @property
@@ -155,7 +151,7 @@ class AggregatedPerformanceAdapter:
 
     @property
     def average_sold_price_since_start(self) -> int:
-        sold_volume_since_start = self.sold_volume_since_start
+        sold_volume_since_start = self.sold_volume_since_first_action
         if sold_volume_since_start <= 0:
             return 0
-        return int(self.sold_value_since_start / sold_volume_since_start)
+        return int(self.sold_value_since_first_action / sold_volume_since_start)

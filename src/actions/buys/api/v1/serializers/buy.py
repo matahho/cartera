@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
@@ -7,6 +8,9 @@ from actions.buys.models import Buy
 from actions.underwrites.utils import reapply_underwrites_side_effect
 from actions.serializers import (
     ManualActionWithMeetingSideEffectModelSerializer,
+)
+from commissions.api.v1.serializers.commission_breakdown import (
+    TradeCommissionAmountBreakdownForSwaggerSerializer,
 )
 from portfolios.serializers_utils import CurrentPortfolioDefault
 from securities.api.v1.serializers import SecurityMinimalSerializer
@@ -17,6 +21,7 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     security_id = serializers.CharField(write_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
     security = SecurityMinimalSerializer(read_only=True)
+    commissions = serializers.SerializerMethodField(method_name='get_commissions')
 
     class Meta:
         model = Buy
@@ -28,7 +33,10 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             'security_id',
             'datetime',
             'security',
+            'commissions',
+            'cashback_amount',
         ]
+
         read_only_fields = [
             'uuid',
         ]
@@ -46,9 +54,15 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             reapply_underwrites_side_effect(instance)
             return instance
 
+    @extend_schema_field(TradeCommissionAmountBreakdownForSwaggerSerializer)
+    def get_commissions(self, obj: Buy):
+        amount_breakdown = obj.retrieve_commission_amount_breakdown_from_db()
+        return amount_breakdown
+
 
 class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     security = SecurityMinimalSerializer(read_only=True)
+    commissions = serializers.SerializerMethodField(method_name='get_commissions')
 
     class Meta:
         model = Buy
@@ -59,6 +73,7 @@ class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             'volume',
             'datetime',
             'security',
+            'commissions',
         ]
         read_only_fields = ['uuid']
 
@@ -67,3 +82,8 @@ class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
             instance = super().update(instance, validated_data)
             reapply_underwrites_side_effect(instance)
             return instance
+
+    @extend_schema_field(TradeCommissionAmountBreakdownForSwaggerSerializer)
+    def get_commissions(self, obj: Buy):
+        amount_breakdown = obj.retrieve_commission_amount_breakdown_from_db()
+        return amount_breakdown

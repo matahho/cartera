@@ -19,13 +19,14 @@ class TestPortfolioManagerAnalyzer:
         user,
         single_portfolio,
     ):
-        PortfolioManagerPerformanceAnalyzer(user)
+        PortfolioManagerPerformanceAnalyzer(user).calculate_all()
 
     @pytest.mark.django_db()
     def test_portfolioManagerWithOneDummyAction_portfolioManagerAnalyzed_noExceptionRaised(
         self, user, single_portfolio, dummy_action
     ):
         analyzer = PortfolioManagerPerformanceAnalyzer(user)
+        analyzer.calculate_all()
 
         assert analyzer.twrr is None
         assert analyzer.daily_twrr is None
@@ -90,6 +91,7 @@ class TestPortfolioManagerAnalyzer:
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date)
+        p.calculate_all()
         assert p.twrr == pytest.approx(0.19, abs=1e-02)
 
     @pytest.mark.django_db()
@@ -141,6 +143,7 @@ class TestPortfolioManagerAnalyzer:
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date.date())
+        p.calculate_all()
         assert p.twrr == p.annual_twrr == pytest.approx(-0.72, abs=1e-02)
 
     @pytest.mark.django_db()
@@ -221,6 +224,7 @@ class TestPortfolioManagerAnalyzer:
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date.date())
+        p.calculate_all()
         assert p.gain == pytest.approx(-162387, abs=1)
         assert p.daily_gain == pytest.approx(-2222.0, abs=1e-5)
         assert p.monthly_gain == pytest.approx(-2222.0, abs=1e-5)
@@ -275,6 +279,7 @@ class TestPortfolioManagerAnalyzer:
         )
 
         p = PortfolioManagerPerformanceAnalyzer(user, target_date.date())
+        p.calculate_all()
         assert p.gain is None
         assert p.daily_gain is None
         assert p.monthly_gain is None

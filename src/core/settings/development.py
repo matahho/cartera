@@ -8,7 +8,6 @@ REST_FRAMEWORK.update(
 
 DEBUG = True
 
-DEFAULT_FILE_STORAGE = environ.get('DEFAULT_FILE_STORAGE', '')
 AWS_S3_CUSTOM_DOMAIN = environ.get('AWS_S3_CUSTOM_DOMAIN', '')
 
 AWS_ACCESS_KEY_ID = environ.get('AWS_ACCESS_KEY_ID', '')

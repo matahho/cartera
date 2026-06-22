@@ -37,26 +37,24 @@ GENERATE_RANDOM_MARKET_INDICES = (
 # Application definition
 
 DEFAULT_INSTALLED_APPS = [
-    'multi_captcha_admin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'collectfasta',
     'django.contrib.staticfiles',
 ]
 
 THIRD_PARTIES = [
     'rest_framework',
     'corsheaders',
-    'jalali_date',
     'django_celery_beat',
     'drf_spectacular',
     'django_filters',
     'django_extensions',
     'silk',
     'import_export',
-    'captcha',
 ]
 
 APPS = [
@@ -67,6 +65,7 @@ APPS = [
     'balance',
     'brokers',
     'commissions',
+    'commissions.cashbacks',
     'receivables',
     'units',
     'actions',
@@ -93,8 +92,10 @@ APPS = [
     'actions.cost_amendments',
     'action_importers.ddn',
     'action_importers.dara',
+    'action_importers.brokers_importers',
     'notifications',
     'xtra',
+    'accounting',
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + THIRD_PARTIES + APPS
@@ -109,6 +110,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'core.logger_middleware.RequestResponseLoggingMiddleware',
+    'core.middlewares.AdminEnglishMiddleware',
 ]
 
 REST_FRAMEWORK = {
@@ -140,10 +142,23 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'accounting.context.django_ledger_context',
             ],
         },
     },
 ]
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+    },
+}
+COLLECTFASTA_STRATEGY = environ.get(
+    'COLLECTFASTA_STRATEGY', 'collectfasta.strategies.filesystem.FileSystemStrategy'
+)
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
@@ -252,33 +267,26 @@ CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_SOFT_TIME_LIMIT = 5 * 60
 
-DEFAULT_ROUTING_KEY = 'cartera.default'
-CELERY_TASK_DEFAULT_QUEUE = 'cartera_default'
+DEFAULT_ROUTING_KEY = 'default'
 
-SECURITY_AGGREGATION_ROUTING_KEY = 'security_aggregation'
-SECURITY_PERFORMANCE_ROUTING_KEY = 'security_performance'
 SECURITIES_ROUTING_KEY = 'securities'
 PORTFOLIO_ROUTING_KEY = 'portfolio'
 ACCOUNTS_ROUTING_KEY = 'accounts'
 IMPORTERS_ROUTING_KEY = 'importers'
-ACTIONS_ROUTING_KEY = 'actions'
 
 CELERY_TASK_QUEUES = (
-    Queue('cartera_default', routing_key=DEFAULT_ROUTING_KEY),
-    Queue('accounts', routing_key=ACCOUNTS_ROUTING_KEY),
-    Queue('security_aggregation', routing_key=SECURITY_AGGREGATION_ROUTING_KEY),
-    Queue('securities', routing_key=SECURITIES_ROUTING_KEY),
-    Queue('portfolio', routing_key=PORTFOLIO_ROUTING_KEY),
-    Queue('importers', routing_key=IMPORTERS_ROUTING_KEY),
-    Queue('actions', routing_key=ACTIONS_ROUTING_KEY),
+    Queue(name=DEFAULT_ROUTING_KEY, routing_key=DEFAULT_ROUTING_KEY),
+    Queue(name=ACCOUNTS_ROUTING_KEY, routing_key=ACCOUNTS_ROUTING_KEY),
+    Queue(name=PORTFOLIO_ROUTING_KEY, routing_key=PORTFOLIO_ROUTING_KEY),
+    Queue(name=IMPORTERS_ROUTING_KEY, routing_key=IMPORTERS_ROUTING_KEY),
+    Queue(name=SECURITIES_ROUTING_KEY, routing_key=SECURITIES_ROUTING_KEY),
 )
 
 FLOWER_USER = environ.get('FLOWER_USER', 'cartera')
 FLOWER_PASSWORD = environ.get('FLOWER_PASSWORD', 'cartera')
 
-ENIGMA_CORE_BASE_URL = environ.get(
-    'ENIGMA_CORE_BASE_URL', 'https://core.uat.enigmainvesting.ir'
-)
+ENIGMA_AUTH_SERVICE_BASE_URL = environ.get('ENIGMA_AUTH_SERVICE_BASE_URL')
+
 ENIGMA_API_KEY = environ.get('ENIGMA_API_KEY')
 
 ENIGMA_SECURITY_CORE_BASE_URL = environ.get('ENIGMA_SECURITY_CORE_BASE_URL')
@@ -343,7 +351,7 @@ DATE_STR_FORMAT = '%Y-%m-%d'
 KAFKA_HOSTS = environ.get('KAFKA_HOSTS', '')
 KAFKA_USERNAME = environ.get('KAFKA_USERNAME', '')
 KAFKA_PASSWORD = environ.get('KAFKA_PASSWORD', '')
-KAFKA_SASL_MECHANISM = environ.get('KAFKA_SASL_MECHANISM', '')
+KAFKA_SASL_MECHANISM = environ.get('KAFKA_SASL_MECHANISM', 'PLAIN')
 KAFKA_HOST_CA_URL = environ.get('KAFKA_HOST_CA_URL', '')
 KAFKA_DPS_TOPIC_NAME = environ.get('KAFKA_DPS_TOPIC_NAME', '')
 KAFKA_CAPITAL_RAISE_TOPIC_NAME = environ.get('KAFKA_CAPITAL_RAISE_TOPIC_NAME', '')
@@ -406,10 +414,9 @@ SNAPSHOTS_MONGO_HOST = environ.get('SNAPSHOTS_MONGO_HOST', 'localhost')
 SNAPSHOTS_MONGO_PORT = environ.get('SNAPSHOTS_MONGO_PORT', '27017')
 SNAPSHOTS_MONGO_DB_NAME = environ.get('SNAPSHOTS_MONGO_DB_NAME', 'cartera')
 
-MULTI_CAPTCHA_ADMIN = {
-    'engine': 'simple-captcha',
-}
-
 CORS_EXPOSE_HEADERS = [
     'X-Chart-Up-To-Date',
 ]
+DJANGO_LEDGER_USE_DEPRECATED_BEHAVIOR = False
+
+EXPORT_WATERMARK_DATETIME_FORMAT = '%Y/%m/%d %H:%M:%S'

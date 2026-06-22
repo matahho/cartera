@@ -1,7 +1,10 @@
+import datetime
+from unittest import mock
+
 import pytest
 from model_bakery import baker
-import datetime
 
+from action_importers.dara.excel_importer import CSDAssetType
 from action_importers.dara.models import (
     ImportStatusChoices,
     DaraImportRequest,
@@ -24,12 +27,45 @@ def dara_import_request(single_portfolio) -> DaraImportRequest:
 
 
 @pytest.fixture
-def dara_json_records(ddn_securities):
+def dara_json_records(ddn_securities, brokers):
     return [
         {
             'security_symbol': ddn_securities[i % 3].symbol,
             'security_deposit_volume': i * 100,
             'total_paid': i * 1000,
+            'asset_type': CSDAssetType.NORMAL,
+            'broker_name': str(brokers[i % 3].name),
         }
         for i in range(1, 21)
     ]
+
+
+@pytest.fixture
+def dara_json_rows_with_none_total_paid(ddn_securities):
+    return [
+        [
+            str(i + 1),  # row_number
+            'nonsense',  # share_holder_code
+            ddn_securities[i % 3].symbol,  # security_symbol
+            'a company',  # company_name
+            str(i * 100),  # security_deposit_volume
+            str(i * 100),  # tradeable_volume
+            '',  # total_paid
+            '1',  # percentage
+            CSDAssetType.NORMAL,  # asset_type,
+            'Robin Hood',  # broker_name
+            'Normal',  # status
+        ]
+        for i in range(1, 6)
+    ]
+
+
+@pytest.fixture
+def mocked_empty_core_meetings_api(request):
+    if 'no_mock_core' not in request.keywords:
+        mock_data = []
+        with mock.patch(
+            'action_importers.meeting_appliers.base_meeting_applier.BaseMeetingApplier._get_meetings_from_core_api',
+            return_value=mock_data,
+        ):
+            yield

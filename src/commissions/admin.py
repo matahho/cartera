@@ -1,10 +1,11 @@
 import decimal
 
+import jdatetime
 from django import forms
 from django.contrib import admin
-from jalali_date.templatetags.jalali_tags import to_jalali
 
 from commissions.models import TradeCommission
+from core.admin import superuser_admin_site
 
 
 class CustomDecimalWidget(forms.widgets.NumberInput):
@@ -51,7 +52,6 @@ class CommissionAdminForm(forms.ModelForm):
     tax_rate = forms.DecimalField(widget=CustomDecimalWidget)
 
 
-@admin.register(TradeCommission)
 class TradeCommissionAdmin(admin.ModelAdmin):
     list_display = [
         'id',
@@ -73,4 +73,7 @@ class TradeCommissionAdmin(admin.ModelAdmin):
         return obj.get_total_rate()
 
     def start_exercise_date(self, obj):
-        return to_jalali(obj.start_date)
+        return jdatetime.date.fromgregorian(date=obj.start_date)
+
+
+superuser_admin_site.register(TradeCommission, TradeCommissionAdmin)

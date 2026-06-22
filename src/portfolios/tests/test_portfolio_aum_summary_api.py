@@ -1,11 +1,16 @@
 import datetime
 from unittest import mock
+
 import pytest
 import pytz
 from django.utils import timezone
+from django.utils.timezone import make_aware
 from rest_framework import status
 from rest_framework.reverse import reverse
+
 from actions.buys.models import Buy
+from portfolios.models import PortfolioStatistics
+from securities.models import SecurityChange
 from xtra.coin_and_usd_cache_service import CoinAndUSDData
 
 
@@ -158,4 +163,52 @@ class TestPortfolioAUMSummaryAPIView:
         )
         response = api_client_with_auth_header.get(aum_summary_url)
         assert response.status_code == status.HTTP_200_OK
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    @mock.patch(
+        'portfolios.api.v1.views.portfolio_statistics.CoinAndUSDCacheService.get'
+    )
+    def test_multiplePortfoliosWithTheAUMExists_APICalled_AUMSummaryReturned(
+        self,
+        mocked_coin_and_usd_cache,
+        snapshot,
+        api_client_with_auth_header,
+        portfolios,
+        industry_one_security,
+        dummy_action,
+    ):
+        coin_and_usd_data = CoinAndUSDData(
+            free_usd=120, nima_usd=110, bahar_azadi_coin=1000
+        )
+        mocked_coin_and_usd_cache.return_value = coin_and_usd_data
+        for i, portfolio in enumerate(portfolios):
+            SecurityChange.objects.create(
+                security=industry_one_security,
+                volume_change=1000,
+                is_tradable=True,
+                portfolio=portfolio,
+                action=dummy_action,
+                datetime=make_aware(datetime.datetime(2023, 1, 1, 13, 00, 00)),
+            )
+            PortfolioStatistics.objects.create(
+                portfolio=portfolio,
+                date=datetime.date(2022, 1, 1) + datetime.timedelta(days=i),
+                units=100,
+                total_nav=1000 * (1 + i * 0.01) * 100,
+                total_nav_minus_commission=1000 * (1 + i * 0.01) * 100,
+                aum=1000 * (1 + i * 0.01),
+                aum_minus_commission=1000 * (1 + i * 0.01),
+                value_of_receivables=0,
+                twrr=(1 + i * 0.01),
+                mwrr=(1 + i * 0.01),
+                average_capital=400 - 2 * i,
+            )
+        aum_summary_url = reverse(
+            'portfolios:aum-summary',
+            kwargs={'portfolio_uuid': portfolios[0].uuid},
+        )
+        response = api_client_with_auth_header.get(aum_summary_url)
+        assert response.status_code == status.HTTP_200_OK
+
         snapshot.assert_match(response.content)

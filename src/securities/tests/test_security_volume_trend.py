@@ -8,8 +8,8 @@ from django.conf import settings
 
 from actions.buys.models import Buy
 from securities.analyzer.strategies.security_strategy import StockStrategy
-from securities.models import SecurityWithTradeMarket
-from securities.trends.volume_trend import SecurityVolumeTrend
+from securities.reports.trends.volume_trend import SecurityVolumeTrend
+from securities.repository import SecurityRepository
 
 
 class TestSecurityVolumeTrend:
@@ -47,8 +47,8 @@ class TestSecurityVolumeTrend:
                 portfolio=single_portfolio,
             )
 
-        security_with_trade_market = SecurityWithTradeMarket.objects.get(
-            id=determined_security.id,
+        security_with_trade_market = SecurityRepository().get_by_id(
+            determined_security.id
         )
         val_trend = SecurityVolumeTrend(
             portfolio=single_portfolio,
@@ -65,7 +65,7 @@ class TestSecurityVolumeTrend:
         action = trend[0]['action']
         performance = trend[0]['performance']
         volume_change = trend[0]['volume_change']
-        assert performance.security_aggregation.total_volume == 4 * 100
+        assert performance.total_volume == 4 * 100
         assert performance.cost == 4 * 100 * 900
         assert volume_change == 400
         assert action.action_type == 'buy'

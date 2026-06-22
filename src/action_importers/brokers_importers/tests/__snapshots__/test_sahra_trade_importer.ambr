@@ -1,0 +1,30 @@
+# serializer version: 1
+# name: TestSahraTradeImporter.test_importRequestWithWrongDescriptionExists_importRequestExecuted_rowsSkippedAndWarningAddedProperly
+  'Error in row 2: Invalid description string.'
+# ---
+# name: TestSahraTradeImporter.test_sahraDataWithInvalidSecuritiesNameExists_processImporter_mulipleErrorRaised
+  '''
+  Error in row 1: Invalid security symbol (random-wrong-sec1+xxs).
+  Error in row 2: Invalid security symbol (random-wrong-sec3+xxs).
+  Error in row 3: Invalid security symbol (random-wrong-sec2+xxs).
+  Error in row 4: Invalid security symbol (random-wrong-sec1+xxs).
+  Error in row 5: Invalid security symbol (random-wrong-sec3+xxs).
+  Error in row 6: Invalid security symbol (random-wrong-sec2+xxs).
+  Error in row 7: Invalid security symbol (random-wrong-sec1+xxs).
+  Error in row 8: Invalid security symbol (random-wrong-sec3+xxs).
+  Error in row 9: Invalid security symbol (random-wrong-sec2+xxs).
+  Error in row 10: Invalid security symbol (random-wrong-sec1+xxs).
+  '''
+# ---
+# name: TestSahraTradeImporter.test_sahraTradeImportReqExists_invalidDateStrFormatProcessed_dataFailureNotificationReturned
+  'Error in row 1: Invalid date string. Date should be in YYYY/MM/DD format.'
+# ---
+# name: TestSahraTradeImporter.test_sahraTradeImportReqExists_invalidDateStrFormatProcessed_dataFailureNotificationReturned.1
+  'An Error Occurred While Processing Trade Excel File'
+# ---
+# name: TestSahraTradeImporter.test_sahraTradeImportReqExists_invalidDebtorCreditorDataProcessed_properFailureNotificationReturned
+  'Error in row 1: Invalid debtor or creditor amount.'
+# ---
+# name: TestSahraTradeImporter.test_sahraTradeImportRequestExists_ExecutedCorrectly_successNotificationCreated
+  'Trade Excel File Processed successfully'
+# ---

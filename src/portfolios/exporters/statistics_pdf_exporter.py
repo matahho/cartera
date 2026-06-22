@@ -2,12 +2,9 @@ from django.utils.translation import gettext_lazy as _
 from portfolios.exporters.statistics_data_export_mixin import StatisticsDataExportMixin
 from securities.models.security import SecurityTypeChoices
 from xtra.exporters.base_pdf_exporter import BasePDFExporter
-from xtra.exporters.pdf_table_exporter_mixin import PDFTableExportMixin
 
 
-class StatisticsPDFExporter(
-    StatisticsDataExportMixin, PDFTableExportMixin, BasePDFExporter
-):
+class StatisticsPDFExporter(StatisticsDataExportMixin, BasePDFExporter):
     template_name = 'pdf_exports/statistics_portfolio_report.html'
     js_delay_ms = 2000
     table_title = _('Portfolio Statistics')

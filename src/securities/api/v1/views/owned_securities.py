@@ -1,8 +1,11 @@
 from rest_framework.generics import ListAPIView
+from silk.profiling.profiler import silk_profile
 
+from portfolios.tasks import recalculate_portfolio_statistics_from_a_date
 from portfolios.view_mixins import BasePortfolioViewMixin
 from securities.api.v1.serializers import SecurityMinimalSerializer
-from securities.models import Security, SecurityChange
+from securities.models import Security
+from securities.security_aggregation import SecurityAggregation
 
 
 class OwnedSecuritiesListAPIView(BasePortfolioViewMixin, ListAPIView):
@@ -10,11 +13,17 @@ class OwnedSecuritiesListAPIView(BasePortfolioViewMixin, ListAPIView):
     queryset = Security.objects.all()
 
     def get_queryset(self):
-        owned_securities = (
-            SecurityChange.objects.filter(
-                portfolio=self.request.portfolio,
-            )
-            .distinct('security')
-            .select_related('security')
+        return SecurityAggregation.get_all_time_owned_securities_of_a_portfolio(
+            self.request.portfolio
         )
-        return [sec_change.security for sec_change in owned_securities]
+
+
+class TempRecalculateChart(BasePortfolioViewMixin, ListAPIView):
+    serializer_class = SecurityMinimalSerializer
+
+    def get_queryset(self):
+        with silk_profile(name='recalculate'):
+            recalculate_portfolio_statistics_from_a_date(
+                self.request.portfolio.id, '2026-01-15'
+            )
+            return Security.objects.none()

@@ -4,10 +4,16 @@ import pytest
 from model_bakery import baker
 
 from securities import utils as security_utils
-from securities.models import SecurityWithTradeMarket, SecurityMarketChangeLog
+from securities.models import SecurityMarketChangeLog
 from securities.models.market_change_log import MarketChoice
 from securities.models.option_details import OptionTypeChoices
 from securities.models.security import SecurityTypeChoices
+from securities.repository import SecurityRepository
+
+
+@pytest.fixture(autouse=True)
+def clear_security_repo():
+    SecurityRepository._instances = {}
 
 
 @pytest.fixture
@@ -69,7 +75,7 @@ def commodity_security():
 
 @pytest.fixture
 def determined_security_with_market(determined_security):
-    return SecurityWithTradeMarket.objects.get(id=determined_security.id)
+    return SecurityRepository().get_by_id(determined_security.id)
 
 
 @pytest.fixture
@@ -162,6 +168,28 @@ def put_security_900(determined_security):
         'securities.Security',
         enigma_id='9089',
         symbol='ط' + 'unluck',
+        industry_code=1,
+        name='putin-stock',
+        security_type=SecurityTypeChoices.OPTION,
+    )
+    baker.make(
+        'securities.OptionDetail',
+        security=sec,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2024, 1, 1),
+        strike_price=900,
+        option_type=OptionTypeChoices.PUT,
+    )
+    return sec
+
+
+@pytest.fixture()
+def insurer_security_900(determined_security):
+    sec = baker.make(
+        'securities.Security',
+        enigma_id='9082',
+        symbol='ه' + 'unluck',
         industry_code=1,
         name='putin-stock',
         security_type=SecurityTypeChoices.INSURER_OPTION,

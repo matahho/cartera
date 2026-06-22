@@ -1,25 +1,34 @@
 import logging
 
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from actions.mixins import BaseCashFlowAction, ActionModelWithMeetingSideEffectMixin
+from actions.mixins import (
+    BaseCashFlowAction,
+    ActionModelWithMeetingSideEffectMixin,
+    PortfolioAndSecurityTypeDeNormalizationActionMixin,
+)
 from actions.models import BaseAction, ActionTypeChoice
 from commissions.commission_calculator import (
     CommissionCalculatorWithCache,
-    DEFAULT_COMMISSIONS,
 )
-from securities.exceptions import CommissionDoesNotExists
-from securities.models import SecurityChange, SecurityWithTradeMarket
+from portfolios.preferences_utils import get_portfolio_preferences
+from securities.models import SecurityChange
 from securities.price_v2 import Price
+from securities.repository import SecurityRepository
 from units.models import UnitsChange
 
 logger = logging.getLogger('django')
 
 
 class SecurityWithdrawal(
-    BaseAction, BaseCashFlowAction, ActionModelWithMeetingSideEffectMixin
+    PortfolioAndSecurityTypeDeNormalizationActionMixin,
+    BaseAction,
+    BaseCashFlowAction,
+    ActionModelWithMeetingSideEffectMixin,
 ):
     security = models.ForeignKey(
         'securities.Security', on_delete=models.PROTECT, verbose_name=_('Security')
@@ -28,6 +37,11 @@ class SecurityWithdrawal(
     withdrawal_price = models.PositiveIntegerField(_('Withdrawal Price'))
     redemption_nav_per_unit = models.FloatField(
         verbose_name=_('Redemption NAV per unit')
+    )
+    broker = models.ForeignKey(
+        to='brokers.Broker',
+        on_delete=models.PROTECT,
+        verbose_name=_('Broker'),
     )
 
     def _apply_changes(self):
@@ -62,35 +76,36 @@ class SecurityWithdrawal(
             )
             or self.withdrawal_price
         )
-        security_with_trade_market = SecurityWithTradeMarket.objects.get(
-            id=self.security.id
+        security_with_trade_market = SecurityRepository().get_by_id(self.security_id)
+
+        commission_amount_with_sign = (
+            CommissionCalculatorWithCache().calculate_commission_amount_with_sign(
+                security_with_trade_market,
+                action_type=ActionTypeChoice.SALE,
+                date=self.datetime.date(),
+                trade_value=gross_value,
+            )
         )
-        try:
-            commission_amount_with_sign = (
-                CommissionCalculatorWithCache().get_commission_amount_with_sign(
-                    security_with_trade_market,
-                    action_type=ActionTypeChoice.SALE,
-                    date=self.datetime.date(),
-                    trade_value=gross_value,
-                )
-            )
-        except CommissionDoesNotExists:
-            # logger.error(e, exc_info=True, extra={'combination': e.combination})
-            commission_rate = DEFAULT_COMMISSIONS.get(
-                security_with_trade_market.security_type, DEFAULT_COMMISSIONS['default']
-            )
-            return (
-                gross_value * (1 - commission_rate.get(ActionTypeChoice.SALE, 0)) * -1
-            )
         return (gross_value + commission_amount_with_sign) * -1
 
     def get_affected_security(self):
         return self.security
 
+    def save(self, *args, **kwargs):
+        if self.broker_id is None:
+            self.broker = get_portfolio_preferences(
+                portfolio=self.portfolio.id, date=timezone.now().date()
+            ).default_broker
+        super().save(*args, **kwargs)
+
     class Meta:
         constraints = [
             models.CheckConstraint(
-                check=Q(redemption_nav_per_unit__gt=0),
+                condition=Q(redemption_nav_per_unit__gt=0),
                 name='redemption_nav_greater_than_zero_constraint',
             )
         ]
+        indexes = (
+            BTreeIndex(fields=['re_portfolio', 'security_type']),
+            BTreeIndex(fields=['re_portfolio', 'security']),
+        )

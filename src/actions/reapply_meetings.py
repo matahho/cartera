@@ -1,8 +1,10 @@
-from action_importers.ddn.appliers.capital_raise_applier import CapitalRaiseApplier
-from action_importers.ddn.appliers.capital_raise_registration_applier import (
+from action_importers.meeting_appliers.capital_raise_applier import (
+    CapitalRaiseApplier,
+)
+from action_importers.meeting_appliers import (
     CapitalRaiseRegistrationApplier,
 )
-from action_importers.ddn.appliers.dps_applier import DPSApplier
+from action_importers.meeting_appliers.dps_applier import DPSApplier
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.dps.models import DPS
 from actions.exceptions import NotWithMeetingSideEffectActionError
@@ -28,7 +30,7 @@ def reapply_meetings_side_effect(action):
         securities=[action.get_affected_security()],
         tracing_number=action.uuid,
         actor=ActorChoice.ANOTHER_ACTION_SIDE_EFFECT,
-        start_date=action.datetime.date(),
+        start_date=action.get_reapply_date(),
     )
 
 

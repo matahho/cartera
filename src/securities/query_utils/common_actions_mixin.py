@@ -6,6 +6,7 @@ from actions.models import ActionTypeChoice
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
+from brokers.repository import BrokerRepository
 
 
 class CommonActionsQueryUtilsMixin:
@@ -20,7 +21,7 @@ class CommonActionsQueryUtilsMixin:
         security_map = {item.id: item for item in securities_with_trade_market}
         buy_data = (
             Buy.objects.filter(
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
                 **extra_filter_kwargs
@@ -30,9 +31,24 @@ class CommonActionsQueryUtilsMixin:
                 total_value=Sum('total_value'),
                 volume=Sum('volume'),
                 modified=Max('modified'),
+                broker_id=Max('broker_id'),
+                brokers_commission_amount=Sum('brokers_commission_amount'),
+                bourse_retail_trades_commission_amount=Sum(
+                    'bourse_retail_trades_commission_amount'
+                ),
+                central_depository_commission_amount=Sum(
+                    'central_depository_commission_amount'
+                ),
+                IT_management_commission_amount=Sum('IT_management_commission_amount'),
+                bourse_supervision_commission_amount=Sum(
+                    'bourse_supervision_commission_amount'
+                ),
+                rayan_commission_amount=Sum('rayan_commission_amount'),
+                tax_commission_amount=Sum('tax_commission_amount'),
             )
         )
         buys = []
+        broker_repo = BrokerRepository()
         for item in buy_data:
             buys.append(
                 Buy(
@@ -43,6 +59,22 @@ class CommonActionsQueryUtilsMixin:
                     portfolio=portfolio,
                     security=security_map[item['security_id']],
                     modified=item['modified'],
+                    broker=broker_repo.get_by_id(item['broker_id']),
+                    brokers_commission_amount=item.get('brokers_commission_amount'),
+                    bourse_retail_trades_commission_amount=item.get(
+                        'bourse_retail_trades_commission_amount'
+                    ),
+                    central_depository_commission_amount=item.get(
+                        'central_depository_commission_amount'
+                    ),
+                    IT_management_commission_amount=item.get(
+                        'IT_management_commission_amount'
+                    ),
+                    bourse_supervision_commission_amount=item.get(
+                        'bourse_supervision_commission_amount'
+                    ),
+                    rayan_commission_amount=item.get('rayan_commission_amount'),
+                    tax_commission_amount=item.get('tax_commission_amount'),
                 )
             )
         return buys
@@ -60,7 +92,7 @@ class CommonActionsQueryUtilsMixin:
             Sale.objects.filter(
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 **extra_filter_kwargs
             )
             .values('datetime', 'security_id')
@@ -68,9 +100,24 @@ class CommonActionsQueryUtilsMixin:
                 total_value=Sum('total_value'),
                 volume=Sum('volume'),
                 modified=Max('modified'),
+                broker_id=Max('broker_id'),
+                brokers_commission_amount=Sum('brokers_commission_amount'),
+                bourse_retail_trades_commission_amount=Sum(
+                    'bourse_retail_trades_commission_amount'
+                ),
+                central_depository_commission_amount=Sum(
+                    'central_depository_commission_amount'
+                ),
+                IT_management_commission_amount=Sum('IT_management_commission_amount'),
+                bourse_supervision_commission_amount=Sum(
+                    'bourse_supervision_commission_amount'
+                ),
+                rayan_commission_amount=Sum('rayan_commission_amount'),
+                tax_commission_amount=Sum('tax_commission_amount'),
             )
         )
         sales = []
+        broker_repo = BrokerRepository()
         for item in sale_data:
             sales.append(
                 Sale(
@@ -81,6 +128,22 @@ class CommonActionsQueryUtilsMixin:
                     portfolio=portfolio,
                     security=security_map[item['security_id']],
                     modified=item['modified'],
+                    broker=broker_repo.get_by_id(item['broker_id']),
+                    brokers_commission_amount=item.get('brokers_commission_amount'),
+                    bourse_retail_trades_commission_amount=item.get(
+                        'bourse_retail_trades_commission_amount'
+                    ),
+                    central_depository_commission_amount=item.get(
+                        'central_depository_commission_amount'
+                    ),
+                    IT_management_commission_amount=item.get(
+                        'IT_management_commission_amount'
+                    ),
+                    bourse_supervision_commission_amount=item.get(
+                        'bourse_supervision_commission_amount'
+                    ),
+                    rayan_commission_amount=item.get('rayan_commission_amount'),
+                    tax_commission_amount=item.get('tax_commission_amount'),
                 )
             )
         return sales
@@ -95,7 +158,7 @@ class CommonActionsQueryUtilsMixin:
     ):
         return list(
             SecurityDeposit.objects.filter(
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
                 **extra_filter_kwargs
@@ -112,7 +175,7 @@ class CommonActionsQueryUtilsMixin:
     ):
         return list(
             SecurityWithdrawal.objects.filter(
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
                 **extra_filter_kwargs
@@ -129,7 +192,7 @@ class CommonActionsQueryUtilsMixin:
     ):
         return list(
             CostAmendment.objects.filter(
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
                 **extra_filter_kwargs

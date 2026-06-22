@@ -15,8 +15,9 @@ from actions.capital_raise.models import CapitalRaiseRegistration
 from actions.models import ActionTypeChoice
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities import utils as security_util
-from securities.models import Security, SecurityChange, SecurityAggregation
+from securities.models import Security, SecurityChange
 from actions.utils import get_default_time_of_action_type
+from securities.security_aggregation import SecurityAggregation
 
 logger = logging.getLogger('django')
 
@@ -40,11 +41,11 @@ def validate_capital_raise_data(capital_raise_data):
         <= 0
     ):
         raise CapitalRaiseWithInvalidRaiseAmountError(
-            f'Capital raise with invalid raise amount with license ID: {capital_raise_data["license_id"]}'
+            f'Capital raise with invalid raise amount with license ID: {capital_raise_data['license_id']}'
         )
     if int(capital_raise_data['capital_before_raise']) <= 0:
         raise CapitalRaiseWithInvalidCapitalBeforeRaiseError(
-            f'Capital raise with invalid capital before raise with license ID: {capital_raise_data["license_id"]}'
+            f'Capital raise with invalid capital before raise with license ID: {capital_raise_data['license_id']}'
         )
 
 
@@ -57,7 +58,9 @@ def create_capital_raise_for_respective_portfolios(
         logger.exception(e)
         return
     security = Security.objects.get(enigma_id=capital_raise_data['security_id'])
-    stock_right_security = None
+    stock_right_security = Security.objects.filter(
+        symbol=security.symbol + security_util.STOCK_RIGHT_SYMBOL_LAST_CHAR
+    ).first()
     decision_date = datetime.datetime.strptime(
         capital_raise_data['decision_date'], settings.DATE_STR_FORMAT
     )
@@ -88,10 +91,6 @@ def create_capital_raise_for_respective_portfolios(
         + capital_raise_data['outsiders_equity_with_stock_right_denial_amount']
     )
 
-    if outsider_amount > 0:
-        stock_right_security = Security.objects.filter(
-            symbol=security.symbol + security_util.STOCK_RIGHT_SYMBOL_LAST_CHAR
-        ).first()
     with transaction.atomic():
         if bool(capital_raise_data['is_revised']):
             CapitalRaise.objects.filter(

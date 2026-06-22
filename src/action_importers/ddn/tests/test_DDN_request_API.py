@@ -7,15 +7,19 @@ from model_bakery import baker
 from rest_framework.reverse import reverse
 
 from action_importers.exceptions import ImporterRowErrorWrapper
-from action_importers.ddn.models import ImportStatusChoices, DDNImportRequest
+from action_importers.ddn.models import (
+    ImportStatusChoices,
+    DDNImportRequest,
+)
 from actions.models import BaseAction
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 
 
 @pytest.fixture()
 def mocked_ddn_import_on_commit():
     with mock.patch(
-        'action_importers.ddn.models.transaction.on_commit', new=lambda fn: fn()
+        'action_importers.ddn.models.transaction.on_commit',
+        new=lambda fn: fn(),
     ) as _fixture:
         yield _fixture
 
@@ -182,7 +186,7 @@ class TestDDNImportRequestAPI:
 
     @pytest.mark.django_db()
     @mock.patch(
-        'action_importers.ddn.ddn_excel_importer.DDNExcelImporter._convert_file_to_json'
+        'action_importers.ddn.excel_importer.DDNExcelImporter._convert_file_to_json'
     )
     def test_portfolioExists_createAPICalled_ddnProcessedSuccessfuly(
         self,
@@ -212,4 +216,64 @@ class TestDDNImportRequestAPI:
         response_json.pop('created')
         snapshot.assert_match(response_json)
         assert BaseAction.objects.count() == 20
-        assert PortfolioNotification.objects.count() == 1
+        assert UserNotification.objects.count() == 1
+
+    @pytest.mark.django_db
+    def test_ddnRequestWithWarningsExists_getAPICalled_correctResponseReturned(
+        self,
+        api_client_with_auth_header,
+        single_portfolio,
+        snapshot,
+    ):
+        ddn = baker.make(
+            'ddn.DDNImportRequest',
+            portfolio=single_portfolio,
+            uuid='c502ded7-7b1f-4e12-8350-542f022ce118',
+            status=ImportStatusChoices.SUCCESS,
+            apply_capital_raise=False,
+            apply_dps=False,
+            created=datetime.datetime(2024, 1, 1, 12, 12, 12),
+            import_file='http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_213.xlsx',
+            warning_message=f'{ImporterRowErrorWrapper.MESSAGE_PREFIX} 1: shit happened.'
+            f'\n{ImporterRowErrorWrapper.MESSAGE_PREFIX} 2: dafuq is this?!\nStupid Non Row Error.',
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:ddn-import-requests:ddn-import-requests-detail',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                    'uuid': ddn.uuid,
+                },
+            )
+        )
+        snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db
+    def test_ddnRequestWithWarningsExists_listAPICalled_hasWarningFieldIsTrue(
+        self,
+        api_client_with_auth_header,
+        single_portfolio,
+        snapshot,
+    ):
+        baker.make(
+            'ddn.DDNImportRequest',
+            portfolio=single_portfolio,
+            uuid='c502ded7-7b1f-4e12-8350-542f022ce118',
+            status=ImportStatusChoices.SUCCESS,
+            apply_capital_raise=False,
+            apply_dps=False,
+            created=datetime.datetime(2024, 1, 1, 12, 12, 12),
+            import_file='http://testserver/f9a81ad9-3a66-4a30-879d-d2aaa58bd3ff/mock_file_213.xlsx',
+            warning_message=f'{ImporterRowErrorWrapper.MESSAGE_PREFIX} 1: shit happened.'
+            f'\n{ImporterRowErrorWrapper.MESSAGE_PREFIX} 2: dafuq is this?!\nStupid Non Row Error.',
+        )
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:ddn-import-requests:ddn-import-requests-list',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            )
+        )
+        snapshot.assert_match(response.content)
+        assert response.json()[0].get('has_warning') is True

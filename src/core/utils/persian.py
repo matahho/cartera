@@ -1,7 +1,6 @@
 import itertools as it
 
-
-REPLACE_LIST = [('ي', 'ی'), ('ك', 'ک'), ('آ', 'ا')]
+REPLACE_LIST = [('ي', 'ی'), ('ك', 'ک')]
 
 
 def replace_terms(letter):
@@ -22,6 +21,16 @@ def replace_terms(letter):
             return letter, replace_letter
 
     return letter
+
+
+def normalize_str(str_input):
+    for item in REPLACE_LIST:
+        str_input = str_input.replace(item[0], item[1])
+    return str_input
+
+
+def replace_half_space_with(target_char, symbol):
+    return symbol.replace('\u200c', target_char).replace('\u200f', target_char)
 
 
 def str_permutations(word):

@@ -14,8 +14,10 @@ class StockRightDismissal(BaseAction, ReceivableCausalActionMixin):
         verbose_name=_('Security'),
         related_name='+',
     )
-    dismissed_volume = models.PositiveIntegerField(_('Dismissed Volume'))
-    total_receivable_amount = models.PositiveIntegerField(_('Total Receivable Amount'))
+    dismissed_volume = models.PositiveBigIntegerField(_('Dismissed Volume'))
+    total_receivable_amount = models.PositiveBigIntegerField(
+        _('Total Receivable Amount')
+    )
 
     def _apply_changes(self):
         SecurityChange.objects.create(

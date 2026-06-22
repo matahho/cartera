@@ -14,31 +14,26 @@ from securities.visitors.stock_right_performance import (
 
 class StockRightStrategy(BaseSecurityPerformanceStrategy):
     query_util = StockRightQueryUtils
+    visitor_class = StockRightPerformanceActionVisitor
 
-    def _get_queryset_from_db_with_kwargs(self, start_datetime):
-        if not start_datetime:
-            return []
-        common_actions = super().get_queryset_from_db(start_datetime)
+    def _get_queryset_from_db_with_kwargs(self):
+        common_actions = super().get_queryset_from_db()
         capital_raise_queryset = CapitalRaise.objects.filter(
-            datetime__gte=start_datetime,
             stock_right_security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
         stock_right_usage_queryset = StockRightUsage.objects.filter(
-            datetime__gte=start_datetime,
             stock_right_security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
         stock_right_dismissals_queryset = StockRightDismissal.objects.filter(
-            datetime__gte=start_datetime,
             stock_right_security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
         )
         denied_stock_right_usages_queryset = DeniedStockRightUsage.objects.filter(
-            datetime__gte=start_datetime,
             stock_right_security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs
@@ -55,6 +50,3 @@ class StockRightStrategy(BaseSecurityPerformanceStrategy):
             key=attrgetter('datetime'),
         )
         return actions
-
-    def _initialize_performance_visitor(self):
-        return StockRightPerformanceActionVisitor(self.filter_kwargs)

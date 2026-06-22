@@ -21,6 +21,20 @@ def exception_handler(exc: Exception, context):
         )
 
     if isinstance(exc, IntegrityError):
+        logger.info(
+            'IntegrityError',
+            extra={
+                'request_id': getattr(request, 'request_id', None),
+                'path': request.get_full_path() if request else None,
+                'method': request.method if request else None,
+                'exception': str(exc),
+                'view': (
+                    context.get('view').__class__.__name__
+                    if context.get('view')
+                    else None
+                ),
+            },
+        )
         return DRF_response(
             data={'detail': {'non_field_error': 'Error'}},
             status=status.HTTP_400_BAD_REQUEST,

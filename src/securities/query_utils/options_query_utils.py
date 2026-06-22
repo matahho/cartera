@@ -40,7 +40,7 @@ class OptionQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin):
     ):
         return list(
             OptionSettlement.objects.filter(
-                portfolio=portfolio,
+                re_portfolio=portfolio,
                 security__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
                 **extra_filter_kwargs

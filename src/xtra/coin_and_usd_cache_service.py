@@ -11,7 +11,6 @@ from xtra.base_cache_service import (
     BaseMarketDataPopulator,
 )
 
-
 logger = getLogger('django')
 
 
@@ -34,7 +33,7 @@ class CoinAndUSDDataPopulator(BaseMarketDataPopulator):
     def _get_data_from_api(
         self, from_date: datetime.date = None, to_date: datetime.date = None
     ):
-        url = f'{settings.ENIGMA_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_COIN_AND_CURRENCY_PATH}'
+        url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_COIN_AND_CURRENCY_PATH}'
         params = dict()
         if from_date:
             params['from'] = from_date.isoformat()

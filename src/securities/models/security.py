@@ -30,16 +30,15 @@ class Security(TimeStampedModel):
         _('Security Type'),
         choices=SecurityTypeChoices.choices,
         max_length=30,
+        db_index=True,
     )
     industry_code = models.CharField(
         max_length=100, null=True, blank=True, default=None
     )
-    enigma_id = models.CharField(max_length=256)
+    enigma_id = models.CharField(max_length=256, unique=True)
     symbol_12chars = models.CharField(
         _('ISIN Sherkat'), max_length=12, null=True, blank=True, default=None
     )
-
-    objects = models.Manager()
 
     def __str__(self):
         return f'{self.name} ({self.symbol})'

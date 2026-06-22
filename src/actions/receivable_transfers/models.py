@@ -2,10 +2,10 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from actions.models import BaseAction, ActionTypeChoice
 from receivables.models import Receivable, ReceivableTypeChoice
-from actions.mixins import ReceivableCausalActionMixin
+from actions.mixins import ReceivableCausalActionMixin, BaseCashFlowAction
 
 
-class ReceivableTransfer(BaseAction, ReceivableCausalActionMixin):
+class ReceivableTransfer(BaseAction, ReceivableCausalActionMixin, BaseCashFlowAction):
     security = models.ForeignKey('securities.Security', on_delete=models.PROTECT)
     payday = models.DateField(
         _('Payday'),
@@ -34,6 +34,9 @@ class ReceivableTransfer(BaseAction, ReceivableCausalActionMixin):
 
     def _set_type(self):
         self.action_type = ActionTypeChoice.RECEIVABLE_TRANSFER
+
+    def get_net_cash_flow(self):
+        return self.total_receivable_amount
 
     class Meta:
         verbose_name_plural = 'Receivable Transfers'

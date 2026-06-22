@@ -1,9 +1,14 @@
-from django.contrib.admin.decorators import register
-from actions.admin import AdminImportMixin
 from import_export import resources
-from actions.models import ActorChoice
 from jdatetime import datetime as jdatetime
+
+from actions.admin import AdminImportMixin
+from actions.models import ActorChoice
 from actions.withdrawals.models import Withdrawal
+from core.admin import (
+    superuser_admin_site,
+    pm_admin_site,
+    PMAdminDefaultPermissionsMixin,
+)
 
 
 class WithdrawalResource(resources.ModelResource):
@@ -20,11 +25,11 @@ class WithdrawalResource(resources.ModelResource):
 
     def before_import(self, dataset, using_transactions=None, dry_run=False, **kwargs):
         dataset.headers = [
-            'datetime'
-            if col == 'date'
-            else 'redemption_nav_per_unit'
-            if col == 'withdrawal'
-            else col
+            (
+                'datetime'
+                if col == 'date'
+                else 'redemption_nav_per_unit' if col == 'withdrawal' else col
+            )
             for col in dataset.headers
         ]
 
@@ -50,8 +55,7 @@ class WithdrawalResource(resources.ModelResource):
         instance.portfolio = portfolio
 
 
-@register(Withdrawal)
-class WithdrawalAdmin(AdminImportMixin):
+class WithdrawalPMAdmin(PMAdminDefaultPermissionsMixin, AdminImportMixin):
     resource_class = WithdrawalResource
     list_display = (
         'datetime',
@@ -61,3 +65,10 @@ class WithdrawalAdmin(AdminImportMixin):
     )
     ordering = ('-datetime',)
     search_fields = ('portfolio',)
+
+    def has_add_permission(self, request):
+        return True
+
+
+superuser_admin_site.register(Withdrawal, WithdrawalPMAdmin)
+pm_admin_site.register(Withdrawal, WithdrawalPMAdmin)

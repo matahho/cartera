@@ -1,10 +1,12 @@
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from actions.mixins import BaseCashFlowAction
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
 from brokers.models import Broker
+from portfolios.preferences_utils import get_portfolio_preferences
 from units.models import UnitsChange
 
 
@@ -43,5 +45,8 @@ class Withdrawal(BaseAction, BaseCashFlowAction):
         return self.get_total_value()
 
     def save(self, *args, **kwargs):
-        self.broker = self.portfolio.default_broker
+        if self.broker_id is None:
+            self.broker = get_portfolio_preferences(
+                portfolio=self.portfolio.id, date=timezone.now().date()
+            ).default_broker
         super().save(*args, **kwargs)

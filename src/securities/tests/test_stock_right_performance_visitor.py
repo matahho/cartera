@@ -10,6 +10,7 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
+from securities.security_performance import SecurityPerformance
 from securities.utils import get_original_security_of_a_stock_right
 from securities.visitors import (
     StockRightPerformanceActionVisitor,
@@ -21,7 +22,14 @@ class TestStockRightPerformanceVisitor:
     def test_multipleActionExistsForStockRight_visitAllActions_correcttlyCalculated(
         self, single_portfolio, stock_right_security_with_original_security
     ):
-        visitor = StockRightPerformanceActionVisitor({'portfolio': single_portfolio})
+        security_performance = SecurityPerformance(
+            security_with_trade_market=stock_right_security_with_original_security,
+            portfolio=single_portfolio,
+            target_datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+        )
+        visitor = StockRightPerformanceActionVisitor(
+            {'portfolio': single_portfolio}, security_performance=security_performance
+        )
         original_security = get_original_security_of_a_stock_right(
             stock_right_security_with_original_security
         )
@@ -62,18 +70,29 @@ class TestStockRightPerformanceVisitor:
         for action in actions:
             action.accept(visitor)
 
-        assert visitor.cost == 1_000 * 20_000
-        assert visitor.sold_volume == 0
-        assert visitor.sold_value == 0
-        assert visitor.sold_value_since_first_action == 23_000 * 500
-        assert visitor.sold_volume_since_first_action == 500
-        assert visitor.total_spent_since_first_action == 1_000 * (20_000 + 23_088)
+        assert visitor.security_performance.cost == 1_000 * 20_000
+        assert visitor.security_performance.sold_volume == 0
+        assert visitor.security_performance.sold_value == 0
+        assert (
+            visitor.security_performance.sold_value_since_first_action == 23_000 * 500
+        )
+        assert visitor.security_performance.sold_volume_since_first_action == 500
+        assert visitor.security_performance.total_spent_since_first_action == 1_000 * (
+            20_000 + 23_088
+        )
 
     @pytest.mark.django_db()
     def test_multipleActionExistsForStockRight_visitAllActions_correcttlyCalculated2(
         self, single_portfolio, stock_right_security_with_original_security
     ):
-        visitor = StockRightPerformanceActionVisitor({'portfolio': single_portfolio})
+        security_performance = SecurityPerformance(
+            security_with_trade_market=stock_right_security_with_original_security,
+            portfolio=single_portfolio,
+            target_datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+        )
+        visitor = StockRightPerformanceActionVisitor(
+            {'portfolio': single_portfolio}, security_performance=security_performance
+        )
         original_security = get_original_security_of_a_stock_right(
             stock_right_security_with_original_security
         )
@@ -129,18 +148,29 @@ class TestStockRightPerformanceVisitor:
         for action in actions:
             action.accept(visitor)
 
-        assert visitor.cost == 1_000 * 20_000 * 0.65
-        assert visitor.sold_volume == 350
-        assert visitor.sold_value == 22_950 * 350
-        assert visitor.sold_value_since_first_action == 22_950 * 350
-        assert visitor.sold_volume_since_first_action == 350
-        assert visitor.total_spent_since_first_action == 1_000 * (20_000 + 15_000)
+        assert visitor.security_performance.cost == 1_000 * 20_000 * 0.65
+        assert visitor.security_performance.sold_volume == 350
+        assert visitor.security_performance.sold_value == 22_950 * 350
+        assert (
+            visitor.security_performance.sold_value_since_first_action == 22_950 * 350
+        )
+        assert visitor.security_performance.sold_volume_since_first_action == 350
+        assert visitor.security_performance.total_spent_since_first_action == 1_000 * (
+            20_000 + 15_000
+        )
 
     @pytest.mark.django_db()
     def test_buyAndCostAmendmentExistForStockRight_visitAllActions_correcttlyCalculated(
         self, single_portfolio, stock_right_security_with_original_security
     ):
-        visitor = StockRightPerformanceActionVisitor({'portfolio': single_portfolio})
+        security_performance = SecurityPerformance(
+            security_with_trade_market=stock_right_security_with_original_security,
+            portfolio=single_portfolio,
+            target_datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+        )
+        visitor = StockRightPerformanceActionVisitor(
+            {'portfolio': single_portfolio}, security_performance=security_performance
+        )
         actions = [
             Buy.objects.create_manual(
                 portfolio=single_portfolio,
@@ -161,16 +191,27 @@ class TestStockRightPerformanceVisitor:
         for action in actions:
             action.accept(visitor)
 
-        assert visitor.cost == 1_000 * 23_000 + 100
-        assert visitor.sold_volume == 0
-        assert visitor.sold_value == 0
-        assert visitor.total_spent_since_first_action == 100 + 23_000_000
+        assert visitor.security_performance.cost == 1_000 * 23_000 + 100
+        assert visitor.security_performance.sold_volume == 0
+        assert visitor.security_performance.sold_value == 0
+        assert (
+            visitor.security_performance.total_spent_since_first_action
+            == 100 + 23_000_000
+        )
 
     @pytest.mark.django_db()
     def test_buyAndCostAmendmentWithNegativeValueExistForStockRight_visitAllActions_correcttlyCalculated(
         self, single_portfolio, stock_right_security_with_original_security
     ):
-        visitor = StockRightPerformanceActionVisitor({'portfolio': single_portfolio})
+        security_performance = SecurityPerformance(
+            security_with_trade_market=stock_right_security_with_original_security,
+            portfolio=single_portfolio,
+            target_datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
+        )
+        visitor = StockRightPerformanceActionVisitor(
+            {'portfolio': single_portfolio}, security_performance=security_performance
+        )
+        actions = []
         actions = [
             Buy.objects.create_manual(
                 portfolio=single_portfolio,
@@ -191,7 +232,7 @@ class TestStockRightPerformanceVisitor:
         for action in actions:
             action.accept(visitor)
 
-        assert visitor.cost == 1_000 * 22_000
-        assert visitor.sold_volume == 0
-        assert visitor.sold_value == 0
-        assert visitor.total_spent_since_first_action == 22_000_000
+        assert visitor.security_performance.cost == 1_000 * 22_000
+        assert visitor.security_performance.sold_volume == 0
+        assert visitor.security_performance.sold_value == 0
+        assert visitor.security_performance.total_spent_since_first_action == 22_000_000

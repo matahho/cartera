@@ -1,74 +1,101 @@
-import datetime
-
-from django.conf import settings
-from drf_spectacular.utils import extend_schema, OpenApiParameter
+from django.utils.translation import gettext_noop
+from drf_spectacular.utils import extend_schema
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import ListAPIView
+from rest_framework.mixins import CreateModelMixin
+from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
+from accounts.permissions import HasCarteraAccess
+from portfolios.api.permissions import HasPortfolioViewAccess
+from portfolios.api.v1.views.export_mixins import PortfolioExporterViewMixin
 from portfolios.view_mixins import BasePortfolioViewMixin
-from securities.api.v1.serializers.kardex import KardexEntrySerializer
-from securities.kardex.kardex import Kardex
-from securities.models import SecurityWithTradeMarket
-
-
-@extend_schema(
-    parameters=[
-        OpenApiParameter(
-            name='start_date',
-            location=OpenApiParameter.QUERY,
-            description='start date',
-            required=True,
-            type=str,
-        ),
-        OpenApiParameter(
-            name='end_date',
-            location=OpenApiParameter.QUERY,
-            description='end date',
-            required=True,
-            type=str,
-        ),
-        OpenApiParameter(
-            name='security_ids',
-            location=OpenApiParameter.QUERY,
-            description='end date',
-            required=True,
-            type=str,
-            many=True,
-        ),
-    ],
+from securities.api.v1.serializers.kardex import (
+    KardexEntrySerializer,
+    KardexRequestSerializer,
 )
-class KardexAPIView(BasePortfolioViewMixin, ListAPIView):
-    serializer_class = KardexEntrySerializer
+from securities.exporters.kardex_excel_exporter import KardexExcelExporter
+from securities.exporters.kardex_pdf_exporter import KardexPDFExporter
+from securities.reports.kardex.kardex import Kardex
+from securities.repository import SecurityRepository
 
-    def get_queryset(self):
-        security_enigma_ids = self.request.query_params.getlist('security_ids')
+
+class KardexViewSet(
+    BasePortfolioViewMixin, PortfolioExporterViewMixin, CreateModelMixin, GenericViewSet
+):
+    permission_classes = [HasCarteraAccess, HasPortfolioViewAccess]
+    serializer_class = KardexEntrySerializer
+    pdf_exporter = KardexPDFExporter
+    excel_exporter = KardexExcelExporter
+    report_base_name = gettext_noop('Kardex Report')
+    data_fetch_method = 'create'
+
+    def _get_request_data(self):
+        if not hasattr(self, '_request_data'):
+            request_serializer = KardexRequestSerializer(data=self.request.data)
+            request_serializer.is_valid(raise_exception=True)
+            self._request_data = request_serializer.validated_data
+        return self._request_data
+
+    @extend_schema(
+        request=KardexRequestSerializer,
+        responses={200: KardexEntrySerializer(many=True)},
+        methods=['POST'],
+    )
+    def create(self, request, *args, **kwargs):
+        request_data = self._get_request_data()
+        security_enigma_ids = request_data['security_ids']
         if not security_enigma_ids:
             raise ValidationError({'security_ids': 'This field is required.'})
 
         security_enigma_ids = [v.strip() for v in security_enigma_ids if v.strip()]
 
-        start_date = self.request.query_params.get('start_date')
-        if not start_date:
-            raise ValidationError({'start_date': 'This field is required.'})
-        start_date = datetime.datetime.strptime(
-            start_date, settings.DATE_STR_FORMAT
-        ).date()
+        start_date = request_data['start_date']
+        end_date = request_data['end_date']
 
-        end_date = self.request.query_params.get('end_date')
-        if not end_date:
-            raise ValidationError({'end_date': 'This field is required.'})
-        end_date = datetime.datetime.strptime(end_date, settings.DATE_STR_FORMAT).date()
-
-        securities = SecurityWithTradeMarket.objects.filter(
-            enigma_id__in=security_enigma_ids
-        )
+        securities = SecurityRepository().get_many_by_enigma_id(security_enigma_ids)
         kardex = Kardex(
-            portfolio=self.request.portfolio,
+            portfolio=request.portfolio,
             start_date=start_date,
             end_date=end_date,
             security_with_trade_market_list=securities,
         )
-        return kardex.calculate_and_get_kardexes()
+        queryset = kardex.calculate_and_get_kardexes()
 
-    def filter_queryset(self, queryset):
-        return queryset
+        response_serializer = self.get_serializer(queryset, many=True)
+        return Response(response_serializer.data)
+
+    def get_report_metadata(self) -> dict:
+        metadata = super().get_report_metadata()
+        request_data = self._get_request_data()
+        start_date = request_data['start_date']
+        end_date = request_data['end_date']
+        metadata.update(
+            {
+                'from_date': start_date,
+                'to_date': end_date,
+            }
+        )
+        return metadata
+
+    @action(
+        detail=False,
+        url_path='excel-export',
+        url_name='excel-export',
+        methods=['POST'],
+        permission_classes=[HasCarteraAccess, HasPortfolioViewAccess],
+        pagination_class=None,
+    )
+    def excel_export(self, request, *args, **kwargs):
+        return super().excel_export(request, *args, **kwargs)
+
+    @action(
+        detail=False,
+        url_path='pdf-export',
+        url_name='pdf-export',
+        methods=['POST'],
+        permission_classes=[HasCarteraAccess, HasPortfolioViewAccess],
+        pagination_class=None,
+    )
+    def pdf_export(self, request, *args, **kwargs):
+        return super().pdf_export(request, *args, **kwargs)

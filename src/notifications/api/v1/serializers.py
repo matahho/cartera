@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from notifications.models import PortfolioNotification
+from notifications.models import UserNotification
 from portfolios.api.v1.serializers import PortfolioMinimalSerializer
 
 
@@ -8,7 +8,7 @@ class NotificationSerializer(serializers.ModelSerializer):
     portfolio = PortfolioMinimalSerializer(read_only=True)
 
     class Meta:
-        model = PortfolioNotification
+        model = UserNotification
         fields = ['id', 'content', 'read_at', 'portfolio', 'created']
 
 

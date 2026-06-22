@@ -26,31 +26,13 @@ class ImporterRowSecurityError(ImporterRowError):
 
         if self.symbol_12chars:
             self.message = _(
-                'Invalid security symbol {symbol} or {symbol_12chars}.'
+                'Invalid security symbol ({symbol}) or ({symbol_12chars}).'
             ).format(symbol=self.symbol, symbol_12chars=self.symbol_12chars)
         else:
-            self.message = _('Invalid security symbol {symbol}.').format(
+            self.message = _('Invalid security symbol ({symbol}).').format(
                 symbol=self.symbol
             )
 
-        super().__init__(self.message)
-
-
-class DDNRowTradeTypeError(ImporterRowError):
-    def __init__(self):
-        self.message = _('Invalid action type.')
-        super().__init__(self.message)
-
-
-class DaraInvalidTotalPaidError(ImporterRowError):
-    def __init__(self):
-        self.message = _('Invalid total paid.')
-        super().__init__(self.message)
-
-
-class DaraInvalidSecurityDepositVolumeError(ImporterRowError):
-    def __init__(self):
-        self.message = _('Invalid security deposit volume.')
         super().__init__(self.message)
 
 
@@ -61,16 +43,14 @@ class ImporterRowDateStrError(ImporterRowError):
 
 
 class ImporterRowCellTypeError(ImporterRowError):
-    def __init__(self, expected_type, actual_type, column_title):
-        self.expected = expected_type
-        self.actual_type = actual_type
-        self.column_title = column_title
+    def __init__(self, expected_type, column_title, cell_value):
         self.message = _(
-            'Invalid cell type. Expected {expected}, got {actual_type} in {column_title} column.'
+            'Unable to cast cell at column {column_title} to {expected_type}.'
+            ' cell value inside parentheses: ({cell_value})'
         ).format(
-            expected=self.expected,
-            actual_type=self.actual_type,
-            column_title=self.column_title,
+            expected_type=expected_type.__name__,
+            cell_value=cell_value,
+            column_title=column_title,
         )
         super().__init__(self.message)
 
@@ -88,13 +68,24 @@ class ImporterTemplateError(Exception):
 class DuplicateImportRequestError(Exception):
     def __init__(self, import_request):
         self.import_request = import_request
-        self.message = _('Duplicate import request for {import_request_id}').format(
-            import_request_id=self.import_request.id
+        self.message = _('Duplicate import request for {import_request_uuid}').format(
+            import_request_uuid=self.import_request.uuid
         )
         super().__init__(self.message)
 
 
+class ImporterUnknownRowError(ImporterRowError):
+
+    def __init__(self):
+        self.message = _('Unknown Error.')
+        super().__init__(self.message)
+
+
 class ImporterUnknownError(Exception):
+    pass
+
+
+class ImporterFailError(Exception):
     pass
 
 

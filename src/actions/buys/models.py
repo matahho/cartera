@@ -1,13 +1,32 @@
+from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
+from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from actions.mixins import ActionModelWithMeetingSideEffectMixin
+
+from actions.mixins import (
+    ActionModelWithMeetingSideEffectMixin,
+    PortfolioAndSecurityTypeDeNormalizationActionMixin,
+    CashbackMixin,
+)
 from actions.models import BaseAction, ActionTypeChoice
 from balance.models import BalanceChange
-from brokers.models import Broker
+from commissions.models.commission_amount_model_mixin import (
+    CommissionAmountAbstractModel,
+)
+from commissions.models.commission_rate_model_mixin import CommissionRateAbstractModel
+from portfolios.preferences_utils import get_portfolio_preferences
 from securities.models import Security, SecurityChange
 
 
-class Buy(BaseAction, ActionModelWithMeetingSideEffectMixin):
+class Buy(
+    CashbackMixin,
+    PortfolioAndSecurityTypeDeNormalizationActionMixin,
+    BaseAction,
+    CommissionRateAbstractModel,
+    CommissionAmountAbstractModel,
+    ActionModelWithMeetingSideEffectMixin,
+):
     volume = models.PositiveBigIntegerField(verbose_name=_('Volume'))
     total_value = models.PositiveBigIntegerField(verbose_name=_('Total Value'))
     inoperative_price = models.PositiveBigIntegerField(
@@ -19,12 +38,19 @@ class Buy(BaseAction, ActionModelWithMeetingSideEffectMixin):
         related_name='buys',
     )
     broker = models.ForeignKey(
-        to=Broker,
+        to='brokers.Broker',
         on_delete=models.PROTECT,
         verbose_name=_('Broker'),
     )
+    csd_transaction_id = models.CharField(
+        verbose_name=_('CSD Transaction ID'),
+        max_length=50,
+        null=True,
+        blank=True,
+    )
 
     def _apply_changes(self):
+
         BalanceChange.objects.create(
             portfolio=self.portfolio,
             change_amount=-self.total_value,
@@ -47,5 +73,23 @@ class Buy(BaseAction, ActionModelWithMeetingSideEffectMixin):
         return self.security
 
     def save(self, *args, **kwargs):
-        self.broker = self.portfolio.default_broker
+        if self.broker_id is None:
+            self.broker = get_portfolio_preferences(
+                portfolio=self.portfolio.id, date=timezone.now().date()
+            ).default_broker
         super().save(*args, **kwargs)
+
+    class Meta:
+        indexes = (
+            BTreeIndex(fields=['re_portfolio', 'security_type']),
+            BTreeIndex(fields=['re_portfolio', 'security']),
+            BTreeIndex(fields=['re_portfolio', 'csd_transaction_id']),
+        )
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['re_portfolio', 'csd_transaction_id'],
+                name='unique_portfolio_csd_transaction_id_for_buys',
+                condition=Q(csd_transaction_id__isnull=False),
+            )
+        ]

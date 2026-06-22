@@ -1,5 +1,7 @@
-import pytest
 from unittest import mock
+
+import pytest
+
 from securities.models.industry import Industry
 from securities.tasks.update_industry import update_industry_task
 
@@ -71,7 +73,7 @@ class TestUpdateIndustryTask:
     @mock.patch('securities.tasks.update_industry.fetch_industry_from_core')
     @pytest.mark.django_db()
     def test_coreReturnIndustryWithSameIndustryCodeAndDifferentName_taskRun_industryModelUpdateName(
-        self, mocked_fetch, industries, snapshot
+        self, mocked_fetch, industries
     ):
         mocked_fetch.return_value = [
             {
@@ -86,11 +88,7 @@ class TestUpdateIndustryTask:
         ]
 
         update_industry_task()
-
-        data = list(Industry.objects.all().values())
-        cleaned_data = []
-        for item in data:
-            item.pop('id')
-            cleaned_data.append(item)
-
-        snapshot.assert_match(cleaned_data)
+        assert Industry.objects.all().count() == 6
+        assert Industry.objects.get(industry_code='1').name == 'زراعت و خدمات وابسته'
+        assert Industry.objects.get(industry_code='98').name == 'فقط اسم جدید'
+        assert Industry.objects.get(industry_code='207').name == 'صنعت جدید'

@@ -18,7 +18,7 @@ from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework.response import Response
 
 from actions.buys.models import Buy
-from actions.models import TradeTypeChoices, BaseAction
+from actions.models import TradeTypeChoices, BaseAction, ActionTypeChoice
 from actions.sales.models import Sale
 from balance.models import BalanceChange
 from securities.models import Security
@@ -28,7 +28,7 @@ class AggregatedTradeListModelMixin:
     aggregate_trades_kwargs = 'aggregate_trades'
 
     def get_aggregated_trades_dicts(self, actions_queryset):
-        qs = actions_queryset.filter(sale__isnull=False)
+        qs = actions_queryset.filter(action_type=ActionTypeChoice.SALE)
         # Explicit annotations are needed in order to be able to have the same order of columns to be able to use union
         aggregated_sales = (
             qs.annotate(
@@ -54,17 +54,29 @@ class AggregatedTradeListModelMixin:
                 ),
                 annotated_uuid=Cast(Value('0'), output_field=CharField()),
                 annotated_created=Max('created'),
+                annotated_brokers_commission_amount=Sum(
+                    'sale__brokers_commission_amount'
+                ),
+                annotated_bourse_retail_trades_commission_amount=Sum(
+                    'sale__bourse_retail_trades_commission_amount'
+                ),
+                annotated_central_depository_commission_amount=Sum(
+                    'sale__central_depository_commission_amount'
+                ),
+                annotated_IT_management_commission_amount=Sum(
+                    'sale__IT_management_commission_amount'
+                ),
+                annotated_bourse_supervision_commission_amount=Sum(
+                    'sale__bourse_supervision_commission_amount'
+                ),
+                annotated_rayan_commission_amount=Sum('sale__rayan_commission_amount'),
+                annotated_tax_commission_amount=Sum('sale__tax_commission_amount'),
+                balance_change=Sum('sale__total_value'),
             )
             .order_by()
-            .annotate(
-                balance_change=Coalesce(
-                    Sum('balance_changes__change_amount'),
-                    Value(0, output_field=FloatField()),
-                ),
-            )
         )
 
-        qs = actions_queryset.filter(buy__isnull=False)
+        qs = actions_queryset.filter(action_type=ActionTypeChoice.BUY)
 
         aggregated_buys = (
             qs.annotate(
@@ -90,14 +102,26 @@ class AggregatedTradeListModelMixin:
                 ),
                 annotated_uuid=Cast(Value('0'), output_field=CharField()),
                 annotated_created=Max('created'),
+                annotated_brokers_commission_amount=Sum(
+                    'buy__brokers_commission_amount'
+                ),
+                annotated_bourse_retail_trades_commission_amount=Sum(
+                    'buy__bourse_retail_trades_commission_amount'
+                ),
+                annotated_central_depository_commission_amount=Sum(
+                    'buy__central_depository_commission_amount'
+                ),
+                annotated_IT_management_commission_amount=Sum(
+                    'buy__IT_management_commission_amount'
+                ),
+                annotated_bourse_supervision_commission_amount=Sum(
+                    'buy__bourse_supervision_commission_amount'
+                ),
+                annotated_rayan_commission_amount=Sum('buy__rayan_commission_amount'),
+                annotated_tax_commission_amount=Sum('buy__tax_commission_amount'),
+                balance_change=Sum('buy__total_value') * -1,
             )
             .order_by()
-            .annotate(
-                balance_change=Coalesce(
-                    Sum('balance_changes__change_amount'),
-                    Value(0, output_field=FloatField()),
-                ),
-            )
         )
 
         qs = actions_queryset.exclude(
@@ -114,6 +138,25 @@ class AggregatedTradeListModelMixin:
                 annotated_action_type=F('action_type'),
                 annotated_uuid=Cast(F('uuid'), output_field=CharField()),
                 annotated_created=F('created'),
+                annotated_brokers_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_bourse_retail_trades_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_central_depository_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_IT_management_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_bourse_supervision_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_rayan_commission_amount=Value(
+                    '0', output_field=IntegerField()
+                ),
+                annotated_tax_commission_amount=Value('0', output_field=IntegerField()),
             ).values(
                 'security',
                 'annotated_datetime',
@@ -124,6 +167,13 @@ class AggregatedTradeListModelMixin:
                 'annotated_action_type',
                 'annotated_uuid',
                 'annotated_created',
+                'annotated_brokers_commission_amount',
+                'annotated_bourse_retail_trades_commission_amount',
+                'annotated_central_depository_commission_amount',
+                'annotated_IT_management_commission_amount',
+                'annotated_bourse_supervision_commission_amount',
+                'annotated_rayan_commission_amount',
+                'annotated_tax_commission_amount',
             )
         ).annotate(balance_change=Value(0, output_field=FloatField()))
         return (
@@ -170,6 +220,23 @@ class AggregatedTradeListModelMixin:
                     action_type=TradeTypeChoices.BUY,
                     created=item['annotated_created'],
                     portfolio_id=item['annotated_portfolio'],
+                    brokers_commission_amount=item[
+                        'annotated_brokers_commission_amount'
+                    ],
+                    bourse_retail_trades_commission_amount=item[
+                        'annotated_bourse_retail_trades_commission_amount'
+                    ],
+                    central_depository_commission_amount=item[
+                        'annotated_central_depository_commission_amount'
+                    ],
+                    IT_management_commission_amount=item[
+                        'annotated_IT_management_commission_amount'
+                    ],
+                    bourse_supervision_commission_amount=item[
+                        'annotated_bourse_supervision_commission_amount'
+                    ],
+                    rayan_commission_amount=item['annotated_rayan_commission_amount'],
+                    tax_commission_amount=item['annotated_tax_commission_amount'],
                 )
             if item['annotated_action_type'] == TradeTypeChoices.SALE:
                 base_action.sale = Sale(
@@ -182,6 +249,23 @@ class AggregatedTradeListModelMixin:
                     action_type=TradeTypeChoices.SALE,
                     created=item['annotated_created'],
                     portfolio_id=item['annotated_portfolio'],
+                    brokers_commission_amount=item[
+                        'annotated_brokers_commission_amount'
+                    ],
+                    bourse_retail_trades_commission_amount=item[
+                        'annotated_bourse_retail_trades_commission_amount'
+                    ],
+                    central_depository_commission_amount=item[
+                        'annotated_central_depository_commission_amount'
+                    ],
+                    IT_management_commission_amount=item[
+                        'annotated_IT_management_commission_amount'
+                    ],
+                    bourse_supervision_commission_amount=item[
+                        'annotated_bourse_supervision_commission_amount'
+                    ],
+                    rayan_commission_amount=item['annotated_rayan_commission_amount'],
+                    tax_commission_amount=item['annotated_tax_commission_amount'],
                 )
 
             trades.append(base_action)
@@ -216,13 +300,13 @@ class AggregatedTradeListModelMixin:
             page = self._create_action_objects_from_dict(page)
             serializer = self.get_serializer(page, many=True)
             data = serializer.data
-            data = self.populate_remaining_balance(data, page[0] if page else None)
+            data = self.populate_remaining_balance(data, page[-1] if page else None)
             return self.get_paginated_response(data)
 
         objs = self._create_action_objects_from_dict(queryset)
         serializer = self.get_serializer(objs, many=True)
         data = serializer.data
-        data = self.populate_remaining_balance(data, objs[0] if objs else None)
+        data = self.populate_remaining_balance(data, objs[-1] if objs else None)
         return Response(data)
 
     @extend_schema(
@@ -249,11 +333,13 @@ class AggregatedTradeListModelMixin:
         if page is not None:
             serializer = self.get_serializer(page, many=True)
             data = serializer.data
-            data = self.populate_remaining_balance(data, page[0] if queryset else None)
+            data = self.populate_remaining_balance(data, page[-1] if queryset else None)
             return self.get_paginated_response(data)
         serializer = self.get_serializer(queryset, many=True)
         data = serializer.data
-        data = self.populate_remaining_balance(data, queryset[0] if queryset else None)
+        data = self.populate_remaining_balance(
+            data, queryset.last() if queryset else None
+        )
         return Response(data)
 
     def populate_remaining_balance(self, data, first_action):
@@ -265,10 +351,6 @@ class AggregatedTradeListModelMixin:
                 | Q(
                     datetime__date=first_action.datetime.date(),
                     datetime__lt=first_action.datetime,
-                )
-                | Q(
-                    datetime=first_action.datetime,
-                    action__created__lte=first_action.created,
                 ),
                 portfolio=first_action.portfolio,
             ).aggregate(Sum('change_amount'))['change_amount__sum']
@@ -276,8 +358,9 @@ class AggregatedTradeListModelMixin:
         )
         remaining_balance = initial_balance
 
-        for item in data:
-            item['remaining_balance'] = int(remaining_balance)
-            remaining_balance = remaining_balance - item['balance_change']
+        for item in reversed(data):
+            remaining_balance = item['remaining_balance'] = (
+                int(remaining_balance) + item['balance_change']
+            )
 
         return data

@@ -1,8 +1,8 @@
 from django.urls import path, include
 from core.routers import NoPutRouter
-from portfolios.api.v1.views.full_export import PortfolioFullExportViewSet
 from portfolios.api.v1.views import PortfolioViewSet
-from portfolios.api.v1.views.portfolio_fiscal_year import PortfolioFiscalYearAPIView
+from portfolios.api.v1.views.full_export import PortfolioFullExportViewSet
+from portfolios.api.v1.views.portfolio_fiscal_year import PortfolioFiscalYearViewSet
 from portfolios.api.v1.views.portfolio_statistics import (
     PerformanceChartViewSet,
     PortfolioAUMSummaryAPIView,
@@ -12,7 +12,6 @@ from portfolios.api.v1.views.portfolio_with_statistics import (
     PortfolioWithStatisticsListAPIView,
 )
 from portfolios.api.v1.views.preferences import PortfolioPreferenceCreateRetrieveAPIView
-
 
 app_name = 'v1.portfolio'
 
@@ -27,16 +26,24 @@ performance_chart_router.register(
     PerformanceChartViewSet,
     basename='performance',
 )
-
 statistics_router = NoPutRouter()
 statistics_router.register(r'', PortfolioStatisticsViewSet, basename='statistics')
 
 full_export_router = NoPutRouter()
 full_export_router.register(r'', PortfolioFullExportViewSet, basename='full-export')
 
+fiscal_year_router = NoPutRouter()
+fiscal_year_router.register(r'', PortfolioFiscalYearViewSet, basename='fiscal-years')
+
+
 urlpatterns = [
     path('<uuid:portfolio_uuid>/full-export/', include(full_export_router.urls)),
     path('<uuid:portfolio_uuid>/statistics/', include(statistics_router.urls)),
+    path('<uuid:portfolio_uuid>/fiscal-years/', include(fiscal_year_router.urls)),
+    path(
+        '<uuid:portfolio_uuid>/commissions/cashbacks/',
+        include('commissions.cashbacks.api.v1.urls'),
+    ),
     path(
         'with-statistics/',
         PortfolioWithStatisticsListAPIView.as_view(),
@@ -164,11 +171,6 @@ urlpatterns = [
         name='preferences',
     ),
     path(
-        '<uuid:portfolio_uuid>/fiscal-years/',
-        PortfolioFiscalYearAPIView.as_view(),
-        name='fiscal-years',
-    ),
-    path(
         '<uuid:portfolio_uuid>/securities/',
         include('securities.api.v1.urls', namespace='securities'),
     ),
@@ -182,19 +184,24 @@ urlpatterns = [
     ),
     path(
         '<uuid:portfolio_uuid>/ddn-imports/',
-        include('action_importers.ddn.api.v1.urls', namespace='ddn-import-requests'),
+        include(
+            'action_importers.ddn.api.v1.urls',
+            namespace='ddn-import-requests',
+        ),
     ),
     path(
         '<uuid:portfolio_uuid>/dara-imports/',
         include('action_importers.dara.api.v1.urls', namespace='dara-import-requests'),
     ),
+    path(
+        '<uuid:portfolio_uuid>/broker-importers/',
+        include(
+            'action_importers.brokers_importers.api.v1.urls', namespace='broker-imports'
+        ),
+    ),
     path('', include(router.urls)),
     path(
         '<uuid:portfolio_uuid>/performance-chart/',
         include(performance_chart_router.urls),
-    ),
-    path(
-        '<uuid:portfolio_uuid>/brokers/',
-        include('brokers.api.v1.urls', namespace='brokers'),
     ),
 ]

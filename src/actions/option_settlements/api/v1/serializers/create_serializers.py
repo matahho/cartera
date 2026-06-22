@@ -3,13 +3,15 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from actions.option_settlements.models import OptionSettlement
-from actions.serializers import ManualActionModelSerializer
+from actions.serializers import ManualActionWithMeetingSideEffectModelSerializer
 from portfolios.serializers_utils import CurrentPortfolioDefault
 from securities.api.v1.serializers import SecurityMinimalSerializer
 from securities.models import Security
 
 
-class LongOptionSettlementCreateSerializer(ManualActionModelSerializer):
+class LongOptionSettlementCreateSerializer(
+    ManualActionWithMeetingSideEffectModelSerializer
+):
     position_volume_coefficient = 1
     security_id = serializers.CharField(write_only=True)
     portfolio = serializers.HiddenField(default=CurrentPortfolioDefault())
@@ -17,6 +19,7 @@ class LongOptionSettlementCreateSerializer(ManualActionModelSerializer):
     dismissed_volume = serializers.IntegerField(min_value=0)
     cash_settlement_volume = serializers.IntegerField(min_value=0)
     physical_settlement_volume = serializers.IntegerField(min_value=0)
+    defaulted_volume = serializers.IntegerField(min_value=0, required=False, default=0)
 
     class Meta:
         model = OptionSettlement
@@ -28,6 +31,7 @@ class LongOptionSettlementCreateSerializer(ManualActionModelSerializer):
             'dismissed_volume',
             'cash_settlement_volume',
             'physical_settlement_volume',
+            'defaulted_volume',
             'datetime',
         )
 
@@ -41,6 +45,7 @@ class LongOptionSettlementCreateSerializer(ManualActionModelSerializer):
         validated_data['dismissed_volume'] *= self.position_volume_coefficient
         validated_data['cash_settlement_volume'] *= self.position_volume_coefficient
         validated_data['physical_settlement_volume'] *= self.position_volume_coefficient
+        validated_data['defaulted_volume'] *= self.position_volume_coefficient
         return super().create(validated_data)
 
     def validate_security_id(self, value):

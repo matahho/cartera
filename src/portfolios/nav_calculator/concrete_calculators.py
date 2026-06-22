@@ -6,27 +6,21 @@ from securities.analyzer.concrete_analyzers import (
     PortfolioSecurityAnalyzer,
     PortfolioManagerSecurityAnalyzer,
 )
-from securities.analyzer.repository.mongo import (
-    PortfolioSecurityAnalyzerMongoRepository,
-)
-from securities.utils import get_security_sales_dict_of_a_portfolio
 
 
 class PortfolioNAVCalculator(BaseNAVCalculator):
     def __init__(self, portfolio, *args, **kwargs):
         self.portfolio = portfolio
-        self.portfolio_preferences_logs = list(
-            PortfolioPreferencesLog.objects.filter(portfolio=self.portfolio).order_by(
-                '-created'
-            )
+        self.portfolio_preferences_logs = (
+            PortfolioPreferencesLog.get_list_for_a_portfolio(self.portfolio)
         )
         super().__init__(*args, **kwargs)
-        repo = PortfolioSecurityAnalyzerMongoRepository()
-        self._min_rehydration_datetime = self.portfolio.get_min_rehydration_datetime()
-        self._all_portfolio_security_snapshots = repo.get_all_snapshots_of_a_portfolio(
-            max_datetime=self.target_datetime,
-            min_rehydration_datetime=self._min_rehydration_datetime,
-            portfolio=self.portfolio,
+        self._min_rehydration_datetime = (
+            self.calculation_context.min_rehydration_datetime
+            or self.portfolio.get_min_rehydration_datetime()
+        )
+        self._all_portfolio_security_snapshots = (
+            self.calculation_context.all_snapshots_of_a_portfolio
         )
 
     def _create_filter_of_changes(self):
@@ -36,30 +30,25 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
     def _get_value_of_derivatives_for_a_datetime(self, datetime):
         total_value = 0
         owned_derivatives = self._get_owned_securities_for_a_datetime(
-            datetime, self._derivatives_security_changes
+            datetime, self.calculation_context.derivative_security_changes
         ).values()
-        sales_dict = self._get_sales_dict([item.security for item in owned_derivatives])
         for owned_derivative in owned_derivatives:
             analyzer = PortfolioSecurityAnalyzer(
                 security=owned_derivative.security,
                 target_datetime=datetime,
                 portfolio=self.portfolio,
-                security_changes=self._derivatives_security_changes,
-                base_actions_qs=self._derivative_actions,
-                snapshot=self._all_portfolio_security_snapshots.get(
-                    datetime.date().isoformat(), {}
-                ).get(owned_derivative.security.enigma_id),
-                snapshots_rehydrated_at=self._min_rehydration_datetime,
-                sales=sales_dict.get(owned_derivative.security.id, []),
+                calculation_context=self.calculation_context,
             )
             analyzer.calculate_all()
-            total_value += analyzer.cost
+            total_value += analyzer.security_performance.cost
         return total_value
 
     @cache
     def _get_receivables_total_value_for_a_datetime(self, datetime):
         target_receivables = list(
-            filter(lambda x: x.datetime <= datetime, self._receivables)
+            filter(
+                lambda x: x.datetime <= datetime, self.calculation_context.receivables
+            )
         )
         portfolio_preferences = next(
             filter(lambda x: x.created <= datetime, self.portfolio_preferences_logs),
@@ -71,15 +60,6 @@ class PortfolioNAVCalculator(BaseNAVCalculator):
             )
             for receivable in target_receivables
         )
-
-    def _get_sales_dict(self, securities):
-        if self.security_sales_dict is None:
-            self.security_sales_dict = get_security_sales_dict_of_a_portfolio(
-                portfolio=self.portfolio,
-                target_datetime=self.target_datetime,
-                security_ids=[item.id for item in securities],
-            )
-        return self.security_sales_dict
 
 
 class PortfolioManagerNAVCalculator(BaseNAVCalculator):
@@ -94,16 +74,15 @@ class PortfolioManagerNAVCalculator(BaseNAVCalculator):
     def _get_value_of_derivatives_for_a_datetime(self, datetime):
         total_value = 0
         owned_derivatives = self._get_owned_securities_for_a_datetime(
-            datetime, self._derivatives_security_changes
+            datetime, self.calculation_context.derivative_security_changes
         ).values()
         for owned_derivative in owned_derivatives:
             analyzer = PortfolioManagerSecurityAnalyzer(
                 security=owned_derivative.security,
                 target_datetime=datetime,
                 portfolio_manager=self.portfolio_manager,
-                security_changes=self._derivatives_security_changes,
-                base_actions_qs=self._derivative_actions,
+                calculation_context=self.calculation_context,
             )
             analyzer.calculate_all()
-            total_value += analyzer.cost
+            total_value += analyzer.security_performance.cost
         return total_value

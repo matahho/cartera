@@ -30,7 +30,7 @@ class TestStatisticsRecalculation:
 
     @pytest.mark.django_db()
     @mock.patch('portfolios.tasks.portfolio_statistics.timezone.now')
-    def test_recalculationDateExists_recalculationTaskRun_statisticsCalculatedCorrectly(
+    def test_recalculationDateExists_portfolioRecalculationTaskRun_statisticsCalculatedCorrectly(
         self,
         mocked_timezone,
         single_portfolio,

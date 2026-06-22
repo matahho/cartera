@@ -4,16 +4,10 @@ from brokers.models import Broker
 
 
 class BrokerSerializer(serializers.ModelSerializer):
+    id = serializers.CharField(source='uuid')
+
     class Meta:
         model = Broker
-        fields = [
-            'csd_code',
-            'uuid',
-            'name',
-        ]
+        fields = ['csd_code', 'id', 'name', 'oms']
 
-        read_only_fields = [
-            'uuid',
-            'name',
-            'csd_code',
-        ]
+        read_only_fields = ['id', 'name', 'csd_code', 'oms']

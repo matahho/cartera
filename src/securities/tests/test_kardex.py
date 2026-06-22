@@ -15,8 +15,8 @@ from actions.stock_right_dismissals.models import StockRightDismissal
 from actions.stock_right_usages.models import StockRightUsage
 from receivables.models import Receivable
 from securities.api.v1.serializers.kardex import KardexEntrySerializer
-from securities.kardex.kardex import Kardex
-from securities.models import SecurityWithTradeMarket
+from securities.reports.kardex.kardex import Kardex
+from securities.repository import SecurityRepository
 
 
 @pytest.fixture
@@ -159,7 +159,7 @@ class TestKardex:
             datetime=make_aware(datetime.datetime(2023, 1, 7, 15, 0, 0)),
             uuid='892dccda-12a5-2e8e-8b16-a1d64a9bf3db',
         )
-        sec = SecurityWithTradeMarket.objects.get(id=determined_security.id)
+        sec = SecurityRepository().get_by_id(determined_security.id)
         kardex = Kardex(
             portfolio=single_portfolio,
             security_with_trade_market_list=[sec],
@@ -178,7 +178,7 @@ class TestKardex:
     def test_allActionsExists_kardexCalculated_correctDataCalculated(
         self, single_portfolio, kardex_actions, determined_security, snapshot
     ):
-        sec = SecurityWithTradeMarket.objects.get(id=determined_security.id)
+        sec = SecurityRepository().get_by_id(determined_security.id)
         kardex = Kardex(
             portfolio=single_portfolio,
             security_with_trade_market_list=[sec],
@@ -202,9 +202,9 @@ class TestKardex:
         snapshot,
         stock_right_security_with_original_security,
     ):
-        sec = SecurityWithTradeMarket.objects.get(id=determined_security.id)
-        stock_right_sec = SecurityWithTradeMarket.objects.get(
-            id=stock_right_security_with_original_security.id
+        sec = SecurityRepository().get_by_id(determined_security.id)
+        stock_right_sec = SecurityRepository().get_by_id(
+            stock_right_security_with_original_security.id
         )
         kardex = Kardex(
             portfolio=single_portfolio,
@@ -240,7 +240,7 @@ class TestKardex:
             underwrite_security,
         ]
         security_ids = [item.id for item in secs]
-        secs = list(SecurityWithTradeMarket.objects.filter(id__in=security_ids))
+        secs = SecurityRepository().get_many_by_id(security_ids)
         kardex = Kardex(
             portfolio=single_portfolio,
             security_with_trade_market_list=secs,
@@ -281,11 +281,8 @@ class TestKardex:
             total_value=10 * 90,
             uuid='892dccda-12a5-2e8e-8b16-a3d64a9bf3db',
         )
-
-        secs = list(
-            SecurityWithTradeMarket.objects.filter(
-                id__in=[put_security_900.id, call_security_1100.id]
-            )
+        secs = SecurityRepository().get_many_by_id(
+            [put_security_900.id, call_security_1100.id]
         )
         kardex = Kardex(
             portfolio=single_portfolio,
@@ -361,7 +358,7 @@ class TestKardex:
             datetime=make_aware(datetime.datetime(2023, 1, 12, 13, 0, 0)),
             redemption_nav_per_unit=1,
         )
-        sec = SecurityWithTradeMarket.objects.get(id=determined_security.id)
+        sec = SecurityRepository().get_by_id(determined_security.id)
         kardex = Kardex(
             portfolio=single_portfolio,
             security_with_trade_market_list=[sec],

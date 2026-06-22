@@ -143,6 +143,7 @@ class ActorChoice(models.TextChoices):
     ADMIN_IMPORTER = 'admin_importer'
     ADMIN_ACTIVITY = 'admin_activity'
     DARA_IMPORTER = 'dara_importer'
+    SAHRA_IMPORTER = 'sahra_importer'
 
 
 class BaseAction(TimeStampedModel):
@@ -221,6 +222,9 @@ class BaseAction(TimeStampedModel):
     def _apply_changes(self):
         raise NotImplementedError
 
+    def _create_journal_entries(self):
+        raise NotImplementedError
+
     def _set_type(self):
         raise NotImplementedError
 
@@ -282,7 +286,7 @@ class BaseAction(TimeStampedModel):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                check=Q(actor=ActorChoice.MANUAL)
+                condition=Q(actor=ActorChoice.MANUAL)
                 | (~Q(actor=ActorChoice.MANUAL) & Q(tracing_number__isnull=False)),
                 name='check_tracing_number_provided',
             ),
@@ -291,6 +295,10 @@ class BaseAction(TimeStampedModel):
         indexes = (
             BTreeIndex(fields=['portfolio', 'datetime']),
             BTreeIndex(fields=['modified']),
+            BTreeIndex(fields=['portfolio', 'action_type']),
+            BTreeIndex(fields=['action_type']),
+            models.Index(fields=['portfolio', 'action_type', 'datetime']),
+            models.Index(fields=['tracing_number']),
         )
 
 

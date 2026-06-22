@@ -1,6 +1,13 @@
 import pytest
 from model_bakery import baker
 
+from securities.industry_cache import IndustryRepository
+
+
+@pytest.fixture(autouse=True)
+def clear_industry_repo():
+    IndustryRepository._instances = {}
+
 
 @pytest.fixture
 def industries():

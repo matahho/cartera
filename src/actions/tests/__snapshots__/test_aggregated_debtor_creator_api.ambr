@@ -1,0 +1,10 @@
+# serializer version: 1
+# name: TestAggregatedDebtorCreatorAPI.test_portfolioWithDepositeExists_debtorCreatorAPICalled_returnCorrectResponse
+  b'{"debtor":0,"creditor":10000.0,"remaining_balance":10000.0}'
+# ---
+# name: TestAggregatedDebtorCreatorAPI.test_portfolioWithWithdrawAndDepositeActionsExists_debtorCreditorAPICalled_returnCorrectResponse
+  b'{"debtor":-200000.0,"creditor":200000.0,"remaining_balance":0}'
+# ---
+# name: TestAggregatedDebtorCreatorAPI.test_portfolioWithWithdrawExists_debtorCreditorAPICalled_returnCorrectResponse
+  b'{"debtor":-616109500.0,"creditor":0,"remaining_balance":-616109500.0}'
+# ---

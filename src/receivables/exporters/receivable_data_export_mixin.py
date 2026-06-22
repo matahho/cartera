@@ -1,4 +1,4 @@
-from xtra.exporters.utils.formatters import safe_jalali_date, format_number
+from xtra.exporters.utils.formatters import date_str_to_jalali_date_str, format_number
 from django.utils.translation import gettext
 from receivables.models import ReceivableTypeChoice
 from xtra.exporters.base_exporter import Column
@@ -15,7 +15,7 @@ class ReceivableDataExportMixin:
             Column(
                 name='date',
                 verbose_name=gettext('Date'),
-                getter=lambda row: safe_jalali_date(row['datetime']),
+                getter=lambda row: date_str_to_jalali_date_str(row['datetime']),
             ),
             Column(
                 name='type',
@@ -43,13 +43,15 @@ class ReceivableDataExportMixin:
             Column(
                 name='checkout_date',
                 verbose_name=gettext('Checkout Date'),
-                getter=lambda row: safe_jalali_date(str(row['checkout_datetime'])),
+                getter=lambda row: date_str_to_jalali_date_str(
+                    str(row['checkout_datetime'])
+                ),
             ),
             Column(
                 name='is_checked_out',
                 verbose_name=gettext('Is CheckedOut'),
-                getter=lambda row: gettext('Yes')
-                if row['is_checked_out']
-                else gettext('No'),
+                getter=lambda row: (
+                    gettext('Yes') if row['is_checked_out'] else gettext('No')
+                ),
             ),
         ]

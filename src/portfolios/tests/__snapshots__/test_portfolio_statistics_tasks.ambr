@@ -1,0 +1,33 @@
+# serializer version: 1
+# name: TestPortfolioStatisticsTasks.test_portfolioWithMultipleCashFlowActionsExists_statisticsCalculated_averageCapitalCalculatedCorrectly
+  dict({
+    datetime.date(2023, 1, 1): 298241,
+    datetime.date(2023, 1, 2): 798241,
+    datetime.date(2023, 1, 3): 964908,
+    datetime.date(2023, 1, 4): 1048241,
+    datetime.date(2023, 1, 5): 1096258,
+    datetime.date(2023, 1, 6): 1044936,
+    datetime.date(2023, 1, 7): 1008278,
+    datetime.date(2023, 1, 8): 980784,
+    datetime.date(2023, 1, 9): 959400,
+    datetime.date(2023, 1, 10): 942293,
+    datetime.date(2023, 1, 11): 928296,
+    datetime.date(2023, 1, 12): 916632,
+  })
+# ---
+# name: TestPortfolioStatisticsTasks.test_temp_populateAverageCapital
+  dict({
+    datetime.date(2023, 1, 1): 100000,
+    datetime.date(2023, 1, 2): 600000,
+    datetime.date(2023, 1, 3): 766667,
+    datetime.date(2023, 1, 4): 850000,
+    datetime.date(2023, 1, 5): 900000,
+    datetime.date(2023, 1, 6): 850000,
+    datetime.date(2023, 1, 7): 814286,
+    datetime.date(2023, 1, 8): 787500,
+    datetime.date(2023, 1, 9): 766667,
+    datetime.date(2023, 1, 10): 750000,
+    datetime.date(2023, 1, 11): 736364,
+    datetime.date(2023, 1, 12): 725000,
+  })
+# ---

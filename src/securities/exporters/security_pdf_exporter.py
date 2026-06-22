@@ -1,17 +1,13 @@
 from django.utils.translation import gettext_lazy as _
 from xtra.exporters.base_pdf_exporter import BasePDFExporter
-from xtra.exporters.pdf_table_exporter_mixin import PDFTableExportMixin
 from securities.exporters.security_data_export_mixin import SecurityDataExportMixin
 import logging
-
 
 logger = logging.getLogger('django')
 
 
-class SecurityPDFExporter(
-    SecurityDataExportMixin, PDFTableExportMixin, BasePDFExporter
-):
-    template_name = 'pdf_exports/stock_portfolio_report.html'
+class SecurityPDFExporter(SecurityDataExportMixin, BasePDFExporter):
+    template_name = 'pdf_exports/expanded_table_report_landscape.html'
     table_title = _('Stock Portfolio')
 
     def __init__(

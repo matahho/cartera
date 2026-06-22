@@ -11,14 +11,7 @@ from model_utils.models import TimeStampedModel
 from accounts.models import User
 from actions.models import BaseAction
 
-from brokers.default_broker import get_default_broker
-from brokers.models import Broker
-
 logger = logging.getLogger('django')
-
-
-def _get_default_broker_pk():
-    return get_default_broker().pk
 
 
 class PortfolioStatusChoice(models.TextChoices):
@@ -50,19 +43,6 @@ class Portfolio(TimeStampedModel):
     last_action_deletion_datetime = models.DateTimeField(
         _('Last Action Deletion datetime'), null=True, blank=True
     )
-    users = models.ManyToManyField(
-        User,
-        through='PortfolioAccess',
-        related_name='portfolios',
-        verbose_name=_('Users'),
-    )
-
-    default_broker = models.ForeignKey(
-        to=Broker,
-        on_delete=models.PROTECT,
-        verbose_name=_('Default Portfolio Broker'),
-        default=_get_default_broker_pk,
-    )
 
     def get_min_rehydration_datetime(self):
         latest_action = (
@@ -72,7 +52,7 @@ class Portfolio(TimeStampedModel):
             min_rehydration_datetime = latest_action.modified
         else:
             min_rehydration_datetime = datetime.datetime(
-                1, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
+                1990, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')
             )
 
         last_deletion_time = self.last_action_deletion_datetime
@@ -113,4 +93,7 @@ class PortfolioAccess(models.Model):
         unique_together = ('portfolio', 'user')
 
     def __str__(self):
-        return f'{self.user} - {self.portfolio} - view: {self.has_view_access} - edit: {self.has_edit_access}'
+        return (
+            f'{self.user.name or self.user.enigma_id}--{self.portfolio}--view: {self.has_view_access}--edit:'
+            f' {self.has_edit_access}'
+        )

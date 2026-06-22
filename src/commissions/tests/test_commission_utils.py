@@ -4,7 +4,7 @@ import pytest
 
 from actions.models import TradeTypeChoices
 from commissions.commission_calculator import CommissionCalculatorWithCache
-from securities.models import SecurityWithTradeMarket
+from securities.repository import SecurityRepository
 
 
 class TestCommissionUtils:
@@ -12,12 +12,12 @@ class TestCommissionUtils:
     def test_securityWithMarketExists_getCommissionCalled_correctAmountReturned(
         self, security_with_multiple_market_change, commissions
     ):
-        security = SecurityWithTradeMarket.objects.get(
-            id=security_with_multiple_market_change.id
+        security = SecurityRepository().get_by_id(
+            security_with_multiple_market_change.id
         )
         commission_calculator = CommissionCalculatorWithCache()
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2021, 12, 1),
@@ -27,7 +27,7 @@ class TestCommissionUtils:
         )
 
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.SALE,
                 datetime.date(2021, 12, 1),
@@ -40,12 +40,12 @@ class TestCommissionUtils:
     def test_commissionCapReached_calculateCommissionCalled_correctAmountReturned(
         self, security_with_multiple_market_change, commissions
     ):
-        security = SecurityWithTradeMarket.objects.get(
-            id=security_with_multiple_market_change.id
+        security = SecurityRepository().get_by_id(
+            security_with_multiple_market_change.id
         )
         commission_calculator = CommissionCalculatorWithCache()
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2021, 12, 1),
@@ -55,7 +55,7 @@ class TestCommissionUtils:
         )
 
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2021, 12, 1),
@@ -63,7 +63,7 @@ class TestCommissionUtils:
             )
             == 940000000
         )
-        assert commission_calculator.get_commission_amount_with_sign(
+        assert commission_calculator.calculate_commission_amount_with_sign(
             security,
             TradeTypeChoices.SALE,
             datetime.date(2021, 12, 1),
@@ -77,10 +77,10 @@ class TestCommissionUtils:
         underwrite_security.security = determined_security
         underwrite_security.save()
 
-        security = SecurityWithTradeMarket.objects.get(id=underwrite_security.id)
+        security = SecurityRepository().get_by_id(underwrite_security.id)
         commission_calculator = CommissionCalculatorWithCache()
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2024, 7, 1),
@@ -90,7 +90,7 @@ class TestCommissionUtils:
         )
 
         assert (
-            commission_calculator.get_commission_amount_with_sign(
+            commission_calculator.calculate_commission_amount_with_sign(
                 security,
                 TradeTypeChoices.BUY,
                 datetime.date(2024, 5, 1),

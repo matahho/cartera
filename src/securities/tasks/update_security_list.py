@@ -10,11 +10,37 @@ from securities.exceptions import (
     InvalidSecurityTypeError,
     MissingYesterdayPriceError,
 )
-
 from securities.models.security import SecurityTypeChoices
 from securities.price_v2 import Price
 
 logger = logging.getLogger('django')
+
+
+def _extract_security_data(security_from_response):
+    industry = security_from_response.get('industry')
+    if industry:
+        industry_code = str(industry.get('industry_code'))
+    else:
+        industry_code = None
+
+    if 'yesterday_price' not in security_from_response:
+        raise MissingYesterdayPriceError(
+            f"'yesterday_price' key is missing for security {security_from_response.get('id')}"
+        )
+
+    return {
+        'enigma_id': security_from_response.get('id'),
+        'name': security_from_response.get('name'),
+        'symbol': security_from_response.get('symbol'),
+        'industry_code': industry_code,
+        'live_last_price': security_from_response.get('latest_last_price'),
+        'live_close_price': security_from_response.get('latest_close_price'),
+        'yesterday_price': security_from_response.get('yesterday_price'),
+        'security_type': _map_core_security_type_to_cartera(
+            (security_from_response.get('security_type'))
+        ),
+        'symbol_12chars': security_from_response.get('symbol_12chars'),
+    }
 
 
 @app.task(
@@ -23,32 +49,6 @@ logger = logging.getLogger('django')
 )
 def update_security_list_task():
     from securities.models import Security
-
-    def _extract_security_data(security_from_response):
-        industry = security_from_response.get('industry')
-        if industry:
-            industry_code = str(industry.get('industry_code'))
-        else:
-            industry_code = None
-
-        if 'yesterday_price' not in security_from_response:
-            raise MissingYesterdayPriceError(
-                f"'yesterday_price' key is missing for security {security_from_response.get('id')}"
-            )
-
-        return {
-            'enigma_id': security_from_response.get('id'),
-            'name': security_from_response.get('name'),
-            'symbol': security_from_response.get('symbol'),
-            'industry_code': industry_code,
-            'live_last_price': security_from_response.get('latest_last_price'),
-            'live_close_price': security_from_response.get('latest_close_price'),
-            'yesterday_price': security_from_response.get('yesterday_price'),
-            'security_type': _map_core_security_type_to_cartera(
-                (security_from_response.get('security_type'))
-            ),
-            'symbol_12chars': security_from_response.get('symbol_12chars'),
-        }
 
     all_securities = fetch_security_list_from_core()
     securities_data = [
@@ -78,19 +78,27 @@ def update_security_list_task():
         ],
     )
     price = Price()
+    close_price_mapping = {}
+    yesterday_price_mapping = {}
+    target_date = timezone.now().date()
     for security_data in securities_data:
-        if security_data['live_close_price'] is not None:
-            price.set_cache_close_price_of_a_security_for_a_date(
-                security_enigma_id=security_data['enigma_id'],
-                date=timezone.now(),
-                close_price=security_data['live_close_price'],
-            )
-        if security_data['yesterday_price'] is not None:
-            price.set_cache_yesterday_price_of_a_security_for_a_date(
-                security_enigma_id=security_data['enigma_id'],
-                date=timezone.now().date(),
-                yesterday_price=security_data['yesterday_price'],
-            )
+        if security_data['security_type'] != SecurityTypeChoices.OUT_OF_EXCHANGE_FUND:
+            if security_data['live_close_price'] is not None:
+                close_price_mapping[security_data['enigma_id']] = security_data[
+                    'live_close_price'
+                ]
+            if security_data['yesterday_price'] is not None:
+                yesterday_price_mapping[security_data['enigma_id']] = security_data[
+                    'yesterday_price'
+                ]
+    if close_price_mapping:
+        price.set_cache_close_price_of_multiple_securities_for_a_date(
+            date=target_date, security_price_mapping=close_price_mapping
+        )
+    if yesterday_price_mapping:
+        price.set_cache_yesterday_price_for_multiple_securities_for_a_date(
+            date=target_date, security_yesterday_price_mapping=yesterday_price_mapping
+        )
 
 
 def fetch_security_list_from_core():

@@ -8,79 +8,63 @@ from actions.models import ActionTypeChoice
 from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
-from securities.exceptions import InvalidActionTypeForTargetSecurity
+from securities.security_performance import SecurityPerformance
 
 
 class BaseSecurityPerformanceStrategy:
     query_util = None
+    visitor_class = None
 
-    def __init__(self, security, target_datetime, filter_kwargs, actions=None):
+    def __init__(
+        self,
+        security,
+        target_datetime,
+        filter_kwargs,
+        calculation_context=None,
+    ):
         self.security = security
         self.filter_kwargs = filter_kwargs
         self.target_datetime = target_datetime
         self.performance_visitor = None
-        self.actions = actions
+        self.calculation_context = calculation_context
 
-    def get_queryset(self, start_datetime):
-        if self.actions:
-            return self._get_queryset_from_cached_qs(start_datetime)
-        return self.get_queryset_from_db(start_datetime)
+    def get_queryset(self):
+        if self.calculation_context is not None:
+            return self._get_queryset_from_cached_qs()
+        return self.get_queryset_from_db()
 
     def get_performance_visitor(self):
         if self.performance_visitor is None:
             self.performance_visitor = self._initialize_performance_visitor()
         return self.performance_visitor
 
-    def _initialize_performance_visitor(self):
-        raise NotImplementedError
-
-    def get_queryset_from_db(self, start_datetime):
+    def get_queryset_from_db(self):
         if 'portfolio' in self.filter_kwargs:
             return self._get_queryset_from_db_for_a_portfolio(
                 self.filter_kwargs['portfolio'],
-                last_open_position_datetime=start_datetime,
             )
-        return self._get_queryset_from_db_with_kwargs(start_datetime)
+        return self._get_queryset_from_db_with_kwargs()
 
-    def _get_queryset_from_cached_qs(self, start_datetime):
-        actions = []
-        for action in self.actions:
-            security_attr = self._get_security_attr_from_action(action)
-            if not security_attr:
-                continue
-            action_security_id = getattr(action, f'{security_attr}_id')
-            if (
-                not start_datetime or action.datetime >= start_datetime
-            ) and action_security_id == self.security.id:
-                actions.append(action)
-        actions = sorted(
-            actions,
-            key=attrgetter('datetime'),
-        )
-        return actions
+    def _get_queryset_from_cached_qs(self):
+        actions = [
+            action
+            for action in self.calculation_context.get_actions_for_security(
+                self.security
+            )
+            if action.datetime <= self.target_datetime
+        ]
+        return sorted(actions, key=attrgetter('datetime'))
 
-    def _get_security_attr_from_action(self, action) -> str:
-        try:
-            return self.query_util.get_security_attr_of_action(action)
-        except InvalidActionTypeForTargetSecurity:
-            return None
-
-    def _get_queryset_from_db_for_a_portfolio(
-        self, portfolio, last_open_position_datetime
-    ):
-        if not last_open_position_datetime:
-            return []
+    def _get_queryset_from_db_for_a_portfolio(self, portfolio):
         return self.query_util.get_related_actions_for_a_portfolio(
             portfolio,
             [self.security],
             self.target_datetime,
-            datetime__gte=last_open_position_datetime,
         )
 
-    def _get_queryset_from_db_with_kwargs(self, start_datetime):
+    def _get_queryset_from_db_with_kwargs(self):
         buy_data = (
             Buy.objects.filter(
-                datetime__gte=start_datetime,
                 security=self.security,
                 datetime__lte=self.target_datetime,
                 **self.filter_kwargs,
@@ -108,7 +92,6 @@ class BaseSecurityPerformanceStrategy:
 
         sale_data = (
             Sale.objects.filter(
-                datetime__gte=start_datetime,
                 security=self.security,
                 datetime__lte=self.target_datetime,
                 **self.filter_kwargs,
@@ -134,13 +117,11 @@ class BaseSecurityPerformanceStrategy:
                 )
             )
         security_deposit_queryset = SecurityDeposit.objects.filter(
-            datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs,
         )
         security_withdrawal_queryset = SecurityWithdrawal.objects.filter(
-            datetime__gte=start_datetime,
             security=self.security,
             datetime__lte=self.target_datetime,
             **self.filter_kwargs,
@@ -155,3 +136,17 @@ class BaseSecurityPerformanceStrategy:
             key=attrgetter('datetime'),
         )
         return actions
+
+    def _initialize_performance_visitor(self):
+        portfolio = self.filter_kwargs.get('portfolio')
+        security_with_trade_market = self.security
+
+        return self.visitor_class(
+            self.filter_kwargs,
+            security_performance=SecurityPerformance(
+                portfolio=portfolio,
+                security_with_trade_market=security_with_trade_market,
+                target_datetime=self.target_datetime,
+            ),
+            calculation_context=self.calculation_context,
+        )

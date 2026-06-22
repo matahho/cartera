@@ -15,47 +15,30 @@ Including another URLconf
 """
 
 from django.conf import settings
-from django.contrib import admin
-from django.http import HttpResponse
-from django.template.loader import get_template
 from django.urls import path, include
-from django.views.decorators.http import require_safe
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from core.admin import market_admin_site
-
-
-@require_safe  # only GET allowed
-def debug_html_template(request):
-    context = {
-        'title': 'یه تایتل الکی',
-        'table_title': 'تایتل جدول',
-        'headers': ['هدر۱', 'هدر۲'],
-        'data': [['داده ۱', 'داده ۲'], ['داده ۳', 'داده ۴']],
-    }
-    template = get_template('pdf_exports/table_report_portrait.html')
-    # template = get_template('pdf_exports/table_report_landscape.html')
-    html = template.render(context, request)
-    return HttpResponse(html)
-
+from core.admin import pm_admin_site, superuser_admin_site
+from core.probe_views import readiness_probe
 
 api_v1_urlpatterns = [
     path('portfolios/', include('portfolios.api.v1.urls', namespace='portfolios')),
     path('accounts/', include('accounts.api.v1.urls', namespace='accounts')),
     path('commissions/', include('commissions.api.v1.urls', namespace='commissions')),
+    path('brokers/', include('brokers.api.v1.urls', namespace='brokers')),
 ]
 
 urlpatterns = [
-    path('x/', debug_html_template),
+    path('health/ready/', readiness_probe),
     path('api/v1/', include(api_v1_urlpatterns)),
-    path('admin/', admin.site.urls),
-    path('captcha/', include('captcha.urls')),
-    path('market-admin/', market_admin_site.urls),
+    path('admin/', superuser_admin_site.urls),
+    path('pm-admin/', pm_admin_site.urls),
 ]
 
 urlpatterns.extend(
     [
         path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+        path('ledger/', include('accounting.urls', namespace='accounting')),
         path(
             'api/schema/swagger-ui/',
             SpectacularSwaggerView.as_view(url_name='schema'),
@@ -74,9 +57,9 @@ if settings.DEBUG:
             from django.conf.urls.static import static
 
             urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
     except ModuleNotFoundError:
         pass
+
 
 if settings.SILK_ENABLE:
     urlpatterns.append(path('silk/', include('silk.urls', namespace='silk')))

@@ -1,16 +1,25 @@
 import datetime
 
 from rest_framework import serializers
+from rest_framework_dataclasses.serializers import DataclassSerializer
 
-from securities.models.security_performance_with_datetime import (
-    SecurityPerformanceWithDateTime,
-)
+from securities.security_performance import SecurityPerformance
 
 
-class SecurityPerformanceSerializer(serializers.ModelSerializer):
+class SecurityPerformanceSerializer(DataclassSerializer):
+    sold_volume_since_start = serializers.IntegerField(
+        source='sold_volume_since_first_action'
+    )
+    sold_value_since_start = serializers.IntegerField(
+        source='sold_value_since_first_action'
+    )
+
     class Meta:
-        model = SecurityPerformanceWithDateTime
+        dataclass = SecurityPerformance
         fields = [
+            'total_volume',
+            'close_price',
+            'yesterday_price',
             'cost',
             'sold_volume',
             'value',
@@ -32,37 +41,27 @@ class SecurityPerformanceSerializer(serializers.ModelSerializer):
             'average_sold_price_since_start',
             'total_profit_since_start',
             'profit_from_sold_securities_minus_commission_since_start',
+            'dps',
+            'total_profit_percentage',
         ]
 
 
-class SecurityPerformanceWithDateAndVolumeSerializer(SecurityPerformanceSerializer):
-    date = serializers.SerializerMethodField()
-    total_volume = serializers.SerializerMethodField()
-    total_tradable_volume = serializers.FloatField(
-        read_only=True, source='security_aggregation.total_tradable_volume'
-    )
-    total_non_tradable_volume = serializers.FloatField(
-        read_only=True, source='security_aggregation.total_non_tradable_volume'
-    )
-    close_price = serializers.IntegerField(read_only=True)
-    yesterday_price = serializers.IntegerField(read_only=True)
+class SecurityPerformanceForVolumeTrendSerializer(SecurityPerformanceSerializer):
+    datetime = serializers.DateTimeField(source='target_datetime')
 
     class Meta(SecurityPerformanceSerializer.Meta):
-        model = SecurityPerformanceWithDateTime
-        fields = [
-            'date',
-            'total_volume',
-            'total_tradable_volume',
-            'total_non_tradable_volume',
-            'close_price',
-            'yesterday_price',
-        ] + SecurityPerformanceSerializer.Meta.fields
+        fields = ['datetime'] + SecurityPerformanceSerializer.Meta.fields
+
+
+class SecurityPerformanceForValueTrendSerializer(SecurityPerformanceSerializer):
+    date = serializers.SerializerMethodField()
 
     def get_date(self, obj) -> datetime.date:
-        return serializers.DateField().to_representation(obj.datetime.date())
+        return serializers.DateField().to_representation(obj.target_datetime.date())
 
-    def get_total_volume(self, obj) -> float:
-        return (
-            obj.security_aggregation.total_tradable_volume
-            + obj.security_aggregation.total_non_tradable_volume
-        )
+    class Meta(SecurityPerformanceSerializer.Meta):
+        fields = [
+            'date',
+            'total_tradable_volume',
+            'total_non_tradable_volume',
+        ] + SecurityPerformanceSerializer.Meta.fields

@@ -1,10 +1,10 @@
 import time
-from functools import cache, wraps
+from functools import wraps, lru_cache
 
 
-def ttl_cache(ttl_in_seconds):
+def ttl_cache(ttl_in_seconds, max_size=300):
     def decorator(func):
-        @cache
+        @lru_cache(maxsize=max_size)
         @wraps(func)
         def wrapped_func(*args, ttl_hash=None, **kwargs):
             del ttl_hash

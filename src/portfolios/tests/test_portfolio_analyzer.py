@@ -37,16 +37,17 @@ class TestPortfolioAnalyzer:
     def test_portfolioWithNoAction_portfolioAnalyzed_noExceptionRaised(
         self, single_portfolio
     ):
-        p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.nav_calculator.aum == 0
-        assert p.nav_calculator.total_nav == 0
-        assert p.nav_calculator.balance == 0
-        assert p.nav_calculator.units == 0
-        assert p.nav_calculator.value_of_receivables == 0
-        assert p.nav_calculator.value_of_derivatives == 0
-        assert p.nav_calculator.value_of_stocks == 0
-        assert p.twrr is None
-        assert p.mwrr is None
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
+        assert analyzer.nav_components.aum == 0
+        assert analyzer.nav_components.total_nav == 0
+        assert analyzer.nav_components.balance == 0
+        assert analyzer.nav_components.units == 0
+        assert analyzer.nav_components.value_of_receivables == 0
+        assert analyzer.nav_components.value_of_derivatives == 0
+        assert analyzer.nav_components.value_of_stocks == 0
+        assert analyzer.twrr is None
+        assert analyzer.mwrr is None
 
     @pytest.mark.django_db()
     def test_portfolioOwningOption_portfolioAnalyzed_valueOfOptionsCalculatedCorrectly(
@@ -68,11 +69,12 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
-        p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.nav_calculator.value_of_stocks == 0
-        assert p.nav_calculator.value_of_derivatives == -100 * 1000
-        assert p.nav_calculator.aum == 0
-        assert p.nav_calculator.total_nav == 0
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
+        assert analyzer.nav_components.value_of_stocks == 0
+        assert analyzer.nav_components.value_of_derivatives == -100 * 1000
+        assert analyzer.nav_components.aum == 0
+        assert analyzer.nav_components.total_nav == 0
 
     @pytest.mark.django_db()
     def test_portfolioOwingOption_portfolioAnalyzed_aumCalculatedCorrectly(
@@ -86,11 +88,12 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
-        p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.nav_calculator.value_of_derivatives == -200 * 1000
-        assert p.nav_calculator.value_of_stocks == 0
-        assert p.nav_calculator.aum == 0
-        assert p.nav_calculator.total_nav == 0
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
+        assert analyzer.nav_components.value_of_derivatives == -200 * 1000
+        assert analyzer.nav_components.value_of_stocks == 0
+        assert analyzer.nav_components.aum == 0
+        assert analyzer.nav_components.total_nav == 0
 
     @pytest.mark.django_db()
     def test_portfolioOwingOptionAndSecurityExists_portfolioAnalyzed_valueOfNavMinusCommissionCalculatedCorrectly(
@@ -122,13 +125,18 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             datetime=datetime.datetime(2023, 1, 1, 10, 0, 0),
         )
-        p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.nav_calculator.value_of_stocks == 100 * 1_000
-        assert p.nav_calculator.value_of_derivatives == -200 * 1_000
-        assert p.nav_calculator.value_of_stocks == 1_000 * 100
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
+        assert analyzer.nav_components.value_of_stocks == 100 * 1_000
+        assert analyzer.nav_components.value_of_derivatives == -200 * 1_000
+        assert analyzer.nav_components.value_of_stocks == 1_000 * 100
 
-        assert p.nav_calculator.aum == p.nav_calculator.total_nav == 10_000 * 10_000
-        assert p.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
+        assert (
+            analyzer.nav_components.aum
+            == analyzer.nav_components.total_nav
+            == 10_000 * 10_000
+        )
+        assert analyzer._calculation_context.nav_calculator.get_total_nav_minus_commission_for_a_datetime(
             timezone.now()
         ) == 10_000 * 10_000 - (
             1_000 * 100 * Security.STOCK_SALE_DEFAULT_COMMISSION_RATE
@@ -161,7 +169,8 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.balance == 4_000_000
+        analyzer.calculate_all()
+        assert analyzer.nav_components.balance == 4_000_000
 
     @pytest.mark.django_db()
     def test_portfolioWithOverallMinusBalanceChanges_checkIfBalanceIsCalculatedCorrectly_allOK(
@@ -190,7 +199,8 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.balance == -10_000_000
+        analyzer.calculate_all()
+        assert analyzer.nav_components.balance == -10_000_000
 
     @pytest.mark.django_db()
     def test_portfolioWithUnitsChanges_checkIfUnitsAreCalculatedCorrectly_allOK(
@@ -219,7 +229,8 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == 4
+        analyzer.calculate_all()
+        assert analyzer.nav_components.units == 4
 
     @pytest.mark.django_db()
     def test_portfolioWithTotalNegativeUnitsChanges_checkIfUnitsAreCalculatedCorrectly_allOK(
@@ -248,7 +259,8 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 1, 10, 50, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == -5
+        analyzer.calculate_all()
+        assert analyzer.nav_components.units == -5
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')
@@ -296,8 +308,11 @@ class TestPortfolioAnalyzer:
             share_count=1,
         )
 
-        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.value_of_receivables == 4_800_000
+        analyzer = PortfolioPerformanceAnalyzer(
+            single_portfolio, target_date=datetime.date(2023, 1, 2)
+        )
+        analyzer.calculate_all()
+        assert analyzer.nav_components.value_of_receivables == 4_800_000
 
     @pytest.mark.django_db()
     def test_portfolioWithSecurities_checkIfSecuritiesValueIsCalculatedCorrectly_allOK(
@@ -338,8 +353,9 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 4, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.value_of_stocks == 80_000
-        assert analyzer.nav_calculator.value_of_derivatives == 0
+        analyzer.calculate_all()
+        assert analyzer.nav_components.value_of_stocks == 80_000
+        assert analyzer.nav_components.value_of_derivatives == 0
 
     @pytest.mark.django_db()
     def test_portfolioWithAllChanges_checkNAVandAUMisCalculatedCorrectly_allOK(
@@ -360,9 +376,10 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2024, 1, 4, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == 1000
-        assert analyzer.nav_calculator.total_nav == 100_000
-        assert analyzer.nav_calculator.aum == 100_000
+        analyzer.calculate_all()
+        assert analyzer.nav_components.units == 1000
+        assert analyzer.nav_components.total_nav == 100_000
+        assert analyzer.nav_components.aum == 100_000
 
         baker.make(
             'balance.BalanceChange',
@@ -380,9 +397,10 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2024, 1, 6, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == 1000
-        assert analyzer.nav_calculator.total_nav == 100_000
-        assert analyzer.nav_calculator.aum == 100_000
+        analyzer.calculate_all()
+        assert analyzer.nav_components.units == 1000
+        assert analyzer.nav_components.total_nav == 100_000
+        assert analyzer.nav_components.aum == 100_000
 
         baker.make(
             'balance.BalanceChange',
@@ -400,9 +418,10 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2024, 1, 8, 12, 0, 0),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == 1000
-        assert analyzer.nav_calculator.total_nav == 100_000
-        assert analyzer.nav_calculator.aum == 100_000
+        analyzer.calculate_all()
+        assert analyzer.nav_components.units == 1000
+        assert analyzer.nav_components.total_nav == 100_000
+        assert analyzer.nav_components.aum == 100_000
 
     @pytest.mark.django_db()
     def test_portfolioWithWithdrawalAndDepositActions_checkUnitsAndNAVCalculatedCorrectly_allOK(
@@ -420,12 +439,13 @@ class TestPortfolioAnalyzer:
         deposit.set_actor(ActorChoice.MANUAL)
         deposit.save()
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.units == deposit.issued_units
+        analyzer.calculate_all()
+        assert analyzer.nav_components.units == deposit.issued_units
         assert (
-            analyzer.nav_calculator.total_nav
+            analyzer.nav_components.total_nav
             == deposit.issued_units * deposit.issuance_nav_per_unit
         )
-        assert analyzer.nav_calculator.aum == 45_000_000
+        assert analyzer.nav_components.aum == 45_000_000
 
         withdrawal = baker.prepare(
             Withdrawal,
@@ -439,17 +459,18 @@ class TestPortfolioAnalyzer:
         withdrawal.set_actor(ActorChoice.MANUAL)
         withdrawal.save()
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
         assert (
-            analyzer.nav_calculator.units
+            analyzer.nav_components.units
             == deposit.issued_units - withdrawal.redeemed_units
         )
         assert (
-            analyzer.nav_calculator.total_nav
+            analyzer.nav_components.total_nav
             == deposit.issued_units * deposit.issuance_nav_per_unit
             - withdrawal.redeemed_units * withdrawal.redemption_nav_per_unit
         )
 
-        assert analyzer.nav_calculator.aum == 25_000_000
+        assert analyzer.nav_components.aum == 25_000_000
 
     @pytest.mark.django_db()
     def test_portfolioWithOverallMinusBalanceChanges_getAUMAndNAV_AUMIsGreaterThanNAV(
@@ -486,8 +507,9 @@ class TestPortfolioAnalyzer:
             security=determined_security,
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert analyzer.nav_calculator.aum == 10_000_000
-        assert analyzer.nav_calculator.total_nav == 0
+        analyzer.calculate_all()
+        assert analyzer.nav_components.aum == 10_000_000
+        assert analyzer.nav_components.total_nav == 0
 
     @mock.patch('django.utils.timezone.now')
     @pytest.mark.django_db()
@@ -531,6 +553,7 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.twrr == pytest.approx(0.2, abs=1e-02)
         assert p.annual_twrr is None
 
@@ -584,6 +607,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.twrr == pytest.approx(0.42, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
@@ -637,6 +661,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.twrr == pytest.approx(7.13, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
@@ -670,6 +695,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 20, 12, 0, 0),
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.twrr == pytest.approx(5.12, abs=1e-2)
 
     @mock.patch('django.utils.timezone.now')
@@ -724,6 +750,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.twrr == pytest.approx(-0.73, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
@@ -791,6 +818,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.monthly_mwrr == p.mwrr == pytest.approx(-1.2, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
@@ -798,16 +826,15 @@ class TestPortfolioAnalyzer:
     def test_mwrr2(
         self, mocked_timezone, single_portfolio, dummy_action, determined_security
     ):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
-        end_date = start_date + datetime.timedelta(days=60)
+        start_datetime = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
+        end_date = start_datetime + datetime.timedelta(days=60)
         mocked_timezone.return_value = end_date
-        start_date = start_date.date()
         end_date = end_date.date()
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=313550,
-            datetime=start_date,
+            datetime=start_datetime,
         )
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -816,13 +843,13 @@ class TestPortfolioAnalyzer:
             deposit_price=100,
             total_paid_amount=234.24 * 100,
             security=determined_security,
-            datetime=start_date + datetime.timedelta(days=16),
+            datetime=start_datetime + datetime.timedelta(days=16),
         )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=66334,
-            datetime=start_date + datetime.timedelta(days=43),
+            datetime=start_datetime + datetime.timedelta(days=43),
         )
 
         SecurityWithdrawal.objects.create_manual(
@@ -831,7 +858,7 @@ class TestPortfolioAnalyzer:
             withdrawal_volume=234.22,
             withdrawal_price=100,
             security=determined_security,
-            datetime=start_date + datetime.timedelta(days=59),
+            datetime=start_datetime + datetime.timedelta(days=59),
         )
         BalanceChange.objects.create(
             portfolio=single_portfolio,
@@ -840,6 +867,7 @@ class TestPortfolioAnalyzer:
             change_amount=-334493,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.mwrr == pytest.approx(-0.96, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
@@ -882,6 +910,7 @@ class TestPortfolioAnalyzer:
             change_amount=26604,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.mwrr == pytest.approx(69, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
@@ -911,6 +940,7 @@ class TestPortfolioAnalyzer:
             change_amount=978748,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.mwrr == pytest.approx(-2.92, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
@@ -953,6 +983,7 @@ class TestPortfolioAnalyzer:
             change_amount=154929,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
 
         assert p.annual_mwrr == p.mwrr == pytest.approx(0.74, abs=1e-02)
 
@@ -998,6 +1029,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.annual_mwrr == p.mwrr == pytest.approx(0.74, abs=1e-02)
         assert p.monthly_mwrr == pytest.approx(0.92, abs=1e-02)
 
@@ -1052,6 +1084,7 @@ class TestPortfolioAnalyzer:
             change_amount=-4250.9205000000065,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.twrr == p.annual_twrr == pytest.approx(-0.73, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
@@ -1106,6 +1139,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.monthly_twrr == pytest.approx(-0.10, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
@@ -1147,6 +1181,7 @@ class TestPortfolioAnalyzer:
             datetime=datetime.datetime(2023, 1, 3, 12, 0, 0),
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.daily_twrr == pytest.approx(0.090, abs=1e-02)
         assert p.daily_mwrr == pytest.approx(0.090, abs=1e-02)
 
@@ -1201,6 +1236,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio, target_date)
+        p.calculate_all()
         assert p.twrr == p.annual_twrr == pytest.approx(-0.72, abs=1e-02)
 
     @pytest.mark.django_db()
@@ -1282,6 +1318,7 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio, target_date)
+        p.calculate_all()
         assert int(p.gain) == -162387
         assert int(p.daily_gain) == -2222.0
         assert int(p.monthly_gain) == -2222.0
@@ -1298,10 +1335,9 @@ class TestPortfolioAnalyzer:
         dummy_dps_action,
         stock_right_security_with_original_security,
     ):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
-        end_date = start_date + datetime.timedelta(days=60)
+        start_datetime = datetime.datetime(2023, 1, 1, 12, 0, 0, tzinfo=pytz.utc)
+        end_date = start_datetime + datetime.timedelta(days=60)
         mocked_timezone.return_value = end_date
-        start_date = start_date.date()
         end_date = end_date.date()
 
         SecurityChange.objects.create(
@@ -1325,7 +1361,7 @@ class TestPortfolioAnalyzer:
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=313550,
-            datetime=start_date,
+            datetime=start_datetime,
         )
         SecurityDeposit.objects.create_manual(
             portfolio=single_portfolio,
@@ -1334,24 +1370,24 @@ class TestPortfolioAnalyzer:
             deposit_price=100,
             total_paid_amount=234.24 * 100,
             security=determined_security,
-            datetime=start_date + datetime.timedelta(days=16),
+            datetime=start_datetime + datetime.timedelta(days=16),
         )
         Deposit.objects.create_manual(
             portfolio=single_portfolio,
             issuance_nav_per_unit=1,
             issued_units=66334,
-            datetime=start_date + datetime.timedelta(days=43),
+            datetime=start_datetime + datetime.timedelta(days=43),
         )
 
         CheckoutAndWithdrawal.objects.create_manual(
             portfolio=single_portfolio,
             redemption_nav_per_unit=1,
             receivable=receivable_,
-            datetime=start_date + datetime.timedelta(days=59),
+            datetime=start_datetime + datetime.timedelta(days=59),
         )
         BalanceChange.objects.create(
             change_amount=-23422,
-            datetime=start_date + datetime.timedelta(days=59),
+            datetime=start_datetime + datetime.timedelta(days=59),
             portfolio=single_portfolio,
             action=dummy_action,
         )
@@ -1362,6 +1398,7 @@ class TestPortfolioAnalyzer:
             change_amount=-334493,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.mwrr == pytest.approx(-0.96, abs=1e-02)
 
     @pytest.mark.django_db()
@@ -1413,6 +1450,7 @@ class TestPortfolioAnalyzer:
 
         target_date = datetime.date(1914, 1, 1)
         p = PortfolioPerformanceAnalyzer(single_portfolio, target_date)
+        p.calculate_all()
         assert p.gain is None
         assert p.daily_gain is None
         assert p.monthly_gain is None
@@ -1454,6 +1492,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.twrr is None
         assert p.annual_twrr is None
 
@@ -1490,12 +1529,13 @@ class TestPortfolioAnalyzer:
             security=fara_bourse_security,
         )
 
-        p = PortfolioPerformanceAnalyzer(single_portfolio)
-        assert p.nav_calculator.value_of_stocks == 2_000
-        assert p.nav_calculator.value_of_stocks_minus_commission == 1000 * (
+        analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
+        assert analyzer.nav_components.value_of_stocks == 2_000
+        assert analyzer.nav_components.value_of_stocks_minus_commission == 1000 * (
             1 - 0.5038
         ) + 1000 * (1 - 0.0088)
-        assert p.nav_calculator.total_nav_minus_commission == 1000 * (
+        assert analyzer.nav_components.total_nav_minus_commission == 1000 * (
             1 - 0.5038
         ) + 1000 * (1 - 0.0088)
 
@@ -1508,9 +1548,12 @@ class TestPortfolioAnalyzer:
         dummy_dps_action,
         stock_right_security_with_original_security,
     ):
-        start_date = datetime.datetime(2023, 1, 1, 12, 0, 0)
+        start_date = datetime.date(
+            2023,
+            1,
+            1,
+        )
         target_date = start_date + datetime.timedelta(days=365)
-        target_date = target_date.date()
 
         PortfolioFiscalYear.objects.create(
             portfolio=single_portfolio,
@@ -1593,6 +1636,7 @@ class TestPortfolioAnalyzer:
             action=dummy_action,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio, target_date)
+        p.calculate_all()
         assert int(p.fiscal_year_gain) == -162387
         assert int(p.daily_gain) == -2222.0
         assert int(p.monthly_gain) == -2222.0
@@ -1657,6 +1701,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.fiscal_year_twrr == pytest.approx(-0.10, abs=1e-02)
 
     @mock.patch('django.utils.timezone.now')
@@ -1708,6 +1753,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.fiscal_year_mwrr == p.monthly_mwrr == pytest.approx(0.92, abs=1e-02)
 
     @pytest.mark.django_db()
@@ -1728,6 +1774,7 @@ class TestPortfolioAnalyzer:
         )
 
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.monthly_gain == 0.0
         assert p.fiscal_year_twrr is None
         assert p.fiscal_year_mwrr is None
@@ -1790,5 +1837,6 @@ class TestPortfolioAnalyzer:
             change_amount=-4250.9205000000065,
         )
         p = PortfolioPerformanceAnalyzer(single_portfolio)
+        p.calculate_all()
         assert p.twrr == p.annual_twrr == pytest.approx(-0.73, abs=1e-02)
         assert p.fiscal_year_twrr == p.twrr

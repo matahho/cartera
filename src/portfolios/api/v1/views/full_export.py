@@ -130,9 +130,9 @@ class PortfolioFullExportViewSet(BasePortfolioViewMixin, ViewSet):
             output.read(),
             content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         )
-        response[
-            'Content-Disposition'
-        ] = f'attachment; filename="{self.get_file_name()}.xlsx"'
+        response['Content-Disposition'] = (
+            f'attachment; filename="{self.get_file_name()}.xlsx"'
+        )
         return response
 
     @action(
@@ -151,7 +151,7 @@ class PortfolioFullExportViewSet(BasePortfolioViewMixin, ViewSet):
         )
         output = full_exporter.generate_pdf()
         response = HttpResponse(output.read(), content_type='application/pdf')
-        response[
-            'Content-Disposition'
-        ] = f'attachment; filename="{self.get_file_name()}.pdf"'
+        response['Content-Disposition'] = (
+            f'attachment; filename="{self.get_file_name()}.pdf"'
+        )
         return response

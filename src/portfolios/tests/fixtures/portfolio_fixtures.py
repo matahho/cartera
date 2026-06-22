@@ -17,6 +17,11 @@ from securities.models import SecurityChange
 from units.models import UnitsChange
 
 
+@pytest.fixture(autouse=True)
+def clear_preferences_cache():
+    PortfolioPreferencesLog.get_default_in_memory.cache_clear()
+
+
 @pytest.fixture
 def portfolios(user):
     portfolios = []
@@ -222,11 +227,23 @@ def portfolio_with_owned_securities(securities, single_portfolio):
 
 
 @pytest.fixture
-def portfolio_with_fiscal_years(portfolio_with_a_lot_of_statistics_data):
+def portfolio_with_fiscal_years(single_portfolio):
     for i in range(5):
         PortfolioFiscalYear.objects.create(
-            portfolio=portfolio_with_a_lot_of_statistics_data,
+            portfolio=single_portfolio,
             start_date=datetime.date(2020 + i, 1, 1),
             end_date=datetime.date(2020 + i, 12, 30),
         )
-    return portfolio_with_a_lot_of_statistics_data
+    return single_portfolio
+
+
+@pytest.fixture
+def single_portfolio_multiple_users(single_portfolio, users):
+    for baked_user in users:
+        PortfolioAccess.objects.create(
+            user=baked_user,
+            portfolio=single_portfolio,
+            has_edit_access=True,
+            has_view_access=True,
+        )
+    return users

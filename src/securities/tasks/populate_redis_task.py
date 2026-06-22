@@ -2,11 +2,14 @@ import datetime
 import logging
 
 import requests
+from dateutil.rrule import DAILY, rrule
 from django.conf import settings
+from django.utils import timezone
 from requests import HTTPError
 
 from core.celery_config import app
 from securities.models import Security
+from securities.models.security import SecurityTypeChoices
 from securities.price_v2 import Price
 from securities.utils import get_all_price_history_a_security_from_core
 from securities.utils import get_market_data_of_securities_for_a_date_from_core
@@ -61,20 +64,20 @@ def populate_price_of_a_security_task(security_id):
 
     price_data = get_all_price_history_a_security_from_core(security)
     price = Price()
-    for item in price_data:
-        date = datetime.datetime.strptime(item['date'], settings.DATE_STR_FORMAT).date()
-        if item['close_price']:
-            price.set_cache_close_price_of_a_security_for_a_date(
-                security_enigma_id=security.enigma_id,
-                date=date,
-                close_price=item['close_price'],
-            )
-        if item['yesterday_price']:
-            price.set_cache_yesterday_price_of_a_security_for_a_date(
-                security_enigma_id=security.enigma_id,
-                date=date,
-                yesterday_price=item['yesterday_price'],
-            )
+    date_close_price_mapping = {
+        datetime.date.fromisoformat(item['date']): item['close_price']
+        for item in price_data
+    }
+    date_yesterday_price_mapping = {
+        datetime.date.fromisoformat(item['date']): item['yesterday_price']
+        for item in price_data
+    }
+    price.set_cache_close_price_for_multiple_days_of_a_security(
+        security.enigma_id, date_close_price_mapping
+    )
+    price.set_cache_yesterday_price_for_multiple_days_of_a_security(
+        security.enigma_id, date_yesterday_price_mapping
+    )
 
 
 @app.task(
@@ -93,17 +96,55 @@ def populate_redis_price_for_a_date_task(date_str):
         security_md_dict = get_market_data_of_securities_for_a_date_from_core(
             security_chunk, date
         )
-        for security_enigma_id, md in security_md_dict.items():
-            price.set_cache_close_price_of_a_security_for_a_date(
-                security_enigma_id=security_enigma_id,
-                date=date,
-                close_price=md['close_price'],
-            )
-            price.set_cache_yesterday_price_of_a_security_for_a_date(
-                security_enigma_id=security_enigma_id,
-                date=date,
-                yesterday_price=md['yesterday_price'],
-            )
+        close_price_map = {
+            security_enigma_id: md['close_price']
+            for security_enigma_id, md in security_md_dict.items()
+        }
+        yesterday_price_map = {
+            security_enigma_id: md['yesterday_price']
+            for security_enigma_id, md in security_md_dict.items()
+        }
+        price.set_cache_close_price_of_multiple_securities_for_a_date(
+            date=date, security_price_mapping=close_price_map
+        )
+        price.set_cache_yesterday_price_for_multiple_securities_for_a_date(
+            date=date, security_yesterday_price_mapping=yesterday_price_map
+        )
         logger.info(
             f'Cached price of {chunk_end} from total of {len(securities)} securities'
         )
+
+
+@app.task(
+    name='populate_last_ten_days_price_of_out_of_exchange_funds',
+    routing_key=settings.SECURITIES_ROUTING_KEY,
+    soft_time_limit=5 * 60,
+)
+def populate_last_ten_days_price_of_out_of_exchange_funds():
+    securities = list(
+        Security.objects.filter(security_type=SecurityTypeChoices.OUT_OF_EXCHANGE_FUND)
+    )
+    today = timezone.now().date()
+    price = Price()
+    for datetime_obj in rrule(
+        DAILY, dtstart=today - datetime.timedelta(days=10), until=today
+    ):
+        cur_date = datetime_obj.date()
+        security_md_dict = get_market_data_of_securities_for_a_date_from_core(
+            securities, cur_date
+        )
+        close_price_map = {
+            security_enigma_id: md['close_price']
+            for security_enigma_id, md in security_md_dict.items()
+        }
+        yesterday_price_map = {
+            security_enigma_id: md['yesterday_price']
+            for security_enigma_id, md in security_md_dict.items()
+        }
+        price.set_cache_close_price_of_multiple_securities_for_a_date(
+            date=cur_date, security_price_mapping=close_price_map
+        )
+        price.set_cache_yesterday_price_for_multiple_securities_for_a_date(
+            date=cur_date, security_yesterday_price_mapping=yesterday_price_map
+        )
+        logger.info(f'Cached price of funds for {cur_date.isoformat()}')

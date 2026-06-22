@@ -23,9 +23,11 @@ class SecurityWithTradeMarketManager(models.Manager):
 
 
 class SecurityWithTradeMarket(Security):
-    objects = SecurityWithTradeMarketManager()
+    prefetched_markets_objects = SecurityWithTradeMarketManager()
 
     def get_trade_market(self, date):
+        if not hasattr(self, 'trade_markets'):
+            self.trade_markets = []
         if self.trade_markets:
             markets = list(filter(lambda x: x.date <= date, self.trade_markets))
             if markets:

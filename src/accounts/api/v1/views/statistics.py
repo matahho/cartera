@@ -25,6 +25,7 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
         analyzer = PortfolioManagerPerformanceAnalyzer(
             self.request.user, target_date=date
         )
+        analyzer.calculate_all()
         obj = PortfolioManagerStatistics(
             portfolio_manager=analyzer.portfolio_manager,
             date=date,
@@ -36,15 +37,15 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
             daily_gain=analyzer.daily_gain,
             monthly_gain=analyzer.monthly_gain,
             annual_gain=analyzer.annual_gain,
-            total_nav=analyzer.nav_calculator.total_nav,
-            total_nav_minus_commission=analyzer.nav_calculator.total_nav_minus_commission,
-            aum=analyzer.nav_calculator.aum,
-            aum_minus_commission=analyzer.nav_calculator.aum_minus_commission,
-            balance=analyzer.nav_calculator.balance,
-            value_of_stocks=analyzer.nav_calculator.value_of_stocks,
-            value_of_derivatives=analyzer.nav_calculator.value_of_derivatives,
-            value_of_receivables=analyzer.nav_calculator.value_of_receivables,
-            value_of_stocks_minus_commission=analyzer.nav_calculator.value_of_stocks_minus_commission,
+            total_nav=analyzer.nav_components.total_nav,
+            total_nav_minus_commission=analyzer.nav_components.total_nav_minus_commission,
+            aum=analyzer.nav_components.aum,
+            aum_minus_commission=analyzer.nav_components.aum_minus_commission,
+            balance=analyzer.nav_components.balance,
+            value_of_stocks=analyzer.nav_components.value_of_stocks,
+            value_of_derivatives=analyzer.nav_components.value_of_derivatives,
+            value_of_receivables=analyzer.nav_components.value_of_receivables,
+            value_of_stocks_minus_commission=analyzer.nav_components.value_of_stocks_minus_commission,
         )
 
         return obj

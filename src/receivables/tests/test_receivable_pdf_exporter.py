@@ -25,7 +25,7 @@ class TestReceivablePDFExporter:
 
         for i, item in enumerate(exporter.serialized_data):
             item.pop('id')
-        snapshot.assert_match(list(exporter.serialized_data))
+        assert snapshot == list(exporter.serialized_data)
 
     @pytest.mark.django_db()
     def test_portfolioWithoutSomeRecievables_tryToExportThemIntoPDF_EmptyPDFExportedCorrectly(

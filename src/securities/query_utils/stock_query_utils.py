@@ -1,4 +1,6 @@
-from actions.capital_raise.models import CapitalRaise
+from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
+from actions.dps.models import DPS
+from actions.investment_yields.models import InvestmentYield
 from actions.models import ActionTypeChoice
 from actions.option_settlements.models import OptionSettlement
 from actions.stock_right_usages.models import StockRightUsage
@@ -16,7 +18,7 @@ class StockQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin):
         ActionTypeChoice.CAPITAL_RAISE: ('_get_capital_raises', 'security'),
         ActionTypeChoice.PORTFOLIO_MANAGER_COMMISSION: None,
         ActionTypeChoice.FINANCIAL_COST: None,
-        ActionTypeChoice.DPS: None,  # Fix
+        ActionTypeChoice.DPS: ('_get_dps', 'security'),
         ActionTypeChoice.CHECKOUT_AND_DEPOSIT: None,
         ActionTypeChoice.CHECKOUT_AND_WITHDRAWAL: None,
         ActionTypeChoice.DENIED_STOCK_RIGHT_USAGE: None,  # Fix
@@ -27,8 +29,11 @@ class StockQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin):
         ActionTypeChoice.STOCK_RIGHT_DISMISSAL: None,
         ActionTypeChoice.SECURITY_DEPOSIT: ('_get_security_deposits', 'security'),
         ActionTypeChoice.SECURITY_WITHDRAWAL: ('_get_security_withdrawals', 'security'),
-        ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: None,
-        ActionTypeChoice.INVESTMENT_YIELD: None,  # Fix
+        ActionTypeChoice.CAPITAL_RAISE_REGISTRATION: (
+            '_get_capital_raise_registrations',
+            'security',
+        ),
+        ActionTypeChoice.INVESTMENT_YIELD: ('_get_investment_yield', 'security'),
         ActionTypeChoice.OPTION_SETTLEMENT: (
             '_get_option_settlements',
             'underlying_asset',
@@ -41,6 +46,40 @@ class StockQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin):
         ActionTypeChoice.RECEIVABLE_TRANSFER: None,  # Fix
         ActionTypeChoice.COST_AMENDMENT: ('_get_cost_amendments', 'security'),
     }
+
+    @classmethod
+    def _get_dps(
+        cls,
+        portfolio,
+        securities_with_trade_market,
+        target_datetime,
+        **extra_filter_kwargs
+    ):
+        return list(
+            DPS.objects.filter(
+                portfolio=portfolio,
+                security__in=securities_with_trade_market,
+                datetime__lte=target_datetime,
+                **extra_filter_kwargs
+            )
+        )
+
+    @classmethod
+    def _get_investment_yield(
+        cls,
+        portfolio,
+        securities_with_trade_market,
+        target_datetime,
+        **extra_filter_kwargs
+    ):
+        return list(
+            InvestmentYield.objects.filter(
+                portfolio=portfolio,
+                security__in=securities_with_trade_market,
+                datetime__lte=target_datetime,
+                **extra_filter_kwargs
+            )
+        )
 
     @classmethod
     def _get_capital_raises(
@@ -106,6 +145,23 @@ class StockQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin):
                 underlying_asset__in=securities_with_trade_market,
                 datetime__lte=target_datetime,
                 portfolio=portfolio,
+                **extra_filter_kwargs
+            )
+        )
+
+    @classmethod
+    def _get_capital_raise_registrations(
+        cls,
+        portfolio,
+        securities_with_trade_market,
+        target_datetime,
+        **extra_filter_kwargs
+    ):
+        return list(
+            CapitalRaiseRegistration.objects.filter(
+                portfolio=portfolio,
+                security__in=securities_with_trade_market,
+                datetime__lte=target_datetime,
                 **extra_filter_kwargs
             )
         )

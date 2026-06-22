@@ -5,42 +5,56 @@ from securities.visitors.base import SecurityPerformanceVisitorMixin
 
 class OptionPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisitor):
     def visit_buy(self, buy):
-        self.total_spent_since_first_action += buy.total_value
-        self.bought_volume_since_first_action += buy.volume
-        self.bought_value_since_first_action += buy.total_value
+        self.security_performance.total_spent_since_first_action += buy.total_value
+        self.security_performance.bought_volume_since_first_action += buy.volume
+        self.security_performance.bought_value_since_first_action += buy.total_value
 
-        if self.volume >= 0:
-            self.cost += buy.total_value
-            self.volume += buy.volume
+        if self.security_performance.total_volume >= 0:
+            self.security_performance.cost += buy.total_value
+            self.security_performance.total_volume += buy.volume
+            self.security_performance.total_tradable_volume += buy.volume
         else:
-            new_volume = self.volume + buy.volume
+            new_volume = self.security_performance.total_volume + buy.volume
             if new_volume >= 0:
-                self.cost = new_volume / buy.volume * buy.total_value
-                self.sold_volume = 0
-                self.sold_value = 0
+                self.security_performance.cost = (
+                    new_volume / buy.volume * buy.total_value
+                )
+                self.security_performance.sold_volume = 0
+                self.security_performance.sold_value = 0
             else:
-                self.cost *= 1 - (buy.volume / self.volume)
+                self.security_performance.cost *= 1 - (
+                    buy.volume / self.security_performance.total_volume
+                )
 
-            self.volume = new_volume
+            self.security_performance.total_volume = new_volume
+            self.security_performance.total_tradable_volume += buy.volume
 
     def visit_sale(self, sale):
-        self.sold_volume_since_first_action += sale.volume
-        self.sold_value_since_first_action += sale.total_value
-        if self.volume > 0:
-            new_volume = self.volume - sale.volume
+        self.security_performance.sold_volume_since_first_action += sale.volume
+        self.security_performance.sold_value_since_first_action += sale.total_value
+        if self.security_performance.total_volume > 0:
+            new_volume = self.security_performance.total_volume - sale.volume
             if new_volume <= 0:
-                self.cost = new_volume / sale.volume * sale.total_value
-                self.sold_volume = abs(new_volume)
-                self.sold_value = abs(self.cost)
+                self.security_performance.cost = (
+                    new_volume / sale.volume * sale.total_value
+                )
+                self.security_performance.sold_volume = abs(new_volume)
+                self.security_performance.sold_value = abs(
+                    self.security_performance.cost
+                )
             else:
-                self.cost *= 1 - (sale.volume / self.volume)
-                self.sold_volume += sale.volume
-                self.sold_value += sale.total_value
-            self.volume = new_volume
+                self.security_performance.cost *= 1 - (
+                    sale.volume / self.security_performance.total_volume
+                )
+                self.security_performance.sold_volume += sale.volume
+                self.security_performance.sold_value += sale.total_value
+            self.security_performance.total_volume = new_volume
+            self.security_performance.total_tradable_volume -= sale.volume
 
         else:
-            self.cost -= sale.total_value
-            self.volume -= sale.volume
+            self.security_performance.cost -= sale.total_value
+            self.security_performance.total_volume -= sale.volume
+            self.security_performance.total_tradable_volume -= sale.volume
 
     def visit_capital_raise(self, capital_raise):
         pass
@@ -73,55 +87,88 @@ class OptionPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisito
         pass
 
     def visit_security_deposit(self, security_deposit):
-        self.total_spent_since_first_action += security_deposit.total_paid_amount
-        if self.volume >= 0:
-            self.cost += security_deposit.total_paid_amount
-            self.volume += security_deposit.deposit_volume
+        self.security_performance.total_spent_since_first_action += (
+            security_deposit.total_paid_amount
+        )
+        if self.security_performance.total_volume >= 0:
+            self.security_performance.cost += security_deposit.total_paid_amount
+            self.security_performance.total_volume += security_deposit.deposit_volume
+            self.security_performance.total_tradable_volume += (
+                security_deposit.deposit_volume
+            )
         else:
-            new_volume = self.volume + security_deposit.deposit_volume
+            new_volume = (
+                self.security_performance.total_volume + security_deposit.deposit_volume
+            )
             if new_volume >= 0:
-                self.cost = (
+                self.security_performance.cost = (
                     new_volume
-                    / security_deposit.volume
+                    / security_deposit.deposit_volume
                     * security_deposit.total_paid_amount
                 )
-                self.sold_volume = 0
-                self.sold_value = 0
+                self.security_performance.sold_volume = 0
+                self.security_performance.sold_value = 0
             else:
-                self.cost *= 1 - (security_deposit.deposit_volume / self.volume)
+                self.security_performance.cost *= 1 - (
+                    security_deposit.deposit_volume
+                    / self.security_performance.total_volume
+                )
 
-            self.volume = new_volume
+            self.security_performance.total_volume = new_volume
+            self.security_performance.total_tradable_volume += (
+                security_deposit.deposit_volume
+            )
 
     def visit_security_withdrawal(self, security_withdrawal):
-        self.sold_value_since_first_action += (
+        self.security_performance.sold_value_since_first_action += (
             security_withdrawal.withdrawal_volume * security_withdrawal.withdrawal_price
         )
-        self.sold_volume_since_first_action += security_withdrawal.withdrawal_volume
-        if self.volume > 0:
-            new_volume = self.volume - security_withdrawal.withdrawal_volume
+        self.security_performance.sold_volume_since_first_action += (
+            security_withdrawal.withdrawal_volume
+        )
+        if self.security_performance.total_volume > 0:
+            new_volume = (
+                self.security_performance.total_volume
+                - security_withdrawal.withdrawal_volume
+            )
             if new_volume <= 0:
-                self.cost = (
+                self.security_performance.cost = (
                     new_volume
                     / security_withdrawal.withdrawal_volume
                     * security_withdrawal.withdrawal_price
                     * security_withdrawal.withdrawal_volume
                 )
-                self.sold_volume = abs(new_volume)
-                self.sold_value = abs(self.cost)
+                self.security_performance.sold_volume = abs(new_volume)
+                self.security_performance.sold_value = abs(
+                    self.security_performance.cost
+                )
             else:
-                self.cost *= 1 - (security_withdrawal.withdrawal_volume / self.volume)
-                self.sold_volume += security_withdrawal.withdrawal_volume
-                self.sold_value += (
+                self.security_performance.cost *= 1 - (
+                    security_withdrawal.withdrawal_volume
+                    / self.security_performance.total_volume
+                )
+                self.security_performance.sold_volume += (
+                    security_withdrawal.withdrawal_volume
+                )
+                self.security_performance.sold_value += (
                     security_withdrawal.withdrawal_price
                     * security_withdrawal.withdrawal_volume
                 )
-            self.volume = new_volume
+            self.security_performance.total_volume = new_volume
+            self.security_performance.total_tradable_volume -= (
+                security_withdrawal.withdrawal_volume
+            )
         else:
-            self.cost -= (
+            self.security_performance.cost -= (
                 security_withdrawal.withdrawal_price
                 * security_withdrawal.withdrawal_volume
             )
-            self.volume -= security_withdrawal.withdrawal_volume
+            self.security_performance.total_volume -= (
+                security_withdrawal.withdrawal_volume
+            )
+            self.security_performance.total_tradable_volume -= (
+                security_withdrawal.withdrawal_volume
+            )
 
     def visit_capital_raise_registration(self, capital_raise_registration):
         pass
@@ -130,13 +177,21 @@ class OptionPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisito
         pass
 
     def visit_option_settlement(self, option_settlement: OptionSettlement):
-        self.cost *= (
-            1 - (option_settlement.get_option_volume_change() * -1 / self.volume)
-            if self.volume
+        self.security_performance.cost *= (
+            1
+            - (
+                option_settlement.get_option_volume_change()
+                * -1
+                / self.security_performance.total_volume
+            )
+            if self.security_performance.total_volume
             else 1
         )
-        self.volume += option_settlement.get_option_volume_change()
-        if self.volume <= 0:
-            self.cost = 0
-            self.sold_value = 0
-            self.sold_volume = 0
+        self.security_performance.total_volume += (
+            option_settlement.get_option_volume_change()
+        )
+        self.security_performance.total_tradable_volume += (
+            option_settlement.get_option_volume_change()
+        )
+        if self.security_performance.total_volume <= 0:
+            self.security_performance.reset_last_open_position_values()

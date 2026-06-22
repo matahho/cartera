@@ -11,6 +11,7 @@ from securities.exceptions import (
 from securities.models import Security
 from securities.models.security import SecurityTypeChoices
 from securities.models.underwrite_details import UnderwriteDetails
+from securities.repository import SecurityRepository
 
 STOCK_RIGHT_SYMBOL_LAST_CHAR = 'ح'
 
@@ -88,7 +89,7 @@ def get_security_sales_dict_of_a_portfolio(
     from actions.sales.models import Sale
 
     filters = {
-        'portfolio': portfolio,
+        're_portfolio': portfolio,
         'datetime__lte': target_datetime,
     }
     if security_ids:
@@ -104,11 +105,11 @@ def get_security_sales_dict_of_a_portfolio(
             modified=Max('modified'),
         )
     )
-    from securities.models import SecurityWithTradeMarket
 
-    security_dict = SecurityWithTradeMarket.objects.filter(
-        id__in=[item['security_id'] for item in sale_data]
-    ).in_bulk(field_name='id')
+    securities = SecurityRepository().get_many_by_id(
+        [item['security_id'] for item in sale_data]
+    )
+    security_dict = {security.id: security for security in securities}
 
     security_sales_dict = {}
     for item in sale_data:

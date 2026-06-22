@@ -1,10 +1,28 @@
 import sys
 
+from django.core.exceptions import ImproperlyConfigured
+
 from .base import *
 
 DEBUG = False
 
-DEFAULT_FILE_STORAGE = environ.get('DEFAULT_FILE_STORAGE', '')
+REQUIRED_ENV_SETTINGS = {
+    'ENIGMA_SECURITY_CORE_BASE_URL': ENIGMA_SECURITY_CORE_BASE_URL,
+    'ENIGMA_AUTH_SERVICE_BASE_URL': ENIGMA_AUTH_SERVICE_BASE_URL,
+}
+
+MISSING_ENIGMA_ENV_SETTINGS = [
+    setting_name
+    for setting_name, setting_value in REQUIRED_ENV_SETTINGS.items()
+    if not setting_value
+]
+
+if MISSING_ENIGMA_ENV_SETTINGS:
+    raise ImproperlyConfigured(
+        'Missing required production settings environment: %s'
+        % ', '.join(MISSING_ENIGMA_ENV_SETTINGS)
+    )
+
 AWS_S3_CUSTOM_DOMAIN = environ.get('AWS_S3_CUSTOM_DOMAIN', '')
 
 AWS_ACCESS_KEY_ID = environ.get('AWS_ACCESS_KEY_ID', '')
@@ -20,9 +38,12 @@ STATICFILES_LOCATION = 'static'
 
 STATIC_URL = '%s/%s/' % (AWS_S3_CUSTOM_DOMAIN, STATICFILES_LOCATION)
 
-STATICFILES_STORAGE = environ.get(
-    'STATICFILES_STORAGE', 'django.contrib.staticfiles.storage.StaticFilesStorage'
-)
+STORAGES['staticfiles'] = {
+    'BACKEND': environ.get(
+        'STATICFILES_STORAGE', 'django.contrib.staticfiles.storage.StaticFilesStorage'
+    ),
+}
+
 IMPORTER_STORAGE = 'ImporterFilesStorage'
 
 LOGGING = {

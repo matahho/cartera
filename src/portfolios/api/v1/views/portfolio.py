@@ -20,7 +20,6 @@ from portfolios.models.portfolio import PortfolioAccess
 
 
 class PortfolioViewSet(
-    mixins.CreateModelMixin,
     mixins.RetrieveModelMixin,
     mixins.UpdateModelMixin,
     mixins.ListModelMixin,

@@ -5,7 +5,6 @@ from model_bakery import baker
 from rest_framework import status
 from rest_framework.reverse import reverse
 from actions.deposits.models import Deposit
-from portfolios.models import Portfolio
 from portfolios.models.portfolio import PortfolioStatusChoice, PortfolioAccess
 
 
@@ -19,58 +18,13 @@ class TestPortfolioAPI:
         snapshot.assert_match(response.content)
 
     @pytest.mark.django_db()
-    def test_postPortfolio_createWithName_shouldPass(
-        self, api_client_with_auth_header, portfolios
-    ):
-        response = api_client_with_auth_header.post(
-            reverse('portfolios:portfolio-list'),
-            data={'name': 'created_portfolio', 'bourse_code': 'someCode'},
-        )
-
-        assert response.status_code == 201
-
-        response = api_client_with_auth_header.get(reverse('portfolios:portfolio-list'))
-        assert response.status_code == 200
-        assert len(response.data) == 6
-        assert response.data[0]['name'] == 'created_portfolio'
-        assert response.data[0]['bourse_code'] == 'someCode'
-
-    @pytest.mark.django_db()
-    def test_postPortfolio_createPortfolioManagerAsInput_portfolioManagerInputIgnored(
-        self,
-        api_client_with_auth_header,
-        snapshot,
-        user,
-    ):
-        response = api_client_with_auth_header.post(
-            reverse('portfolios:portfolio-list'),
-            data={'name': 'created_portfolio', 'portfolio_manager': 2},
-        )
-
-        assert response.status_code == 201
-
-        api_client_with_auth_header.get(reverse('portfolios:portfolio-list'))
-        assert Portfolio.objects.first().portfolio_manager == user
-
-    @pytest.mark.django_db()
-    def test_postPortfolio_createWithExistingName_errorReturned(
-        self, api_client_with_auth_header, portfolios, snapshot
-    ):
-        response = api_client_with_auth_header.post(
-            reverse('portfolios:portfolio-list'), data={'name': portfolios[0].name}
-        )
-
-        assert response.status_code == 400
-        snapshot.assert_match(response.content)
-
-    @pytest.mark.django_db()
     def test_patchPortfolio_updateWithName_shouldPass(
         self, api_client_with_auth_header, portfolios
     ):
         PortfolioAccess.objects.all().update(has_edit_access=True)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'name': 'updated_portfolio'},
         )
 
@@ -91,7 +45,7 @@ class TestPortfolioAPI:
         PortfolioAccess.objects.all().update(has_edit_access=False)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'name': 'updated_portfolio'},
         )
 
@@ -114,7 +68,7 @@ class TestPortfolioAPI:
         PortfolioAccess.objects.all().update(has_edit_access=False)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.delete(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'name': 'updated_portfolio'},
         )
 
@@ -132,7 +86,7 @@ class TestPortfolioAPI:
         PortfolioAccess.objects.all().update(has_edit_access=True)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'bourse_code': 'new_bourse_code'},
         )
 
@@ -153,7 +107,7 @@ class TestPortfolioAPI:
         PortfolioAccess.objects.all().update(has_edit_access=True)
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'status': PortfolioStatusChoice.INACTIVE},
         )
         portfolios[0].refresh_from_db()
@@ -163,7 +117,7 @@ class TestPortfolioAPI:
 
         portfolio_uuid = portfolios[0].uuid
         response = api_client_with_auth_header.patch(
-            f'{reverse("portfolios:portfolio-list")}{portfolio_uuid}/',
+            f'{reverse('portfolios:portfolio-list')}{portfolio_uuid}/',
             data={'status': PortfolioStatusChoice.CHECKOUT_IN_PROGRESS},
         )
         portfolios[0].refresh_from_db()

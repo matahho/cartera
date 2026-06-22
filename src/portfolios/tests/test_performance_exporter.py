@@ -69,7 +69,7 @@ class TestPerformanceExcelExporterAPI:
             response.get('Content-Disposition')
             == 'attachment; filename="Performance-Report-from-1369-07-18-to-1409-09-19.xlsx"'
         )
-        self.assert_excel_row_number(response, 100 + 2)
+        self.assert_excel_row_number(response, 100 + 2 + 4)
 
     @pytest.mark.django_db()
     def test_userNotOwnerOfPortfolio_performanceChartExportAPICalled_errorReturned(
@@ -137,7 +137,7 @@ class TestPerformanceExcelExporterAPI:
             response.get('Content-Disposition')
             == 'attachment; filename="Performance-Report-to-1402-07-09.xlsx"'
         )
-        self.assert_excel_row_number(response, 100 + 2)
+        self.assert_excel_row_number(response, 100 + 2 + 4)
 
     @pytest.mark.django_db()
     @mock.patch('django.utils.timezone.now')

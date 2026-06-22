@@ -1,4 +1,4 @@
-image: registry.ops.enigmainvesting.ir/dev/python:v1.52.0-jammy
+image: registry.ops.enigmainvesting.ir/dev/python/playwright-python314:latest
 
 stages:
   - check-mr-not-being-behind
@@ -34,9 +34,8 @@ flake8:
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
     - touch /.python_history && \
-    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-proxy/simple/
-    - pip install flake8
-    - cd src/
+    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-hosted/simple/
+    - pip install flake8 flake8-eradicate
   script:
     - flake8 .
   rules:
@@ -66,15 +65,15 @@ django-tests:
     - rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*
     - |
       cat > /etc/apt/sources.list <<EOF
-      deb http://mirror.arvancloud.ir/ubuntu jammy main universe
-      deb http://mirror.arvancloud.ir/ubuntu jammy-updates main universe
-      deb http://mirror.arvancloud.ir/ubuntu jammy-security main universe
+      deb  https://mirror.arvancloud.ir/ubuntu jammy main universe
+      deb  https://mirror.arvancloud.ir/ubuntu jammy-updates main universe
+      deb  https://mirror.arvancloud.ir/ubuntu jammy-security main universe
       EOF
-    - apt-get update -qq && apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
+    - apt-get update -qq&& apt-get install -y -qq gettext postgresql-client libpq-dev libssl-dev
     - ln -sf /usr/bin/python3 /usr/bin/python
     - ln -sf /usr/bin/pip3 /usr/bin/pip
     - touch /.python_history && \
-    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-proxy/simple/
+    - export PIP_INDEX_URL=https://nexus.ops.enigmainvesting.ir/repository/pypi-hosted/simple/
     - pip install pipenv
     - pipenv install --deploy --ignore-pipfile
     - cp ci-env.cienv .env
@@ -131,14 +130,17 @@ deploy-to-hamravesh:
     - darkube deploy --token ${DEPLOY_TOKEN_CARTER_CAPITAL_RAISE_REGISTRATION_CONSUMER_ENIGMA_HAMRAVESH_C13}
       --app-id ${APP_ID_CARTER_CAPITAL_RAISE_REGISTRATION_CONSUMER_ENIGMA_HAMRAVESH_C13}
       --image-tag ${CI_COMMIT_SHORT_SHA} --job-id ${CI_JOB_ID}
-    - darkube deploy --token ${DEPLOY_TOKEN_CARTERA_WORKER_2_ENIGMA_HAMRAVESH_C13} --app-id
-      ${APP_ID_CARTERA_WORKER_2_ENIGMA_HAMRAVESH_C13} --image-tag ${CI_COMMIT_SHORT_SHA}
+    - darkube deploy --token ${DEPLOY_TOKEN_IMPORTERS_WORKER_ENIGMA_HAMRAVESH_C13} --app-id
+      ${APP_ID_IMPORTERS_WORKER_ENIGMA_HAMRAVESH_C13} --image-tag ${CI_COMMIT_SHORT_SHA}
       --job-id ${CI_JOB_ID}
     - darkube deploy --token ${DEPLOY_TOKEN_CARTERA_PORTFOLIO_WORKER_ENIGMA_HAMRAVESH_C13}
       --app-id ${APP_ID_CARTERA_PORTFOLIO_WORKER_ENIGMA_HAMRAVESH_C13} --image-tag ${CI_COMMIT_SHORT_SHA}
       --job-id ${CI_JOB_ID}
     - darkube deploy --token ${DEPLOY_TOKEN_CARTERA_ACCOUNTS_WORKER_ENIGMA_HAMRAVESH_C13}
       --app-id ${APP_ID_CARTERA_ACCOUNTS_WORKER_ENIGMA_HAMRAVESH_C13} --image-tag ${CI_COMMIT_SHORT_SHA}
+      --job-id ${CI_JOB_ID}
+    - darkube deploy --token ${DEPLOY_TOKEN_SECURITIES_WORKER_ENIGMA_HAMRAVESH_C13}
+      --app-id ${APP_ID_SECURITIES_WORKER_ENIGMA_HAMRAVESH_C13} --image-tag ${CI_COMMIT_SHORT_SHA}
       --job-id ${CI_JOB_ID}
     - darkube deploy --token ${DEPLOY_TOKEN_FLOWER_ENIGMA_HAMRAVESH_C13} --app-id ${APP_ID_FLOWER_ENIGMA_HAMRAVESH_C13}
       --image-tag ${CI_COMMIT_SHORT_SHA} --job-id ${CI_JOB_ID}

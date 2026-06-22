@@ -2,13 +2,12 @@ import datetime
 from unittest import mock
 
 import pytest
+from dateutil.rrule import rrule, DAILY
+from django.conf import settings
 
 from securities.analyzer.strategies.security_strategy import StockStrategy
-from securities.models import SecurityWithTradeMarket
-from securities.trends.value_trend import SecurityValueTrend
-
-from django.conf import settings
-from dateutil.rrule import rrule, DAILY
+from securities.reports.trends.value_trend import SecurityValueTrend
+from securities.repository import SecurityRepository
 
 
 class TestSecurityValueTrend:
@@ -35,8 +34,8 @@ class TestSecurityValueTrend:
     ):
         end_datetime = fixed_datetime_buy.datetime + datetime.timedelta(days=10)
 
-        security_with_trade_market = SecurityWithTradeMarket.objects.get(
-            id=fixed_datetime_buy.security_id,
+        security_with_trade_market = SecurityRepository().get_by_id(
+            fixed_datetime_buy.security_id
         )
         val_trend = SecurityValueTrend(
             portfolio=single_portfolio,
@@ -50,6 +49,9 @@ class TestSecurityValueTrend:
             ),
         )
         trend = val_trend.get_trend()
-        for item in trend:
-            assert item.cost == 90_000
-            assert item.value == (1_000 + (item.datetime.date().day * 100)) * 100
+        for performance in trend:
+            assert performance.cost == 90_000
+            assert (
+                performance.value
+                == (1_000 + (performance.target_datetime.date().day * 100)) * 100
+            )

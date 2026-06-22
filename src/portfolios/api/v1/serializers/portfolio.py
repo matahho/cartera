@@ -1,4 +1,3 @@
-from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
@@ -44,17 +43,6 @@ class PortfolioSerializer(serializers.ModelSerializer):
             )
         ]
 
-    def create(self, validated_data):
-        with transaction.atomic():
-            instance = super().create(validated_data)
-            PortfolioAccess.objects.create(
-                user=validated_data['portfolio_manager'],
-                portfolio=instance,
-                has_edit_access=True,
-                has_view_access=True,
-            )
-        return instance
-
 
 class PortfolioWithStatisticsSerializer(PortfolioSerializer):
     statistics = serializers.SerializerMethodField()
@@ -64,14 +52,15 @@ class PortfolioWithStatisticsSerializer(PortfolioSerializer):
 
     def get_statistics(self, obj) -> PortfolioStatisticsMinimalSerializer:
         analyzer = PortfolioPerformanceAnalyzer(obj)
+        analyzer.calculate_all()
         live_data = {
-            'aum': analyzer.nav_calculator.aum,
-            'aum_minus_commission': analyzer.nav_calculator.aum_minus_commission,
-            'units': analyzer.nav_calculator.units,
-            'total_nav': analyzer.nav_calculator.total_nav,
-            'total_nav_minus_commission': analyzer.nav_calculator.total_nav_minus_commission,
-            'value_of_stocks': analyzer.nav_calculator.value_of_stocks,
-            'value_of_derivatives': analyzer.nav_calculator.value_of_derivatives,
+            'aum': analyzer.nav_components.aum,
+            'aum_minus_commission': analyzer.nav_components.aum_minus_commission,
+            'units': analyzer.nav_components.units,
+            'total_nav': analyzer.nav_components.total_nav,
+            'total_nav_minus_commission': analyzer.nav_components.total_nav_minus_commission,
+            'value_of_stocks': analyzer.nav_components.value_of_stocks,
+            'value_of_derivatives': analyzer.nav_components.value_of_derivatives,
             'twrr': analyzer.twrr,
             'mwrr': analyzer.mwrr,
             'monthly_twrr': analyzer.monthly_twrr,
@@ -84,7 +73,7 @@ class PortfolioWithStatisticsSerializer(PortfolioSerializer):
             'daily_gain': analyzer.daily_gain,
             'monthly_gain': analyzer.monthly_gain,
             'annual_gain': analyzer.annual_gain,
-            'value_of_receivables': analyzer.nav_calculator.value_of_receivables,
+            'value_of_receivables': analyzer.nav_components.value_of_receivables,
             'fiscal_year_twrr': analyzer.fiscal_year_twrr,
             'fiscal_year_mwrr': analyzer.fiscal_year_mwrr,
             'fiscal_year_gain': analyzer.fiscal_year_gain,

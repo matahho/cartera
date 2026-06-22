@@ -13,7 +13,8 @@ from securities.price_v2 import Price
 from securities.api.v1.serializers.security import (
     SecurityForPortfolioManagerPerformanceSerializer,
 )
-from securities.models import Security, SecurityAggregation
+from securities.models import Security
+from securities.security_aggregation import SecurityAggregation
 
 
 class PortfolioManagerSecurityAPIView(GenericAPIView):

@@ -1,5 +1,4 @@
 import datetime
-
 import pytest
 from model_bakery import baker
 
@@ -31,6 +30,7 @@ def ddn_securities():
     return [
         baker.make(
             'securities.Security',
+            name='Asia',
             symbol='Asia',
             symbol_12chars='IRO1ASIA0001',
             industry_code=1,
@@ -38,6 +38,7 @@ def ddn_securities():
         ),
         baker.make(
             'securities.Security',
+            name='Akhaber',
             symbol='Akhaber',
             symbol_12chars='IRO1MKBT0001',
             industry_code=1,
@@ -45,6 +46,7 @@ def ddn_securities():
         ),
         baker.make(
             'securities.Security',
+            name='Shapna',
             symbol='Shapna',
             symbol_12chars='IRO1PNES0001',
             industry_code=1,
@@ -54,7 +56,7 @@ def ddn_securities():
 
 
 @pytest.fixture
-def ddn_json_records(ddn_securities):
+def ddn_json_records(ddn_securities, broker):
     return [
         {
             'security_symbol': ddn_securities[i % 3].symbol,
@@ -64,13 +66,16 @@ def ddn_json_records(ddn_securities):
             'sale_volume': (1 - i % 2) * 100,
             'buy_average_price': (i % 2) * 50,
             'sale_average_price': (1 - i % 2) * 40,
+            'broker_name': broker.name,
+            'broker_csd_code': broker.csd_code,
+            'csd_transaction_id': f'IRP00{i}',
         }
         for i in range(20)
     ]
 
 
 @pytest.fixture
-def ddn_json_records_with_option(ddn_securities, determined_security):
+def ddn_json_records_with_option(ddn_securities, determined_security, broker):
     ddn_securities[0].security_type = SecurityTypeChoices.OPTION
     ddn_securities[0].save(update_fields=['security_type'])
     baker.make(
@@ -91,6 +96,9 @@ def ddn_json_records_with_option(ddn_securities, determined_security):
             'sale_volume': 0,
             'buy_average_price': 50,
             'sale_average_price': 0,
+            'broker_name': broker.name,
+            'broker_csd_code': broker.csd_code,
+            'csd_transaction_id': f'IRP00{i}',
         }
         for i in range(20)
     ] + [
@@ -102,6 +110,9 @@ def ddn_json_records_with_option(ddn_securities, determined_security):
             'sale_volume': 100,
             'buy_average_price': 0,
             'sale_average_price': 40,
+            'broker_name': broker.name,
+            'broker_csd_code': broker.csd_code,
+            'csd_transaction_id': f'OPT00{i}',
         }
         for i in range(20)
     ]
@@ -181,3 +192,81 @@ def security_symbol_aliases():
     }
     for key, value in special_cases.items():
         SecuritySymbolAlias.objects.create(text_to_replace=key, replaced_text=value)
+
+
+@pytest.fixture
+def ddn_call_and_put_securities(determined_security):
+    call_security_herm = baker.make(
+        'securities.Security',
+        name='Ahrom call option',
+        symbol='ضهرم0120',
+        industry_code=1,
+        security_type=SecurityTypeChoices.OPTION,
+    )
+    baker.make(
+        'securities.OptionDetail',
+        security=call_security_herm,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2025, 4, 16),
+        strike_price=24000,
+        option_type=OptionTypeChoices.CALL,
+    )
+
+    call_security_seta = baker.make(
+        'securities.Security',
+        name='Shasta call option',
+        symbol='ضستا2041',
+        industry_code=1,
+        security_type=SecurityTypeChoices.OPTION,
+    )
+    baker.make(
+        'securities.OptionDetail',
+        security=call_security_seta,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2025, 4, 30),
+        strike_price=1500,
+        option_type=OptionTypeChoices.CALL,
+    )
+
+    put_security_khod = baker.make(
+        'securities.Security',
+        name='Khod put option',
+        symbol='طخود3098',
+        industry_code=1,
+        security_type=SecurityTypeChoices.INSURER_OPTION,
+    )
+    baker.make(
+        'securities.OptionDetail',
+        security=put_security_khod,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2025, 5, 28),
+        strike_price=588,
+        option_type=OptionTypeChoices.PUT,
+    )
+
+    put_security_behpak = baker.make(
+        'securities.Security',
+        name='Behpak insurer put option',
+        symbol='هبهپاک1',
+        industry_code=1,
+        security_type=SecurityTypeChoices.INSURER_OPTION,
+    )
+    baker.make(
+        'securities.OptionDetail',
+        security=put_security_behpak,
+        underlying_asset=determined_security,
+        contract_size=1000,
+        expiration_date=datetime.date(2025, 5, 19),
+        strike_price=4080,
+        option_type=OptionTypeChoices.PUT,
+    )
+
+    return [
+        call_security_herm,
+        call_security_seta,
+        put_security_khod,
+        put_security_behpak,
+    ]

@@ -1,10 +1,9 @@
 from django.utils.translation import gettext_lazy as _
 from xtra.exporters.base_pdf_exporter import BasePDFExporter
-from xtra.exporters.pdf_table_exporter_mixin import PDFTableExportMixin
 from securities.exporters.option_data_export_mixin import OptionDataExportMixin
 
 
-class OptionPDFExporter(OptionDataExportMixin, PDFTableExportMixin, BasePDFExporter):
+class OptionPDFExporter(OptionDataExportMixin, BasePDFExporter):
     template_name = 'pdf_exports/table_report_landscape.html'
     table_title = _('Options Portfolio')
 

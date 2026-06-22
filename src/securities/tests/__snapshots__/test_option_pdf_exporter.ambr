@@ -1,0 +1,30 @@
+# serializer version: 1
+# name: TestOptionPDFExporter.test_portfolioWithOptionsExists_tryToExportThemIntoPDF_exportedCorrectly
+  list([
+    list([
+      'طunluck',
+      'putin-stock',
+      'Put',
+      '-330',
+      '0',
+      '-330,000',
+      '0.00%',
+      '0.00%',
+      '0.00%',
+      '1,000',
+      '0',
+      '900',
+      '1402-10-11',
+    ]),
+  ])
+# ---
+# name: TestOptionPDFExporter.test_portfolioWithoutAnyOptionsExists_tryToExportThemIntoPDF_emptyPDFEportedCorrectly
+  list([
+  ])
+# ---
+# name: TestOptionPDFExporterAPI.test_portfolioExists_optionPDFExportAPICalledWithWrongUUID_errorReturned
+  b'{"detail":"No Portfolio matches the given query."}'
+# ---
+# name: TestOptionPDFExporterAPI.test_userNotOwnerOfPortfolio_optionPDFExportAPICalled_errorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---

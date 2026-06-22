@@ -1,7 +1,7 @@
 from xtra.exporters.utils.formatters import (
     round_and_format_number,
     format_percent,
-    safe_jalali_date,
+    date_str_to_jalali_date_str,
     format_number,
     as_percent,
 )
@@ -15,7 +15,7 @@ class PerformanceDataExportMixin:
             Column(
                 name='date',
                 verbose_name=gettext('Date'),
-                getter=lambda row: safe_jalali_date(row['date']),
+                getter=lambda row: date_str_to_jalali_date_str(row['date']),
             ),
             Column(
                 name='aum',
@@ -54,33 +54,11 @@ class PerformanceDataExportMixin:
                 getter=lambda row: as_percent(row['market_overall_index_return']),
             ),
             Column(
-                name='market_enigma_indicator_return',
-                verbose_name=gettext('Market Enigma Indicator Return'),
-                formatter=format_percent,
-                getter=lambda row: as_percent(row['market_enigma_indicator_return']),
-            ),
-            Column(
                 name='market_equal_weighted_index_return',
                 verbose_name=gettext('Market Equal Weighted Index Return'),
                 formatter=format_percent,
                 getter=lambda row: as_percent(
                     row['market_equal_weighted_index_return']
-                ),
-            ),
-            Column(
-                name='market_free_float_indicator_return',
-                verbose_name=gettext('Market Free Float Indicator Return'),
-                formatter=format_percent,
-                getter=lambda row: as_percent(
-                    row['market_free_float_indicator_return']
-                ),
-            ),
-            Column(
-                name='market_no_duplicate_indicator_return',
-                verbose_name=gettext('Market No Duplicate Indicator Return'),
-                formatter=format_percent,
-                getter=lambda row: as_percent(
-                    row['market_no_duplicate_indicator_return']
                 ),
             ),
             Column(

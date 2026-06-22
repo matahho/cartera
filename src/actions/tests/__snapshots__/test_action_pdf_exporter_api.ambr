@@ -1,0 +1,7 @@
+# serializer version: 1
+# name: TestActionPDFExporterAPI.test_portfolioExists_actionPDFExportAPICalledWithWrongUUID_errorReturned
+  b'{"detail":"No Portfolio matches the given query."}'
+# ---
+# name: TestActionPDFExporterAPI.test_userNotOwnerOfPortfolio_actionPDFExportAPICalled_errorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
