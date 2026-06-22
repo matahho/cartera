@@ -253,6 +253,7 @@ class TestPTDTrades:
             total_value=20 * 100,
             datetime=make_aware(datetime.datetime(2023, 1, 3, 12, 0, 0)),
             brokers_commission_amount=1,
+            cashback_amount=10,
         )
         Buy.objects.create_manual(
             portfolio=single_portfolio,
@@ -263,6 +264,7 @@ class TestPTDTrades:
             total_value=10 * 100,
             datetime=make_aware(datetime.datetime(2023, 1, 4, 12, 0, 0)),
             brokers_commission_amount=2,
+            cashback_amount=20,
         )
         Buy.objects.create_manual(
             portfolio=single_portfolio,
@@ -273,6 +275,7 @@ class TestPTDTrades:
             total_value=5 * 100,
             datetime=make_aware(datetime.datetime(2023, 1, 5, 12, 0, 0)),
             brokers_commission_amount=3,
+            cashback_amount=30,
         )
         sec = SecurityRepository().get_by_id(determined_security.id)
         ptd_trades = PTDTrades(
@@ -289,9 +292,62 @@ class TestPTDTrades:
         assert broker_trade_map[brokers[0].name]['volume'] == 30
         assert broker_trade_map[brokers[0].name]['net_value'] == 3000
         assert broker_trade_map[brokers[0].name]['broker_fee'] == 3
+        assert broker_trade_map[brokers[0].name]['cashback_amount'] == 30
         assert broker_trade_map[brokers[1].name]['volume'] == 5
         assert broker_trade_map[brokers[1].name]['net_value'] == 500
         assert broker_trade_map[brokers[1].name]['broker_fee'] == 3
+        assert broker_trade_map[brokers[1].name]['cashback_amount'] == 30
+
+    @mock.patch(
+        'securities.price_v2.Price.get_price_of_security_for_a_date',
+        new=lambda self, enigma_id, date: date.day * 20,
+    )
+    @pytest.mark.django_db()
+    def test_buyAndSaleWithCashbackExists_aggregatePTDTradesByAsset_cashbackCalculated(
+        self,
+        single_portfolio,
+        determined_security,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            volume=20,
+            inoperative_price=100,
+            total_value=20 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 3, 12, 0, 0)),
+            cashback_amount=10,
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            volume=10,
+            inoperative_price=100,
+            total_value=10 * 100,
+            datetime=make_aware(datetime.datetime(2023, 1, 4, 12, 0, 0)),
+            cashback_amount=20,
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            datetime=make_aware(datetime.datetime(2023, 1, 5, 12, 0, 0)),
+            volume=10,
+            inoperative_price=90,
+            total_value=10 * 90,
+            cashback_amount=30,
+        )
+        sec = SecurityRepository().get_by_id(determined_security.id)
+        ptd_trades = PTDTrades(
+            portfolio=single_portfolio,
+            security_with_trade_market_list=[sec],
+            start_date=datetime.datetime(2023, 1, 1).date(),
+            end_date=datetime.datetime(2023, 3, 10).date(),
+            aggregate_by=AggregatePTDTradesChoices.SECURITY,
+        ).get_report()
+        data = PTDTradeEntrySerializer(ptd_trades, many=True).data
+        trade_map = {trade['action_type']: trade for trade in data}
+
+        assert trade_map['buy']['cashback_amount'] == 30
+        assert trade_map['sale']['cashback_amount'] == 30
 
     @mock.patch(
         'securities.price_v2.Price.get_price_of_security_for_a_date',

@@ -18,6 +18,7 @@ class PTDTradeEntry:
     trading_market_name: str
     industry_name: str
     volume: int
+    cashback_amount: int
     broker_fee: int
     exchange_fee: int
     tax_fee: int
@@ -65,6 +66,7 @@ class PTDTradeEntry:
         self.broker_fee += other.broker_fee
         self.exchange_fee += other.exchange_fee
         self.tax_fee += other.tax_fee
+        self.cashback_amount += other.cashback_amount
         self.net_value += other.net_value
         self.net_pnl += other.net_pnl
         self.gross_pnl += other.gross_pnl
