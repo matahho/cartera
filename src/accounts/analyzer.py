@@ -41,9 +41,8 @@ class PortfolioManagerPerformanceAnalyzer:
         self.monthly_gain = None
         self.annual_gain = None
         self.nav_components = None
-        self._calculate_all()
 
-    def _calculate_all(self):
+    def calculate_all(self):
         first_action = BaseAction.objects.filter(
             portfolio__portfolio_manager=self.portfolio_manager
         ).first()

@@ -57,6 +57,7 @@ class PortfolioStatisticsViewSet(
         analyzer = PortfolioPerformanceAnalyzer(
             self.request.portfolio, target_date=date
         )
+        analyzer.calculate_all()
 
         self.check_object_permissions(self.request, self.request.portfolio)
 
@@ -158,6 +159,7 @@ class PortfolioAUMSummaryAPIView(BasePortfolioViewMixin, RetrieveAPIView):
         analyzer = PortfolioPerformanceAnalyzer(
             self.request.portfolio, target_date=date
         )
+        analyzer.calculate_all()
 
         self.check_object_permissions(self.request, self.request.portfolio)
 

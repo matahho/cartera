@@ -98,6 +98,7 @@ class TestReceivableTransferModel:
         analyzer = PortfolioPerformanceAnalyzer(
             portfolio=single_portfolio, target_date=first_datetime.date()
         )
+        analyzer.calculate_all()
         assert analyzer.mwrr is None
         assert analyzer.average_capital is None
 
@@ -114,5 +115,6 @@ class TestReceivableTransferModel:
         analyzer = PortfolioPerformanceAnalyzer(
             portfolio=single_portfolio, target_date=second_datetime.date()
         )
+        analyzer.calculate_all()
         assert analyzer.mwrr == 0.0006115391092228365
         assert analyzer.average_capital == 10

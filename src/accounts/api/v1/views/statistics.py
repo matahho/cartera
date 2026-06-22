@@ -25,6 +25,7 @@ class PortfolioManagerStatisticsAPIView(RetrieveAPIView):
         analyzer = PortfolioManagerPerformanceAnalyzer(
             self.request.user, target_date=date
         )
+        analyzer.calculate_all()
         obj = PortfolioManagerStatistics(
             portfolio_manager=analyzer.portfolio_manager,
             date=date,

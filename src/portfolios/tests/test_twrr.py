@@ -55,8 +55,9 @@ class TestTWRR:
             datetime=datetime.datetime(2024, 1, 3, 10, 10, 10),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
         analyzer.stock_sale_commission_rate = 0
-        analyzer._calculate_all()
+        analyzer.calculate_all()
 
         assert analyzer.twrr == pytest.approx(0.0979, abs=1e-03)
 
@@ -94,5 +95,6 @@ class TestTWRR:
             datetime=datetime.datetime(2024, 1, 3, 10, 10, 10),
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
 
         assert analyzer.twrr == pytest.approx(0.0979, abs=1e-03)
