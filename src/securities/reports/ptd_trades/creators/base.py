@@ -97,6 +97,7 @@ class BasePTDTradeEntryCreator:
                             action.security.industry_code
                         ),
                         volume=action.volume,
+                        cashback_amount=action.cashback_amount,
                         broker_fee=action.brokers_commission_amount,
                         exchange_fee=action.get_exchange_fee(),
                         tax_fee=action.tax_commission_amount,

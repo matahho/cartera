@@ -32,6 +32,7 @@ class CommonActionsQueryUtilsMixin:
                 volume=Sum('volume'),
                 modified=Max('modified'),
                 broker_id=Max('broker_id'),
+                cashback_amount=Sum('cashback_amount'),
                 brokers_commission_amount=Sum('brokers_commission_amount'),
                 bourse_retail_trades_commission_amount=Sum(
                     'bourse_retail_trades_commission_amount'
@@ -60,6 +61,7 @@ class CommonActionsQueryUtilsMixin:
                     security=security_map[item['security_id']],
                     modified=item['modified'],
                     broker=broker_repo.get_by_id(item['broker_id']),
+                    cashback_amount=item.get('cashback_amount'),
                     brokers_commission_amount=item.get('brokers_commission_amount'),
                     bourse_retail_trades_commission_amount=item.get(
                         'bourse_retail_trades_commission_amount'
@@ -101,6 +103,7 @@ class CommonActionsQueryUtilsMixin:
                 volume=Sum('volume'),
                 modified=Max('modified'),
                 broker_id=Max('broker_id'),
+                cashback_amount=Sum('cashback_amount'),
                 brokers_commission_amount=Sum('brokers_commission_amount'),
                 bourse_retail_trades_commission_amount=Sum(
                     'bourse_retail_trades_commission_amount'
@@ -129,6 +132,7 @@ class CommonActionsQueryUtilsMixin:
                     security=security_map[item['security_id']],
                     modified=item['modified'],
                     broker=broker_repo.get_by_id(item['broker_id']),
+                    cashback_amount=item.get('cashback_amount'),
                     brokers_commission_amount=item.get('brokers_commission_amount'),
                     bourse_retail_trades_commission_amount=item.get(
                         'bourse_retail_trades_commission_amount'

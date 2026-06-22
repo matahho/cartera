@@ -267,6 +267,7 @@ class TestPTDTradesAPI:
         single_portfolio,
         determined_security,
         brokers,
+        snapshot,
     ):
         Buy.objects.create_manual(
             portfolio=single_portfolio,
@@ -277,6 +278,7 @@ class TestPTDTradesAPI:
             total_value=20 * 100,
             datetime=make_aware(datetime.datetime(2023, 1, 3, 12, 0, 0)),
             brokers_commission_amount=1,
+            cashback_amount=10,
         )
         Buy.objects.create_manual(
             portfolio=single_portfolio,
@@ -287,6 +289,7 @@ class TestPTDTradesAPI:
             total_value=10 * 100,
             datetime=make_aware(datetime.datetime(2023, 1, 4, 12, 0, 0)),
             brokers_commission_amount=2,
+            cashback_amount=20,
         )
         Buy.objects.create_manual(
             portfolio=single_portfolio,
@@ -297,6 +300,7 @@ class TestPTDTradesAPI:
             total_value=5 * 100,
             datetime=make_aware(datetime.datetime(2023, 1, 5, 12, 0, 0)),
             brokers_commission_amount=3,
+            cashback_amount=30,
         )
         response = api_client_with_auth_header.post(
             reverse(
@@ -317,8 +321,11 @@ class TestPTDTradesAPI:
         assert len(response.data) == 2
         assert broker_trade_map[brokers[0].name]['volume'] == 30
         assert broker_trade_map[brokers[0].name]['net_value'] == 3000
+        assert broker_trade_map[brokers[0].name]['cashback_amount'] == 30
         assert broker_trade_map[brokers[1].name]['volume'] == 5
         assert broker_trade_map[brokers[1].name]['net_value'] == 500
+        assert broker_trade_map[brokers[1].name]['cashback_amount'] == 30
+        assert snapshot == response.json()
 
     @mock.patch(
         'securities.price_v2.Price.get_price_of_security_for_a_date',
