@@ -79,6 +79,35 @@ class TestSaleActionAPI:
         assert after_update_count - before_update_count == 0
 
     @pytest.mark.django_db()
+    def test_saleActionExists_updateSaleAction_negativeCommissionBreakdownReturnedAsAbsolute(
+        self,
+        sale,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
+    ):
+        sale.rayan_commission_amount = -30
+        sale.tax_commission_amount = -40
+        sale.save()
+
+        response = api_client_with_auth_header.patch(
+            reverse(
+                'portfolios:sale:sale-detail',
+                kwargs={
+                    'uuid': sale.uuid,
+                    'portfolio_uuid': portfolio_with_change_data.uuid,
+                },
+            ),
+            data=dict(
+                datetime=str(sale.datetime),
+            ),
+        )
+
+        commissions = response.json()['commissions']
+        assert response.status_code == status.HTTP_200_OK
+        assert commissions['rayan_commission_amount'] == 30
+        assert commissions['tax_commission_amount'] == 40
+
+    @pytest.mark.django_db()
     def test_deleteSale_checkIfDeleted_allOK(
         self,
         sale,

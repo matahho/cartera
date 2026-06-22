@@ -57,7 +57,10 @@ class BuyCreateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     @extend_schema_field(TradeCommissionAmountBreakdownForSwaggerSerializer)
     def get_commissions(self, obj: Buy):
         amount_breakdown = obj.retrieve_commission_amount_breakdown_from_db()
-        return amount_breakdown
+        return {
+            commission_name: abs(commission_amount)
+            for commission_name, commission_amount in amount_breakdown.items()
+        }
 
 
 class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
@@ -86,4 +89,7 @@ class BuyUpdateSerializer(ManualActionWithMeetingSideEffectModelSerializer):
     @extend_schema_field(TradeCommissionAmountBreakdownForSwaggerSerializer)
     def get_commissions(self, obj: Buy):
         amount_breakdown = obj.retrieve_commission_amount_breakdown_from_db()
-        return amount_breakdown
+        return {
+            commission_name: abs(commission_amount)
+            for commission_name, commission_amount in amount_breakdown.items()
+        }

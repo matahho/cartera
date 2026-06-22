@@ -164,6 +164,35 @@ class TestBuyActionAPI:
         assert after_update_count - before_update_count == 0
 
     @pytest.mark.django_db()
+    def test_buyActionExists_updateBuyAction_negativeCommissionBreakdownReturnedAsAbsolute(
+        self,
+        buy,
+        api_client_with_auth_header,
+        portfolio_with_change_data,
+    ):
+        buy.brokers_commission_amount = -10
+        buy.tax_commission_amount = -20
+        buy.save()
+
+        response = api_client_with_auth_header.patch(
+            reverse(
+                'portfolios:buy:buy-detail',
+                kwargs={
+                    'uuid': buy.uuid,
+                    'portfolio_uuid': portfolio_with_change_data.uuid,
+                },
+            ),
+            data=dict(
+                datetime=str(buy.datetime),
+            ),
+        )
+
+        commissions_breakdown = response.json()['commissions']
+        assert response.status_code == status.HTTP_200_OK
+        assert commissions_breakdown['brokers_commission_amount'] == 10
+        assert commissions_breakdown['tax_commission_amount'] == 20
+
+    @pytest.mark.django_db()
     def test_deleteBuy_checkIfDeleted_allOK(
         self,
         buy,
