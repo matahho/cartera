@@ -47,8 +47,6 @@ class SecurityDeposit(
         to='brokers.Broker',
         on_delete=models.PROTECT,
         verbose_name=_('Broker'),
-        null=True,
-        blank=True,
     )
 
     def _apply_changes(self):
