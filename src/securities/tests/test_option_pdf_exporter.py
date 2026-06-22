@@ -59,6 +59,7 @@ class TestOptionPDFExporter:
         portfolio_analyzer = PortfolioPerformanceAnalyzer(
             single_portfolio, target_date=target_date
         )
+        portfolio_analyzer.calculate_all()
 
         exporter = OptionPDFExporter(
             value_of_stocks_minus_commission=portfolio_analyzer.nav_components.value_of_stocks_minus_commission,
@@ -112,6 +113,7 @@ class TestOptionPDFExporter:
         portfolio_analyzer = PortfolioPerformanceAnalyzer(
             single_portfolio, target_date=target_date
         )
+        portfolio_analyzer.calculate_all()
 
         exporter = OptionPDFExporter(
             value_of_stocks_minus_commission=portfolio_analyzer.nav_components.value_of_stocks_minus_commission,

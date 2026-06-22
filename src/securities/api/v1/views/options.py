@@ -112,6 +112,7 @@ class PortfolioOptionsViewSet(
             self.request.portfolio,
             target_date=self.get_target_datetime(),
         )
+        analyzer.calculate_all()
         return {
             'value_of_stocks_minus_commission': analyzer.nav_components.value_of_stocks_minus_commission,
             'aum_minus_commission': analyzer.nav_components.aum_minus_commission,

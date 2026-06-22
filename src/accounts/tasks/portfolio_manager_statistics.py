@@ -48,6 +48,7 @@ def calculate_portfolio_manager_statistics_for_a_date(portfolio_manager_id, date
     portfolio_manager = User.objects.get(enigma_id=portfolio_manager_id)
     date = datetime.datetime.strptime(date_str, settings.DATE_STR_FORMAT).date()
     analyzer = PortfolioManagerPerformanceAnalyzer(portfolio_manager, target_date=date)
+    analyzer.calculate_all()
     if analyzer.nav_components is not None:
         PortfolioManagerStatistics.objects.update_or_create(
             portfolio_manager=analyzer.portfolio_manager,

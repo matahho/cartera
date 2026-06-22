@@ -52,6 +52,7 @@ class TestOptionSettlementAPI:
             },
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
         assert (
             analyzer.nav_components.balance
             == -100 * 100 * 1000 - 40 * 1000 * 1100 + 40 * (1300 - 1100) * 1000
@@ -102,6 +103,7 @@ class TestOptionSettlementAPI:
             },
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
         assert (
             analyzer.nav_components.balance
             == -10 * 100 * 1000 + 40 * 900 * 1000 + 40 * (900 - 800) * 1000
@@ -152,6 +154,7 @@ class TestOptionSettlementAPI:
             },
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
         assert (
             analyzer.nav_components.balance
             == 100 * 100 * 1000 + 40 * 1100 * 1000 - 40 * (1300 - 1100) * 1000
@@ -203,6 +206,7 @@ class TestOptionSettlementAPI:
             },
         )
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
         assert (
             analyzer.nav_components.balance
             == 10 * 100 * 1000 - 40 * 900 * 1000 - 40 * (900 - 800) * 1000
@@ -636,6 +640,7 @@ class TestOptionSettlementAPI:
         )
         assert response.status_code == status.HTTP_201_CREATED
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
         assert analyzer.nav_components.balance == (
             -100 * 100 * 1000
             - 40 * 1000 * 1100
@@ -690,6 +695,7 @@ class TestOptionSettlementAPI:
         )
         assert response.status_code == status.HTTP_201_CREATED
         analyzer = PortfolioPerformanceAnalyzer(single_portfolio)
+        analyzer.calculate_all()
         assert analyzer.nav_components.balance == (
             100 * 100 * 1000
             + 40 * 1000 * 1100

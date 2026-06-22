@@ -159,6 +159,7 @@ class TestAllActions:
                 item['date'], settings.DATE_STR_FORMAT
             ).date()
             analyzer = PortfolioPerformanceAnalyzer(single_portfolio, target_date=date)
+            analyzer.calculate_all()
             assert int(item['nav_last'].replace(',', '')) == pytest.approx(
                 analyzer.nav_components.total_nav
                 / (

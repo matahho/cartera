@@ -52,6 +52,7 @@ class PortfolioWithStatisticsSerializer(PortfolioSerializer):
 
     def get_statistics(self, obj) -> PortfolioStatisticsMinimalSerializer:
         analyzer = PortfolioPerformanceAnalyzer(obj)
+        analyzer.calculate_all()
         live_data = {
             'aum': analyzer.nav_components.aum,
             'aum_minus_commission': analyzer.nav_components.aum_minus_commission,

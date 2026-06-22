@@ -59,9 +59,7 @@ class PortfolioPerformanceAnalyzer:
         self.annual_gain = None
         self.fiscal_year_gain = None
 
-        self._calculate_all()
-
-    def _calculate_all(self):
+    def calculate_all(self):
         self.portfolio_start_datetime = (
             self._calculation_context.portfolio_start_datetime
         )

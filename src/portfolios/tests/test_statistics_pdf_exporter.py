@@ -17,6 +17,7 @@ class TestStatisticsPDFExporter:
         analyzer = PortfolioPerformanceAnalyzer(
             portfolio=single_portfolio, target_date=date
         )
+        analyzer.calculate_all()
         statistics = PortfolioStatistics(
             portfolio=analyzer.portfolio,
             date=date,

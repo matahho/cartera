@@ -129,6 +129,7 @@ class SecurityViewSet(
         analyzer = PortfolioPerformanceAnalyzer(
             self.request.portfolio, target_date=self._get_target_datetime()
         )
+        analyzer.calculate_all()
         return {
             'value_of_securities_minus_commission': analyzer.nav_components.value_of_stocks_minus_commission,
             'aum_minus_commission': analyzer.nav_components.aum_minus_commission,
@@ -161,6 +162,7 @@ class SecurityViewSet(
         portfolio_performance_analyzer = PortfolioPerformanceAnalyzer(
             request.portfolio, target_date=target_datetime
         )
+        portfolio_performance_analyzer.calculate_all()
 
         serializer = PortfolioSummarySerializer(
             {

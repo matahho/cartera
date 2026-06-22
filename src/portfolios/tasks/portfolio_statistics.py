@@ -28,6 +28,7 @@ def calculate_portfolio_statistics_task_for_a_date(portfolio_id, date_str):
     portfolio = Portfolio.objects.get(id=portfolio_id)
     date = datetime.datetime.strptime(date_str, settings.DATE_STR_FORMAT).date()
     analyzer = PortfolioPerformanceAnalyzer(portfolio, date)
+    analyzer.calculate_all()
 
     PortfolioStatistics.objects.update_or_create(
         portfolio=analyzer.portfolio,
@@ -136,6 +137,7 @@ def recalculate_portfolio_statistics_from_a_date(
             day,
             calculation_context,
         )
+        analyzer.calculate_all()
         stat_objs.append(
             PortfolioStatistics(
                 portfolio=analyzer.portfolio,
