@@ -57,7 +57,7 @@ class OptionSettlementRetrieveSerializer(serializers.ModelSerializer):
 
     def get_commissions(self, obj):
         return {
-            'settlement_commission_amount': obj.settlement_commission_amount,
+            'settlement_commission_amount': abs(obj.settlement_commission_amount),
             'settlement_commission_rate': obj.settlement_commission_rate,
             'defaulted_penalty_amount': obj.defaulted_penalty_amount,
             'defaulted_penalty_rate': obj.defaulted_penalty_rate,
