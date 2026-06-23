@@ -3,7 +3,9 @@ from dataclasses import fields
 
 from django.db import models
 from django.db.models import Prefetch
+from django.utils.translation import gettext_lazy as _
 from rest_framework.response import Response
+
 from accounts.models import PortfolioManagerStatistics
 from actions.models import BaseAction, ActionTypeChoice
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
@@ -17,7 +19,6 @@ from xtra.market_indices_return_service import (
     MarketIndicesReturnService,
     AllMarketIndicesReturnData,
 )
-from django.utils.translation import gettext_lazy as _
 
 
 class ChartStatusChoices(models.TextChoices):
@@ -72,7 +73,7 @@ class MarketIndexChartAPIMixin:
     def list(self, request, *args, **kwargs):
         unfiltered_queryset = self.get_queryset()
         filtered_queryset = self.filter_queryset(unfiltered_queryset)
-        first_performance = unfiltered_queryset.first()
+        first_performance = unfiltered_queryset[0] if unfiltered_queryset else None
         baseline_date = self._get_baseline_date()
         self.qs_list = list(filtered_queryset)
         self._populate_ptd_variables_with_side_effects(self.qs_list)
@@ -164,6 +165,28 @@ class MarketIndexChartAPIMixin:
         if isinstance(qs_list[0], PortfolioManagerStatistics):
             return
 
+        all_cash_flow_actions = self._get_all_cash_flow_actions()
+        for action in all_cash_flow_actions:
+            if action.action_type in [
+                ActionTypeChoice.SECURITY_WITHDRAWAL,
+                ActionTypeChoice.SECURITY_DEPOSIT,
+            ]:
+                action.get_subclass_related_instance().security.__class__ = (
+                    SecurityWithTradeMarket
+                )
+        cash_flow_tuples = []
+        for action in all_cash_flow_actions:
+            cash_flow_tuples.append(
+                (
+                    action.datetime,
+                    action.get_subclass_related_instance().get_net_cash_flow(),
+                )
+            )
+        self._populate_average_capital_and_mwrr_of_period_with_side_effect(
+            qs_list, cash_flow_tuples
+        )
+
+    def _get_all_cash_flow_actions(self):
         baseline_performance = self._get_baseline_performance()
         min_datetime = get_timezone_adjusted_max_datetime_of_a_date(
             baseline_performance.date
@@ -221,26 +244,7 @@ class MarketIndexChartAPIMixin:
                 ),
             )
         )
-        all_cash_flow_actions = list(cash_flow_actions)
-        for action in all_cash_flow_actions:
-            if action.action_type in [
-                ActionTypeChoice.SECURITY_WITHDRAWAL,
-                ActionTypeChoice.SECURITY_DEPOSIT,
-            ]:
-                action.get_subclass_related_instance().security.__class__ = (
-                    SecurityWithTradeMarket
-                )
-        cash_flow_tuples = []
-        for action in all_cash_flow_actions:
-            cash_flow_tuples.append(
-                (
-                    action.datetime,
-                    action.get_subclass_related_instance().get_net_cash_flow(),
-                )
-            )
-        self._populate_average_capital_and_mwrr_of_period_with_side_effect(
-            qs_list, cash_flow_tuples
-        )
+        return list(cash_flow_actions)
 
     def _populate_average_capital_and_mwrr_of_period_with_side_effect(
         self, qs, cash_flow_tuples

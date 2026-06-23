@@ -8,7 +8,9 @@ from rest_framework import status
 from rest_framework.reverse import reverse
 
 from actions.checkouts.models import CheckoutAndWithdrawal
-from portfolios.portfolio_calculation_context import CalculationContext
+from portfolios.calculation_contexts.portfolio_calculation_context import (
+    CalculationContext,
+)
 from receivables.models import Receivable
 from securities.models import SecurityChange
 
@@ -27,6 +29,7 @@ class TestReceivableCheckoutAndDepositAPI:
         snapshot,
         determined_security,
         dummy_action,
+        securities,
     ):
         SecurityChange.objects.create(
             portfolio=single_portfolio,

@@ -1,6 +1,10 @@
 from django.urls import path, include
+
 from core.routers import NoPutRouter
 from portfolios.api.v1.views import PortfolioViewSet
+from portfolios.api.v1.views.filtered_performance_chart import (
+    FilteredPerformanceChartViewSet,
+)
 from portfolios.api.v1.views.full_export import PortfolioFullExportViewSet
 from portfolios.api.v1.views.portfolio_fiscal_year import PortfolioFiscalYearViewSet
 from portfolios.api.v1.views.portfolio_statistics import (
@@ -25,6 +29,13 @@ performance_chart_router.register(
     '',
     PerformanceChartViewSet,
     basename='performance',
+)
+filtered_performance_chart_router = NoPutRouter()
+
+filtered_performance_chart_router.register(
+    '',
+    FilteredPerformanceChartViewSet,
+    basename='filtered-performance',
 )
 statistics_router = NoPutRouter()
 statistics_router.register(r'', PortfolioStatisticsViewSet, basename='statistics')
@@ -203,5 +214,9 @@ urlpatterns = [
     path(
         '<uuid:portfolio_uuid>/performance-chart/',
         include(performance_chart_router.urls),
+    ),
+    path(
+        '<uuid:portfolio_uuid>/filtered-performance-chart/',
+        include(filtered_performance_chart_router.urls),
     ),
 ]

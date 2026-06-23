@@ -14,7 +14,9 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from portfolios.cash_flow_interval import DateTimeAccurateCashFlowInterval
-from portfolios.portfolio_calculation_context import CalculationContext
+from portfolios.calculation_contexts.portfolio_calculation_context import (
+    CalculationContext,
+)
 from securities.models.security import OPTION_TYPES
 
 

@@ -163,13 +163,13 @@ class CalculationContext:
             .values('security', 'bucket')
             .annotate(total=Sum('volume_change'), first_id=Min('id'))
         )
-        security_dict = {sec.id: sec for sec in self.owned_securities}
+        sec_repo = SecurityRepository()
         return [
             SecurityChange(
                 portfolio=None,
                 datetime=item['bucket'],
                 volume_change=item['total'],
-                security=security_dict[item['security']],
+                security=sec_repo.get_by_id(item['security']),
                 is_tradable=True,
             )
             for item in aggregated_security_changes
@@ -197,13 +197,13 @@ class CalculationContext:
             .values('security', 'bucket')
             .annotate(total=Sum('volume_change'), first_id=Min('id'))
         )
-        security_dict = {sec.id: sec for sec in self.owned_securities}
+        sec_repo = SecurityRepository()
         return [
             SecurityChange(
                 portfolio=None,
                 datetime=item['bucket'],
                 volume_change=item['total'],
-                security=security_dict[item['security']],
+                security=sec_repo.get_by_id(item['security']),
                 is_tradable=True,
             )
             for item in aggregated_security_changes

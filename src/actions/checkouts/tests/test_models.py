@@ -7,7 +7,9 @@ from django.utils import timezone
 from actions.checkouts.models import CheckoutAndWithdrawal, CheckoutAndDeposit
 from actions.models import ActorChoice
 from balance.models import BalanceChange
-from portfolios.portfolio_calculation_context import CalculationContext
+from portfolios.calculation_contexts.portfolio_calculation_context import (
+    CalculationContext,
+)
 from receivables.api.exceptions import AlreadyCheckedOutError
 from units.models import UnitsChange
 
