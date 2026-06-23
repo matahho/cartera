@@ -13,7 +13,6 @@ from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
-from portfolios.cash_flow_interval import DateTimeAccurateCashFlowInterval
 from portfolios.calculation_contexts.portfolio_calculation_context import (
     CalculationContext,
 )
@@ -148,66 +147,11 @@ class PortfolioManagerPerformanceAnalyzer:
 
     @cache
     def _get_cash_flow_intervals(self, start_datetime):
-        cash_flow_actions = list(
-            filter(
-                lambda x: x.datetime >= start_datetime,
-                self._calculation_context.cash_flow_actions,
-            )
+        return self._calculation_context.get_datetime_accurate_cash_flow_intervals(
+            start_datetime=start_datetime,
+            target_datetime=self.target_datetime,
+            nav_calculator=self._calculation_context.nav_calculator,
         )
-        merged_cash_flow_actions = []
-        for item in cash_flow_actions:
-            if (
-                not merged_cash_flow_actions
-                or merged_cash_flow_actions[-1][0].datetime != item.datetime
-            ):
-                merged_cash_flow_actions.append([item])
-            else:
-                merged_cash_flow_actions[-1].append(item)
-        cash_flow_intervals = []
-
-        if merged_cash_flow_actions:
-            for i in range(len(merged_cash_flow_actions) - 1):
-                cash_flow_intervals.append(
-                    DateTimeAccurateCashFlowInterval(
-                        {'portfolio__portfolio-manager': self.portfolio_manager},
-                        merged_cash_flow_actions[i][0].datetime,
-                        merged_cash_flow_actions[i + 1][0].datetime,
-                        cash_flow_base_actions=cash_flow_actions,
-                        nav_calculator=self._calculation_context.nav_calculator,
-                    )
-                )
-            if self.target_datetime > merged_cash_flow_actions[-1][0].datetime:
-                cash_flow_intervals.append(
-                    DateTimeAccurateCashFlowInterval(
-                        {'portfolio__portfolio-manager': self.portfolio_manager},
-                        merged_cash_flow_actions[-1][0].datetime,
-                        self.target_datetime,
-                        cash_flow_base_actions=cash_flow_actions,
-                        nav_calculator=self._calculation_context.nav_calculator,
-                    )
-                )
-            if start_datetime < merged_cash_flow_actions[0][0].datetime:
-                cash_flow_intervals = [
-                    DateTimeAccurateCashFlowInterval(
-                        {'portfolio__portfolio-manager': self.portfolio_manager},
-                        start_datetime,
-                        merged_cash_flow_actions[0][0].datetime,
-                        cash_flow_base_actions=cash_flow_actions,
-                        nav_calculator=self._calculation_context.nav_calculator,
-                    )
-                ] + cash_flow_intervals
-        else:
-            cash_flow_intervals = [
-                DateTimeAccurateCashFlowInterval(
-                    {'portfolio__portfolio-manager': self.portfolio_manager},
-                    start_datetime,
-                    self.target_datetime,
-                    cash_flow_base_actions=cash_flow_actions,
-                    nav_calculator=self._calculation_context.nav_calculator,
-                )
-            ]
-
-        return cash_flow_intervals
 
     def _get_derivative_actions(self):
         common_filter = Q(

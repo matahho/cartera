@@ -8,10 +8,6 @@ from core.utils.time import (
     get_timezone_adjusted_max_datetime_of_a_date,
     get_timezone_adjusted_min_datetime_of_a_date,
 )
-from portfolios.cash_flow_interval import (
-    DateTimeAccurateCashFlowInterval,
-    DateAccurateCashFlowInterval,
-)
 from portfolios.calculation_contexts.portfolio_calculation_context import (
     CalculationContext,
 )
@@ -212,124 +208,19 @@ class PortfolioPerformanceAnalyzer:
 
     @cache
     def _get_cash_flow_intervals_datetime_accurate(self, start_datetime):
-        cash_flow_actions = list(
-            filter(
-                lambda x: start_datetime <= x.datetime <= self.target_datetime,
-                self._calculation_context.cash_flow_actions,
-            )
+        return self._calculation_context.get_datetime_accurate_cash_flow_intervals(
+            start_datetime=start_datetime,
+            target_datetime=self.target_datetime,
+            nav_calculator=self._calculation_context.nav_calculator,
         )
-        merged_cash_flow_actions = []
-        for item in cash_flow_actions:
-            if (
-                not merged_cash_flow_actions
-                or merged_cash_flow_actions[-1][0].datetime != item.datetime
-            ):
-                merged_cash_flow_actions.append([item])
-            else:
-                merged_cash_flow_actions[-1].append(item)
-        cash_flow_intervals = []
-
-        if merged_cash_flow_actions:
-            for i in range(len(merged_cash_flow_actions) - 1):
-                cash_flow_intervals.append(
-                    DateTimeAccurateCashFlowInterval(
-                        {'portfolio': self.portfolio},
-                        merged_cash_flow_actions[i][0].datetime,
-                        merged_cash_flow_actions[i + 1][0].datetime,
-                        cash_flow_base_actions=cash_flow_actions,
-                        nav_calculator=self._calculation_context.nav_calculator,
-                    )
-                )
-            if self.target_datetime > merged_cash_flow_actions[-1][0].datetime:
-                cash_flow_intervals.append(
-                    DateTimeAccurateCashFlowInterval(
-                        {'portfolio': self.portfolio},
-                        merged_cash_flow_actions[-1][0].datetime,
-                        self.target_datetime,
-                        cash_flow_base_actions=cash_flow_actions,
-                        nav_calculator=self._calculation_context.nav_calculator,
-                    )
-                )
-            if start_datetime < merged_cash_flow_actions[0][0].datetime:
-                cash_flow_intervals = [
-                    DateTimeAccurateCashFlowInterval(
-                        {'portfolio': self.portfolio},
-                        start_datetime,
-                        merged_cash_flow_actions[0][0].datetime,
-                        cash_flow_base_actions=cash_flow_actions,
-                        nav_calculator=self._calculation_context.nav_calculator,
-                    )
-                ] + cash_flow_intervals
-        else:
-            cash_flow_intervals = [
-                DateTimeAccurateCashFlowInterval(
-                    {'portfolio': self.portfolio},
-                    start_datetime,
-                    self.target_datetime,
-                    cash_flow_base_actions=cash_flow_actions,
-                    nav_calculator=self._calculation_context.nav_calculator,
-                )
-            ]
-
-        return cash_flow_intervals
 
     @cache
     def _get_cash_flow_intervals_date_accurate(self, start_date):
-        cash_flows = list(
-            filter(
-                lambda x: start_date
-                <= x.datetime.date()
-                <= self.target_datetime.date(),
-                self._calculation_context.cash_flow_actions,
-            )
+        return self._calculation_context.get_date_accurate_cash_flow_intervals(
+            start_date=start_date,
+            target_date=self.target_datetime.date(),
+            nav_calculator=self._calculation_context.nav_calculator,
         )
-        cash_flow_dates = set([cash_flow.datetime.date() for cash_flow in cash_flows])
-        cash_flow_dates = sorted([*cash_flow_dates])
-        cash_flow_intervals = []
-
-        if cash_flow_dates:
-            for i in range(len(cash_flow_dates) - 1):
-                cash_flow_intervals.append(
-                    DateAccurateCashFlowInterval(
-                        {'portfolio': self.portfolio},
-                        cash_flow_dates[i],
-                        cash_flow_dates[i + 1],
-                        base_actions_qs=cash_flows,
-                        nav_calculator=self._calculation_context.nav_calculator,
-                    )
-                )
-            if self.target_datetime.date() > cash_flow_dates[-1]:
-                cash_flow_intervals.append(
-                    DateAccurateCashFlowInterval(
-                        {'portfolio': self.portfolio},
-                        cash_flow_dates[-1],
-                        self.target_datetime.date(),
-                        base_actions_qs=cash_flows,
-                        nav_calculator=self._calculation_context.nav_calculator,
-                    )
-                )
-            if start_date < cash_flow_dates[0]:
-                cash_flow_intervals = [
-                    DateAccurateCashFlowInterval(
-                        {'portfolio': self.portfolio},
-                        start_date,
-                        cash_flow_dates[0],
-                        base_actions_qs=cash_flows,
-                        nav_calculator=self._calculation_context.nav_calculator,
-                    )
-                ] + cash_flow_intervals
-        else:
-            cash_flow_intervals = [
-                DateAccurateCashFlowInterval(
-                    {'portfolio': self.portfolio},
-                    start_date,
-                    self.target_datetime.date(),
-                    base_actions_qs=cash_flows,
-                    nav_calculator=self._calculation_context.nav_calculator,
-                )
-            ]
-
-        return cash_flow_intervals
 
     def calculate_mwrr(self, start_date=None):
         """
