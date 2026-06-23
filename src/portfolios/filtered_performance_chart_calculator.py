@@ -49,6 +49,8 @@ def calculate_filtered_performance_chart(
                 total_nav_minus_commission=analyzer.nav_components.total_nav_minus_commission,
                 twrr=analyzer.twrr,
                 mwrr=analyzer.mwrr,
+                aum=analyzer.nav_components.aum,
+                aum_minus_commission=analyzer.nav_components.aum_minus_commission,
             )
         )
         day += datetime.timedelta(days=1)
