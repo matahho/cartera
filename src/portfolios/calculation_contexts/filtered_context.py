@@ -6,7 +6,6 @@ from actions.deposits.models import Deposit
 from actions.models import ActionTypeChoice
 from actions.withdrawals.models import Withdrawal
 from balance.models import BalanceChange
-from brokers.default_broker import get_default_broker
 from portfolios.calculation_contexts.portfolio_calculation_context import (
     CalculationContext,
 )
@@ -109,7 +108,6 @@ class FilteredCalculationContext(CalculationContext):
                     action_type=ActionTypeChoice.WITHDRAWAL,
                     redemption_nav_per_unit=1,
                     redeemed_units=buy.total_value,
-                    broker=get_default_broker(),
                 )
             )
         for sale in sales:
@@ -120,7 +118,6 @@ class FilteredCalculationContext(CalculationContext):
                     action_type=ActionTypeChoice.DEPOSIT,
                     issued_units=1,
                     issuance_nav_per_unit=sale.total_value,
-                    broker=get_default_broker(),
                 )
             )
         return withdrawals_replacing_buys, deposits_replacing_sales
