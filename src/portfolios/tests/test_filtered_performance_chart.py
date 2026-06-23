@@ -22,6 +22,7 @@ class TestFilteredPerformanceChartAPIView:
         market_indices_get_range_mocked,
         api_client_with_auth_header,
         source_and_expected_filtered_chart_portfolio,
+        snapshot,
     ):
         source_portfolio, expected_portfolio = (
             source_and_expected_filtered_chart_portfolio
@@ -55,6 +56,7 @@ class TestFilteredPerformanceChartAPIView:
         assert source_response.headers['X-Chart-Up-To-Date'] == 'none'
         assert expected_response.headers['X-Chart-Up-To-Date'] == 'none'
         assert source_response.data == expected_response.data
+        assert snapshot == source_response.content
 
     @pytest.mark.django_db()
     def test_portfolioHasNoData_callFilteredPerformanceChartAPI_emptyResponseReturned(

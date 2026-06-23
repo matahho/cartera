@@ -272,7 +272,9 @@ class CalculationContext:
         current_datetime = None
         current_net_cash_flow = 0
         for cash_flow in self.cash_flow_actions:
-            net_cash_flow = self._get_cash_flow_action_net_cash_flow(cash_flow)
+            net_cash_flow = (
+                cash_flow.get_subclass_related_instance().get_net_cash_flow()
+            )
             if current_datetime != cash_flow.datetime:
                 if current_datetime is not None:
                     bucket_data.append((current_datetime, current_net_cash_flow))
@@ -297,7 +299,9 @@ class CalculationContext:
         current_net_cash_flow = 0
         for cash_flow in self.cash_flow_actions:
             cash_flow_date = cash_flow.datetime.date()
-            net_cash_flow = self._get_cash_flow_action_net_cash_flow(cash_flow)
+            net_cash_flow = (
+                cash_flow.get_subclass_related_instance().get_net_cash_flow()
+            )
             if current_date != cash_flow_date:
                 if current_date is not None:
                     bucket_data.append((current_date, current_net_cash_flow))
@@ -414,9 +418,6 @@ class CalculationContext:
             ] + cash_flow_intervals
 
         return cash_flow_intervals
-
-    def _get_cash_flow_action_net_cash_flow(self, cash_flow_action):
-        return cash_flow_action.get_subclass_related_instance().get_net_cash_flow()
 
     def get_actions_for_security(self, security):
         if security.security_type == SecurityTypeChoices.STOCK_RIGHT:

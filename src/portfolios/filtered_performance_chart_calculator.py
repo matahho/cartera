@@ -40,6 +40,7 @@ def calculate_filtered_performance_chart(
         analyzer.mwrr = analyzer.calculate_mwrr()
         analyzer.twrr = analyzer.calculate_twrr()
         analyzer.average_capital = analyzer.calculate_average_capital()
+        analyzer.average_capital = analyzer.calculate_average_capital()
         performances.append(
             PortfolioStatistics(
                 portfolio=analyzer.portfolio,
@@ -51,6 +52,7 @@ def calculate_filtered_performance_chart(
                 mwrr=analyzer.mwrr,
                 aum=analyzer.nav_components.aum,
                 aum_minus_commission=analyzer.nav_components.aum_minus_commission,
+                average_capital=analyzer.average_capital,
             )
         )
         day += datetime.timedelta(days=1)
