@@ -1,3 +1,4 @@
+from bisect import bisect_left, bisect_right
 import logging
 from functools import cache
 from itertools import chain
@@ -17,6 +18,10 @@ from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from balance.models import BalanceChange
 from portfolios.models.fiscal_year import PortfolioFiscalYear
+from portfolios.cash_flow_interval import (
+    DateAccurateCashFlowInterval,
+    DateTimeAccurateCashFlowInterval,
+)
 from portfolios.nav_calculator.concrete_calculators import (
     PortfolioNAVCalculator,
     PortfolioManagerNAVCalculator,
@@ -76,7 +81,9 @@ class CalculationContext:
                     ActionTypeChoice.RECEIVABLE_TRANSFER,
                 ],
                 **self.filter_kwargs,
-            ).select_related(
+            )
+            .order_by('datetime', 'id')
+            .select_related(
                 'withdrawal',
                 'deposit',
                 'securitywithdrawal',
@@ -258,6 +265,158 @@ class CalculationContext:
         if first_action:
             return first_action.datetime
         return self._portfolio.created
+
+    @cached_property
+    def _cash_flow_datetime_bucket_data(self):
+        bucket_data = []
+        current_datetime = None
+        current_net_cash_flow = 0
+        for cash_flow in self.cash_flow_actions:
+            net_cash_flow = self._get_cash_flow_action_net_cash_flow(cash_flow)
+            if current_datetime != cash_flow.datetime:
+                if current_datetime is not None:
+                    bucket_data.append((current_datetime, current_net_cash_flow))
+                current_datetime = cash_flow.datetime
+                current_net_cash_flow = 0
+            current_net_cash_flow += net_cash_flow
+        if current_datetime is not None:
+            bucket_data.append((current_datetime, current_net_cash_flow))
+        return bucket_data
+
+    @cached_property
+    def _cash_flow_datetimes(self):
+        return [
+            bucket_datetime
+            for bucket_datetime, _ in self._cash_flow_datetime_bucket_data
+        ]
+
+    @cached_property
+    def _cash_flow_date_bucket_data(self):
+        bucket_data = []
+        current_date = None
+        current_net_cash_flow = 0
+        for cash_flow in self.cash_flow_actions:
+            cash_flow_date = cash_flow.datetime.date()
+            net_cash_flow = self._get_cash_flow_action_net_cash_flow(cash_flow)
+            if current_date != cash_flow_date:
+                if current_date is not None:
+                    bucket_data.append((current_date, current_net_cash_flow))
+                current_date = cash_flow_date
+                current_net_cash_flow = 0
+            current_net_cash_flow += net_cash_flow
+        if current_date is not None:
+            bucket_data.append((current_date, current_net_cash_flow))
+        return bucket_data
+
+    @cached_property
+    def _cash_flow_dates(self):
+        return [bucket_date for bucket_date, _ in self._cash_flow_date_bucket_data]
+
+    def get_datetime_accurate_cash_flow_intervals(
+        self, start_datetime, target_datetime, nav_calculator
+    ):
+        left_index = bisect_left(self._cash_flow_datetimes, start_datetime)
+        right_index = bisect_right(self._cash_flow_datetimes, target_datetime)
+        relevant_bucket_data = self._cash_flow_datetime_bucket_data[
+            left_index:right_index
+        ]
+        if not relevant_bucket_data:
+            return [
+                DateTimeAccurateCashFlowInterval(
+                    start_datetime=start_datetime,
+                    end_datetime=target_datetime,
+                    nav_calculator=nav_calculator,
+                )
+            ]
+
+        cash_flow_intervals = []
+        for index in range(len(relevant_bucket_data) - 1):
+            bucket_datetime, _ = relevant_bucket_data[index]
+            next_bucket_datetime, next_bucket_net_cash_flow = relevant_bucket_data[
+                index + 1
+            ]
+            cash_flow_intervals.append(
+                DateTimeAccurateCashFlowInterval(
+                    start_datetime=bucket_datetime,
+                    end_datetime=next_bucket_datetime,
+                    nav_calculator=nav_calculator,
+                    net_cash_flow=next_bucket_net_cash_flow,
+                )
+            )
+
+        last_bucket_datetime, _ = relevant_bucket_data[-1]
+        if target_datetime > last_bucket_datetime:
+            cash_flow_intervals.append(
+                DateTimeAccurateCashFlowInterval(
+                    start_datetime=last_bucket_datetime,
+                    end_datetime=target_datetime,
+                    nav_calculator=nav_calculator,
+                )
+            )
+        if start_datetime < relevant_bucket_data[0][0]:
+            cash_flow_intervals = [
+                DateTimeAccurateCashFlowInterval(
+                    start_datetime=start_datetime,
+                    end_datetime=relevant_bucket_data[0][0],
+                    nav_calculator=nav_calculator,
+                    net_cash_flow=relevant_bucket_data[0][1],
+                )
+            ] + cash_flow_intervals
+
+        return cash_flow_intervals
+
+    def get_date_accurate_cash_flow_intervals(
+        self, start_date, target_date, nav_calculator
+    ):
+        left_index = bisect_left(self._cash_flow_dates, start_date)
+        right_index = bisect_right(self._cash_flow_dates, target_date)
+        relevant_bucket_data = self._cash_flow_date_bucket_data[left_index:right_index]
+        if not relevant_bucket_data:
+            return [
+                DateAccurateCashFlowInterval(
+                    start_date=start_date,
+                    end_date=target_date,
+                    nav_calculator=nav_calculator,
+                )
+            ]
+
+        cash_flow_intervals = []
+        for index in range(len(relevant_bucket_data) - 1):
+            bucket_date, _ = relevant_bucket_data[index]
+            next_bucket_date, next_bucket_net_cash_flow = relevant_bucket_data[
+                index + 1
+            ]
+            cash_flow_intervals.append(
+                DateAccurateCashFlowInterval(
+                    start_date=bucket_date,
+                    end_date=next_bucket_date,
+                    nav_calculator=nav_calculator,
+                    net_cash_flow=next_bucket_net_cash_flow,
+                )
+            )
+
+        if target_date > relevant_bucket_data[-1][0]:
+            cash_flow_intervals.append(
+                DateAccurateCashFlowInterval(
+                    start_date=relevant_bucket_data[-1][0],
+                    end_date=target_date,
+                    nav_calculator=nav_calculator,
+                )
+            )
+        if start_date < relevant_bucket_data[0][0]:
+            cash_flow_intervals = [
+                DateAccurateCashFlowInterval(
+                    start_date=start_date,
+                    end_date=relevant_bucket_data[0][0],
+                    nav_calculator=nav_calculator,
+                    net_cash_flow=relevant_bucket_data[0][1],
+                )
+            ] + cash_flow_intervals
+
+        return cash_flow_intervals
+
+    def _get_cash_flow_action_net_cash_flow(self, cash_flow_action):
+        return cash_flow_action.get_subclass_related_instance().get_net_cash_flow()
 
     def get_actions_for_security(self, security):
         if security.security_type == SecurityTypeChoices.STOCK_RIGHT:

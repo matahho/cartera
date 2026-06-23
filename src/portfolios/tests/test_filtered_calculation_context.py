@@ -201,6 +201,93 @@ class TestFilteredCalculationContext:
         ]
 
     @pytest.mark.django_db()
+    def test_cashFlowIntervalsAccessed_contextReturnsPregroupedIntervals(
+        self,
+        single_portfolio,
+        securities,
+    ):
+        target_datetime = datetime.datetime(2024, 1, 3, 16, 0, 0, tzinfo=pytz.utc)
+        stock = securities[0]
+        deposit = Deposit.objects.create_manual(
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2024, 1, 1, 10, 0, 0, tzinfo=pytz.utc),
+            issuance_nav_per_unit=1_000,
+            issued_units=1_000,
+        )
+        withdrawal = Withdrawal.objects.create_manual(
+            portfolio=single_portfolio,
+            redemption_nav_per_unit=1_000,
+            redeemed_units=5,
+            datetime=datetime.datetime(2024, 1, 2, 9, 0, 0, tzinfo=pytz.utc),
+        )
+        security_deposit = SecurityDeposit.objects.create_manual(
+            portfolio=single_portfolio,
+            security=stock,
+            deposit_price=100,
+            deposit_volume=10,
+            total_paid_amount=1_000,
+            issuance_nav_per_unit=100,
+            datetime=datetime.datetime(2024, 1, 2, 15, 0, 0, tzinfo=pytz.utc),
+        )
+        context = FilteredCalculationContext(
+            portfolio=single_portfolio,
+            target_datetime=target_datetime,
+            excluded_securities=[],
+        )
+
+        datetime_intervals = context.get_datetime_accurate_cash_flow_intervals(
+            start_datetime=datetime.datetime(2024, 1, 1, 9, 0, 0, tzinfo=pytz.utc),
+            target_datetime=target_datetime,
+            nav_calculator=mock.Mock(),
+        )
+        date_intervals = context.get_date_accurate_cash_flow_intervals(
+            start_date=datetime.date(2024, 1, 1),
+            target_date=target_datetime.date(),
+            nav_calculator=mock.Mock(),
+        )
+
+        assert [
+            (interval.start_datetime, interval.end_datetime, interval.net_cash_flow)
+            for interval in datetime_intervals
+        ] == [
+            (
+                datetime.datetime(2024, 1, 1, 9, 0, 0, tzinfo=pytz.utc),
+                deposit.datetime,
+                deposit.get_net_cash_flow(),
+            ),
+            (
+                deposit.datetime,
+                withdrawal.datetime,
+                withdrawal.get_net_cash_flow(),
+            ),
+            (
+                withdrawal.datetime,
+                security_deposit.datetime,
+                security_deposit.get_net_cash_flow(),
+            ),
+            (
+                security_deposit.datetime,
+                target_datetime,
+                0,
+            ),
+        ]
+        assert [
+            (interval.start_date, interval.end_date, interval.net_cash_flow)
+            for interval in date_intervals
+        ] == [
+            (
+                datetime.date(2024, 1, 1),
+                datetime.date(2024, 1, 2),
+                withdrawal.get_net_cash_flow() + security_deposit.get_net_cash_flow(),
+            ),
+            (
+                datetime.date(2024, 1, 2),
+                datetime.date(2024, 1, 3),
+                0,
+            ),
+        ]
+
+    @pytest.mark.django_db()
     def test_excludedMixedSecurityTypesExist_relatedCollectionsAccessed_onlyIncludedDataReturned(
         self,
         single_portfolio,

@@ -1,7 +1,6 @@
 import logging
 from bisect import bisect_right
 from collections import defaultdict
-from functools import lru_cache
 
 from actions.models import ActionTypeChoice, TradeTypeChoices
 from commissions.default_commissions import DEFAULT_COMMISSIONS
@@ -105,6 +104,7 @@ class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
         )
         return float(sum(commission_amount_breakdown.values()))
 
+    @ttl_cache(ttl_in_seconds=60 * 10, max_size=1000)
     def calculate_commission_absolute_rate(
         self,
         security_with_trade_market: SecurityWithTradeMarket,
@@ -134,7 +134,7 @@ class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
         )
         return amount_breakdown
 
-    @lru_cache(maxsize=1000)
+    @ttl_cache(ttl_in_seconds=60 * 10, max_size=1000)
     def _get_trade_commission_object(
         self,
         security_with_trade_market: SecurityWithTradeMarket,

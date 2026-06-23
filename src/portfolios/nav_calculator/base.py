@@ -1,4 +1,5 @@
 import logging
+from bisect import bisect_right
 from dataclasses import dataclass
 from functools import cache
 
@@ -49,23 +50,71 @@ class BaseNAVCalculator:
         self.calculation_context = calculation_context
 
     def _get_units_for_a_datetime(self, datetime):
-        return sum(
-            u_change.volume_change
-            for u_change in filter(
-                lambda unit_change: unit_change.datetime <= datetime,
-                self.calculation_context.unit_changes,
-            )
+        return self._get_cumulative_value_for_a_datetime(
+            cumulative_data=self._get_units_cumulative_data(),
+            datetime=datetime,
         )
 
     @cache
     def _get_balance_for_a_datetime(self, datetime):
-        return sum(
-            b_change.change_amount
-            for b_change in filter(
-                lambda balance_change: balance_change.datetime <= datetime,
-                self.calculation_context.balance_changes,
-            )
+        return self._get_cumulative_value_for_a_datetime(
+            cumulative_data=self._get_balance_cumulative_data(),
+            datetime=datetime,
         )
+
+    @cache
+    def _get_balance_cumulative_data(self):
+        return self._build_cumulative_data(
+            items=self.calculation_context.balance_changes,
+            value_getter=lambda balance_change: balance_change.change_amount,
+        )
+
+    @cache
+    def _get_units_cumulative_data(self):
+        return self._build_cumulative_data(
+            items=self.calculation_context.unit_changes,
+            value_getter=lambda unit_change: unit_change.volume_change,
+        )
+
+    @cache
+    def _get_cash_flow_cumulative_data(self):
+        return self._build_cumulative_data(
+            items=self.calculation_context.cash_flow_actions,
+            value_getter=lambda cash_flow_action: cash_flow_action.get_subclass_related_instance().get_net_cash_flow(),
+        )
+
+    def _build_cumulative_data(self, items, value_getter):
+        sorted_items = sorted(items, key=lambda item: item.datetime)
+        datetimes = []
+        cumulative_values = []
+        current_datetime = None
+        current_value = 0
+        cumulative_value = 0
+
+        for item in sorted_items:
+            item_datetime = item.datetime
+            if current_datetime != item_datetime:
+                if current_datetime is not None:
+                    cumulative_value += current_value
+                    datetimes.append(current_datetime)
+                    cumulative_values.append(cumulative_value)
+                current_datetime = item_datetime
+                current_value = 0
+            current_value += value_getter(item)
+
+        if current_datetime is not None:
+            cumulative_value += current_value
+            datetimes.append(current_datetime)
+            cumulative_values.append(cumulative_value)
+
+        return datetimes, cumulative_values
+
+    def _get_cumulative_value_for_a_datetime(self, cumulative_data, datetime):
+        datetimes, cumulative_values = cumulative_data
+        index = bisect_right(datetimes, datetime) - 1
+        if index < 0:
+            return 0
+        return cumulative_values[index]
 
     @cache
     def _get_receivables_total_value_for_a_datetime(self, datetime):
@@ -184,14 +233,13 @@ class BaseNAVCalculator:
         return aum
 
     def get_total_net_cash_flow(self, start_datetime, target_datetime):
-        target_actions = filter(
-            lambda x: start_datetime < x.datetime <= target_datetime,
-            self.calculation_context.cash_flow_actions,
+        return self._get_cumulative_value_for_a_datetime(
+            cumulative_data=self._get_cash_flow_cumulative_data(),
+            datetime=target_datetime,
+        ) - self._get_cumulative_value_for_a_datetime(
+            cumulative_data=self._get_cash_flow_cumulative_data(),
+            datetime=start_datetime,
         )
-        to_return = 0
-        for item in target_actions:
-            to_return += item.get_subclass_related_instance().get_net_cash_flow()
-        return to_return
 
     def calculate_all_for_a_datetime(self, datetime):
         return NAVComponents(
