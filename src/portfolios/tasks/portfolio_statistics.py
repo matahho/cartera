@@ -10,7 +10,9 @@ from core.redis import redis_db
 from portfolios import statistics_management
 from portfolios.models import PortfolioStatistics, Portfolio
 from portfolios.portfolio_analyzer import PortfolioPerformanceAnalyzer
-from portfolios.portfolio_calculation_context import CalculationContext
+from portfolios.calculation_contexts.portfolio_calculation_context import (
+    CalculationContext,
+)
 from securities.price_v2 import Price
 from securities.security_aggregation import SecurityAggregation
 

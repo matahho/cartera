@@ -35,5 +35,6 @@ class TestQueryUtils:
                         action.portfolio,
                         [query_util_subclass.get_related_security_of_action(action)],
                         timezone.now(),
+                        True,
                     )
                     assert len(action_objs) == 1

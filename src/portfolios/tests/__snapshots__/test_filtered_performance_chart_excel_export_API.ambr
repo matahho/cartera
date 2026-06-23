@@ -1,0 +1,7 @@
+# serializer version: 1
+# name: TestFilteredPerformanceChartExcelExportAPI.test_portfolioExists_filteredPerformanceChartExcelExportAPICalledWithWrongUUID_errorReturned
+  b'{"detail":"No Portfolio matches the given query."}'
+# ---
+# name: TestFilteredPerformanceChartExcelExportAPI.test_userNotOwnerOfPortfolio_filteredPerformanceChartExcelExportAPICalled_errorReturned
+  b'{"detail":"No PortfolioAccess matches the given query."}'
+# ---
