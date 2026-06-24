@@ -245,6 +245,8 @@ class BaseAction(TimeStampedModel):
         return SubclassModel.objects.get(uuid=self.uuid)
 
     def get_subclass_related_instance(self):
+        if self.__class__ in BaseAction.__subclasses__():
+            return self
         related_name = django_apps.get_model(
             ACTION_SUBCLASS_MAP[self.action_type]
         ).__name__.lower()

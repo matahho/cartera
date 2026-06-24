@@ -1,4 +1,6 @@
-from portfolios.portfolio_calculation_context import CalculationContext
+from portfolios.calculation_contexts.portfolio_calculation_context import (
+    CalculationContext,
+)
 from securities.analyzer.concrete_analyzers import PortfolioSecurityAnalyzer
 from securities.analyzer.repository.mongo import (
     PortfolioSecurityAnalyzerMongoRepository,

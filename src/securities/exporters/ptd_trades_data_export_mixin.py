@@ -101,6 +101,12 @@ class PTDTadesDataExportMixin:
                 getter=lambda row: row['total_fee'],
             ),
             Column(
+                name='cashback_amount',
+                verbose_name=gettext('Cashback'),
+                formatter=format_number,
+                getter=lambda row: row['cashback_amount'],
+            ),
+            Column(
                 name='net_value',
                 verbose_name=gettext('Net Value'),
                 formatter=format_number,

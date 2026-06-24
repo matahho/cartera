@@ -48,6 +48,7 @@ class StockRightQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin)
         portfolio,
         securities_with_trade_market,
         target_datetime,
+        *args,
         **extra_filter_kwargs
     ):
         return list(
@@ -65,6 +66,7 @@ class StockRightQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin)
         portfolio,
         securities_with_trade_market,
         target_datetime,
+        *args,
         **extra_filter_kwargs
     ):
         return list(
@@ -82,6 +84,7 @@ class StockRightQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin)
         portfolio,
         securities_with_trade_market,
         target_datetime,
+        *args,
         **extra_filter_kwargs
     ):
         return list(
@@ -99,6 +102,7 @@ class StockRightQueryUtils(BaseSecurityQueryUtils, CommonActionsQueryUtilsMixin)
         portfolio,
         securities_with_trade_market,
         target_datetime,
+        *args,
         **extra_filter_kwargs
     ):
         return list(

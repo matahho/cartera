@@ -750,6 +750,70 @@ class TestAllActionsAPI:
         snapshot.assert_match(response_json)
 
     @pytest.mark.django_db()
+    def test_someTradesWithNegativeCommissions_tryToAggregateThem_commissionBreakdownReturnedAsAbsolute(
+        self,
+        single_portfolio,
+        api_client_with_auth_header,
+        securities,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[0],
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+            brokers_commission_amount=-10,
+            tax_commission_amount=-20,
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[0],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+            brokers_commission_amount=-5,
+            tax_commission_amount=-10,
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=400,
+            total_value=100 * 400,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+            brokers_commission_amount=-7,
+            tax_commission_amount=-8,
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+            brokers_commission_amount=-3,
+            tax_commission_amount=-2,
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={'aggregate_trades': 'true'},
+        )
+
+        sale_commissions = response.json()['results'][0]['details']['commissions']
+        buy_commissions = response.json()['results'][1]['details']['commissions']
+        assert response.status_code == status.HTTP_200_OK
+        assert sale_commissions['brokers_commission_amount'] == 10
+        assert sale_commissions['tax_commission_amount'] == 10
+        assert buy_commissions['brokers_commission_amount'] == 15
+        assert buy_commissions['tax_commission_amount'] == 30
+
+    @pytest.mark.django_db()
     def test_tradeActionsWithCashbacksExists_listAPICalled_cashbacksListedCorrectly(
         self, snapshot, single_portfolio, api_client_with_auth_header, buy, sale
     ):
@@ -770,3 +834,61 @@ class TestAllActionsAPI:
 
         snapshot.assert_match(response.json())
         assert response.data['count'] == 2
+
+    @pytest.mark.django_db()
+    def test_tradeActionsWithCashbacksExists_listAggregatedAPICalled_cashbacksAreAggregated(
+        self,
+        single_portfolio,
+        api_client_with_auth_header,
+        securities,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[0],
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 11, 12, 0, 0),
+            cashback_amount=100,
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[0],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 11, 12, 0, 0),
+            cashback_amount=50,
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=400,
+            total_value=100 * 400,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+            cashback_amount=200,
+        )
+        Sale.objects.create_manual(
+            portfolio=single_portfolio,
+            security=securities[1],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 12, 12, 0, 0),
+            cashback_amount=25,
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={'aggregate_trades': 'true'},
+        )
+
+        sale_details = response.json()['results'][0]['details']
+        buy_details = response.json()['results'][1]['details']
+        assert response.status_code == status.HTTP_200_OK
+        assert sale_details['cashback_amount'] == 225
+        assert buy_details['cashback_amount'] == 150

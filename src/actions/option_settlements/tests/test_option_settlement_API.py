@@ -1161,3 +1161,27 @@ class TestOptionSettlementAPI:
         assert (
             dps_instance.security == OptionSettlement.objects.first().underlying_asset
         )
+
+    @pytest.mark.django_db()
+    def test_settlementWithNegativeCommissionExists_actionsAPICalled_commissionReturnedAsAbsolute(
+        self,
+        single_portfolio,
+        short_call_settlement,
+        api_client_with_auth_header,
+    ):
+        short_call_settlement.settlement_commission_amount = -50
+        short_call_settlement.defaulted_penalty_amount = -10
+        short_call_settlement.save()
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={'action_type': 'option_settlement'},
+        )
+
+        commissions_breakdown = response.json()['results'][0]['details']['commissions']
+        assert response.status_code == status.HTTP_200_OK
+        assert commissions_breakdown['settlement_commission_amount'] == 50
+        assert commissions_breakdown['defaulted_penalty_amount'] == -10

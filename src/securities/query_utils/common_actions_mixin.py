@@ -11,7 +11,7 @@ from brokers.repository import BrokerRepository
 
 class CommonActionsQueryUtilsMixin:
     @classmethod
-    def _get_buys(
+    def _get_aggregated_buys(
         cls,
         portfolio,
         securities_with_trade_market,
@@ -32,6 +32,7 @@ class CommonActionsQueryUtilsMixin:
                 volume=Sum('volume'),
                 modified=Max('modified'),
                 broker_id=Max('broker_id'),
+                cashback_amount=Sum('cashback_amount'),
                 brokers_commission_amount=Sum('brokers_commission_amount'),
                 bourse_retail_trades_commission_amount=Sum(
                     'bourse_retail_trades_commission_amount'
@@ -60,6 +61,7 @@ class CommonActionsQueryUtilsMixin:
                     security=security_map[item['security_id']],
                     modified=item['modified'],
                     broker=broker_repo.get_by_id(item['broker_id']),
+                    cashback_amount=item.get('cashback_amount'),
                     brokers_commission_amount=item.get('brokers_commission_amount'),
                     bourse_retail_trades_commission_amount=item.get(
                         'bourse_retail_trades_commission_amount'
@@ -80,7 +82,67 @@ class CommonActionsQueryUtilsMixin:
         return buys
 
     @classmethod
+    def _get_buys(
+        cls,
+        portfolio,
+        securities_with_trade_market,
+        target_datetime,
+        aggregate_trades,
+        *args,
+        **extra_filter_kwargs
+    ):
+        if aggregate_trades:
+            return cls._get_aggregated_buys(
+                portfolio,
+                securities_with_trade_market,
+                target_datetime,
+                **extra_filter_kwargs
+            )
+        security_map = {item.id: item for item in securities_with_trade_market}
+        buys = Buy.objects.filter(
+            re_portfolio=portfolio,
+            security__in=securities_with_trade_market,
+            datetime__lte=target_datetime,
+            **extra_filter_kwargs
+        )
+        broker_repo = BrokerRepository()
+        for item in buys:
+            item.security = security_map[item.security_id]
+            item.broker = broker_repo.get_by_id(item.broker_id)
+        return buys
+
+    @classmethod
     def _get_sales(
+        cls,
+        portfolio,
+        securities_with_trade_market,
+        target_datetime,
+        aggregate_trades,
+        *args,
+        **extra_filter_kwargs
+    ):
+        if aggregate_trades:
+            return cls._get_aggregated_sales(
+                portfolio,
+                securities_with_trade_market,
+                target_datetime,
+                **extra_filter_kwargs
+            )
+        security_map = {item.id: item for item in securities_with_trade_market}
+        sales = Sale.objects.filter(
+            security__in=securities_with_trade_market,
+            datetime__lte=target_datetime,
+            re_portfolio=portfolio,
+            **extra_filter_kwargs
+        )
+        broker_repo = BrokerRepository()
+        for item in sales:
+            item.security = security_map[item.security_id]
+            item.broker = broker_repo.get_by_id(item.broker_id)
+        return sales
+
+    @classmethod
+    def _get_aggregated_sales(
         cls,
         portfolio,
         securities_with_trade_market,
@@ -101,6 +163,7 @@ class CommonActionsQueryUtilsMixin:
                 volume=Sum('volume'),
                 modified=Max('modified'),
                 broker_id=Max('broker_id'),
+                cashback_amount=Sum('cashback_amount'),
                 brokers_commission_amount=Sum('brokers_commission_amount'),
                 bourse_retail_trades_commission_amount=Sum(
                     'bourse_retail_trades_commission_amount'
@@ -129,6 +192,7 @@ class CommonActionsQueryUtilsMixin:
                     security=security_map[item['security_id']],
                     modified=item['modified'],
                     broker=broker_repo.get_by_id(item['broker_id']),
+                    cashback_amount=item.get('cashback_amount'),
                     brokers_commission_amount=item.get('brokers_commission_amount'),
                     bourse_retail_trades_commission_amount=item.get(
                         'bourse_retail_trades_commission_amount'
@@ -154,6 +218,7 @@ class CommonActionsQueryUtilsMixin:
         portfolio,
         securities_with_trade_market,
         target_datetime,
+        *args,
         **extra_filter_kwargs
     ):
         return list(
@@ -171,6 +236,7 @@ class CommonActionsQueryUtilsMixin:
         portfolio,
         securities_with_trade_market,
         target_datetime,
+        *args,
         **extra_filter_kwargs
     ):
         return list(
@@ -188,6 +254,7 @@ class CommonActionsQueryUtilsMixin:
         portfolio,
         securities_with_trade_market,
         target_datetime,
+        *args,
         **extra_filter_kwargs
     ):
         return list(

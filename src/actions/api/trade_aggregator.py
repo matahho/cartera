@@ -71,6 +71,7 @@ class AggregatedTradeListModelMixin:
                 ),
                 annotated_rayan_commission_amount=Sum('sale__rayan_commission_amount'),
                 annotated_tax_commission_amount=Sum('sale__tax_commission_amount'),
+                annotated_cashback_amount=Sum('sale__cashback_amount'),
                 balance_change=Sum('sale__total_value'),
             )
             .order_by()
@@ -119,6 +120,7 @@ class AggregatedTradeListModelMixin:
                 ),
                 annotated_rayan_commission_amount=Sum('buy__rayan_commission_amount'),
                 annotated_tax_commission_amount=Sum('buy__tax_commission_amount'),
+                annotated_cashback_amount=Sum('buy__cashback_amount'),
                 balance_change=Sum('buy__total_value') * -1,
             )
             .order_by()
@@ -157,6 +159,7 @@ class AggregatedTradeListModelMixin:
                     '0', output_field=IntegerField()
                 ),
                 annotated_tax_commission_amount=Value('0', output_field=IntegerField()),
+                annotated_cashback_amount=Value('0', output_field=IntegerField()),
             ).values(
                 'security',
                 'annotated_datetime',
@@ -174,6 +177,7 @@ class AggregatedTradeListModelMixin:
                 'annotated_bourse_supervision_commission_amount',
                 'annotated_rayan_commission_amount',
                 'annotated_tax_commission_amount',
+                'annotated_cashback_amount',
             )
         ).annotate(balance_change=Value(0, output_field=FloatField()))
         return (
@@ -237,6 +241,7 @@ class AggregatedTradeListModelMixin:
                     ],
                     rayan_commission_amount=item['annotated_rayan_commission_amount'],
                     tax_commission_amount=item['annotated_tax_commission_amount'],
+                    cashback_amount=item['annotated_cashback_amount'],
                 )
             if item['annotated_action_type'] == TradeTypeChoices.SALE:
                 base_action.sale = Sale(
@@ -266,6 +271,7 @@ class AggregatedTradeListModelMixin:
                     ],
                     rayan_commission_amount=item['annotated_rayan_commission_amount'],
                     tax_commission_amount=item['annotated_tax_commission_amount'],
+                    cashback_amount=item['annotated_cashback_amount'],
                 )
 
             trades.append(base_action)

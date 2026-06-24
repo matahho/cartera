@@ -14,6 +14,7 @@ class BaseSecurityQueryUtils:
         portfolio,
         securities_with_trade_market: Iterable[SecurityWithTradeMarket],
         target_datetime,
+        aggregate_trades=True,
         **extra_filter_kwargs,
     ):
         security_map = {item.id: item for item in securities_with_trade_market}
@@ -30,6 +31,7 @@ class BaseSecurityQueryUtils:
                         portfolio,
                         securities_with_trade_market,
                         target_datetime,
+                        aggregate_trades,
                         **extra_filter_kwargs,
                     )
                 )
