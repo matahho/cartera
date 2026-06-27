@@ -89,7 +89,15 @@ class FilteredPerformanceChartViewSet(
         )
 
     def _get_all_cash_flow_actions(self):
-        return self.filtered_context.cash_flow_actions
+        baseline_performance = self._get_baseline_performance()
+        min_datetime = get_timezone_adjusted_max_datetime_of_a_date(
+            baseline_performance.date
+        )
+        return [
+            action
+            for action in self.filtered_context.cash_flow_actions
+            if action.datetime > min_datetime
+        ]
 
     @extend_schema(
         request=FilterPerformanceChartRequestSerializer,

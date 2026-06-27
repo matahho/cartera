@@ -5,6 +5,8 @@ import pytest
 from rest_framework import status
 from rest_framework.reverse import reverse
 
+from portfolios.tasks import recalculate_portfolio_statistics_from_a_date
+
 
 @mock.patch(
     'securities.price_v2.Price.get_price_of_security_for_a_date',
@@ -122,6 +124,49 @@ class TestFilteredPerformanceChartAPIView:
             '2024-01-06',
             '2024-01-05',
         ]
+
+    @pytest.mark.django_db()
+    def test_filteredPeriodMwrrMatchesEquivalentManualPortfolioPerformanceChart(
+        self,
+        portfolios,
+        determined_security,
+        securities,
+        coin_and_usd_cache_get_range_mocked,
+        market_indices_get_range_mocked,
+        api_client_with_auth_header,
+        source_and_expected_filtered_chart_portfolio,
+    ):
+        source_portfolio, expected_portfolio = (
+            source_and_expected_filtered_chart_portfolio
+        )
+        start_date = '2024-01-02'
+        end_date = '2024-01-10'
+
+        filtered_response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:filtered-performance-list',
+                kwargs={'portfolio_uuid': source_portfolio.uuid},
+            ),
+            {
+                'start_date': start_date,
+                'end_date': end_date,
+                'excluded_security_ids': [determined_security.enigma_id],
+            },
+            format='json',
+        )
+        recalculate_portfolio_statistics_from_a_date(
+            expected_portfolio.id, '2023-01-01'
+        )
+        expected_response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:performance-list',
+                kwargs={'portfolio_uuid': expected_portfolio.uuid},
+            )
+            + f'?start_date={start_date}&end_date={end_date}'
+        )
+        assert filtered_response.status_code == status.HTTP_200_OK
+        assert expected_response.status_code == status.HTTP_200_OK
+        assert filtered_response.data == expected_response.data
 
     @pytest.mark.django_db()
     def test_startDateNotProvided_callFilteredPerformanceChartAPI_defaultPortfolioStartDateUsed(
