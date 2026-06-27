@@ -1,11 +1,13 @@
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 from import_export import resources
 from jdatetime import datetime as jdatetime
-
 from actions.admin import AdminImportMixin
 from actions.deposits.models import Deposit
 from actions.models import ActionTypeChoice
 from actions.models import ActorChoice
 from actions.utils import get_default_time_of_action_type
+from brokers.repository import BrokerRepository
 from core.admin import (
     superuser_admin_site,
     pm_admin_site,
@@ -14,6 +16,7 @@ from core.admin import (
 
 
 class DepositResource(resources.ModelResource):
+
     class Meta:
         model = Deposit
         fields = (
@@ -22,6 +25,7 @@ class DepositResource(resources.ModelResource):
             'issuance_nav_per_unit',
             'tracing_number',
             'portfolio',
+            'broker_id',
         )
         import_id_fields = []
 
@@ -55,11 +59,23 @@ class DepositResource(resources.ModelResource):
         instance.set_actor(ActorChoice.ADMIN_IMPORTER)
 
         instance.tracing_number = kwargs['tracing_number']
-
         instance.issued_units = 1
 
         portfolio = kwargs['portfolio']
         instance.portfolio = portfolio
+
+        broker_repository = BrokerRepository()
+        broker_id = row.get('broker_id')
+
+        if broker_id is not None:
+            broker = broker_repository.get_by_id(broker_id)
+            if not broker:
+                raise ValidationError(
+                    _('Could not find proper broker with ID={broker_id}.').format(
+                        broker_id=broker_id
+                    )
+                )
+            instance.broker = broker
 
 
 class DepositPMAdmin(PMAdminDefaultPermissionsMixin, AdminImportMixin):

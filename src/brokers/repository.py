@@ -22,6 +22,7 @@ class BrokerRepository(metaclass=SingletonMetaClass):
         }
 
     def get_by_id(self, broker_id):
+        broker_id = int(broker_id)
         return self.get_broker_cache_map_by_id().get(broker_id)
 
     def get_by_name(self, broker_name):

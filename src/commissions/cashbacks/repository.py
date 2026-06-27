@@ -8,6 +8,7 @@ from xtra.ttl_cache import ttl_cache
 class CashbackRepository(metaclass=SingletonMetaClass):
     @ttl_cache(ttl_in_seconds=60 * 60)
     def _get_cashback_cache_map_by_portfolio_id(self, portfolio_id):
+        portfolio_id = int(portfolio_id)
         cashbacks = Cashback.objects.filter(portfolio_id=portfolio_id)
 
         cashback_map = defaultdict(list)
