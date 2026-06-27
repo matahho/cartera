@@ -275,7 +275,7 @@ class MarketIndexChartAPIMixin:
                 current_t += amount * k
                 cf_idx += 1
 
-            item.average_capital_of_period = (
+            item.average_capital_of_period = int(
                 initial_nav + current_s - round(current_t / total_days)
             )
             item.net_cash_flow_of_period = current_s
