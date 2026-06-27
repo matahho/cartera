@@ -892,3 +892,56 @@ class TestAllActionsAPI:
         assert response.status_code == status.HTTP_200_OK
         assert sale_details['cashback_amount'] == 225
         assert buy_details['cashback_amount'] == 150
+
+    @pytest.mark.django_db()
+    def test_sameDayTradesWithDifferentBrokersExist_tryToAggregateThem_tradesAreAggregatedPerBroker(
+        self,
+        single_portfolio,
+        api_client_with_auth_header,
+        determined_security,
+        brokers,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            broker=brokers[0],
+            inoperative_price=100,
+            volume=200,
+            total_value=100 * 200,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            broker=brokers[0],
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            broker=brokers[1],
+            inoperative_price=100,
+            volume=50,
+            total_value=100 * 50,
+            datetime=datetime.datetime(2025, 1, 10, 12, 0, 0),
+        )
+
+        response = api_client_with_auth_header.get(
+            reverse(
+                'portfolios:actions:actions-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={'aggregate_trades': 'true'},
+        )
+        trade_details = [item['details'] for item in response.json()['results']]
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data['count'] == 2
+        assert sorted(trade['volume'] for trade in trade_details) == [50, 300]
+        assert sorted(trade['total_value'] for trade in trade_details) == [
+            5000,
+            30000,
+        ]
