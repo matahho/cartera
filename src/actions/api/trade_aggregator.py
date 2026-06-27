@@ -33,11 +33,13 @@ class AggregatedTradeListModelMixin:
         aggregated_sales = (
             qs.annotate(
                 security=F('sale__security'),
+                annotated_broker_id=F('sale__broker_id'),
                 annotated_datetime=F('datetime'),
                 annotated_portfolio=F('portfolio'),
             )
             .values(
                 'security',
+                'annotated_broker_id',
                 'annotated_datetime',
                 'annotated_portfolio',
             )
@@ -82,11 +84,13 @@ class AggregatedTradeListModelMixin:
         aggregated_buys = (
             qs.annotate(
                 security=F('buy__security'),
+                annotated_broker_id=F('buy__broker_id'),
                 annotated_datetime=F('datetime'),
                 annotated_portfolio=F('buy__portfolio'),
             )
             .values(
                 'security',
+                'annotated_broker_id',
                 'annotated_datetime',
                 'annotated_portfolio',
             )
@@ -132,6 +136,7 @@ class AggregatedTradeListModelMixin:
         non_trade_actions = (
             qs.annotate(
                 security=Value('0', output_field=CharField()),
+                annotated_broker_id=Value('0', output_field=IntegerField()),
                 annotated_datetime=F('datetime'),
                 annotated_portfolio=F('portfolio'),
                 volume=Value('0', output_field=IntegerField()),
@@ -162,6 +167,7 @@ class AggregatedTradeListModelMixin:
                 annotated_cashback_amount=Value('0', output_field=IntegerField()),
             ).values(
                 'security',
+                'annotated_broker_id',
                 'annotated_datetime',
                 'annotated_portfolio',
                 'volume',
@@ -224,6 +230,7 @@ class AggregatedTradeListModelMixin:
                     action_type=TradeTypeChoices.BUY,
                     created=item['annotated_created'],
                     portfolio_id=item['annotated_portfolio'],
+                    broker_id=item['annotated_broker_id'],
                     brokers_commission_amount=item[
                         'annotated_brokers_commission_amount'
                     ],
@@ -254,6 +261,7 @@ class AggregatedTradeListModelMixin:
                     action_type=TradeTypeChoices.SALE,
                     created=item['annotated_created'],
                     portfolio_id=item['annotated_portfolio'],
+                    broker_id=item['annotated_broker_id'],
                     brokers_commission_amount=item[
                         'annotated_brokers_commission_amount'
                     ],

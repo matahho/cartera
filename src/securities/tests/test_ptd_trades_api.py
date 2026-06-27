@@ -298,7 +298,7 @@ class TestPTDTradesAPI:
             volume=5,
             inoperative_price=100,
             total_value=5 * 100,
-            datetime=make_aware(datetime.datetime(2023, 1, 5, 12, 0, 0)),
+            datetime=make_aware(datetime.datetime(2023, 1, 3, 12, 0, 0)),
             brokers_commission_amount=3,
             cashback_amount=30,
         )
