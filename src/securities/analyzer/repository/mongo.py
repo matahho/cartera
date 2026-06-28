@@ -43,11 +43,16 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
 
     def __init__(self):
         self.mongo_client = pymongo.MongoClient(
-            f'mongodb://{settings.SNAPSHOTS_MONGO_USER}:{settings.SNAPSHOTS_MONGO_PASSWORD}@'
-            f'{settings.SNAPSHOTS_MONGO_HOST}:{settings.SNAPSHOTS_MONGO_PORT}/{settings.SNAPSHOTS_MONGO_DB_NAME}'
+            host=settings.SNAPSHOTS_MONGO_HOST,
+            port=int(settings.SNAPSHOTS_MONGO_PORT),
+            username=settings.SNAPSHOTS_MONGO_USER,
+            password=settings.SNAPSHOTS_MONGO_PASSWORD,
+            authSource=settings.SNAPSHOTS_MONGO_DB_NAME,
         )
         self.COLLECTION_NAME = 'securityAnalyzerSnapshots'
-        self.collection = self.mongo_client.get_default_database()[self.COLLECTION_NAME]
+        self.collection = self.mongo_client.get_database(
+            settings.SNAPSHOTS_MONGO_DB_NAME
+        )[self.COLLECTION_NAME]
 
     def save(self, security_analyzer, rehydrated_at):
         self.collection.find_one_and_replace(
