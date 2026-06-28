@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-10 17:18+0330\n"
+"POT-Creation-Date: 2026-06-28 09:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3334,7 +3334,7 @@ msgid "Created"
 msgstr ""
 
 #: accounting/templates/django_ledger/chart_of_accounts/includes/coa_card.html:41
-#: xtra/view_mixins.py:24
+#: xtra/view_mixins.py:25
 msgid "Updated"
 msgstr ""
 
@@ -4988,22 +4988,22 @@ msgstr "سود و زیان یک سال گذشته"
 msgid "Value of Receivables"
 msgstr ""
 
-#: action_importers/base_excel_importer.py:37
+#: action_importers/base_excel_importer.py:34
 msgid "Bonus Share"
 msgstr "بهای تمام‌شده‌ی هر سهم"
 
-#: action_importers/base_excel_importer.py:38
+#: action_importers/base_excel_importer.py:35
 #: actions/capital_raise/models.py:41 actions/capital_raise/models.py:215
 #: actions/option_settlements/models.py:45
-#: actions/security_deposits/models.py:32
-#: actions/security_withdrawals/models.py:32
+#: actions/security_deposits/models.py:34
+#: actions/security_withdrawals/models.py:34
 #: actions/stock_right_dismissals/models.py:14 receivables/models.py:39
 #: securities/models/market_change_log.py:18
 #: securities/models/security_change.py:18
 msgid "Security"
 msgstr ""
 
-#: action_importers/base_excel_importer.py:39
+#: action_importers/base_excel_importer.py:36
 msgid "Farabourse_ETF"
 msgstr ""
 
@@ -5314,10 +5314,10 @@ msgstr "حداقل باید یک آورده دارایی یا آورده نقد�
 msgid "Portfolio Actions Report"
 msgstr "گزارش گردش حساب و رویدادها"
 
-#: actions/buys/api/v1/serializers/buy.py:43
+#: actions/buys/api/v1/serializers/buy.py:47
 #: actions/investment_yields/api/v1/serializers/investment_yield.py:31
 #: actions/option_settlements/api/v1/serializers/create_serializers.py:58
-#: actions/sales/api/v1/serializers/sale.py:38
+#: actions/sales/api/v1/serializers/sale.py:42
 #: actions/security_deposits/api/v1/serializers.py:39
 #: actions/security_withdrawals/api/v1/serializers.py:39
 #: actions/underwrites/api/v1/serializers/underwrite.py:35
@@ -5336,7 +5336,8 @@ msgid "Inoperative Price Per Share"
 msgstr ""
 
 #: actions/buys/models.py:43 actions/deposits/models.py:19
-#: actions/sales/models.py:44 actions/withdrawals/models.py:21
+#: actions/sales/models.py:44 actions/security_deposits/models.py:49
+#: actions/security_withdrawals/models.py:44 actions/withdrawals/models.py:21
 msgid "Broker"
 msgstr ""
 
@@ -5418,7 +5419,12 @@ msgstr ""
 msgid "Used Volume"
 msgstr ""
 
-#: actions/deposits/models.py:14 actions/security_deposits/models.py:39
+#: actions/deposits/admin.py:74 actions/withdrawals/admin.py:69
+#, python-brace-format
+msgid "Could not find proper broker with ID={broker_id}."
+msgstr ""
+
+#: actions/deposits/models.py:14 actions/security_deposits/models.py:41
 msgid "Issuance NAV per unit"
 msgstr ""
 
@@ -5609,11 +5615,11 @@ msgid "Settlement Commission Rate"
 msgstr ""
 
 #: actions/option_settlements/models.py:67
-msgid "Defaulted Option Commission Amount"
+msgid "Defaulted Option Penalty Amount"
 msgstr ""
 
 #: actions/option_settlements/models.py:70
-msgid "Defaulted Option Commission Rate"
+msgid "Defaulted Option Penalty Rate"
 msgstr ""
 
 #: actions/portfolio_manager_commissions/models.py:11
@@ -5637,36 +5643,36 @@ msgstr "تعداد سهم های دریافتنی"
 msgid "Total Receivable Amount"
 msgstr "مبلغ حساب دریافتنی"
 
-#: actions/security_deposits/models.py:34
+#: actions/security_deposits/models.py:36
 msgid "Total Paid Amount"
 msgstr ""
 
-#: actions/security_deposits/models.py:35
+#: actions/security_deposits/models.py:37
 msgid "Deposit Volume"
 msgstr ""
 
-#: actions/security_deposits/models.py:36
+#: actions/security_deposits/models.py:38
 msgid "Deposit Price"
 msgstr ""
 
-#: actions/security_deposits/models.py:37
+#: actions/security_deposits/models.py:39
 #: securities/models/security_change.py:32
 msgid "Is Tradable"
 msgstr ""
 
-#: actions/security_deposits/models.py:42
+#: actions/security_deposits/models.py:44
 msgid "Net Cash Flow"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:34
+#: actions/security_withdrawals/models.py:36
 msgid "Withdrawal Volume"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:35
+#: actions/security_withdrawals/models.py:37
 msgid "Withdrawal Price"
 msgstr ""
 
-#: actions/security_withdrawals/models.py:37 actions/withdrawals/models.py:15
+#: actions/security_withdrawals/models.py:39 actions/withdrawals/models.py:15
 msgid "Redemption NAV per unit"
 msgstr ""
 
@@ -5817,6 +5823,15 @@ msgstr ""
 msgid "Date must be in YYYY-MM-DD format."
 msgstr ""
 
+#: portfolios/api/v1/serializers/filtered_performance.py:21
+msgid "Start date cannot be in the future"
+msgstr "تاریخ شروع نمیتواند در آینده باشد"
+
+#: portfolios/api/v1/serializers/filtered_performance.py:25
+#: portfolios/models/fiscal_year.py:37
+msgid "End date cannot be before start date"
+msgstr "تاریخ پایان باید از تاریخ شروع بزرگتر باشد"
+
 #: portfolios/api/v1/serializers/portfolio.py:42
 #: portfolios/models/portfolio.py:77
 msgid "Portfolio with this name already exists."
@@ -5846,6 +5861,10 @@ msgstr " تا تاریخ {date}"
 msgid " at date {date}"
 msgstr " در تاریخ {date}"
 
+#: portfolios/api/v1/views/filtered_performance_chart.py:47
+msgid "Filtered Performance Chart Report"
+msgstr ""
+
 #: portfolios/api/v1/views/portfolio.py:79
 msgid "start_date query param is required"
 msgstr ""
@@ -5858,7 +5877,7 @@ msgstr ""
 msgid "Statistics Portfolio Report"
 msgstr "گزارش خلاصه سبد"
 
-#: portfolios/api/v1/views/portfolio_statistics.py:247
+#: portfolios/api/v1/views/portfolio_statistics.py:249
 msgid "Performance Report"
 msgstr "گزارش بازدهی پرتفو"
 
@@ -6003,10 +6022,6 @@ msgstr ""
 msgid "End Date"
 msgstr "تاریخ پایان"
 
-#: portfolios/models/fiscal_year.py:37
-msgid "End date cannot be before start date"
-msgstr ""
-
 #: portfolios/models/portfolio.py:25
 msgid "Portfolio Name"
 msgstr "نام سبد"
@@ -6117,7 +6132,7 @@ msgstr "حق تقدم استفاده نشده"
 msgid "Causal Action"
 msgstr ""
 
-#: securities/api/v1/views/kardex.py:29
+#: securities/api/v1/views/kardex.py:30
 msgid "Kardex Report"
 msgstr "گزارش کاردکس"
 
@@ -6125,7 +6140,7 @@ msgstr "گزارش کاردکس"
 msgid "Option Report"
 msgstr "گزارش ریز پورتفو اختیار معامله‌"
 
-#: securities/api/v1/views/ptd_trades.py:29
+#: securities/api/v1/views/ptd_trades.py:30
 msgid "PTD Trades Report"
 msgstr ""
 
@@ -6351,18 +6366,22 @@ msgid "Total Fee"
 msgstr "جمع کارمزدها"
 
 #: securities/exporters/ptd_trades_data_export_mixin.py:105
+msgid "Cashback"
+msgstr ""
+
+#: securities/exporters/ptd_trades_data_export_mixin.py:111
 msgid "Net Value"
 msgstr "ارزش خالص معامله"
 
-#: securities/exporters/ptd_trades_data_export_mixin.py:111
+#: securities/exporters/ptd_trades_data_export_mixin.py:117
 msgid "Gross Value"
 msgstr "ارزش ناخالص معامله"
 
-#: securities/exporters/ptd_trades_data_export_mixin.py:117
+#: securities/exporters/ptd_trades_data_export_mixin.py:123
 msgid "Gross Average Value"
 msgstr "میانگین قیمت ناخالص"
 
-#: securities/exporters/ptd_trades_data_export_mixin.py:123
+#: securities/exporters/ptd_trades_data_export_mixin.py:129
 msgid "Net Average Value"
 msgstr "میانگین قیمت خالص"
 
@@ -6620,10 +6639,10 @@ msgstr ""
 msgid "Time of Change"
 msgstr ""
 
-#: xtra/view_mixins.py:25
+#: xtra/view_mixins.py:26
 msgid "Not Updated"
 msgstr ""
 
-#: xtra/view_mixins.py:26
+#: xtra/view_mixins.py:27
 msgid "None"
 msgstr ""

@@ -14,11 +14,14 @@ def calculate_filtered_performance_chart(
     start_date=None,
     end_date=None,
 ):
+    today = timezone.now().date()
+    end_date = min(end_date or today, today)
     chart_baseline_date = filtered_context.portfolio_start_datetime.date()
     if start_date and start_date > chart_baseline_date:
         start_date = start_date
         chart_baseline_date = start_date - datetime.timedelta(days=1)
-    end_date = end_date or timezone.now().date()
+        if start_date > end_date:
+            raise ValueError('End date cannot be before start date')
     day = chart_baseline_date
     all_time_owned_securities = (
         SecurityAggregation.get_all_time_owned_securities_of_a_portfolio(portfolio)
