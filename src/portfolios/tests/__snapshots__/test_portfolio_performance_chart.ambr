@@ -8,7 +8,7 @@
     dict({
       'aum': 1990,
       'average_capital': 202,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-10',
@@ -40,7 +40,7 @@
     dict({
       'aum': 1980,
       'average_capital': 204,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-09',
@@ -72,7 +72,7 @@
     dict({
       'aum': 1970,
       'average_capital': 206,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-08',
@@ -104,7 +104,7 @@
     dict({
       'aum': 1960,
       'average_capital': 208,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-07',
@@ -136,7 +136,7 @@
     dict({
       'aum': 1950,
       'average_capital': 210,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-06',
@@ -168,7 +168,7 @@
     dict({
       'aum': 1940,
       'average_capital': 212,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-05',
@@ -200,7 +200,7 @@
     dict({
       'aum': 1930,
       'average_capital': 214,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-04',
@@ -232,7 +232,7 @@
     dict({
       'aum': 1920,
       'average_capital': 216,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-03',
@@ -264,7 +264,7 @@
     dict({
       'aum': 1910,
       'average_capital': 218,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-02',
@@ -296,7 +296,7 @@
     dict({
       'aum': 1900,
       'average_capital': 220,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-01',
@@ -328,7 +328,7 @@
     dict({
       'aum': 1890,
       'average_capital': 222,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-31',
@@ -360,7 +360,7 @@
     dict({
       'aum': 1880,
       'average_capital': 224,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-30',
@@ -392,7 +392,7 @@
     dict({
       'aum': 1870,
       'average_capital': 226,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-29',
@@ -424,7 +424,7 @@
     dict({
       'aum': 1859,
       'average_capital': 228,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-28',
@@ -456,7 +456,7 @@
     dict({
       'aum': 1850,
       'average_capital': 230,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-27',
@@ -488,7 +488,7 @@
     dict({
       'aum': 1839,
       'average_capital': 232,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-26',
@@ -520,7 +520,7 @@
     dict({
       'aum': 1830,
       'average_capital': 234,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-25',
@@ -552,7 +552,7 @@
     dict({
       'aum': 1820,
       'average_capital': 236,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-24',
@@ -584,7 +584,7 @@
     dict({
       'aum': 1810,
       'average_capital': 238,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-23',
@@ -616,7 +616,7 @@
     dict({
       'aum': 1800,
       'average_capital': 240,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-22',
@@ -648,7 +648,7 @@
     dict({
       'aum': 1790,
       'average_capital': 242,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-21',
@@ -680,7 +680,7 @@
     dict({
       'aum': 1780,
       'average_capital': 244,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-20',
@@ -712,7 +712,7 @@
     dict({
       'aum': 1770,
       'average_capital': 246,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-19',
@@ -744,7 +744,7 @@
     dict({
       'aum': 1760,
       'average_capital': 248,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-18',
@@ -776,7 +776,7 @@
     dict({
       'aum': 1750,
       'average_capital': 250,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-17',
@@ -808,7 +808,7 @@
     dict({
       'aum': 1740,
       'average_capital': 252,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-16',
@@ -840,7 +840,7 @@
     dict({
       'aum': 1730,
       'average_capital': 254,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-15',
@@ -872,7 +872,7 @@
     dict({
       'aum': 1720,
       'average_capital': 256,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-14',
@@ -904,7 +904,7 @@
     dict({
       'aum': 1710,
       'average_capital': 258,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-13',
@@ -936,7 +936,7 @@
     dict({
       'aum': 1700,
       'average_capital': 260,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-12',
@@ -968,7 +968,7 @@
     dict({
       'aum': 1690,
       'average_capital': 262,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-11',
@@ -1000,7 +1000,7 @@
     dict({
       'aum': 1680,
       'average_capital': 264,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-10',
@@ -1032,7 +1032,7 @@
     dict({
       'aum': 1670,
       'average_capital': 266,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-09',
@@ -1064,7 +1064,7 @@
     dict({
       'aum': 1660,
       'average_capital': 268,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-08',
@@ -1096,7 +1096,7 @@
     dict({
       'aum': 1650,
       'average_capital': 270,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-07',
@@ -1128,7 +1128,7 @@
     dict({
       'aum': 1640,
       'average_capital': 272,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-06',
@@ -1160,7 +1160,7 @@
     dict({
       'aum': 1630,
       'average_capital': 274,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-05',
@@ -1192,7 +1192,7 @@
     dict({
       'aum': 1620,
       'average_capital': 276,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-04',
@@ -1224,7 +1224,7 @@
     dict({
       'aum': 1609,
       'average_capital': 278,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-03',
@@ -1256,7 +1256,7 @@
     dict({
       'aum': 1600,
       'average_capital': 280,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-02',
@@ -1288,7 +1288,7 @@
     dict({
       'aum': 1589,
       'average_capital': 282,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-01',
@@ -1320,7 +1320,7 @@
     dict({
       'aum': 1580,
       'average_capital': 284,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-28',
@@ -1352,7 +1352,7 @@
     dict({
       'aum': 1570,
       'average_capital': 286,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-27',
@@ -1384,7 +1384,7 @@
     dict({
       'aum': 1560,
       'average_capital': 288,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-26',
@@ -1416,7 +1416,7 @@
     dict({
       'aum': 1550,
       'average_capital': 290,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-25',
@@ -1448,7 +1448,7 @@
     dict({
       'aum': 1540,
       'average_capital': 292,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-24',
@@ -1480,7 +1480,7 @@
     dict({
       'aum': 1530,
       'average_capital': 294,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-23',
@@ -1512,7 +1512,7 @@
     dict({
       'aum': 1520,
       'average_capital': 296,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-22',
@@ -1544,7 +1544,7 @@
     dict({
       'aum': 1510,
       'average_capital': 298,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-21',
@@ -1576,7 +1576,7 @@
     dict({
       'aum': 1500,
       'average_capital': 300,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-20',
@@ -1608,7 +1608,7 @@
     dict({
       'aum': 1490,
       'average_capital': 302,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-19',
@@ -1640,7 +1640,7 @@
     dict({
       'aum': 1480,
       'average_capital': 304,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-18',
@@ -1672,7 +1672,7 @@
     dict({
       'aum': 1470,
       'average_capital': 306,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-17',
@@ -1704,7 +1704,7 @@
     dict({
       'aum': 1460,
       'average_capital': 308,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-16',
@@ -1736,7 +1736,7 @@
     dict({
       'aum': 1450,
       'average_capital': 310,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-15',
@@ -1768,7 +1768,7 @@
     dict({
       'aum': 1440,
       'average_capital': 312,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-14',
@@ -1800,7 +1800,7 @@
     dict({
       'aum': 1430,
       'average_capital': 314,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-13',
@@ -1832,7 +1832,7 @@
     dict({
       'aum': 1420,
       'average_capital': 316,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-12',
@@ -1864,7 +1864,7 @@
     dict({
       'aum': 1410,
       'average_capital': 318,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-11',
@@ -1896,7 +1896,7 @@
     dict({
       'aum': 1400,
       'average_capital': 320,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-10',
@@ -1928,7 +1928,7 @@
     dict({
       'aum': 1390,
       'average_capital': 322,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-09',
@@ -1960,7 +1960,7 @@
     dict({
       'aum': 1380,
       'average_capital': 324,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-08',
@@ -1992,7 +1992,7 @@
     dict({
       'aum': 1370,
       'average_capital': 326,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-07',
@@ -2024,7 +2024,7 @@
     dict({
       'aum': 1359,
       'average_capital': 328,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-06',
@@ -2056,7 +2056,7 @@
     dict({
       'aum': 1350,
       'average_capital': 330,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-05',
@@ -2088,7 +2088,7 @@
     dict({
       'aum': 1340,
       'average_capital': 332,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-04',
@@ -2120,7 +2120,7 @@
     dict({
       'aum': 1330,
       'average_capital': 334,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-03',
@@ -2152,7 +2152,7 @@
     dict({
       'aum': 1320,
       'average_capital': 336,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-02',
@@ -2184,7 +2184,7 @@
     dict({
       'aum': 1310,
       'average_capital': 338,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-01',
@@ -2216,7 +2216,7 @@
     dict({
       'aum': 1300,
       'average_capital': 340,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-31',
@@ -2248,7 +2248,7 @@
     dict({
       'aum': 1290,
       'average_capital': 342,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-30',
@@ -2280,7 +2280,7 @@
     dict({
       'aum': 1280,
       'average_capital': 344,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-29',
@@ -2312,7 +2312,7 @@
     dict({
       'aum': 1270,
       'average_capital': 346,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-28',
@@ -2344,7 +2344,7 @@
     dict({
       'aum': 1260,
       'average_capital': 348,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-27',
@@ -2376,7 +2376,7 @@
     dict({
       'aum': 1250,
       'average_capital': 350,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-26',
@@ -2408,7 +2408,7 @@
     dict({
       'aum': 1240,
       'average_capital': 352,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-25',
@@ -2440,7 +2440,7 @@
     dict({
       'aum': 1230,
       'average_capital': 354,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-24',
@@ -2472,7 +2472,7 @@
     dict({
       'aum': 1220,
       'average_capital': 356,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-23',
@@ -2504,7 +2504,7 @@
     dict({
       'aum': 1210,
       'average_capital': 358,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-22',
@@ -2536,7 +2536,7 @@
     dict({
       'aum': 1200,
       'average_capital': 360,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-21',
@@ -2568,7 +2568,7 @@
     dict({
       'aum': 1190,
       'average_capital': 362,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-20',
@@ -2600,7 +2600,7 @@
     dict({
       'aum': 1180,
       'average_capital': 364,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-19',
@@ -2632,7 +2632,7 @@
     dict({
       'aum': 1170,
       'average_capital': 366,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-18',
@@ -2664,7 +2664,7 @@
     dict({
       'aum': 1160,
       'average_capital': 368,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-17',
@@ -2696,7 +2696,7 @@
     dict({
       'aum': 1150,
       'average_capital': 370,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-16',
@@ -2728,7 +2728,7 @@
     dict({
       'aum': 1140,
       'average_capital': 372,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-15',
@@ -2760,7 +2760,7 @@
     dict({
       'aum': 1130,
       'average_capital': 374,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-14',
@@ -2792,7 +2792,7 @@
     dict({
       'aum': 1120,
       'average_capital': 376,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-13',
@@ -2824,7 +2824,7 @@
     dict({
       'aum': 1110,
       'average_capital': 378,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-12',
@@ -2856,7 +2856,7 @@
     dict({
       'aum': 1100,
       'average_capital': 380,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-11',
@@ -2888,7 +2888,7 @@
     dict({
       'aum': 1090,
       'average_capital': 382,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-10',
@@ -2920,7 +2920,7 @@
     dict({
       'aum': 1080,
       'average_capital': 384,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-09',
@@ -2952,7 +2952,7 @@
     dict({
       'aum': 1070,
       'average_capital': 386,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-08',
@@ -2984,7 +2984,7 @@
     dict({
       'aum': 1060,
       'average_capital': 388,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-07',
@@ -3016,7 +3016,7 @@
     dict({
       'aum': 1050,
       'average_capital': 390,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-06',
@@ -3048,7 +3048,7 @@
     dict({
       'aum': 1040,
       'average_capital': 392,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-05',
@@ -3080,7 +3080,7 @@
     dict({
       'aum': 1030,
       'average_capital': 394,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-04',
@@ -3112,7 +3112,7 @@
     dict({
       'aum': 1020,
       'average_capital': 396,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-03',
@@ -3144,7 +3144,7 @@
     dict({
       'aum': 1010,
       'average_capital': 398,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-02',
@@ -3176,7 +3176,7 @@
     dict({
       'aum': 1000,
       'average_capital': 400,
-      'average_capital_of_period': 10000.0,
+      'average_capital_of_period': 10000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-01',
@@ -3212,7 +3212,7 @@
     dict({
       'aum': 1990,
       'average_capital': 202,
-      'average_capital_of_period': 9800.0,
+      'average_capital_of_period': 9800,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-10',
@@ -3244,7 +3244,7 @@
     dict({
       'aum': 1980,
       'average_capital': 204,
-      'average_capital_of_period': 9798.0,
+      'average_capital_of_period': 9798,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-09',
@@ -3276,7 +3276,7 @@
     dict({
       'aum': 1970,
       'average_capital': 206,
-      'average_capital_of_period': 9796.0,
+      'average_capital_of_period': 9796,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-08',
@@ -3308,7 +3308,7 @@
     dict({
       'aum': 1960,
       'average_capital': 208,
-      'average_capital_of_period': 9794.0,
+      'average_capital_of_period': 9794,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-07',
@@ -3340,7 +3340,7 @@
     dict({
       'aum': 1950,
       'average_capital': 210,
-      'average_capital_of_period': 9792.0,
+      'average_capital_of_period': 9792,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-06',
@@ -3372,7 +3372,7 @@
     dict({
       'aum': 1940,
       'average_capital': 212,
-      'average_capital_of_period': 9789.0,
+      'average_capital_of_period': 9789,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-05',
@@ -3404,7 +3404,7 @@
     dict({
       'aum': 1930,
       'average_capital': 214,
-      'average_capital_of_period': 9787.0,
+      'average_capital_of_period': 9787,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-04',
@@ -3436,7 +3436,7 @@
     dict({
       'aum': 1920,
       'average_capital': 216,
-      'average_capital_of_period': 9785.0,
+      'average_capital_of_period': 9785,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-03',
@@ -3468,7 +3468,7 @@
     dict({
       'aum': 1910,
       'average_capital': 218,
-      'average_capital_of_period': 9783.0,
+      'average_capital_of_period': 9783,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-02',
@@ -3500,7 +3500,7 @@
     dict({
       'aum': 1900,
       'average_capital': 220,
-      'average_capital_of_period': 9780.0,
+      'average_capital_of_period': 9780,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-04-01',
@@ -3532,7 +3532,7 @@
     dict({
       'aum': 1890,
       'average_capital': 222,
-      'average_capital_of_period': 9778.0,
+      'average_capital_of_period': 9778,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-31',
@@ -3564,7 +3564,7 @@
     dict({
       'aum': 1880,
       'average_capital': 224,
-      'average_capital_of_period': 9775.0,
+      'average_capital_of_period': 9775,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-30',
@@ -3596,7 +3596,7 @@
     dict({
       'aum': 1870,
       'average_capital': 226,
-      'average_capital_of_period': 9773.0,
+      'average_capital_of_period': 9773,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-29',
@@ -3628,7 +3628,7 @@
     dict({
       'aum': 1859,
       'average_capital': 228,
-      'average_capital_of_period': 9770.0,
+      'average_capital_of_period': 9770,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-28',
@@ -3660,7 +3660,7 @@
     dict({
       'aum': 1850,
       'average_capital': 230,
-      'average_capital_of_period': 9767.0,
+      'average_capital_of_period': 9767,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-27',
@@ -3692,7 +3692,7 @@
     dict({
       'aum': 1839,
       'average_capital': 232,
-      'average_capital_of_period': 9765.0,
+      'average_capital_of_period': 9765,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-26',
@@ -3724,7 +3724,7 @@
     dict({
       'aum': 1830,
       'average_capital': 234,
-      'average_capital_of_period': 9762.0,
+      'average_capital_of_period': 9762,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-25',
@@ -3756,7 +3756,7 @@
     dict({
       'aum': 1820,
       'average_capital': 236,
-      'average_capital_of_period': 9759.0,
+      'average_capital_of_period': 9759,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-24',
@@ -3788,7 +3788,7 @@
     dict({
       'aum': 1810,
       'average_capital': 238,
-      'average_capital_of_period': 9756.0,
+      'average_capital_of_period': 9756,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-23',
@@ -3820,7 +3820,7 @@
     dict({
       'aum': 1800,
       'average_capital': 240,
-      'average_capital_of_period': 9753.0,
+      'average_capital_of_period': 9753,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-22',
@@ -3852,7 +3852,7 @@
     dict({
       'aum': 1790,
       'average_capital': 242,
-      'average_capital_of_period': 9750.0,
+      'average_capital_of_period': 9750,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-21',
@@ -3884,7 +3884,7 @@
     dict({
       'aum': 1780,
       'average_capital': 244,
-      'average_capital_of_period': 9747.0,
+      'average_capital_of_period': 9747,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-20',
@@ -3916,7 +3916,7 @@
     dict({
       'aum': 1770,
       'average_capital': 246,
-      'average_capital_of_period': 9744.0,
+      'average_capital_of_period': 9744,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-19',
@@ -3948,7 +3948,7 @@
     dict({
       'aum': 1760,
       'average_capital': 248,
-      'average_capital_of_period': 9740.0,
+      'average_capital_of_period': 9740,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-18',
@@ -3980,7 +3980,7 @@
     dict({
       'aum': 1750,
       'average_capital': 250,
-      'average_capital_of_period': 9737.0,
+      'average_capital_of_period': 9737,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-17',
@@ -4012,7 +4012,7 @@
     dict({
       'aum': 1740,
       'average_capital': 252,
-      'average_capital_of_period': 9733.0,
+      'average_capital_of_period': 9733,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-16',
@@ -4044,7 +4044,7 @@
     dict({
       'aum': 1730,
       'average_capital': 254,
-      'average_capital_of_period': 9730.0,
+      'average_capital_of_period': 9730,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-15',
@@ -4076,7 +4076,7 @@
     dict({
       'aum': 1720,
       'average_capital': 256,
-      'average_capital_of_period': 9726.0,
+      'average_capital_of_period': 9726,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-14',
@@ -4108,7 +4108,7 @@
     dict({
       'aum': 1710,
       'average_capital': 258,
-      'average_capital_of_period': 9722.0,
+      'average_capital_of_period': 9722,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-13',
@@ -4140,7 +4140,7 @@
     dict({
       'aum': 1700,
       'average_capital': 260,
-      'average_capital_of_period': 9718.0,
+      'average_capital_of_period': 9718,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-12',
@@ -4172,7 +4172,7 @@
     dict({
       'aum': 1690,
       'average_capital': 262,
-      'average_capital_of_period': 9714.0,
+      'average_capital_of_period': 9714,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-11',
@@ -4204,7 +4204,7 @@
     dict({
       'aum': 1680,
       'average_capital': 264,
-      'average_capital_of_period': 9710.0,
+      'average_capital_of_period': 9710,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-10',
@@ -4236,7 +4236,7 @@
     dict({
       'aum': 1670,
       'average_capital': 266,
-      'average_capital_of_period': 9706.0,
+      'average_capital_of_period': 9706,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-09',
@@ -4268,7 +4268,7 @@
     dict({
       'aum': 1660,
       'average_capital': 268,
-      'average_capital_of_period': 9701.0,
+      'average_capital_of_period': 9701,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-08',
@@ -4300,7 +4300,7 @@
     dict({
       'aum': 1650,
       'average_capital': 270,
-      'average_capital_of_period': 9697.0,
+      'average_capital_of_period': 9697,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-07',
@@ -4332,7 +4332,7 @@
     dict({
       'aum': 1640,
       'average_capital': 272,
-      'average_capital_of_period': 9692.0,
+      'average_capital_of_period': 9692,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-06',
@@ -4364,7 +4364,7 @@
     dict({
       'aum': 1630,
       'average_capital': 274,
-      'average_capital_of_period': 9688.0,
+      'average_capital_of_period': 9688,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-05',
@@ -4396,7 +4396,7 @@
     dict({
       'aum': 1620,
       'average_capital': 276,
-      'average_capital_of_period': 9683.0,
+      'average_capital_of_period': 9683,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-04',
@@ -4428,7 +4428,7 @@
     dict({
       'aum': 1609,
       'average_capital': 278,
-      'average_capital_of_period': 9677.0,
+      'average_capital_of_period': 9677,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-03',
@@ -4460,7 +4460,7 @@
     dict({
       'aum': 1600,
       'average_capital': 280,
-      'average_capital_of_period': 9672.0,
+      'average_capital_of_period': 9672,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-02',
@@ -4492,7 +4492,7 @@
     dict({
       'aum': 1589,
       'average_capital': 282,
-      'average_capital_of_period': 9667.0,
+      'average_capital_of_period': 9667,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-03-01',
@@ -4524,7 +4524,7 @@
     dict({
       'aum': 1580,
       'average_capital': 284,
-      'average_capital_of_period': 9661.0,
+      'average_capital_of_period': 9661,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-28',
@@ -4556,7 +4556,7 @@
     dict({
       'aum': 1570,
       'average_capital': 286,
-      'average_capital_of_period': 9655.0,
+      'average_capital_of_period': 9655,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-27',
@@ -4588,7 +4588,7 @@
     dict({
       'aum': 1560,
       'average_capital': 288,
-      'average_capital_of_period': 9649.0,
+      'average_capital_of_period': 9649,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-26',
@@ -4620,7 +4620,7 @@
     dict({
       'aum': 1550,
       'average_capital': 290,
-      'average_capital_of_period': 9643.0,
+      'average_capital_of_period': 9643,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-25',
@@ -4652,7 +4652,7 @@
     dict({
       'aum': 1540,
       'average_capital': 292,
-      'average_capital_of_period': 9636.0,
+      'average_capital_of_period': 9636,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-24',
@@ -4684,7 +4684,7 @@
     dict({
       'aum': 1530,
       'average_capital': 294,
-      'average_capital_of_period': 9630.0,
+      'average_capital_of_period': 9630,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-23',
@@ -4716,7 +4716,7 @@
     dict({
       'aum': 1520,
       'average_capital': 296,
-      'average_capital_of_period': 9623.0,
+      'average_capital_of_period': 9623,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-22',
@@ -4748,7 +4748,7 @@
     dict({
       'aum': 1510,
       'average_capital': 298,
-      'average_capital_of_period': 9615.0,
+      'average_capital_of_period': 9615,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-21',
@@ -4780,7 +4780,7 @@
     dict({
       'aum': 1500,
       'average_capital': 300,
-      'average_capital_of_period': 9608.0,
+      'average_capital_of_period': 9608,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-20',
@@ -4812,7 +4812,7 @@
     dict({
       'aum': 1490,
       'average_capital': 302,
-      'average_capital_of_period': 9600.0,
+      'average_capital_of_period': 9600,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-19',
@@ -4844,7 +4844,7 @@
     dict({
       'aum': 1480,
       'average_capital': 304,
-      'average_capital_of_period': 9592.0,
+      'average_capital_of_period': 9592,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-18',
@@ -4876,7 +4876,7 @@
     dict({
       'aum': 1470,
       'average_capital': 306,
-      'average_capital_of_period': 9583.0,
+      'average_capital_of_period': 9583,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-17',
@@ -4908,7 +4908,7 @@
     dict({
       'aum': 1460,
       'average_capital': 308,
-      'average_capital_of_period': 9574.0,
+      'average_capital_of_period': 9574,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-16',
@@ -4940,7 +4940,7 @@
     dict({
       'aum': 1450,
       'average_capital': 310,
-      'average_capital_of_period': 9565.0,
+      'average_capital_of_period': 9565,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-15',
@@ -4972,7 +4972,7 @@
     dict({
       'aum': 1440,
       'average_capital': 312,
-      'average_capital_of_period': 9556.0,
+      'average_capital_of_period': 9556,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-14',
@@ -5004,7 +5004,7 @@
     dict({
       'aum': 1430,
       'average_capital': 314,
-      'average_capital_of_period': 9545.0,
+      'average_capital_of_period': 9545,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-13',
@@ -5036,7 +5036,7 @@
     dict({
       'aum': 1420,
       'average_capital': 316,
-      'average_capital_of_period': 9535.0,
+      'average_capital_of_period': 9535,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-12',
@@ -5068,7 +5068,7 @@
     dict({
       'aum': 1410,
       'average_capital': 318,
-      'average_capital_of_period': 9524.0,
+      'average_capital_of_period': 9524,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-11',
@@ -5100,7 +5100,7 @@
     dict({
       'aum': 1400,
       'average_capital': 320,
-      'average_capital_of_period': 9512.0,
+      'average_capital_of_period': 9512,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-10',
@@ -5132,7 +5132,7 @@
     dict({
       'aum': 1390,
       'average_capital': 322,
-      'average_capital_of_period': 9500.0,
+      'average_capital_of_period': 9500,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-09',
@@ -5164,7 +5164,7 @@
     dict({
       'aum': 1380,
       'average_capital': 324,
-      'average_capital_of_period': 9487.0,
+      'average_capital_of_period': 9487,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-08',
@@ -5196,7 +5196,7 @@
     dict({
       'aum': 1370,
       'average_capital': 326,
-      'average_capital_of_period': 9474.0,
+      'average_capital_of_period': 9474,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-07',
@@ -5228,7 +5228,7 @@
     dict({
       'aum': 1359,
       'average_capital': 328,
-      'average_capital_of_period': 9459.0,
+      'average_capital_of_period': 9459,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-06',
@@ -5260,7 +5260,7 @@
     dict({
       'aum': 1350,
       'average_capital': 330,
-      'average_capital_of_period': 9444.0,
+      'average_capital_of_period': 9444,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-05',
@@ -5292,7 +5292,7 @@
     dict({
       'aum': 1340,
       'average_capital': 332,
-      'average_capital_of_period': 9429.0,
+      'average_capital_of_period': 9429,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-04',
@@ -5324,7 +5324,7 @@
     dict({
       'aum': 1330,
       'average_capital': 334,
-      'average_capital_of_period': 9412.0,
+      'average_capital_of_period': 9412,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-03',
@@ -5356,7 +5356,7 @@
     dict({
       'aum': 1320,
       'average_capital': 336,
-      'average_capital_of_period': 9394.0,
+      'average_capital_of_period': 9394,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-02',
@@ -5388,7 +5388,7 @@
     dict({
       'aum': 1310,
       'average_capital': 338,
-      'average_capital_of_period': 9375.0,
+      'average_capital_of_period': 9375,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-02-01',
@@ -5420,7 +5420,7 @@
     dict({
       'aum': 1300,
       'average_capital': 340,
-      'average_capital_of_period': 9355.0,
+      'average_capital_of_period': 9355,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-31',
@@ -5452,7 +5452,7 @@
     dict({
       'aum': 1290,
       'average_capital': 342,
-      'average_capital_of_period': 9333.0,
+      'average_capital_of_period': 9333,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-30',
@@ -5484,7 +5484,7 @@
     dict({
       'aum': 1280,
       'average_capital': 344,
-      'average_capital_of_period': 9310.0,
+      'average_capital_of_period': 9310,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-29',
@@ -5516,7 +5516,7 @@
     dict({
       'aum': 1270,
       'average_capital': 346,
-      'average_capital_of_period': 9286.0,
+      'average_capital_of_period': 9286,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-28',
@@ -5548,7 +5548,7 @@
     dict({
       'aum': 1260,
       'average_capital': 348,
-      'average_capital_of_period': 9259.0,
+      'average_capital_of_period': 9259,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-27',
@@ -5580,7 +5580,7 @@
     dict({
       'aum': 1250,
       'average_capital': 350,
-      'average_capital_of_period': 9231.0,
+      'average_capital_of_period': 9231,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-26',
@@ -5612,7 +5612,7 @@
     dict({
       'aum': 1240,
       'average_capital': 352,
-      'average_capital_of_period': 9200.0,
+      'average_capital_of_period': 9200,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-25',
@@ -5644,7 +5644,7 @@
     dict({
       'aum': 1230,
       'average_capital': 354,
-      'average_capital_of_period': 9167.0,
+      'average_capital_of_period': 9167,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-24',
@@ -5676,7 +5676,7 @@
     dict({
       'aum': 1220,
       'average_capital': 356,
-      'average_capital_of_period': 9130.0,
+      'average_capital_of_period': 9130,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-23',
@@ -5708,7 +5708,7 @@
     dict({
       'aum': 1210,
       'average_capital': 358,
-      'average_capital_of_period': 9091.0,
+      'average_capital_of_period': 9091,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-22',
@@ -5740,7 +5740,7 @@
     dict({
       'aum': 1200,
       'average_capital': 360,
-      'average_capital_of_period': 9048.0,
+      'average_capital_of_period': 9048,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-21',
@@ -5772,7 +5772,7 @@
     dict({
       'aum': 1190,
       'average_capital': 362,
-      'average_capital_of_period': 9000.0,
+      'average_capital_of_period': 9000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-20',
@@ -5804,7 +5804,7 @@
     dict({
       'aum': 1180,
       'average_capital': 364,
-      'average_capital_of_period': 8947.0,
+      'average_capital_of_period': 8947,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-19',
@@ -5836,7 +5836,7 @@
     dict({
       'aum': 1170,
       'average_capital': 366,
-      'average_capital_of_period': 8889.0,
+      'average_capital_of_period': 8889,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-18',
@@ -5868,7 +5868,7 @@
     dict({
       'aum': 1160,
       'average_capital': 368,
-      'average_capital_of_period': 8824.0,
+      'average_capital_of_period': 8824,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-17',
@@ -5900,7 +5900,7 @@
     dict({
       'aum': 1150,
       'average_capital': 370,
-      'average_capital_of_period': 8750.0,
+      'average_capital_of_period': 8750,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-16',
@@ -5932,7 +5932,7 @@
     dict({
       'aum': 1140,
       'average_capital': 372,
-      'average_capital_of_period': 8667.0,
+      'average_capital_of_period': 8667,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-15',
@@ -5964,7 +5964,7 @@
     dict({
       'aum': 1130,
       'average_capital': 374,
-      'average_capital_of_period': 8571.0,
+      'average_capital_of_period': 8571,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-14',
@@ -5996,7 +5996,7 @@
     dict({
       'aum': 1120,
       'average_capital': 376,
-      'average_capital_of_period': 8462.0,
+      'average_capital_of_period': 8462,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-13',
@@ -6028,7 +6028,7 @@
     dict({
       'aum': 1110,
       'average_capital': 378,
-      'average_capital_of_period': 8333.0,
+      'average_capital_of_period': 8333,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-12',
@@ -6060,7 +6060,7 @@
     dict({
       'aum': 1100,
       'average_capital': 380,
-      'average_capital_of_period': 8182.0,
+      'average_capital_of_period': 8182,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-11',
@@ -6092,7 +6092,7 @@
     dict({
       'aum': 1090,
       'average_capital': 382,
-      'average_capital_of_period': 8000.0,
+      'average_capital_of_period': 8000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-10',
@@ -6124,7 +6124,7 @@
     dict({
       'aum': 1080,
       'average_capital': 384,
-      'average_capital_of_period': 7778.0,
+      'average_capital_of_period': 7778,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-09',
@@ -6156,7 +6156,7 @@
     dict({
       'aum': 1070,
       'average_capital': 386,
-      'average_capital_of_period': 7500.0,
+      'average_capital_of_period': 7500,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-08',
@@ -6188,7 +6188,7 @@
     dict({
       'aum': 1060,
       'average_capital': 388,
-      'average_capital_of_period': 7143.0,
+      'average_capital_of_period': 7143,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-07',
@@ -6220,7 +6220,7 @@
     dict({
       'aum': 1050,
       'average_capital': 390,
-      'average_capital_of_period': 6667.0,
+      'average_capital_of_period': 6667,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-06',
@@ -6252,7 +6252,7 @@
     dict({
       'aum': 1040,
       'average_capital': 392,
-      'average_capital_of_period': 6000.0,
+      'average_capital_of_period': 6000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-05',
@@ -6284,7 +6284,7 @@
     dict({
       'aum': 1030,
       'average_capital': 394,
-      'average_capital_of_period': 5000.0,
+      'average_capital_of_period': 5000,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-04',
@@ -6316,7 +6316,7 @@
     dict({
       'aum': 1020,
       'average_capital': 396,
-      'average_capital_of_period': 3333.0,
+      'average_capital_of_period': 3333,
       'bahar_azadi_coin_return': None,
       'bahar_azadi_coin_return_of_period': None,
       'date': '2022-01-03',

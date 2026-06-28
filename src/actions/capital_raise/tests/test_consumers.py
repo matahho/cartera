@@ -1,3 +1,4 @@
+import json
 import datetime
 import zoneinfo
 from unittest import mock
@@ -844,6 +845,55 @@ class TestCapitalRaiseConsumers:
         notifications = UserNotification.objects.filter(portfolio=single_portfolio)
         for user in single_portfolio_multiple_users:
             assert notifications.filter(user=user).count() == 1
+
+    @mock.patch('actions.capital_raise.consumers.capital_raise.CarteraKafkaConsumer')
+    @pytest.mark.django_db()
+    def test_capitalRaiseExists_revisedZeroSumCapitalRaiseConsumed_oldCapitalRaiseDeletedAndNoNewOneCreated(
+        self,
+        cartera_kafka_consumer_mock,
+        capital_raise,
+        determined_security,
+        single_portfolio,
+    ):
+        Buy.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+        )
+
+        assert CapitalRaise.objects.count() == 1
+        existing_capital_raise_id = capital_raise.id
+
+        capital_raise_data = {
+            'security_id': determined_security.enigma_id,
+            'decision_date': '2023-01-01',
+            'tracing_number': '71827398127398',
+            'license_id': '71827398127398',
+            'capital_before_raise': '300_000',
+            'outsiders_equity_amount': '0',
+            'outsiders_equity_with_stock_right_denial_amount': '0',
+            'accumulated_profit_amount': '0',
+            'retained_earnings_amount': '0',
+            'revaluation_amount': '0',
+            'share_premium_amount': '0',
+            'market_cap_before_raise': '600_000',
+            'is_revised': '1',
+        }
+        msg_mock = mock.Mock()
+        msg_mock.error.return_value = None
+        msg_mock.value.return_value = json.dumps(capital_raise_data).encode('utf-8')
+
+        consumer_instance = cartera_kafka_consumer_mock.return_value
+        consumer_instance.poll.side_effect = [msg_mock, RuntimeError('stop-consumer')]
+
+        with pytest.raises(RuntimeError, match='stop-consumer'):
+            consume_capital_raises()
+
+        assert CapitalRaise.objects.count() == 0
+        assert not CapitalRaise.objects.filter(id=existing_capital_raise_id).exists()
 
     @mock.patch('actions.capital_raise.consumers.capital_raise.CarteraKafkaConsumer')
     @pytest.mark.django_db()

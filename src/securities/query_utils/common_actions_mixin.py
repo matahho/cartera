@@ -26,12 +26,11 @@ class CommonActionsQueryUtilsMixin:
                 datetime__lte=target_datetime,
                 **extra_filter_kwargs
             )
-            .values('datetime', 'security_id')
+            .values('datetime', 'security_id', 'broker_id')
             .annotate(
                 total_value=Sum('total_value'),
                 volume=Sum('volume'),
                 modified=Max('modified'),
-                broker_id=Max('broker_id'),
                 cashback_amount=Sum('cashback_amount'),
                 brokers_commission_amount=Sum('brokers_commission_amount'),
                 bourse_retail_trades_commission_amount=Sum(
@@ -157,12 +156,11 @@ class CommonActionsQueryUtilsMixin:
                 re_portfolio=portfolio,
                 **extra_filter_kwargs
             )
-            .values('datetime', 'security_id')
+            .values('datetime', 'security_id', 'broker_id')
             .annotate(
                 total_value=Sum('total_value'),
                 volume=Sum('volume'),
                 modified=Max('modified'),
-                broker_id=Max('broker_id'),
                 cashback_amount=Sum('cashback_amount'),
                 brokers_commission_amount=Sum('brokers_commission_amount'),
                 bourse_retail_trades_commission_amount=Sum(

@@ -8,40 +8,39 @@ from django.db.models import Sum
 from actions.capital_raise.exceptions import (
     CapitalRaiseWithInvalidRaiseAmountError,
     CapitalRaiseWithInvalidCapitalBeforeRaiseError,
+    ZeroSumRaiseAmount,
     CapitalRaiseInvalidDataError,
 )
 from actions.capital_raise.models import CapitalRaise
 from actions.capital_raise.models import CapitalRaiseRegistration
 from actions.models import ActionTypeChoice
+from actions.utils import get_default_time_of_action_type
 from core.utils.time import get_timezone_adjusted_max_datetime_of_a_date
 from securities import utils as security_util
 from securities.models import Security, SecurityChange
-from actions.utils import get_default_time_of_action_type
 from securities.security_aggregation import SecurityAggregation
 
 logger = logging.getLogger('django')
 
 
 def validate_capital_raise_data(capital_raise_data):
-    if (
-        sum(
-            [
-                int(capital_raise_data['outsiders_equity_amount']),
-                int(
-                    capital_raise_data[
-                        'outsiders_equity_with_stock_right_denial_amount'
-                    ]
-                ),
-                int(capital_raise_data['accumulated_profit_amount']),
-                int(capital_raise_data['retained_earnings_amount']),
-                int(capital_raise_data['revaluation_amount']),
-                int(capital_raise_data['share_premium_amount']),
-            ]
-        )
-        <= 0
-    ):
+    total_raise = sum(
+        [
+            int(capital_raise_data['outsiders_equity_amount']),
+            int(capital_raise_data['outsiders_equity_with_stock_right_denial_amount']),
+            int(capital_raise_data['accumulated_profit_amount']),
+            int(capital_raise_data['retained_earnings_amount']),
+            int(capital_raise_data['revaluation_amount']),
+            int(capital_raise_data['share_premium_amount']),
+        ]
+    )
+    if total_raise < 0:
         raise CapitalRaiseWithInvalidRaiseAmountError(
             f'Capital raise with invalid raise amount with license ID: {capital_raise_data['license_id']}'
+        )
+    if total_raise == 0:
+        raise ZeroSumRaiseAmount(
+            f'Capital raise with zero sum raise amount with license ID: {capital_raise_data['license_id']}'
         )
     if int(capital_raise_data['capital_before_raise']) <= 0:
         raise CapitalRaiseWithInvalidCapitalBeforeRaiseError(
@@ -52,11 +51,15 @@ def validate_capital_raise_data(capital_raise_data):
 def create_capital_raise_for_respective_portfolios(
     capital_raise_data, portfolio_qs, tracing_number, actor
 ):
+    is_zero_sum_raise = False
     try:
         validate_capital_raise_data(capital_raise_data)
+    except ZeroSumRaiseAmount:
+        is_zero_sum_raise = True
     except CapitalRaiseInvalidDataError as e:
         logger.exception(e)
         return
+
     security = Security.objects.get(enigma_id=capital_raise_data['security_id'])
     stock_right_security = Security.objects.filter(
         symbol=security.symbol + security_util.STOCK_RIGHT_SYMBOL_LAST_CHAR
@@ -93,12 +96,22 @@ def create_capital_raise_for_respective_portfolios(
 
     with transaction.atomic():
         if bool(capital_raise_data['is_revised']):
-            CapitalRaise.objects.filter(
+            deleted = CapitalRaise.objects.filter(
                 portfolio_id__in=portfolios_owning_the_security.keys(),
                 datetime__date=decision_datetime.date(),
                 security=security,
             ).delete()
+            logger.info(
+                f"Deleted Capital Raise for revised capital raise with tracing"
+                f" number {capital_raise_data['tracing_number']}: {deleted} "
+            )
 
+        if is_zero_sum_raise:
+            logger.info(
+                f"Skip creating capital raise as it is zero sum with tracing number"
+                f" {capital_raise_data['tracing_number']}"
+            )
+            return
         for portfolio_id, volume in portfolios_owning_the_security.items():
             CapitalRaise.objects.create_with_explicit_actor(
                 actor=actor,

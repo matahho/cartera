@@ -6,6 +6,10 @@ class CapitalRaiseWithInvalidRaiseAmountError(CapitalRaiseInvalidDataError):
     pass
 
 
+class ZeroSumRaiseAmount(Exception):
+    pass
+
+
 class CapitalRaiseWithInvalidCapitalBeforeRaiseError(CapitalRaiseInvalidDataError):
     pass
 

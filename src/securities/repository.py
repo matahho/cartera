@@ -35,6 +35,7 @@ class SecurityRepository(metaclass=SingletonMetaClass):
         return self.get_security_cache_map_by_name().get(security_name)
 
     def get_by_id(self, security_id):
+        security_id = int(security_id)
         return self.get_security_cache_map_by_id().get(security_id)
 
     def get_by_enigma_id(self, enigma_id):
@@ -42,7 +43,7 @@ class SecurityRepository(metaclass=SingletonMetaClass):
 
     def get_many_by_id(self, security_ids):
         sec_cache = self.get_security_cache_map_by_id()
-        return [sec_cache[sec_id] for sec_id in security_ids]
+        return [sec_cache[int(sec_id)] for sec_id in security_ids]
 
     def get_many_by_enigma_id(self, enigma_ids):
         sec_cache = self.get_security_cache_map_by_enigma_id()
