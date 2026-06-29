@@ -1,4 +1,5 @@
 import json
+import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -217,6 +218,8 @@ class Command(BaseCommand):
         if isinstance(value, Decimal):
             return str(value)
 
+        if isinstance(value, uuid.UUID):
+            return str(value)
         return value
 
     def _serialize_related_model(self, model_instance, field):
