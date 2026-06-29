@@ -233,7 +233,6 @@ class Command(BaseCommand):
             return {
                 'lookup': 'causal_action_uuid',
                 'value': str(model_instance.causal_action.uuid),
-                'uuid': str(model_instance.uuid),
             }
 
         if isinstance(model_instance, BaseAction):
