@@ -10,12 +10,21 @@ from action_importers.brokers_importers.models.sahra import SahraSecurityMap
 from action_importers.ddn.models import SecuritySymbolAlias
 from brokers.models import Broker
 from commissions.models import TradeCommission
-from securities.models import Security
+from securities.models import Industry, Security
 
 
 class Command(BaseCommand):
+    EXPORT_MODELS = (
+        'brokers',
+        'industries',
+        'sahra_security_mappings',
+        'trade_commissions',
+        'security_symbol_aliases',
+        'periodic_tasks',
+    )
+
     help = (
-        'Export or restore brokers, Sahra security mappings, trade commissions, '
+        'Export or restore brokers, industries, Sahra security mappings, trade commissions, '
         'security symbol aliases, and Celery periodic tasks.'
     )
 
@@ -24,25 +33,36 @@ class Command(BaseCommand):
 
         export_parser = subparsers.add_parser('export')
         export_parser.add_argument('--output', required=True)
+        export_parser.add_argument('--model', choices=self.EXPORT_MODELS)
 
         restore_parser = subparsers.add_parser('restore')
         restore_parser.add_argument('--input', required=True)
 
     def handle(self, *args, **options):
         if options['action'] == 'export':
-            self._export_to_path_with_side_effect(options['output'])
+            self._export_to_path_with_side_effect(options['output'], options['model'])
             return
 
         self._restore_from_path_with_side_effect(options['input'])
 
-    def _export_to_path_with_side_effect(self, output_path):
+    def _export_to_path_with_side_effect(self, output_path, model_name=None):
+        exporters = {
+            'brokers': self._export_brokers,
+            'industries': self._export_industries,
+            'sahra_security_mappings': self._export_sahra_security_mappings,
+            'trade_commissions': self._export_trade_commissions,
+            'security_symbol_aliases': self._export_security_symbol_aliases,
+            'periodic_tasks': self._export_periodic_tasks,
+        }
+        if model_name is not None:
+            exporters = {model_name: exporters[model_name]}
+
         export_data = {
             'version': 1,
-            'brokers': self._export_brokers(),
-            'sahra_security_mappings': self._export_sahra_security_mappings(),
-            'trade_commissions': self._export_trade_commissions(),
-            'security_symbol_aliases': self._export_security_symbol_aliases(),
-            'periodic_tasks': self._export_periodic_tasks(),
+            **{
+                section_name: export_model()
+                for section_name, export_model in exporters.items()
+            },
         }
 
         with open(output_path, 'w') as output_file:
@@ -64,6 +84,9 @@ class Command(BaseCommand):
         restore_counts = {
             'brokers': self._restore_brokers_with_side_effect(
                 import_data.get('brokers', [])
+            ),
+            'industries': self._restore_industries_with_side_effect(
+                import_data.get('industries', [])
             ),
             'sahra_security_mappings': self._restore_sahra_security_mappings_with_side_effect(
                 import_data.get('sahra_security_mappings', [])
@@ -111,6 +134,24 @@ class Command(BaseCommand):
             )
 
         return len(brokers)
+
+    def _export_industries(self):
+        return [
+            {
+                'industry_code': industry.industry_code,
+                'name': industry.name,
+            }
+            for industry in Industry.objects.order_by('industry_code')
+        ]
+
+    def _restore_industries_with_side_effect(self, industries):
+        for industry in industries:
+            Industry.objects.update_or_create(
+                industry_code=industry['industry_code'],
+                defaults={'name': industry['name']},
+            )
+
+        return len(industries)
 
     def _export_sahra_security_mappings(self):
         return [
