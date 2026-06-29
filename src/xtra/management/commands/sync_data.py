@@ -10,7 +10,8 @@ from action_importers.brokers_importers.models.sahra import SahraSecurityMap
 from action_importers.ddn.models import SecuritySymbolAlias
 from brokers.models import Broker
 from commissions.models import TradeCommission
-from securities.models import Industry, Security
+from securities.models import Industry, Security, SecurityMarketChangeLog
+from securities.repository import SecurityRepository
 
 
 class Command(BaseCommand):
@@ -20,12 +21,13 @@ class Command(BaseCommand):
         'sahra_security_mappings',
         'trade_commissions',
         'security_symbol_aliases',
+        'security_market_change_logs',
         'periodic_tasks',
     )
 
     help = (
         'Export or restore brokers, industries, Sahra security mappings, trade commissions, '
-        'security symbol aliases, and Celery periodic tasks.'
+        'security symbol aliases, security market change logs, and Celery periodic tasks.'
     )
 
     def add_arguments(self, parser):
@@ -52,6 +54,7 @@ class Command(BaseCommand):
             'sahra_security_mappings': self._export_sahra_security_mappings,
             'trade_commissions': self._export_trade_commissions,
             'security_symbol_aliases': self._export_security_symbol_aliases,
+            'security_market_change_logs': self._export_security_market_change_logs,
             'periodic_tasks': self._export_periodic_tasks,
         }
         if model_name is not None:
@@ -96,6 +99,9 @@ class Command(BaseCommand):
             ),
             'security_symbol_aliases': self._restore_security_symbol_aliases_with_side_effect(
                 import_data.get('security_symbol_aliases', [])
+            ),
+            'security_market_change_logs': self._restore_security_market_change_logs_with_side_effect(
+                import_data.get('security_market_change_logs', [])
             ),
             'periodic_tasks': self._restore_periodic_tasks_with_side_effect(
                 import_data.get('periodic_tasks', [])
@@ -249,6 +255,47 @@ class Command(BaseCommand):
             )
 
         return len(aliases)
+
+    def _export_security_market_change_logs(self):
+        return [
+            {
+                'security_enigma_id': market_change_log.security.enigma_id,
+                'date': self._serialize_value(market_change_log.date),
+                'active_market': market_change_log.active_market,
+            }
+            for market_change_log in SecurityMarketChangeLog.objects.select_related(
+                'security'
+            ).order_by('security__enigma_id', 'date')
+        ]
+
+    def _restore_security_market_change_logs_with_side_effect(self, market_change_logs):
+        if not market_change_logs:
+            return 0
+
+        sec_repo = SecurityRepository()
+
+        for market_change_log in market_change_logs:
+            security_enigma_id = market_change_log['security_enigma_id']
+            try:
+                security = sec_repo.get_by_enigma_id(security_enigma_id)
+            except KeyError as error:
+                raise CommandError(
+                    (
+                        'Security with enigma_id {security_enigma_id} '
+                        'does not exist for security market change log on {date}'
+                    ).format(
+                        security_enigma_id=security_enigma_id,
+                        date=market_change_log['date'],
+                    )
+                ) from error
+
+            SecurityMarketChangeLog.objects.update_or_create(
+                security=security,
+                date=self._deserialize_value(market_change_log['date']),
+                defaults={'active_market': market_change_log['active_market']},
+            )
+
+        return len(market_change_logs)
 
     def _export_periodic_tasks(self):
         from django_celery_beat.models import PeriodicTask

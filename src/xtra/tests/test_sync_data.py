@@ -1,9 +1,11 @@
 import json
+from datetime import date
 
 import pytest
 from django.core.management import call_command
 
-from securities.models import Industry
+from securities.models import Industry, SecurityMarketChangeLog
+from securities.models.market_change_log import MarketChoice
 
 
 class TestSyncData:
@@ -59,6 +61,40 @@ class TestSyncData:
         }
 
     @pytest.mark.django_db()
+    def test_marketChangeLogsExist_exportCalled_exportsSecurityEnigmaId(
+        self, tmp_path, determined_security
+    ):
+        SecurityMarketChangeLog.objects.create(
+            security=determined_security,
+            date=date(2024, 1, 15),
+            active_market=MarketChoice.FARA_BOURSE,
+        )
+        output_path = tmp_path / 'sync-data.json'
+
+        call_command(
+            'sync_data',
+            'export',
+            '--output',
+            output_path,
+            '--model',
+            'security_market_change_logs',
+        )
+
+        with open(output_path) as output_file:
+            export_data = json.load(output_file)
+
+        assert export_data == {
+            'version': 1,
+            'security_market_change_logs': [
+                {
+                    'security_enigma_id': determined_security.enigma_id,
+                    'date': '2024-01-15',
+                    'active_market': MarketChoice.FARA_BOURSE,
+                }
+            ],
+        }
+
+    @pytest.mark.django_db()
     def test_industriesExist_restoreCalled_restoresIndustries(self, tmp_path):
         input_path = tmp_path / 'sync-data.json'
         export_data = {
@@ -76,3 +112,29 @@ class TestSyncData:
         call_command('sync_data', 'restore', '--input', input_path)
 
         assert Industry.objects.get(industry_code='01').name == 'Agriculture'
+
+    @pytest.mark.django_db()
+    def test_marketChangeLogsExist_restoreCalled_restoresSecurityByEnigmaId(
+        self, tmp_path, determined_security
+    ):
+        input_path = tmp_path / 'sync-data.json'
+        export_data = {
+            'version': 1,
+            'security_market_change_logs': [
+                {
+                    'security_enigma_id': determined_security.enigma_id,
+                    'date': '2024-01-15',
+                    'active_market': MarketChoice.BOURSE,
+                }
+            ],
+        }
+        with open(input_path, 'w') as input_file:
+            json.dump(export_data, input_file)
+
+        call_command('sync_data', 'restore', '--input', input_path)
+
+        market_change_log = SecurityMarketChangeLog.objects.get(
+            security=determined_security,
+            date=date(2024, 1, 15),
+        )
+        assert market_change_log.active_market == MarketChoice.BOURSE

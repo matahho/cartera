@@ -10,6 +10,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 
 from actions.models import ACTION_SUBCLASS_MAP, ActorChoice, BaseAction
 from brokers.models import Broker
+from brokers.repository import BrokerRepository
 from portfolios.models import Portfolio
 from receivables.models import Receivable
 from securities.models import Security
@@ -73,13 +74,9 @@ class Command(BaseCommand):
             raise CommandError('Unsupported portfolio actions export version')
 
         actions = import_data.get('actions', [])
-        security_cache = SecurityRepository().get_security_cache_map_by_enigma_id()
-        broker_cache = Broker.objects.in_bulk(field_name='csd_code')
 
         for action in self._sort_actions_for_restore(actions):
-            self._restore_action_with_side_effect(
-                portfolio, action, security_cache, broker_cache
-            )
+            self._restore_action_with_side_effect(portfolio, action)
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -117,9 +114,7 @@ class Command(BaseCommand):
             },
         }
 
-    def _restore_action_with_side_effect(
-        self, portfolio, action, security_cache, broker_cache
-    ):
+    def _restore_action_with_side_effect(self, portfolio, action):
         model_class = self._get_action_model(action)
         fields = self._get_exportable_fields(model_class)
         values = {
@@ -127,8 +122,6 @@ class Command(BaseCommand):
                 action['fields'].get(field.name),
                 field,
                 portfolio,
-                security_cache,
-                broker_cache,
             )
             for field in fields
             if field.name in action['fields']
@@ -251,7 +244,7 @@ class Command(BaseCommand):
             )
         )
 
-    def _deserialize_field(self, value, field, portfolio, security_cache, broker_cache):
+    def _deserialize_field(self, value, field, portfolio):
         if value is None:
             return None
 
@@ -259,20 +252,16 @@ class Command(BaseCommand):
             return portfolio
 
         if field.is_relation:
-            return self._deserialize_related_field(
-                value, field, portfolio, security_cache, broker_cache
-            )
+            return self._deserialize_related_field(value, field, portfolio)
 
         return self._deserialize_value(value)
 
-    def _deserialize_related_field(
-        self, value, field, portfolio, security_cache, broker_cache
-    ):
+    def _deserialize_related_field(self, value, field, portfolio):
         if field.related_model is Security:
-            return self._get_security(value, security_cache, field.name)
+            return self._get_security(value, field.name)
 
         if field.related_model is Broker:
-            return self._get_broker(value, broker_cache, field.name)
+            return self._get_broker(value, field.name)
 
         if field.related_model is Portfolio:
             return portfolio
@@ -293,10 +282,11 @@ class Command(BaseCommand):
             )
         )
 
-    def _get_security(self, value, security_cache, field_name):
+    def _get_security(self, value, field_name):
         self._validate_lookup(value, 'enigma_id', field_name)
+        sec_repo = SecurityRepository()
         try:
-            return security_cache[value['value']]
+            return sec_repo.get_by_enigma_id(value['value'])
         except KeyError as error:
             raise CommandError(
                 (
@@ -305,10 +295,12 @@ class Command(BaseCommand):
                 ).format(enigma_id=value['value'], field_name=field_name)
             ) from error
 
-    def _get_broker(self, value, broker_cache, field_name):
+    def _get_broker(self, value, field_name):
         self._validate_lookup(value, 'csd_code', field_name)
+        broker_repo = BrokerRepository()
+
         try:
-            return broker_cache[value['value']]
+            return broker_repo.get_by_csd_code(value['value'])
         except KeyError as error:
             raise CommandError(
                 (
