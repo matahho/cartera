@@ -10,7 +10,7 @@ from action_importers.brokers_importers.models.sahra import SahraSecurityMap
 from action_importers.ddn.models import SecuritySymbolAlias
 from brokers.models import Broker
 from commissions.models import TradeCommission
-from securities.models import Industry, Security, SecurityMarketChangeLog
+from securities.models import Industry, SecurityMarketChangeLog
 from securities.repository import SecurityRepository
 
 
@@ -171,19 +171,18 @@ class Command(BaseCommand):
         ]
 
     def _restore_sahra_security_mappings_with_side_effect(self, mappings):
+        sec_repo = SecurityRepository()
         for mapping in mappings:
-            try:
-                security = Security.objects.get(enigma_id=mapping['security_enigma_id'])
-            except Security.DoesNotExist as error:
-                raise CommandError(
+            security = sec_repo.get_by_enigma_id(mapping['security_enigma_id'])
+            if not security:
+                self.style.WARNING(
                     (
-                        'Security with enigma_id {security_enigma_id} '
-                        'does not exist for Sahra mapping {security_name}'
+                        'SKIPPING SECURITY MARKET CHANGE LOG as Security with enigma_id {security_enigma_id} '
+                        'does not exists'
                     ).format(
                         security_enigma_id=mapping['security_enigma_id'],
-                        security_name=mapping['security_name'],
                     )
-                ) from error
+                )
 
             SahraSecurityMap.objects.update_or_create(
                 security_name=mapping['security_name'],
@@ -276,9 +275,8 @@ class Command(BaseCommand):
 
         for market_change_log in market_change_logs:
             security_enigma_id = market_change_log['security_enigma_id']
-            try:
-                security = sec_repo.get_by_enigma_id(security_enigma_id)
-            except KeyError as error:
+            security = sec_repo.get_by_enigma_id(security_enigma_id)
+            if not security:
                 raise CommandError(
                     (
                         'Security with enigma_id {security_enigma_id} '
@@ -287,7 +285,7 @@ class Command(BaseCommand):
                         security_enigma_id=security_enigma_id,
                         date=market_change_log['date'],
                     )
-                ) from error
+                )
 
             SecurityMarketChangeLog.objects.update_or_create(
                 security=security,
