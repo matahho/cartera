@@ -285,6 +285,7 @@ class Command(BaseCommand):
                         security_enigma_id=security_enigma_id,
                     )
                 )
+                continue
 
             SecurityMarketChangeLog.objects.update_or_create(
                 security=security,
