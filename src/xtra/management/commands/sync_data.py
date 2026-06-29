@@ -175,10 +175,10 @@ class Command(BaseCommand):
         for mapping in mappings:
             security = sec_repo.get_by_enigma_id(mapping['security_enigma_id'])
             if not security:
-                self.style.WARNING(
+                raise CommandError(
                     (
-                        'SKIPPING SECURITY MARKET CHANGE LOG as Security with enigma_id {security_enigma_id} '
-                        'does not exists'
+                        'Security with enigma_id {security_enigma_id} '
+                        'does not exist for Sahra mapping'
                     ).format(
                         security_enigma_id=mapping['security_enigma_id'],
                     )
@@ -277,13 +277,12 @@ class Command(BaseCommand):
             security_enigma_id = market_change_log['security_enigma_id']
             security = sec_repo.get_by_enigma_id(security_enigma_id)
             if not security:
-                raise CommandError(
+                self.style.WARNING(
                     (
-                        'Security with enigma_id {security_enigma_id} '
-                        'does not exist for security market change log on {date}'
+                        'SKIPPING SECURITY MARKET CHANGE LOG as Security with enigma_id {security_enigma_id} '
+                        'does not exists'
                     ).format(
                         security_enigma_id=security_enigma_id,
-                        date=market_change_log['date'],
                     )
                 )
 
