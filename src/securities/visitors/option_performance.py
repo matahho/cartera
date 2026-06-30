@@ -23,7 +23,7 @@ class OptionPerformanceActionVisitor(SecurityPerformanceVisitorMixin, BaseVisito
                 self.security_performance.sold_value = 0
             else:
                 self.security_performance.cost *= 1 - (
-                    buy.volume / self.security_performance.total_volume
+                    buy.volume / abs(self.security_performance.total_volume)
                 )
 
             self.security_performance.total_volume = new_volume

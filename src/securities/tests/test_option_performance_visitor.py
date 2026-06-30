@@ -319,6 +319,54 @@ class TestOptionPerformanceVisitor:
         )
 
     @pytest.mark.django_db()
+    def test_saleAndPartialBuyExistForOption_visitAllActions_shortPositionCostReducedProportionally(
+        self, single_portfolio, put_security_900
+    ):
+        performance = SecurityPerformance(
+            security_with_trade_market=put_security_900,
+            target_datetime=timezone.now(),
+            portfolio=single_portfolio,
+        )
+        visitor = OptionPerformanceActionVisitor(
+            {'portfolio': single_portfolio},
+            security_performance=performance,
+        )
+        actions = [
+            Sale.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                inoperative_price=20_000,
+                volume=1_000,
+                total_value=1_000 * 20_000,
+                datetime=datetime.datetime(2023, 1, 7, 12, 0, 0),
+            ),
+            Buy.objects.create_manual(
+                portfolio=single_portfolio,
+                security=put_security_900,
+                inoperative_price=30_000,
+                volume=400,
+                total_value=400 * 30_000,
+                datetime=datetime.datetime(2023, 1, 8, 12, 0, 0),
+            ),
+        ]
+
+        for action in actions:
+            action.accept(visitor)
+
+        assert visitor.security_performance.total_volume == -600
+        assert visitor.security_performance.total_tradable_volume == -600
+        assert visitor.security_performance.cost == -1_000 * 20_000 * 0.6
+        assert visitor.security_performance.sold_volume == 0
+        assert visitor.security_performance.sold_value == 0
+        assert (
+            visitor.security_performance.sold_value_since_first_action == 1_000 * 20_000
+        )
+        assert visitor.security_performance.sold_volume_since_first_action == 1_000
+        assert (
+            visitor.security_performance.total_spent_since_first_action == 400 * 30_000
+        )
+
+    @pytest.mark.django_db()
     def test_buyAndCostAmendmentExistForAnOptionSecurity_visitAllActions_correcttlyCalculated(
         self, single_portfolio, put_security_900
     ):
