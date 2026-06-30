@@ -4,7 +4,7 @@ import pytest
 from model_bakery import baker
 
 from securities import utils as security_utils
-from securities.models import SecurityMarketChangeLog
+from securities.models import SecurityMarketChangeLog, SecurityFilter
 from securities.models.market_change_log import MarketChoice
 from securities.models.option_details import OptionTypeChoices
 from securities.models.security import SecurityTypeChoices
@@ -250,3 +250,29 @@ def bond_security():
         industry_code=33,
         security_type=SecurityTypeChoices.BOND,
     )
+
+
+@pytest.fixture()
+def security_filter(securities, single_portfolio):
+    a_filter = SecurityFilter.objects.create(
+        portfolio=single_portfolio,
+        name='A filter',
+        uuid='892dccda-18a5-4e8e-8b46-a3d64a9bf3db',
+    )
+    for i in range(len(securities)):
+        if i % 2 == 0:
+            a_filter.securities.add(securities[i])
+    return a_filter
+
+
+@pytest.fixture()
+def security_filter_2(securities, single_portfolio):
+    a_filter = SecurityFilter.objects.create(
+        portfolio=single_portfolio,
+        name='Another filter',
+        uuid='899dccda-18a5-4e8e-8b46-a3d64a9bf1db',
+    )
+    for i in range(len(securities)):
+        if i % 2 == 1:
+            a_filter.securities.add(securities[i])
+    return a_filter

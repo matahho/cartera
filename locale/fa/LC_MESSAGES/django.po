@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-28 09:00+0000\n"
+"POT-Creation-Date: 2026-06-30 09:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6131,6 +6131,10 @@ msgstr "حق تقدم استفاده نشده"
 #: receivables/models.py:27
 msgid "Causal Action"
 msgstr ""
+
+#: securities/api/v1/serializers/security_filter.py:25
+msgid "This list may not be empty."
+msgstr "این مقدار نمی‌تواند خالی باشد"
 
 #: securities/api/v1/views/kardex.py:30
 msgid "Kardex Report"

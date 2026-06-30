@@ -1,0 +1,7 @@
+# serializer version: 1
+# name: TestSecurityFilterAPI.test_portfolioFilterExists_createFilterWithSameNameForSamePortfolio_errorReturned
+  b'{"non_field_errors":["The fields portfolio, name must make a unique set."]}'
+# ---
+# name: TestSecurityFilterAPI.test_portfolioFilterExists_securityFilterListAPICalled_dataReturned
+  b'[{"id":"892dccda-18a5-4e8e-8b46-a3d64a9bf3db","name":"A filter","securities":["I_have_0_dogs","I_have_2_dogs","I_have_4_dogs"]},{"id":"899dccda-18a5-4e8e-8b46-a3d64a9bf1db","name":"Another filter","securities":["I_have_1_dogs","I_have_3_dogs"]}]'
+# ---
