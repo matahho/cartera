@@ -2,6 +2,8 @@ import datetime
 import json
 from dateutil.rrule import rrule, DAILY
 from django.core.cache import cache
+from django.utils import timezone
+
 from core.singleton import SingletonMetaClass
 from logging import getLogger
 from dataclasses import dataclass, asdict, fields
@@ -189,7 +191,7 @@ class BaseMarketDataPopulator(ABC):
 
         mapped_data_keys = mapped_data.keys()
         start_date = min(mapped_data_keys)
-        end_date = max(mapped_data_keys)
+        end_date = timezone.now().date()
 
         full_date_range = [
             dt.date() for dt in rrule(DAILY, dtstart=start_date, until=end_date)

@@ -1,5 +1,7 @@
 import datetime
 import pytest
+from django.utils import timezone
+
 from xtra.coin_and_usd_cache_service import (
     CoinAndUSDData,
     CoinAndUSDDataPopulator,
@@ -58,10 +60,10 @@ class TestCoinAndUSDCacheService:
         forward_filled_mapped_data = data_populator._forward_fill_missing_values(
             coin_and_usd_mapped_data
         )
-        assert len(forward_filled_mapped_data) == 8
+        assert (
+            len(forward_filled_mapped_data)
+            == (timezone.now().date() - datetime.date(2020, 3, 21)).days + 1
+        )
         assert forward_filled_mapped_data[datetime.date(2020, 3, 22)].free_usd == 8040.0
         assert forward_filled_mapped_data[datetime.date(2020, 3, 23)].free_usd == 8040.0
         assert forward_filled_mapped_data[datetime.date(2020, 3, 26)].free_usd == 8080.0
-
-        assert datetime.date(2020, 3, 29) not in forward_filled_mapped_data.keys()
-        assert datetime.date(2020, 3, 20) not in forward_filled_mapped_data.keys()

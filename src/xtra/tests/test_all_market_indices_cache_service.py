@@ -1,5 +1,7 @@
 import datetime
 import pytest
+from django.utils import timezone
+
 from xtra.market_data_cache_service import (
     AllMarketIndicesData,
     MarketIndicesDataPopulator,
@@ -92,7 +94,9 @@ class TestFullMarketDataCacheService:
         forward_filled_mapped_data = data_populator._forward_fill_missing_values(
             mapped_data
         )
-        assert len(forward_filled_mapped_data) == 7
+        assert len(forward_filled_mapped_data) == (
+            (timezone.now().date() - datetime.date(2008, 12, 8)).days + 1
+        )
         assert (
             forward_filled_mapped_data[datetime.date(2008, 12, 9)].overall_index == 9089
         )
@@ -105,5 +109,4 @@ class TestFullMarketDataCacheService:
             == 9023
         )
 
-        assert datetime.date(2008, 12, 15) not in forward_filled_mapped_data.keys()
         assert datetime.date(2008, 12, 7) not in forward_filled_mapped_data.keys()
