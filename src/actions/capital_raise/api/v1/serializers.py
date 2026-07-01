@@ -1,5 +1,5 @@
 from rest_framework import serializers
-
+from django.utils.translation import gettext_lazy as _
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.serializers import (
     ManualActionModelSerializer,
@@ -31,6 +31,13 @@ class CapitalRaiseUpdateSerializer(ManualActionWithMeetingSideEffectModelSeriali
             'issued_stock_rights',
             'issued_bonus_shares',
         )
+
+    def validate_issued_stock_rights(self, value):
+        if value and self.instance.stock_right_security is None:
+            raise serializers.ValidationError(
+                _('Issued stock rights cannot be set without stock right security.')
+            )
+        return value
 
 
 class CapitalRaiseRegistrationSerializer(ManualActionModelSerializer):

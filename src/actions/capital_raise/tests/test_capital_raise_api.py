@@ -1,10 +1,8 @@
 import datetime
-from unittest import mock
-
 import pytest
+from unittest import mock
 from rest_framework import status
 from rest_framework.reverse import reverse
-
 from actions.buys.models import Buy
 from actions.capital_raise.models import CapitalRaise, CapitalRaiseRegistration
 from actions.dps.models import DPS
@@ -103,6 +101,40 @@ class TestCapitalRaiseAPI:
         assert capital_raise_obj.issued_bonus_shares == 1_000
 
         snapshot.assert_match(response.content)
+
+    @pytest.mark.django_db()
+    def test_capitalRaiseWithoutStockRightSecurity_updateAPICalledWithIssuedStockRights_errorReturned(
+        self,
+        single_portfolio,
+        determined_security,
+        snapshot,
+        api_client_with_auth_header,
+    ):
+        capital_raise = CapitalRaise.objects.create_manual(
+            portfolio=single_portfolio,
+            security=determined_security,
+            market_cap_before_raise=300_000,
+            capital_before_raise=100_000,
+            retained_earnings_amount=50_000,
+            datetime=datetime.datetime(2023, 1, 1, 12, 0, 0),
+            owned_shares_count_before_raise=2000,
+        )
+
+        response = api_client_with_auth_header.patch(
+            reverse(
+                'portfolios:capital-raises:capital-raises-detail',
+                kwargs={
+                    'uuid': capital_raise.uuid,
+                    'portfolio_uuid': single_portfolio.uuid,
+                },
+            ),
+            data={'issued_stock_rights': 1_000},
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert snapshot == response.json()
+        capital_raise.refresh_from_db()
+        assert capital_raise.issued_stock_rights == 0
 
     @mock.patch(
         'action_importers.meeting_appliers.capital_raise_applier.CapitalRaiseApplier._get_meetings_from_core_api'
