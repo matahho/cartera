@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-30 09:23+0000\n"
+"POT-Creation-Date: 2026-07-01 13:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4993,7 +4993,7 @@ msgid "Bonus Share"
 msgstr "بهای تمام‌شده‌ی هر سهم"
 
 #: action_importers/base_excel_importer.py:35
-#: actions/capital_raise/models.py:41 actions/capital_raise/models.py:215
+#: actions/capital_raise/models.py:42 actions/capital_raise/models.py:225
 #: actions/option_settlements/models.py:45
 #: actions/security_deposits/models.py:34
 #: actions/security_withdrawals/models.py:34
@@ -5131,7 +5131,7 @@ msgstr "واریز {amount} ریال به نقد کارگزاری"
 msgid "Withdraw {amount} Rials."
 msgstr "برداشت {amount} ریال از نقد کارگزاری"
 
-#: actions/api/description_visitor.py:67 actions/capital_raise/models.py:120
+#: actions/api/description_visitor.py:67 actions/capital_raise/models.py:121
 #, python-brace-format
 msgid ""
 "Capital raise of security {name} but in this capital raise no bonus share or "
@@ -5140,21 +5140,21 @@ msgstr ""
 "عدم تخصیص سهم جایزه یا حق تقدم {name} به دلیل نداشتن حداقل تعداد سهم مورد "
 "نیاز برای شرکت در افزایش سرمایه"
 
-#: actions/api/description_visitor.py:71 actions/capital_raise/models.py:124
+#: actions/api/description_visitor.py:71 actions/capital_raise/models.py:125
 #, python-brace-format
 msgid "{volume} number of {name} as stock right security"
 msgstr "{volume} عدد حق تقدم سهم {name}"
 
-#: actions/api/description_visitor.py:79 actions/capital_raise/models.py:132
+#: actions/api/description_visitor.py:79 actions/capital_raise/models.py:133
 #, python-brace-format
 msgid "{volume} number of {name} as bonus shares"
 msgstr "{volume} عدد سهم {name} به عنوان سهام جایزه"
 
-#: actions/api/description_visitor.py:91 actions/capital_raise/models.py:144
+#: actions/api/description_visitor.py:91 actions/capital_raise/models.py:145
 msgid "Earned "
 msgstr "تخصیص "
 
-#: actions/api/description_visitor.py:91 actions/capital_raise/models.py:144
+#: actions/api/description_visitor.py:91 actions/capital_raise/models.py:145
 msgid " and "
 msgstr " و "
 
@@ -5236,7 +5236,7 @@ msgid ""
 "{total_value} out of portfolio"
 msgstr "برداشت {volume} عدد سهم {security} از سبد، به ارزش {total_value} ریال"
 
-#: actions/api/description_visitor.py:199 actions/capital_raise/models.py:267
+#: actions/api/description_visitor.py:199 actions/capital_raise/models.py:277
 #, python-brace-format
 msgid ""
 "Total volume of {share_count} made tradable by registration of capital raise "
@@ -5346,54 +5346,59 @@ msgstr ""
 msgid "CSD Transaction ID"
 msgstr "شماره اعلامیه"
 
-#: actions/capital_raise/models.py:25
+#: actions/capital_raise/api/v1/serializers.py:43
+#: actions/capital_raise/models.py:194
+msgid "Issued stock rights cannot be set without stock right security."
+msgstr "سهام حق تقدم برای این سهام وجود ندارد."
+
+#: actions/capital_raise/models.py:26
 msgid "Capital Before Raise"
 msgstr ""
 
-#: actions/capital_raise/models.py:28
+#: actions/capital_raise/models.py:29
 msgid "Market Cap Before Raise"
 msgstr ""
 
-#: actions/capital_raise/models.py:31
+#: actions/capital_raise/models.py:32
 msgid "Owned shares count before raise"
 msgstr ""
 
-#: actions/capital_raise/models.py:33
+#: actions/capital_raise/models.py:34
 msgid "Outsider's Equity"
 msgstr ""
 
-#: actions/capital_raise/models.py:34
+#: actions/capital_raise/models.py:35
 msgid "Share Premium"
 msgstr ""
 
-#: actions/capital_raise/models.py:35
+#: actions/capital_raise/models.py:36
 msgid "Accumulated Profit"
 msgstr ""
 
-#: actions/capital_raise/models.py:36
+#: actions/capital_raise/models.py:37
 msgid "Retained Earning"
 msgstr ""
 
-#: actions/capital_raise/models.py:37
+#: actions/capital_raise/models.py:38
 msgid "Revaluation"
 msgstr ""
 
-#: actions/capital_raise/models.py:47
+#: actions/capital_raise/models.py:48
 #: actions/denied_stock_right_usages/models.py:13
 #: actions/stock_right_usages/models.py:14
 #: actions/stock_right_usages/models.py:20
 msgid "Stock Right Security"
 msgstr ""
 
-#: actions/capital_raise/models.py:52
+#: actions/capital_raise/models.py:53
 msgid "Issued Stock Rights"
 msgstr ""
 
-#: actions/capital_raise/models.py:53
+#: actions/capital_raise/models.py:54
 msgid "Issued Bonus Shares"
 msgstr ""
 
-#: actions/capital_raise/models.py:218
+#: actions/capital_raise/models.py:228
 msgid "Registered Shares Count"
 msgstr ""
 

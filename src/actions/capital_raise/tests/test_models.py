@@ -1,9 +1,7 @@
 import datetime
-
 import pytest
 from django.db import IntegrityError
 from django.utils import timezone
-
 from actions.buys.models import Buy
 from actions.capital_raise.exceptions import (
     CapitalRaiseAlreadyExistsError,
@@ -17,7 +15,6 @@ from notifications.models import UserNotification
 from portfolios.models import Portfolio
 from securities.models import SecurityChange
 from django.test import override_settings
-
 from securities.security_aggregation import SecurityAggregation
 
 
@@ -340,6 +337,26 @@ class TestCapitalRaiseModel:
             )
         except IntegrityError as e:
             assert 'stock_right_not_none_constraint' in str(e)
+
+    @pytest.mark.django_db()
+    def test_userOwnASecurity_capitalRaiseWithoutStockRightSecurityAndWithIssuedStockRightsCreated_errorReturned(
+        self, determined_security, portfolio_with_security
+    ):
+        assert CapitalRaise.objects.count() == 0
+
+        with pytest.raises(IntegrityError):
+            CapitalRaise.objects.create_manual(
+                security=determined_security,
+                portfolio=portfolio_with_security,
+                datetime=datetime.datetime(2023, 1, 2, 13, 00, 00),
+                capital_before_raise=10_000_000_000,
+                market_cap_before_raise=10_000_000_000,
+                share_premium_amount=5_000_000_000,
+                issued_stock_rights=100,
+                owned_shares_count_before_raise=100,
+            )
+
+        assert CapitalRaise.objects.count() == 0
 
     @pytest.mark.django_db()
     def test_capitalRaisedAppliedToPortfolio_capitalRaiseDeleted_changesRevertedAccordingly(

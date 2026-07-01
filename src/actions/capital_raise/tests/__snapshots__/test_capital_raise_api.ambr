@@ -2,3 +2,10 @@
 # name: TestCapitalRaiseAPI.test_capitalRaiseExists_updateAPICalled_capitalRaisedUpdated
   b'{"issued_stock_rights":1000,"issued_bonus_shares":1000}'
 # ---
+# name: TestCapitalRaiseAPI.test_capitalRaiseWithoutStockRightSecurity_updateAPICalledWithIssuedStockRights_errorReturned
+  dict({
+    'issued_stock_rights': list([
+      'Issued stock rights cannot be set without stock right security.',
+    ]),
+  })
+# ---
