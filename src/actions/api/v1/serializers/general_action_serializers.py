@@ -1,3 +1,4 @@
+from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema_field
 from rest_framework import serializers
 
 from actions.api.description_visitor import DescriptionActionVisitor
@@ -69,6 +70,40 @@ ACTION_SERIALIZER_MAP = {
 }
 
 
+def _get_action_details_schema_serializers():
+    action_details_excluded_fields = {'datetime', 'uuid', 'portfolio'}
+
+    serializers_map = {}
+    for action_type, ActionSerializer in ACTION_SERIALIZER_MAP.items():
+        serializer = ActionSerializer()
+        fields = [
+            field_name
+            for field_name, field in serializer.fields.items()
+            if field_name not in action_details_excluded_fields
+            and not field.write_only
+            and not isinstance(field, serializers.HiddenField)
+        ]
+        component_name = ''.join(word.capitalize() for word in action_type.split('_'))
+        Meta = type(
+            'Meta',
+            (ActionSerializer.Meta,),
+            {'fields': fields, 'exclude': None},
+        )
+        serializers_map[action_type] = type(
+            f'{component_name}ActionDetailsSerializer',
+            (ActionSerializer,),
+            {'Meta': Meta},
+        )
+    return serializers_map
+
+
+ActionDetailsSchemaSerializer = PolymorphicProxySerializer(
+    component_name='ActionDetails',
+    serializers=_get_action_details_schema_serializers,
+    resource_type_field_name=None,
+)
+
+
 class GeneralPortfolioActionSerializer(serializers.ModelSerializer):
     id = serializers.CharField(read_only=True, source='uuid')
     details = serializers.SerializerMethodField()
@@ -88,6 +123,7 @@ class GeneralPortfolioActionSerializer(serializers.ModelSerializer):
             'remaining_balance',
         ]
 
+    @extend_schema_field(ActionDetailsSchemaSerializer)
     def get_details(self, obj: BaseAction) -> dict:
         ActionSerializer = ACTION_SERIALIZER_MAP[obj.action_type]
         subclass_instance = obj.get_subclass_related_instance()
