@@ -10,7 +10,7 @@ from core.singleton import SingletonMetaClass
 
 class CarteraKafkaConsumer(Consumer, metaclass=SingletonMetaClass):
     CONFIG = {
-        'group.id': 'cartera-consumer-group',
+        'group.id': settings.KAFKA_SECURITY_EVENTS_CONSUMER_GROUP,
         'auto.offset.reset': 'earliest',
         'bootstrap.servers': settings.KAFKA_HOSTS,
         'security.protocol': 'SASL_SSL',
