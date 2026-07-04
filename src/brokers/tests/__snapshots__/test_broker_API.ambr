@@ -1,4 +1,14 @@
 # serializer version: 1
+# name: TestBrokerAPI.test_brokerWithoutNameExists_listAPICalled_brokersWithoutNameAreExcludedCorrectly
+  list([
+    dict({
+      'csd_code': 'DEFAULT_BROKER_CSD_IRAN_CODE',
+      'id': 'f5cab324-665c-49a7-b4a5-6ba823982251',
+      'name': 'کارگزاری پیش فرض',
+      'oms': 'Sahra',
+    }),
+  ])
+# ---
 # name: TestBrokerAPI.test_someBrokerExists_listAPICalled_allListedCorrectly
   list([
     dict({

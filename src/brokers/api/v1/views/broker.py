@@ -9,6 +9,8 @@ from brokers.models import Broker
 
 class BrokerViewSet(GenericViewSet, mixins.ListModelMixin):
     serializer_class = BrokerSerializer
-    queryset = Broker.objects.all().order_by('name')
+    queryset = (
+        Broker.objects.exclude(name__isnull=True).exclude(name='').order_by('name')
+    )
     filter_backends = [DjangoFilterBackend]
     filterset_class = BrokerFilter
