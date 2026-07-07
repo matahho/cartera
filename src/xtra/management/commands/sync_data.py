@@ -9,10 +9,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 from action_importers.brokers_importers.models.sahra import SahraSecurityMap
 from action_importers.ddn.models import SecuritySymbolAlias
 from brokers.models import Broker
-from brokers.repository import BrokerRepository
 from commissions.models import TradeCommission
-from portfolios.models import Portfolio
-from portfolios.models.preferences import PortfolioPreferencesLog
 from securities.models import Industry, SecurityMarketChangeLog
 from securities.repository import SecurityRepository
 
@@ -25,14 +22,12 @@ class Command(BaseCommand):
         'trade_commissions',
         'security_symbol_aliases',
         'security_market_change_logs',
-        'portfolio_preferences_logs',
         'periodic_tasks',
     )
 
     help = (
         'Export or restore brokers, industries, Sahra security mappings, trade commissions, '
-        'security symbol aliases, security market change logs, portfolio preferences logs, and '
-        'Celery periodic tasks.'
+        'security symbol aliases, security market change logs, and Celery periodic tasks.'
     )
 
     def add_arguments(self, parser):
@@ -60,7 +55,6 @@ class Command(BaseCommand):
             'trade_commissions': self._export_trade_commissions,
             'security_symbol_aliases': self._export_security_symbol_aliases,
             'security_market_change_logs': self._export_security_market_change_logs,
-            'portfolio_preferences_logs': self._export_portfolio_preferences_logs,
             'periodic_tasks': self._export_periodic_tasks,
         }
         if model_name is not None:
@@ -109,9 +103,6 @@ class Command(BaseCommand):
             'security_market_change_logs': self._restore_security_market_change_logs_with_side_effect(
                 import_data.get('security_market_change_logs', [])
             ),
-            'portfolio_preferences_logs': self._restore_portfolio_preferences_logs_with_side_effect(
-                import_data.get('portfolio_preferences_logs', [])
-            ),
             'periodic_tasks': self._restore_periodic_tasks_with_side_effect(
                 import_data.get('periodic_tasks', [])
             ),
@@ -148,7 +139,6 @@ class Command(BaseCommand):
                 },
             )
 
-        BrokerRepository.invalidate_instance()
         return len(brokers)
 
     def _export_industries(self):
@@ -304,97 +294,6 @@ class Command(BaseCommand):
             )
 
         return len(market_change_logs)
-
-    def _export_portfolio_preferences_logs(self):
-        portfolio_preference_fields = [
-            'created',
-            'modified',
-            'interest_rate',
-            'return_rate_formula',
-        ]
-
-        return [
-            {
-                **self._serialize_model_fields(
-                    portfolio_preferences_log, portfolio_preference_fields
-                ),
-                'portfolio_uuid': str(portfolio_preferences_log.portfolio.uuid),
-                'default_broker_csd_code': portfolio_preferences_log.default_broker.csd_code,
-            }
-            for portfolio_preferences_log in PortfolioPreferencesLog.objects.select_related(
-                'portfolio',
-                'default_broker',
-            ).order_by(
-                'portfolio__uuid', 'created'
-            )
-        ]
-
-    def _restore_portfolio_preferences_logs_with_side_effect(
-        self, portfolio_preferences_logs
-    ):
-        from portfolios.preferences_utils import get_portfolio_preferences
-
-        portfolio_by_uuid = Portfolio.objects.in_bulk(field_name='uuid')
-        broker_repository = BrokerRepository()
-
-        for portfolio_preferences_log in portfolio_preferences_logs:
-            portfolio_uuid = portfolio_preferences_log['portfolio_uuid']
-            portfolio = portfolio_by_uuid.get(portfolio_uuid)
-            if portfolio is None:
-                raise CommandError(
-                    (
-                        'Portfolio with uuid {portfolio_uuid} does not exist for '
-                        'portfolio preferences log'
-                    ).format(portfolio_uuid=portfolio_uuid)
-                )
-
-            default_broker_csd_code = portfolio_preferences_log[
-                'default_broker_csd_code'
-            ]
-            default_broker = broker_repository.get_by_csd_code(default_broker_csd_code)
-            if default_broker is None:
-                raise CommandError(
-                    (
-                        'Broker with csd_code {default_broker_csd_code} does not exist for '
-                        'portfolio preferences log'
-                    ).format(default_broker_csd_code=default_broker_csd_code)
-                )
-
-            created = self._deserialize_value(portfolio_preferences_log['created'])
-            modified = self._deserialize_value(portfolio_preferences_log['modified'])
-            defaults = {
-                'interest_rate': self._deserialize_value(
-                    portfolio_preferences_log['interest_rate']
-                ),
-                'return_rate_formula': portfolio_preferences_log['return_rate_formula'],
-                'default_broker': default_broker,
-                'modified': modified,
-            }
-            existing_portfolio_preferences_log = PortfolioPreferencesLog.objects.filter(
-                portfolio=portfolio,
-                created=created,
-            ).first()
-
-            if existing_portfolio_preferences_log is None:
-                restored_portfolio_preferences_log = (
-                    PortfolioPreferencesLog.objects.create(
-                        portfolio=portfolio,
-                        interest_rate=defaults['interest_rate'],
-                        return_rate_formula=defaults['return_rate_formula'],
-                        default_broker=default_broker,
-                    )
-                )
-                PortfolioPreferencesLog.objects.filter(
-                    pk=restored_portfolio_preferences_log.pk
-                ).update(created=created, **defaults)
-            else:
-                PortfolioPreferencesLog.objects.filter(
-                    pk=existing_portfolio_preferences_log.pk
-                ).update(**defaults)
-
-        get_portfolio_preferences.cache_clear()
-        PortfolioPreferencesLog.get_list_for_a_portfolio.cache_clear()
-        return len(portfolio_preferences_logs)
 
     def _export_periodic_tasks(self):
         from django_celery_beat.models import PeriodicTask
