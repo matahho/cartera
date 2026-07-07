@@ -12,6 +12,7 @@ from actions.models import ACTION_SUBCLASS_MAP, ActorChoice, BaseAction
 from brokers.models import Broker
 from brokers.repository import BrokerRepository
 from portfolios.models import Portfolio
+from portfolios.models.preferences import PortfolioPreferencesLog
 from receivables.models import Receivable
 from securities.models import Security
 from securities.repository import SecurityRepository
@@ -52,6 +53,9 @@ class Command(BaseCommand):
                 'name': portfolio.name,
             },
             'actions': self._export_actions(portfolio),
+            'portfolio_preferences_logs': self._export_portfolio_preferences_logs(
+                portfolio
+            ),
         }
 
         with open(output_path, 'w') as output_file:
@@ -59,8 +63,17 @@ class Command(BaseCommand):
             output_file.write('\n')
 
         actions_count = len(export_data['actions'])
+        portfolio_preferences_logs_count = len(
+            export_data['portfolio_preferences_logs']
+        )
         self.stdout.write(
-            self.style.SUCCESS(f'Exported {actions_count} actions to {output_path}')
+            self.style.SUCCESS(
+                (
+                    f'Exported {actions_count} actions and '
+                    f'{portfolio_preferences_logs_count} portfolio preferences logs '
+                    f'to {output_path}'
+                )
+            )
         )
 
     @transaction.atomic
@@ -74,13 +87,24 @@ class Command(BaseCommand):
             raise CommandError('Unsupported portfolio actions export version')
 
         actions = import_data.get('actions', [])
+        portfolio_preferences_logs = import_data.get('portfolio_preferences_logs')
 
         for action in self._sort_actions_for_restore(actions):
             self._restore_action_with_side_effect(portfolio, action)
 
+        if portfolio_preferences_logs is not None:
+            self._restore_portfolio_preferences_logs_with_side_effect(
+                portfolio, portfolio_preferences_logs
+            )
+
         self.stdout.write(
             self.style.SUCCESS(
-                f'Restored {len(actions)} actions into portfolio {portfolio.id}'
+                (
+                    f'Restored {len(actions)} actions and '
+                    f'{len(portfolio_preferences_logs or [])} portfolio preferences '
+                    f'logs '
+                    f'into portfolio {portfolio.id}'
+                )
             )
         )
 
@@ -114,6 +138,35 @@ class Command(BaseCommand):
             },
         }
 
+    def _export_portfolio_preferences_logs(self, portfolio):
+        portfolio_preferences_logs = PortfolioPreferencesLog.objects.filter(
+            portfolio=portfolio
+        ).select_related('default_broker')
+
+        return [
+            self._serialize_portfolio_preferences_log(portfolio_preferences_log)
+            for portfolio_preferences_log in portfolio_preferences_logs.order_by(
+                'created', 'id'
+            )
+        ]
+
+    def _serialize_portfolio_preferences_log(self, portfolio_preferences_log):
+        return {
+            'fields': {
+                'portfolio': str(portfolio_preferences_log.portfolio.uuid),
+                'interest_rate': self._serialize_value(
+                    portfolio_preferences_log.interest_rate
+                ),
+                'return_rate_formula': portfolio_preferences_log.return_rate_formula,
+                'default_broker': self._serialize_related_model(
+                    portfolio_preferences_log.default_broker,
+                    PortfolioPreferencesLog._meta.get_field('default_broker'),
+                ),
+                'created': self._serialize_value(portfolio_preferences_log.created),
+                'modified': self._serialize_value(portfolio_preferences_log.modified),
+            }
+        }
+
     def _restore_action_with_side_effect(self, portfolio, action):
         model_class = self._get_action_model(action)
         fields = self._get_exportable_fields(model_class)
@@ -144,6 +197,33 @@ class Command(BaseCommand):
         restored_action = model_class(**values)
         restored_action.set_actor(actor)
         restored_action.save()
+
+    def _restore_portfolio_preferences_logs_with_side_effect(
+        self, portfolio, portfolio_preferences_logs
+    ):
+        PortfolioPreferencesLog.objects.filter(portfolio=portfolio).delete()
+
+        for portfolio_preferences_log in portfolio_preferences_logs:
+            self._restore_portfolio_preferences_log_with_side_effect(
+                portfolio, portfolio_preferences_log
+            )
+
+    def _restore_portfolio_preferences_log_with_side_effect(
+        self, portfolio, portfolio_preferences_log
+    ):
+        fields = portfolio_preferences_log['fields']
+        restored_portfolio_preferences_log = PortfolioPreferencesLog.objects.create(
+            portfolio=portfolio,
+            interest_rate=fields['interest_rate'],
+            return_rate_formula=fields['return_rate_formula'],
+            default_broker=self._get_broker(fields['default_broker'], 'default_broker'),
+        )
+        PortfolioPreferencesLog.objects.filter(
+            id=restored_portfolio_preferences_log.id
+        ).update(
+            created=self._deserialize_value(fields['created']),
+            modified=self._deserialize_value(fields['modified']),
+        )
 
     def _get_action_model(self, action):
         try:
