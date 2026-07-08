@@ -5,7 +5,7 @@ import pytest
 from django.conf import settings
 from django.utils import timezone
 
-from core.redis import price_redis_db
+from core.redis import redis_db
 from securities.price_v2 import Price
 
 
@@ -47,7 +47,7 @@ class TestSecurityPrice:
     ):
         security_id = 'a_random_enigma_id'
         price = Price()
-        price_redis_db.hset(
+        redis_db.hset(
             datetime.date(2023, 1, 2).strftime(settings.DATE_STR_FORMAT),
             security_id,
             200,
@@ -67,11 +67,11 @@ class TestSecurityPrice:
         price = Price()
         the_day_before_yesterday = (timezone.now() - datetime.timedelta(days=2)).date()
 
-        price_redis_db.hdel(
+        redis_db.hdel(
             yesterday.strftime(settings.DATE_STR_FORMAT),
             determined_security.enigma_id,
         )
-        price_redis_db.hset(
+        redis_db.hset(
             the_day_before_yesterday.strftime(settings.DATE_STR_FORMAT),
             determined_security.enigma_id,
             169,
@@ -91,13 +91,9 @@ class TestSecurityPrice:
         second_security_id = 'second_prefetched_security'
         start_date = datetime.date(2023, 1, 1)
         next_date = datetime.date(2023, 1, 2)
-        price_redis_db.hset(
-            start_date.strftime(settings.DATE_STR_FORMAT), security_id, 100
-        )
-        price_redis_db.hset(
-            next_date.strftime(settings.DATE_STR_FORMAT), security_id, 200
-        )
-        price_redis_db.hset(
+        redis_db.hset(start_date.strftime(settings.DATE_STR_FORMAT), security_id, 100)
+        redis_db.hset(next_date.strftime(settings.DATE_STR_FORMAT), security_id, 200)
+        redis_db.hset(
             next_date.strftime(settings.DATE_STR_FORMAT), second_security_id, 300
         )
 
@@ -128,15 +124,11 @@ class TestSecurityPrice:
     def test_priceChangesAfterPrewarm_getPriceCalled_prefetchedValueReturned(self):
         security_id = 'prefetched_security_with_newer_redis_value'
         target_date = datetime.date(2023, 3, 1)
-        price_redis_db.hset(
-            target_date.strftime(settings.DATE_STR_FORMAT), security_id, 456
-        )
+        redis_db.hset(target_date.strftime(settings.DATE_STR_FORMAT), security_id, 456)
 
         price = Price()
         price.prewarm_close_price_cache(target_date, target_date, [security_id])
-        price_redis_db.hset(
-            target_date.strftime(settings.DATE_STR_FORMAT), security_id, 789
-        )
+        redis_db.hset(target_date.strftime(settings.DATE_STR_FORMAT), security_id, 789)
 
         assert price.get_price_of_security_for_a_date(security_id, target_date) == 456
 
@@ -146,16 +138,12 @@ class TestSecurityPrice:
     ):
         security_id = 'cleared_prefetched_security'
         target_date = datetime.date(2023, 4, 1)
-        price_redis_db.hset(
-            target_date.strftime(settings.DATE_STR_FORMAT), security_id, 456
-        )
+        redis_db.hset(target_date.strftime(settings.DATE_STR_FORMAT), security_id, 456)
 
         price = Price()
         price.prewarm_close_price_cache(target_date, target_date, [security_id])
         price.clear_prefetched_close_price_cache()
-        price_redis_db.hset(
-            target_date.strftime(settings.DATE_STR_FORMAT), security_id, 789
-        )
+        redis_db.hset(target_date.strftime(settings.DATE_STR_FORMAT), security_id, 789)
 
         assert price.get_price_of_security_for_a_date(security_id, target_date) == 789
 
@@ -168,13 +156,11 @@ class TestSecurityPrice:
         security_id = 'today_prefetched_security'
         today = timezone.now().date()
         yesterday = today - datetime.timedelta(days=1)
-        price_redis_db.hset(today.strftime(settings.DATE_STR_FORMAT), security_id, 789)
-        price_redis_db.hset(
-            yesterday.strftime(settings.DATE_STR_FORMAT), security_id, 456
-        )
+        redis_db.hset(today.strftime(settings.DATE_STR_FORMAT), security_id, 789)
+        redis_db.hset(yesterday.strftime(settings.DATE_STR_FORMAT), security_id, 456)
 
         price = Price()
         price.prewarm_close_price_cache(yesterday, today, [security_id])
-        price_redis_db.hset(today.strftime(settings.DATE_STR_FORMAT), security_id, 3000)
+        redis_db.hset(today.strftime(settings.DATE_STR_FORMAT), security_id, 3000)
 
         assert price.get_price_of_security_for_a_date(security_id, today) == 3000

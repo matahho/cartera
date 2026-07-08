@@ -5,7 +5,7 @@ from dateutil.rrule import rrule, DAILY
 from django.conf import settings
 from django.utils import timezone
 
-from core.redis import price_redis_db
+from core.redis import redis_db
 from core.singleton import SingletonMetaClass
 from xtra.ttl_cache import ttl_cache
 
@@ -36,7 +36,7 @@ class Price(metaclass=SingletonMetaClass):
     def get_close_price_of_a_security_for_a_range_date(
         self, security_enigma_id, start_date, end_date
     ):
-        pipeline = price_redis_db.pipeline()
+        pipeline = redis_db.pipeline()
         date_str_list = []
         for date_time in rrule(DAILY, dtstart=start_date, until=end_date):
             date_str = date_time.date().strftime(settings.DATE_STR_FORMAT)
@@ -49,7 +49,7 @@ class Price(metaclass=SingletonMetaClass):
         return price_dict
 
     def prewarm_close_price_cache(self, start_date, end_date, security_enigma_ids):
-        pipeline = price_redis_db.pipeline()
+        pipeline = redis_db.pipeline()
         cache_keys = []
         for date_time in rrule(DAILY, dtstart=start_date, until=end_date):
             date_str = date_time.date().strftime(settings.DATE_STR_FORMAT)
@@ -71,7 +71,7 @@ class Price(metaclass=SingletonMetaClass):
     def get_yesterday_price_of_a_security_for_a_range_date(
         self, security_enigma_id, start_date, end_date
     ):
-        pipeline = price_redis_db.pipeline()
+        pipeline = redis_db.pipeline()
         date_str_list = []
         for date_time in rrule(DAILY, dtstart=start_date, until=end_date):
             date = date_time.date()
@@ -101,22 +101,22 @@ class Price(metaclass=SingletonMetaClass):
     @lru_cache(maxsize=365)
     def _get_all_prices_of_a_date(self, date):
         date_str = date.strftime(settings.DATE_STR_FORMAT)
-        return price_redis_db.hgetall(date_str)
+        return redis_db.hgetall(date_str)
 
     @ttl_cache(ttl_in_seconds=3 * 60)
     def _get_today_all_prices(self):
         date_str = timezone.now().date().strftime(settings.DATE_STR_FORMAT)
-        return price_redis_db.hgetall(date_str)
+        return redis_db.hgetall(date_str)
 
     @lru_cache(maxsize=365)
     def _get_all_yesterday_prices_of_a_date(self, date):
         cache_key = self._get_yesterday_price_cache_key_of_a_date(date)
-        return price_redis_db.hgetall(cache_key)
+        return redis_db.hgetall(cache_key)
 
     @ttl_cache(ttl_in_seconds=3 * 60)
     def _get_today_all_yesterday_prices(self):
         cache_key = self._get_yesterday_price_cache_key_of_a_date(timezone.now().date())
-        return price_redis_db.hgetall(cache_key)
+        return redis_db.hgetall(cache_key)
 
     def get_yesterday_price_of_security_for_a_date(self, security_enigma_id, date):
         if date == timezone.now().date():
@@ -142,14 +142,14 @@ class Price(metaclass=SingletonMetaClass):
         date_str = date.strftime(settings.DATE_STR_FORMAT)
         if not close_price:
             close_price = ''
-        price_redis_db.hset(date_str, security_enigma_id, close_price)
+        redis_db.hset(date_str, security_enigma_id, close_price)
 
     def set_cache_yesterday_price_of_a_security_for_a_date(
         self, date, security_enigma_id, yesterday_price
     ):
         if not yesterday_price:
             yesterday_price = ''
-        price_redis_db.hset(
+        redis_db.hset(
             self._get_yesterday_price_cache_key_of_a_date(date),
             security_enigma_id,
             yesterday_price,
@@ -159,7 +159,7 @@ class Price(metaclass=SingletonMetaClass):
         self, security_enigma_id, mapping
     ):
         self._clean_price_mapping(mapping)
-        pipeline = price_redis_db.pipeline()
+        pipeline = redis_db.pipeline()
         for date, close_price in mapping.items():
             date_str = date.strftime(settings.DATE_STR_FORMAT)
             pipeline.hset(date_str, security_enigma_id, close_price)
@@ -169,7 +169,7 @@ class Price(metaclass=SingletonMetaClass):
         self, security_enigma_id, mapping
     ):
         self._clean_price_mapping(mapping)
-        pipeline = price_redis_db.pipeline()
+        pipeline = redis_db.pipeline()
         for date, yesterday_price in mapping.items():
             key = self._get_yesterday_price_cache_key_of_a_date(date)
             pipeline.hset(key, security_enigma_id, yesterday_price)
@@ -185,7 +185,7 @@ class Price(metaclass=SingletonMetaClass):
     ):
         self._clean_price_mapping(security_price_mapping)
         date_str = date.strftime(settings.DATE_STR_FORMAT)
-        price_redis_db.hset(name=date_str, mapping=security_price_mapping)
+        redis_db.hset(name=date_str, mapping=security_price_mapping)
 
     def set_cache_yesterday_price_for_multiple_securities_for_a_date(
         self,
@@ -193,7 +193,7 @@ class Price(metaclass=SingletonMetaClass):
         security_yesterday_price_mapping,
     ):
         self._clean_price_mapping(security_yesterday_price_mapping)
-        price_redis_db.hset(
+        redis_db.hset(
             name=self._get_yesterday_price_cache_key_of_a_date(date),
             mapping=security_yesterday_price_mapping,
         )
