@@ -5,7 +5,7 @@ from redis.sentinel import Sentinel
 
 def create_redis_client():
     common_options = {
-        'db': settings.REDIS_DB_DB_NUMBER,
+        'db': int(settings.REDIS_DB_DB_NUMBER),
         'password': settings.REDIS_DB_PASSWORD,
         'socket_connect_timeout': 2,
         'socket_timeout': 2,
@@ -17,7 +17,7 @@ def create_redis_client():
             [
                 (
                     settings.REDIS_DB_HOST,
-                    settings.REDIS_DB_SENTINEL_PORT,
+                    int(settings.REDIS_DB_SENTINEL_PORT),
                 )
             ],
             socket_connect_timeout=2,
@@ -34,7 +34,7 @@ def create_redis_client():
 
     return Redis(
         host=settings.REDIS_DB_HOST,
-        port=settings.REDIS_DB_PORT,
+        port=int(settings.REDIS_DB_PORT),
         **common_options,
     )
 
