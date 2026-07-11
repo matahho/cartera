@@ -258,9 +258,37 @@ LOCALE_PATHS = (os.path.join(path.dirname(BASE_DIR), 'locale'),)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+REDIS_DB_HOST = environ.get('REDIS_DB_HOST', '')
+REDIS_SENTINEL_ENABLED = (
+    environ.get('REDIS_SENTINEL_ENABLED', 'False').lower() == 'true'
+)
+REDIS_DB_SENTINEL_PORT = environ.get('REDIS_DB_SENTINEL_PORT', '')
+REDIS_SENTINEL_MASTER_NAME = environ.get('REDIS_SENTINEL_MASTER_NAME', '')
+REDIS_DB_PORT = environ.get('REDIS_DB_PORT', '')
+REDIS_DB_DB_NUMBER = environ.get('REDIS_DB_DB_NUMBER', '')
+REDIS_DB_PASSWORD = environ.get('REDIS_DB_PASSWORD', '')
+
 # CELERY
 CELERY_BROKER_URL = environ.get('CELERY_BROKER_URL')
 CELERY_RESULT_BACKEND = environ.get('CELERY_RESULT_BACKEND')
+if REDIS_SENTINEL_ENABLED:
+    CELERY_BROKER_TRANSPORT_OPTIONS = {
+        'master_name': REDIS_SENTINEL_MASTER_NAME,
+        'sentinel_kwargs': {
+            'password': REDIS_DB_PASSWORD,
+        },
+    }
+
+    CELERY_RESULT_BACKEND_TRANSPORT_OPTIONS = {
+        'master_name': REDIS_SENTINEL_MASTER_NAME,
+        'sentinel_kwargs': {
+            'password': REDIS_DB_PASSWORD,
+        },
+    }
+else:
+    CELERY_RESULT_BACKEND_TRANSPORT_OPTIONS = {}
+    CELERY_BROKER_TRANSPORT_OPTIONS = {}
+
 CELERY_ACCEPT_CONTENT = ['application/json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
@@ -361,16 +389,6 @@ KAFKA_CAPITAL_RAISE_TOPIC_NAME = environ.get('KAFKA_CAPITAL_RAISE_TOPIC_NAME', '
 KAFKA_CAPITAL_RAISE_REGISTRATION_TOPIC_NAME = environ.get(
     'KAFKA_CAPITAL_RAISE_REGISTRATION_TOPIC_NAME', ''
 )
-
-REDIS_DB_HOST = environ.get('REDIS_DB_HOST', '')
-REDIS_SENTINEL_ENABLED = (
-    environ.get('REDIS_SENTINEL_ENABLED', 'False').lower() == 'true'
-)
-REDIS_DB_SENTINEL_PORT = environ.get('REDIS_DB_SENTINEL_PORT', '')
-REDIS_SENTINEL_MASTER_NAME = environ.get('REDIS_SENTINEL_MASTER_NAME', '')
-REDIS_DB_PORT = environ.get('REDIS_DB_PORT', '')
-REDIS_DB_DB_NUMBER = environ.get('REDIS_DB_DB_NUMBER', '')
-REDIS_DB_PASSWORD = environ.get('REDIS_DB_PASSWORD', '')
 
 SHELL_PLUS_POST_IMPORTS = (
     ('portfolios.portfolio_analyzer', 'PortfolioPerformanceAnalyzer'),
