@@ -37,7 +37,7 @@ def update_industry_task():
 def fetch_industry_from_core():
     url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_INDUSTRY_LIST_PATH}'
     response = requests.get(
-        url, headers={'Authorization': f'Bearer {settings.ENIGMA_API_KEY}'}
+        url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}
     )
     try:
         response.raise_for_status()

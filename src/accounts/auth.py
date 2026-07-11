@@ -75,7 +75,7 @@ def get_authentication_from_core(token):
     try:
         response = requests.get(
             url,
-            headers={'Authorization': f'Bearer {settings.ENIGMA_API_KEY}'},
+            headers={'Authorization': f'Bearer {settings.ENIGMA_AUTH_API_KEY}'},
             params={'token': token},
             timeout=30,
         )
