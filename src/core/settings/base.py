@@ -388,12 +388,12 @@ CACHE_OPTIONS = {
 }
 
 if REDIS_SENTINEL_ENABLED:
+    DJANGO_REDIS_CONNECTION_FACTORY = 'django_redis.pool.SentinelConnectionFactory'
     CACHE_LOCATION = (
         f'redis://{REDIS_SENTINEL_MASTER_NAME}/' f'{_redis_db_number(CACHE_LOCATION)}'
     )
     CACHE_OPTIONS = {
         'CLIENT_CLASS': 'django_redis.client.SentinelClient',
-        'CONNECTION_POOL_CLASS': 'redis.sentinel.SentinelConnectionPool',
         'SENTINELS': [
             (REDIS_DB_HOST, int(REDIS_DB_SENTINEL_PORT)),
         ],
