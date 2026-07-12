@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/4.1/ref/settings/
 
 import os
 from os import environ, path
+from urllib.parse import quote, urlsplit
 
 from kombu import Queue
 
@@ -268,10 +269,26 @@ REDIS_DB_PORT = environ.get('REDIS_DB_PORT', '')
 REDIS_DB_DB_NUMBER = environ.get('REDIS_DB_DB_NUMBER', '')
 REDIS_DB_PASSWORD = environ.get('REDIS_DB_PASSWORD', '')
 
+
+def _redis_db_number(redis_url):
+    return urlsplit(redis_url).path.lstrip('/') or '0'
+
+
+def _sentinel_url(redis_url):
+    encoded_password = quote(REDIS_DB_PASSWORD, safe='')
+    password = f':{encoded_password}@' if encoded_password else ''
+    return (
+        f'sentinel://{password}{REDIS_DB_HOST}:{REDIS_DB_SENTINEL_PORT}/'
+        f'{_redis_db_number(redis_url)}'
+    )
+
+
 # CELERY
 CELERY_BROKER_URL = environ.get('CELERY_BROKER_URL')
 CELERY_RESULT_BACKEND = environ.get('CELERY_RESULT_BACKEND')
 if REDIS_SENTINEL_ENABLED:
+    CELERY_BROKER_URL = _sentinel_url(CELERY_BROKER_URL)
+    CELERY_RESULT_BACKEND = _sentinel_url(CELERY_RESULT_BACKEND)
     CELERY_BROKER_TRANSPORT_OPTIONS = {
         'master_name': REDIS_SENTINEL_MASTER_NAME,
         'sentinel_kwargs': {
@@ -364,14 +381,32 @@ ENIGMA_API_KEY_TO_FETCH_INFO_FROM_CARTERA = environ.get(
 )
 ENIGMA_ALLOWED_IPS = environ.get('ENIGMA_ALLOWED_IPS', '').split(',')
 
+CACHE_LOCATION = environ.get('CACHE_LOCATION', 'redis://localhost:6379/3')
+CACHE_OPTIONS = {
+    'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+    'PASSWORD': environ.get('CACHE_PASSWORD', ''),
+}
+
+if REDIS_SENTINEL_ENABLED:
+    CACHE_LOCATION = (
+        f'redis://{REDIS_SENTINEL_MASTER_NAME}/' f'{_redis_db_number(CACHE_LOCATION)}'
+    )
+    CACHE_OPTIONS = {
+        'CLIENT_CLASS': 'django_redis.client.SentinelClient',
+        'SENTINELS': [
+            (REDIS_DB_HOST, int(REDIS_DB_SENTINEL_PORT)),
+        ],
+        'PASSWORD': environ.get('CACHE_PASSWORD', REDIS_DB_PASSWORD),
+        'SENTINEL_KWARGS': {
+            'password': REDIS_DB_PASSWORD,
+        },
+    }
+
 CACHES = {
     'default': {
         'BACKEND': environ.get('CACHE_BACKEND', 'django_redis.cache.RedisCache'),
-        'LOCATION': environ.get('CACHE_LOCATION', 'redis://localhost:6379/3'),
-        'OPTIONS': {
-            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-            'PASSWORD': environ.get('CACHE_PASSWORD', ''),
-        },
+        'LOCATION': CACHE_LOCATION,
+        'OPTIONS': CACHE_OPTIONS,
     }
 }
 
