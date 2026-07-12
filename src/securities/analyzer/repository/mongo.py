@@ -42,13 +42,17 @@ class PortfolioSecurityAnalyzerMongoRepository(IPortfolioSecurityAnalyzerReposit
     projection_fields = metadata_fields + security_performance_fields
 
     def __init__(self):
-        self.mongo_client = pymongo.MongoClient(
-            host=settings.SNAPSHOTS_MONGO_HOST,
-            port=int(settings.SNAPSHOTS_MONGO_PORT),
-            username=settings.SNAPSHOTS_MONGO_USER,
-            password=settings.SNAPSHOTS_MONGO_PASSWORD,
-            authSource=settings.SNAPSHOTS_MONGO_DB_NAME,
-        )
+        connection_options = {
+            'host': settings.SNAPSHOTS_MONGO_HOST,
+            'port': int(settings.SNAPSHOTS_MONGO_PORT),
+            'username': settings.SNAPSHOTS_MONGO_USER,
+            'password': settings.SNAPSHOTS_MONGO_PASSWORD,
+            'authSource': settings.SNAPSHOTS_MONGO_DB_NAME,
+        }
+        if settings.SNAPSHOTS_MONGO_REPLICA_SET_ENABLED:
+            connection_options['replicaSet'] = settings.SNAPSHOTS_MONGO_REPLICA_SET_NAME
+
+        self.mongo_client = pymongo.MongoClient(**connection_options)
         self.COLLECTION_NAME = 'securityAnalyzerSnapshots'
         self.collection = self.mongo_client.get_database(
             settings.SNAPSHOTS_MONGO_DB_NAME
