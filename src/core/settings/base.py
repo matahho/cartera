@@ -393,6 +393,7 @@ if REDIS_SENTINEL_ENABLED:
     )
     CACHE_OPTIONS = {
         'CLIENT_CLASS': 'django_redis.client.SentinelClient',
+        'CONNECTION_POOL_CLASS': 'redis.sentinel.SentinelConnectionPool',
         'SENTINELS': [
             (REDIS_DB_HOST, int(REDIS_DB_SENTINEL_PORT)),
         ],
