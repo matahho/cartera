@@ -13,12 +13,11 @@ from securities.models.option_details import OptionDetail
 )
 def update_option_details_task():
     def _extract_option_detail_data(option_detail_from_response):
+        securities = Security.objects.all().in_bulk(field_name='enigma_id')
         return {
-            'security': Security.objects.get(
-                enigma_id=option_detail_from_response['security_id']
-            ),
-            'underlying_asset': Security.objects.get(
-                enigma_id=option_detail_from_response['underlying_asset_id']
+            'security': securities.get(option_detail_from_response['security_id']),
+            'underlying_asset': securities.get(
+                option_detail_from_response['underlying_asset_id']
             ),
             'contract_size': option_detail_from_response.get('contract_size'),
             'expiration_date': option_detail_from_response.get('expiration_date'),
