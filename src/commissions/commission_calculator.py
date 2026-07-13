@@ -30,7 +30,7 @@ GOLD_COIN_SYMBOL_KEYWORD = 'سکه'
 
 class CommissionCalculatorWithCache(metaclass=SingletonMetaClass):
 
-    @ttl_cache(ttl_in_seconds=60 * 10)
+    @ttl_cache(ttl_in_seconds=60 * 10, max_size=1)
     def _get_commission_index(self):
         buckets = defaultdict(list)
         for commission in list(TradeCommission.objects.all().order_by('-start_date')):

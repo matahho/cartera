@@ -5,15 +5,15 @@ from xtra.ttl_cache import ttl_cache
 
 
 class BrokerRepository(metaclass=SingletonMetaClass):
-    @ttl_cache(ttl_in_seconds=60 * 60)
+    @ttl_cache(ttl_in_seconds=60 * 60, max_size=1)
     def get_broker_cache_map_by_id(self):
         return Broker.objects.all().in_bulk(field_name='id')
 
-    @ttl_cache(ttl_in_seconds=60 * 60)
+    @ttl_cache(ttl_in_seconds=60 * 60, max_size=1)
     def get_broker_cache_map_by_csd_id(self):
         return Broker.objects.all().in_bulk(field_name='csd_code')
 
-    @ttl_cache(ttl_in_seconds=60 * 60)
+    @ttl_cache(ttl_in_seconds=60 * 60, max_size=1)
     def get_broker_cache_map_by_name(self):
         return {
             replace_half_space_with(' ', broker.name): broker
