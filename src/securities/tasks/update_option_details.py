@@ -12,8 +12,9 @@ from securities.models.option_details import OptionDetail
     routing_key=settings.SECURITIES_ROUTING_KEY,
 )
 def update_option_details_task():
+    securities = Security.objects.all().in_bulk(field_name='enigma_id')
+
     def _extract_option_detail_data(option_detail_from_response):
-        securities = Security.objects.all().in_bulk(field_name='enigma_id')
         return {
             'security': securities.get(option_detail_from_response['security_id']),
             'underlying_asset': securities.get(
