@@ -1,9 +1,12 @@
 import json
+from datetime import datetime
 
 import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.utils.timezone import make_aware
 
+from actions.income.models import Income
 from actions.models import BaseAction
 from portfolios.models.preferences import PortfolioPreferencesLog
 from receivables.models import Receivable
@@ -11,6 +14,55 @@ from receivables.models import Receivable
 
 @pytest.mark.django_db()
 class TestSyncPortfolioActions:
+    def test_sameDatetimeActionsWithReverseUUIDOrder_restoreCommandCalled_sourceIDOrderPreserved(
+        self, single_portfolio, portfolios, tmp_path
+    ):
+        action_datetime = make_aware(datetime(2023, 1, 1, 12, 0, 0))
+        first_action = Income.objects.create_manual(
+            portfolio=single_portfolio,
+            amount=100,
+            datetime=action_datetime,
+            uuid='ffffffff-ffff-4fff-bfff-ffffffffffff',
+        )
+        second_action = Income.objects.create_manual(
+            portfolio=single_portfolio,
+            amount=200,
+            datetime=action_datetime,
+            uuid='00000000-0000-4000-8000-000000000000',
+        )
+        source_action_uuids = [first_action.uuid, second_action.uuid]
+        target_portfolio = portfolios[0]
+        output_path = tmp_path / 'portfolio-actions.json'
+
+        assert first_action.id < second_action.id
+        assert first_action.uuid > second_action.uuid
+
+        call_command(
+            'sync_portfolio_actions',
+            'export',
+            '--portfolio-id',
+            single_portfolio.id,
+            '--output',
+            output_path,
+        )
+        BaseAction.objects.filter(portfolio=single_portfolio).delete()
+
+        call_command(
+            'sync_portfolio_actions',
+            'restore',
+            '--portfolio-id',
+            target_portfolio.id,
+            '--input',
+            output_path,
+        )
+
+        restored_action_uuids = list(
+            BaseAction.objects.filter(portfolio=target_portfolio)
+            .order_by('id')
+            .values_list('uuid', flat=True)
+        )
+        assert restored_action_uuids == source_action_uuids
+
     def test_portfolioWithAction_restoreCommandCalled_commandErrorRaised(
         self, dummy_action, single_portfolio, tmp_path
     ):

@@ -439,8 +439,8 @@ class Command(BaseCommand):
             'checkout_and_withdrawal',
         }
         if action['action_type'] in checkout_action_types:
-            return 1, action['fields']['datetime'], action['fields']['uuid']
-        return 0, action['fields']['datetime'], action['fields']['uuid']
+            return 1, action['fields']['datetime']
+        return 0, action['fields']['datetime']
 
     def _get_model_label(self, model_class):
         return f'{model_class._meta.app_label}.{model_class.__name__}'
