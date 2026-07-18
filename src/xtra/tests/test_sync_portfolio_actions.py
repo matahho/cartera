@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 from django.core.management import call_command
@@ -8,12 +8,120 @@ from django.utils.timezone import make_aware
 
 from actions.income.models import Income
 from actions.models import BaseAction
+from commissions.cashbacks.models import Cashback
+from portfolios.models.fiscal_year import PortfolioFiscalYear
 from portfolios.models.preferences import PortfolioPreferencesLog
 from receivables.models import Receivable
 
 
 @pytest.mark.django_db()
 class TestSyncPortfolioActions:
+    def test_portfolioWithFiscalYearsAndCashbacks_commandCalled_recordsRestoredIntoAnotherPortfolio(
+        self, brokers, single_portfolio, portfolios, tmp_path
+    ):
+        fiscal_year_fields = (
+            'uuid',
+            'start_date',
+            'end_date',
+            'created',
+            'modified',
+        )
+        cashback_fields = (
+            'uuid',
+            'broker_id',
+            'start_date',
+            'end_date',
+            'cashback_rate',
+            'created',
+            'modified',
+        )
+        PortfolioFiscalYear.objects.create(
+            uuid='098f24eb-9901-45ff-8d45-ab01987755f1',
+            portfolio=single_portfolio,
+            start_date=date(2024, 1, 1),
+            end_date=date(2024, 12, 31),
+        )
+        PortfolioFiscalYear.objects.create(
+            uuid='098f24eb-9901-45ff-8d45-ab01987755f2',
+            portfolio=single_portfolio,
+            start_date=date(2025, 1, 1),
+            end_date=date(2025, 12, 31),
+        )
+        Cashback.objects.create(
+            uuid='098f24eb-9901-45ff-8d45-ab01987755c1',
+            portfolio=single_portfolio,
+            broker=brokers[0],
+            start_date=date(2024, 1, 1),
+            end_date=date(2024, 12, 31),
+            cashback_rate='0.25',
+        )
+        Cashback.objects.create(
+            uuid='098f24eb-9901-45ff-8d45-ab01987755c2',
+            portfolio=single_portfolio,
+            broker=brokers[1],
+            start_date=date(2025, 1, 1),
+            end_date=date(2025, 12, 31),
+            cashback_rate='0.50',
+        )
+        source_cashbacks = list(
+            Cashback.objects.filter(portfolio=single_portfolio)
+            .order_by('start_date')
+            .values_list(*cashback_fields)
+        )
+        source_fiscal_years = list(
+            PortfolioFiscalYear.objects.filter(portfolio=single_portfolio)
+            .order_by('start_date')
+            .values_list(*fiscal_year_fields)
+        )
+        target_portfolio = portfolios[0]
+        PortfolioFiscalYear.objects.create(
+            portfolio=target_portfolio,
+            start_date=date(2023, 1, 1),
+            end_date=date(2023, 12, 31),
+        )
+        Cashback.objects.create(
+            portfolio=target_portfolio,
+            broker=brokers[2],
+            start_date=date(2023, 1, 1),
+            end_date=date(2023, 12, 31),
+            cashback_rate='0.75',
+        )
+        output_path = tmp_path / 'portfolio-actions.json'
+
+        call_command(
+            'sync_portfolio_actions',
+            'export',
+            '--portfolio-id',
+            single_portfolio.id,
+            '--output',
+            output_path,
+        )
+        PortfolioFiscalYear.objects.filter(portfolio=single_portfolio).delete()
+        Cashback.objects.filter(portfolio=single_portfolio).delete()
+
+        call_command(
+            'sync_portfolio_actions',
+            'restore',
+            '--portfolio-id',
+            target_portfolio.id,
+            '--input',
+            output_path,
+        )
+
+        restored_fiscal_years = list(
+            PortfolioFiscalYear.objects.filter(portfolio=target_portfolio)
+            .order_by('start_date')
+            .values_list(*fiscal_year_fields)
+        )
+        restored_cashbacks = list(
+            Cashback.objects.filter(portfolio=target_portfolio)
+            .order_by('start_date')
+            .values_list(*cashback_fields)
+        )
+
+        assert restored_fiscal_years == source_fiscal_years
+        assert restored_cashbacks == source_cashbacks
+
     def test_sameDatetimeActionsWithReverseUUIDOrder_restoreCommandCalled_sourceIDOrderPreserved(
         self, single_portfolio, portfolios, tmp_path
     ):

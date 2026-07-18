@@ -98,7 +98,7 @@ class Price(metaclass=SingletonMetaClass):
             price_dict[date_str_list[i]] = yesterday_price
         return price_dict
 
-    @lru_cache(maxsize=365)
+    @lru_cache(maxsize=30)
     def _get_all_prices_of_a_date(self, date):
         date_str = date.strftime(settings.DATE_STR_FORMAT)
         return redis_db.hgetall(date_str)
@@ -108,7 +108,7 @@ class Price(metaclass=SingletonMetaClass):
         date_str = timezone.now().date().strftime(settings.DATE_STR_FORMAT)
         return redis_db.hgetall(date_str)
 
-    @lru_cache(maxsize=365)
+    @lru_cache(maxsize=30)
     def _get_all_yesterday_prices_of_a_date(self, date):
         cache_key = self._get_yesterday_price_cache_key_of_a_date(date)
         return redis_db.hgetall(cache_key)

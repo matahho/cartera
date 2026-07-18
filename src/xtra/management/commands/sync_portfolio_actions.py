@@ -11,7 +11,9 @@ from django.utils.dateparse import parse_date, parse_datetime
 from actions.models import ACTION_SUBCLASS_MAP, ActorChoice, BaseAction
 from brokers.models import Broker
 from brokers.repository import BrokerRepository
+from commissions.cashbacks.models import Cashback
 from portfolios.models import Portfolio
+from portfolios.models.fiscal_year import PortfolioFiscalYear
 from portfolios.models.preferences import PortfolioPreferencesLog
 from receivables.models import Receivable
 from securities.models import Security
@@ -19,7 +21,7 @@ from securities.repository import SecurityRepository
 
 
 class Command(BaseCommand):
-    help = 'Export or restore all actions of a portfolio.'
+    help = 'Export or restore portfolio actions and related records.'
 
     def add_arguments(self, parser):
         subparsers = parser.add_subparsers(dest='action', required=True)
@@ -56,6 +58,8 @@ class Command(BaseCommand):
             'portfolio_preferences_logs': self._export_portfolio_preferences_logs(
                 portfolio
             ),
+            'fiscal_years': self._export_fiscal_years(portfolio),
+            'cashbacks': self._export_cashbacks(portfolio),
         }
 
         with open(output_path, 'w') as output_file:
@@ -66,11 +70,15 @@ class Command(BaseCommand):
         portfolio_preferences_logs_count = len(
             export_data['portfolio_preferences_logs']
         )
+        fiscal_years_count = len(export_data['fiscal_years'])
+        cashbacks_count = len(export_data['cashbacks'])
         self.stdout.write(
             self.style.SUCCESS(
                 (
-                    f'Exported {actions_count} actions and '
-                    f'{portfolio_preferences_logs_count} portfolio preferences logs '
+                    f'Exported {actions_count} actions, '
+                    f'{portfolio_preferences_logs_count} portfolio preferences logs, '
+                    f'{fiscal_years_count} fiscal years, and '
+                    f'{cashbacks_count} cashbacks '
                     f'to {output_path}'
                 )
             )
@@ -95,6 +103,14 @@ class Command(BaseCommand):
 
         actions = import_data.get('actions', [])
         portfolio_preferences_logs = import_data.get('portfolio_preferences_logs')
+        fiscal_years = import_data.get('fiscal_years')
+        cashbacks = import_data.get('cashbacks')
+
+        if fiscal_years is not None:
+            self._restore_fiscal_years_with_side_effect(portfolio, fiscal_years)
+
+        if cashbacks is not None:
+            self._restore_cashbacks_with_side_effect(portfolio, cashbacks)
 
         for action in self._sort_actions_for_restore(actions):
             self._restore_action(portfolio, action)
@@ -107,9 +123,10 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(
                 (
-                    f'Restored {len(actions)} actions and '
+                    f'Restored {len(actions)} actions, '
                     f'{len(portfolio_preferences_logs or [])} portfolio preferences '
-                    f'logs '
+                    f'logs, {len(fiscal_years or [])} fiscal years, and '
+                    f'{len(cashbacks or [])} cashbacks '
                     f'into portfolio {portfolio.id}'
                 )
             )
@@ -174,6 +191,51 @@ class Command(BaseCommand):
             }
         }
 
+    def _export_fiscal_years(self, portfolio):
+        fiscal_years = PortfolioFiscalYear.objects.filter(portfolio=portfolio)
+        return [
+            self._serialize_fiscal_year(fiscal_year)
+            for fiscal_year in fiscal_years.order_by('start_date', 'id')
+        ]
+
+    def _serialize_fiscal_year(self, fiscal_year):
+        return {
+            'fields': {
+                'uuid': self._serialize_value(fiscal_year.uuid),
+                'portfolio': str(fiscal_year.portfolio.uuid),
+                'start_date': self._serialize_value(fiscal_year.start_date),
+                'end_date': self._serialize_value(fiscal_year.end_date),
+                'created': self._serialize_value(fiscal_year.created),
+                'modified': self._serialize_value(fiscal_year.modified),
+            }
+        }
+
+    def _export_cashbacks(self, portfolio):
+        cashbacks = Cashback.objects.filter(portfolio=portfolio).select_related(
+            'broker'
+        )
+        return [
+            self._serialize_cashback(cashback)
+            for cashback in cashbacks.order_by('start_date', 'id')
+        ]
+
+    def _serialize_cashback(self, cashback):
+        return {
+            'fields': {
+                'uuid': self._serialize_value(cashback.uuid),
+                'portfolio': str(cashback.portfolio.uuid),
+                'start_date': self._serialize_value(cashback.start_date),
+                'end_date': self._serialize_value(cashback.end_date),
+                'cashback_rate': self._serialize_value(cashback.cashback_rate),
+                'broker': self._serialize_related_model(
+                    cashback.broker,
+                    Cashback._meta.get_field('broker'),
+                ),
+                'created': self._serialize_value(cashback.created),
+                'modified': self._serialize_value(cashback.modified),
+            }
+        }
+
     def _restore_action(self, portfolio, action):
         model_class = self._get_action_model(action)
         fields = self._get_exportable_fields(model_class)
@@ -213,9 +275,40 @@ class Command(BaseCommand):
             return_rate_formula=fields['return_rate_formula'],
             default_broker=self._get_broker(fields['default_broker'], 'default_broker'),
         )
-        PortfolioPreferencesLog.objects.filter(
-            id=restored_portfolio_preferences_log.id
-        ).update(
+        self._restore_timestamps_with_side_effect(
+            restored_portfolio_preferences_log, fields
+        )
+
+    def _restore_fiscal_years_with_side_effect(self, portfolio, fiscal_years):
+        PortfolioFiscalYear.objects.filter(portfolio=portfolio).delete()
+
+        for fiscal_year in fiscal_years:
+            fields = fiscal_year['fields']
+            restored_fiscal_year = PortfolioFiscalYear.objects.create(
+                uuid=fields['uuid'],
+                portfolio=portfolio,
+                start_date=self._deserialize_value(fields['start_date']),
+                end_date=self._deserialize_value(fields['end_date']),
+            )
+            self._restore_timestamps_with_side_effect(restored_fiscal_year, fields)
+
+    def _restore_cashbacks_with_side_effect(self, portfolio, cashbacks):
+        Cashback.objects.filter(portfolio=portfolio).delete()
+
+        for cashback in cashbacks:
+            fields = cashback['fields']
+            restored_cashback = Cashback.objects.create(
+                uuid=fields['uuid'],
+                portfolio=portfolio,
+                start_date=self._deserialize_value(fields['start_date']),
+                end_date=self._deserialize_value(fields['end_date']),
+                cashback_rate=fields['cashback_rate'],
+                broker=self._get_broker(fields['broker'], 'broker'),
+            )
+            self._restore_timestamps_with_side_effect(restored_cashback, fields)
+
+    def _restore_timestamps_with_side_effect(self, model_instance, fields):
+        model_instance.__class__.objects.filter(id=model_instance.id).update(
             created=self._deserialize_value(fields['created']),
             modified=self._deserialize_value(fields['modified']),
         )
@@ -420,13 +513,13 @@ class Command(BaseCommand):
         if not isinstance(value, str):
             return value
 
-        parsed_datetime = parse_datetime(value)
-        if parsed_datetime is not None:
-            return parsed_datetime
-
         parsed_date = parse_date(value)
         if parsed_date is not None:
             return parsed_date
+
+        parsed_datetime = parse_datetime(value)
+        if parsed_datetime is not None:
+            return parsed_datetime
 
         return value
 
