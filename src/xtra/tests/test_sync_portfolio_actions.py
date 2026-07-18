@@ -2,6 +2,7 @@ import json
 
 import pytest
 from django.core.management import call_command
+from django.core.management.base import CommandError
 
 from actions.models import BaseAction
 from portfolios.models.preferences import PortfolioPreferencesLog
@@ -10,6 +11,34 @@ from receivables.models import Receivable
 
 @pytest.mark.django_db()
 class TestSyncPortfolioActions:
+    def test_portfolioWithAction_restoreCommandCalled_commandErrorRaised(
+        self, dummy_action, single_portfolio, tmp_path
+    ):
+        input_path = tmp_path / 'portfolio-actions.json'
+        with open(input_path, 'w') as input_file:
+            json.dump(
+                {
+                    'version': 1,
+                    'actions': [],
+                    'portfolio_preferences_logs': [],
+                },
+                input_file,
+            )
+
+        with pytest.raises(CommandError):
+            call_command(
+                'sync_portfolio_actions',
+                'restore',
+                '--portfolio-id',
+                single_portfolio.id,
+                '--input',
+                input_path,
+            )
+
+        assert BaseAction.objects.filter(
+            id=dummy_action.id, portfolio=single_portfolio
+        ).exists()
+
     def test_singlePortfolioWithPreferences_exportCommandCalled_preferencesLogsIncluded(
         self, brokers, single_portfolio, tmp_path
     ):

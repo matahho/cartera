@@ -80,6 +80,13 @@ class Command(BaseCommand):
     def _restore_from_path_with_side_effect(self, portfolio_id, input_path):
         portfolio = self._get_portfolio(portfolio_id)
 
+        if portfolio.actions.exists():
+            raise CommandError(
+                'Target Portfolio Already Has Some actions, this command only works on an empty portfolio. '
+                'Restoring on a non-empty portfolio cause unexpected behavior'
+                ' like skipping sync of deleted or updated actions'
+            )
+
         with open(input_path) as input_file:
             import_data = json.load(input_file)
 
@@ -90,7 +97,7 @@ class Command(BaseCommand):
         portfolio_preferences_logs = import_data.get('portfolio_preferences_logs')
 
         for action in self._sort_actions_for_restore(actions):
-            self._restore_action_with_side_effect(portfolio, action)
+            self._restore_action(portfolio, action)
 
         if portfolio_preferences_logs is not None:
             self._restore_portfolio_preferences_logs_with_side_effect(
@@ -167,7 +174,7 @@ class Command(BaseCommand):
             }
         }
 
-    def _restore_action_with_side_effect(self, portfolio, action):
+    def _restore_action(self, portfolio, action):
         model_class = self._get_action_model(action)
         fields = self._get_exportable_fields(model_class)
         values = {
@@ -180,18 +187,6 @@ class Command(BaseCommand):
             if field.name in action['fields']
         }
         values['portfolio'] = portfolio
-
-        existing_action = BaseAction.objects.filter(uuid=values['uuid']).first()
-        if existing_action is not None:
-            if existing_action.portfolio_id != portfolio.id:
-                raise CommandError(
-                    (
-                        'Action with uuid {uuid} already exists on portfolio {portfolio_id}'
-                    ).format(
-                        uuid=values['uuid'], portfolio_id=existing_action.portfolio_id
-                    )
-                )
-            existing_action.delete()
 
         actor = values.pop('actor', ActorChoice.MANUAL)
         restored_action = model_class(**values)
