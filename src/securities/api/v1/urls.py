@@ -2,6 +2,9 @@ from django.urls import path
 
 from core.routers import NoPutRouter
 from securities.api.v1.views.kardex import KardexViewSet
+from securities.api.v1.views.security_per_broker import (
+    PortfolioBrokersAssetsListAPIView,
+)
 from securities.api.v1.views.options import PortfolioOptionsViewSet
 from securities.api.v1.views.owned_securities import (
     OwnedSecuritiesListAPIView,
@@ -36,5 +39,10 @@ urlpatterns = [
         'owned-securities/',
         OwnedSecuritiesListAPIView.as_view(),
         name='owned-securities',
+    ),
+    path(
+        'brokers-assets/',
+        PortfolioBrokersAssetsListAPIView.as_view(),
+        name='brokers-assets',
     ),
 ] + router.urls

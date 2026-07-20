@@ -1,0 +1,121 @@
+# serializer version: 1
+# name: TestSecuritiesPerBrokerAPI.test_brokerAssestsDontHavePrice_listAPICalled_nominalPriceConsideredForValue
+  list([
+    dict({
+      'broker': dict({
+        'csd_code': 'CSD Iran code - 0',
+        'id': '55f1362a-4ab9-4121-9b6b-8c515fe71810',
+        'name': 'Broker 10',
+        'oms': 'Sahra',
+      }),
+      'remaining_balance': 700000,
+      'securities': list([
+        dict({
+          'id': 'an_id_is_here',
+          'name': 'foo',
+          'security_type': 'stock',
+          'symbol': 'bar',
+          'total_non_tradable_volume': 0,
+          'total_tradable_volume': 3000,
+          'total_volume': 3000,
+          'value': 3000000,
+          'value_minus_commission': 2973600.0,
+        }),
+      ]),
+    }),
+  ])
+# ---
+# name: TestSecuritiesPerBrokerAPI.test_portfolioWithBrokerActions_callSecuritiesPerBrokerAPI_brokerBalancesAndSecurityVolumesReturned
+  list([
+    dict({
+      'broker': dict({
+        'csd_code': 'CSD Iran code - 0',
+        'id': '55f1362a-4ab9-4121-9b6b-8c515fe71810',
+        'name': 'Broker 10',
+        'oms': 'Sahra',
+      }),
+      'remaining_balance': 107700,
+      'securities': list([
+        dict({
+          'id': 'I_have_0_dogs',
+          'name': 'security No.0',
+          'security_type': 'stock',
+          'symbol': 'sec-0',
+          'total_non_tradable_volume': 0,
+          'total_tradable_volume': 25,
+          'total_volume': 25,
+          'value': 50000,
+          'value_minus_commission': 49560.0,
+        }),
+      ]),
+    }),
+    dict({
+      'broker': dict({
+        'csd_code': 'CSD Iran code - 1',
+        'id': '55f1362a-4ab9-4121-9b6b-8c515fe71811',
+        'name': 'Broker 11',
+        'oms': 'Sahra',
+      }),
+      'remaining_balance': -1200,
+      'securities': list([
+        dict({
+          'id': 'I_have_0_dogs',
+          'name': 'security No.0',
+          'security_type': 'stock',
+          'symbol': 'sec-0',
+          'total_non_tradable_volume': 0,
+          'total_tradable_volume': 10,
+          'total_volume': 10,
+          'value': 20000,
+          'value_minus_commission': 19824.0,
+        }),
+        dict({
+          'id': 'I_have_1_dogs',
+          'name': 'security No.1',
+          'security_type': 'stock',
+          'symbol': 'sec-1',
+          'total_non_tradable_volume': 0,
+          'total_tradable_volume': 7,
+          'total_volume': 7,
+          'value': 14000,
+          'value_minus_commission': 13876.8,
+        }),
+      ]),
+    }),
+  ])
+# ---
+# name: TestSecuritiesPerBrokerAPI.test_portfolioWithNonTradableSecurity_callSecuritiesPerBrokerAPI_nonTradableVolumeReturned
+  list([
+    dict({
+      'broker': dict({
+        'csd_code': 'CSD Iran code - 0',
+        'id': '55f1362a-4ab9-4121-9b6b-8c515fe71810',
+        'name': 'Broker 10',
+        'oms': 'Sahra',
+      }),
+      'remaining_balance': 0,
+      'securities': list([
+        dict({
+          'id': 'I_have_0_dogs',
+          'name': 'security No.0',
+          'security_type': 'stock',
+          'symbol': 'sec-0',
+          'total_non_tradable_volume': 20,
+          'total_tradable_volume': 0,
+          'total_volume': 20,
+          'value': 40000,
+          'value_minus_commission': 39648.0,
+        }),
+      ]),
+    }),
+  ])
+# ---
+# name: TestSecuritiesPerBrokerAPI.test_portfolioWithoutBrokerActions_callSecuritiesPerBrokerAPI_emptyResponseReturned
+  list([
+  ])
+# ---
+# name: TestSecuritiesPerBrokerAPI.test_portfolioWithoutUserAccess_callSecuritiesPerBrokerAPI_forbiddenReturned
+  dict({
+    'detail': 'You do not have permission to perform this action.',
+  })
+# ---
