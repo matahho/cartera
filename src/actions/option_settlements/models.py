@@ -1,6 +1,7 @@
 from django.contrib.postgres.indexes import BTreeIndex
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
+from django.db.models.lookups import Exact
 from django.utils.translation import gettext_lazy as _
 
 from actions.mixins import (
@@ -199,6 +200,16 @@ class OptionSettlement(
                     & Q(cash_settlement_volume__lte=0)
                     & Q(physical_settlement_volume__lte=0)
                     & Q(defaulted_volume__lte=0)
+                ),
+            ),
+            models.CheckConstraint(
+                name='option_settlement_total_volume_must_not_be_zero',
+                check=~Exact(
+                    F('dismissed_volume')
+                    + F('cash_settlement_volume')
+                    + F('physical_settlement_volume')
+                    + F('defaulted_volume'),
+                    0,
                 ),
             ),
         ]

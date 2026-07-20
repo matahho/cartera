@@ -1,8 +1,16 @@
 from typing import Literal
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from rest_framework_dataclasses.serializers import DataclassSerializer
 
+from actions.models import ActionTypeChoice
 from portfolios.api.v1.serializers.portfolio import PortfolioMinimalSerializer
+from brokers.api.v1.serializers.broker import BrokerSerializer
+from commissions.commission_calculator import (
+    CommissionCalculatorWithCache,
+    DEFAULT_COMMISSIONS,
+)
+from securities.exceptions import CommissionDoesNotExists
 from securities.api.v1.serializers import SecurityPerformanceSerializer
 from securities.industry_cache import IndustryRepository
 from securities.models import (
@@ -10,7 +18,10 @@ from securities.models import (
 )
 from securities.models.fund_details import FundTypeChoices, FundDetail
 from securities.models.security import SecurityTypeChoices
+from securities.price_v2 import Price
+from securities.repository import SecurityRepository
 from securities.security_performance import SecurityPerformance
+from securities.reports.brokers_assets import SecurityPerBrokerEntry
 
 
 class SecurityPerformanceWithPortfolioSerializer(SecurityPerformanceSerializer):
@@ -99,6 +110,78 @@ class PortfolioSummarySerializer(serializers.Serializer):
     aum = serializers.FloatField()
     securities = SecurityPerformanceForSummarySerializer(many=True, read_only=True)
     name = serializers.CharField()
+
+
+class SecurityPerBrokerSerializer(DataclassSerializer):
+    id = serializers.CharField(source='security.enigma_id')
+    name = serializers.CharField(source='security.name')
+    symbol = serializers.CharField(source='security.symbol')
+    security_type = serializers.CharField(source='security.security_type')
+    value = serializers.SerializerMethodField()
+    value_minus_commission = serializers.SerializerMethodField()
+
+    class Meta:
+        dataclass = SecurityPerBrokerEntry
+        fields = [
+            'id',
+            'name',
+            'symbol',
+            'security_type',
+            'total_volume',
+            'total_tradable_volume',
+            'total_non_tradable_volume',
+            'value',
+            'value_minus_commission',
+        ]
+
+    def get_value(self, obj):
+        close_price = (
+            Price().get_price_of_security_for_a_date(
+                obj.security.enigma_id, obj.target_datetime.date()
+            )
+            or Security.SECURITY_NOMINAL_PRICE
+        )
+
+        return int(obj.total_volume * close_price)
+
+    def get_value_minus_commission(self, obj):
+        return self.get_value(obj) * (1 - self._get_sale_commission_rate(obj))
+
+    def _get_close_price(self, obj):
+        return (
+            Price().get_price_of_security_for_a_date(
+                obj.security.enigma_id, obj.target_datetime.date()
+            )
+            or Security.SECURITY_NOMINAL_PRICE
+        )
+
+    def _get_sale_commission_rate(self, obj):
+        security = SecurityRepository().get_by_id(obj.security.id)
+        try:
+            return CommissionCalculatorWithCache().calculate_commission_absolute_rate(
+                security_with_trade_market=security,
+                action_type=ActionTypeChoice.SALE,
+                date=obj.target_datetime.date(),
+            )
+        except CommissionDoesNotExists:
+            return DEFAULT_COMMISSIONS.get(
+                security.security_type,
+                DEFAULT_COMMISSIONS['default'],
+            )[ActionTypeChoice.SALE]
+
+
+class BrokerAssetsSerializer(serializers.Serializer):
+    broker = BrokerSerializer(read_only=True)
+    remaining_balance = serializers.IntegerField()
+    securities = serializers.SerializerMethodField()
+
+    @extend_schema_field(SecurityPerBrokerSerializer(many=True))
+    def get_securities(self, obj):
+        securities = sorted(
+            obj.securities.values(),
+            key=lambda security_entry: security_entry.security.symbol,
+        )
+        return SecurityPerBrokerSerializer(securities, many=True).data
 
 
 class SecuritySerializer(DataclassSerializer):
