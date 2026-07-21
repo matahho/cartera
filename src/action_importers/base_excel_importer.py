@@ -110,17 +110,17 @@ class _CSDSecurityResolver:
 
     def _remove_farabourse_symbol_first_char(self, symbol):
         if symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
-            return symbol.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
+            return symbol[len(self.FARABOURSE_SYMBOL_FIRST_CHAR) :].lstrip()
         return symbol
 
     def _remove_alternative_etf_symbol_first_chars(self, symbol):
         if symbol.startswith(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS):
-            return symbol.lstrip(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS)
+            return symbol[len(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS) :].lstrip()
         return symbol
 
     def _remove_commodity_etf_symbol_first_chars(self, symbol):
         if symbol.startswith(self.FARABOURSE_COMMODITY_SYMBOL_FIRST_CHARS):
-            return symbol.lstrip(self.FARABOURSE_COMMODITY_SYMBOL_FIRST_CHARS)
+            return symbol[len(self.FARABOURSE_COMMODITY_SYMBOL_FIRST_CHARS) :].lstrip()
         return symbol
 
     def _lookup_special_cases(self, symbol):
@@ -152,6 +152,7 @@ class _CSDSecurityResolver:
             )
         all_permutations = all_permutations.union(option_settlement_permutations)
         to_ret = set()
+        to_ret.add(symbol)
         for symbol in all_permutations:
             to_ret.add(self._lookup_special_cases(symbol))
         return to_ret
