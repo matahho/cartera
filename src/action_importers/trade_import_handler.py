@@ -88,6 +88,7 @@ class TradeImportHandler:
                 update_fields=['status', 'error_message', 'warning_message']
             )
             self._notify_user_of_error()
+            logger.exception(f"Trade Import Error: {e}")
             raise importer_error from e
 
         if is_created:
