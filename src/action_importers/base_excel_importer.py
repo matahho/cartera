@@ -54,6 +54,7 @@ class _CSDSecurityResolver:
         }
         securities_map_by_symbol.update(securities_map_by_symbol_12chars)
         self.preloaded_security_map = securities_map_by_symbol
+        self.symbol_aliases = SecuritySymbolAlias.objects.all()
 
     def get_security_by_symbol_12chars(self, symbol_12chars: str):
         security = self.preloaded_security_map.get(symbol_12chars)
@@ -123,7 +124,7 @@ class _CSDSecurityResolver:
         return symbol
 
     def _lookup_special_cases(self, symbol):
-        for obj in SecuritySymbolAlias.objects.all():
+        for obj in self.symbol_aliases:
             symbol = symbol.replace(obj.text_to_replace, obj.replaced_text)
         return symbol
 
