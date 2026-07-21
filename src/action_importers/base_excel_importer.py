@@ -40,6 +40,7 @@ class _CSDSecurityResolver:
     FARABOURSE_SYMBOL_FIRST_CHAR = 'ذ'
     BONUS_SHARE_SYMBOL_LAST_CHAR = 'ج'
     FARABOURSE_ETF_SYMBOL_FIRST_CHARS = 'ذژ'
+    FARABOURSE_COMMODITY_SYMBOL_FIRST_CHARS = 'گژ'
 
     def __init__(self):
         securities_map_by_id = SecurityRepository().get_security_cache_map_by_id()
@@ -79,6 +80,10 @@ class _CSDSecurityResolver:
                 DaraSecurityTypeChoices.FARABOURSE_ETF,
             ),
             (
+                self._remove_commodity_etf_symbol_first_chars(symbol),
+                DaraSecurityTypeChoices.FARABOURSE_ETF,
+            ),
+            (
                 self._remove_farabourse_symbol_first_char(symbol),
                 DaraSecurityTypeChoices.FARABOURSE_ETF,
             ),
@@ -110,6 +115,11 @@ class _CSDSecurityResolver:
     def _remove_alternative_etf_symbol_first_chars(self, symbol):
         if symbol.startswith(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS):
             return symbol.lstrip(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS)
+        return symbol
+
+    def _remove_commodity_etf_symbol_first_chars(self, symbol):
+        if symbol.startswith(self.FARABOURSE_COMMODITY_SYMBOL_FIRST_CHARS):
+            return symbol.lstrip(self.FARABOURSE_COMMODITY_SYMBOL_FIRST_CHARS)
         return symbol
 
     def _lookup_special_cases(self, symbol):
