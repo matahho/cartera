@@ -1,3 +1,4 @@
+import datetime
 import logging
 
 import requests
@@ -10,7 +11,7 @@ from securities.exceptions import (
     InvalidSecurityTypeError,
     MissingYesterdayPriceError,
 )
-from securities.models.security import SecurityTypeChoices
+from securities.models.security import SecurityTypeChoices, Security
 from securities.price_v2 import Price
 
 logger = logging.getLogger('django')
@@ -48,61 +49,15 @@ def _extract_security_data(security_from_response):
     routing_key=settings.SECURITIES_ROUTING_KEY,
 )
 def update_security_list_task():
-    from securities.models import Security
-
     all_securities = fetch_security_list_from_core()
-    securities_data = [
-        _extract_security_data(security_from_response)
-        for security_from_response in all_securities
-    ]
-    security_objects = []
-    for item in securities_data:
-        unwanted_keys = ['live_last_price', 'live_close_price', 'yesterday_price']
-        security_objects.append(
-            Security(
-                **{key: item[key] for key in item.keys() if key not in unwanted_keys}
-            )
-        )
-    Security.objects.bulk_create(
-        security_objects,
-        update_conflicts=True,
-        unique_fields=[
-            'enigma_id',
-        ],
-        update_fields=[
-            'name',
-            'symbol',
-            'industry_code',
-            'security_type',
-            'symbol_12chars',
-        ],
-    )
-    price = Price()
-    close_price_mapping = {}
-    yesterday_price_mapping = {}
     target_date = timezone.now().date()
-    for security_data in securities_data:
-        if security_data['security_type'] != SecurityTypeChoices.OUT_OF_EXCHANGE_FUND:
-            if security_data['live_close_price'] is not None:
-                close_price_mapping[security_data['enigma_id']] = security_data[
-                    'live_close_price'
-                ]
-            if security_data['yesterday_price'] is not None:
-                yesterday_price_mapping[security_data['enigma_id']] = security_data[
-                    'yesterday_price'
-                ]
-    if close_price_mapping:
-        price.set_cache_close_price_of_multiple_securities_for_a_date(
-            date=target_date, security_price_mapping=close_price_mapping
-        )
-    if yesterday_price_mapping:
-        price.set_cache_yesterday_price_for_multiple_securities_for_a_date(
-            date=target_date, security_yesterday_price_mapping=yesterday_price_mapping
-        )
+    _update_security_and_price(all_securities, target_date)
 
 
-def fetch_security_list_from_core():
+def fetch_security_list_from_core(date=None):
     url = f'{settings.ENIGMA_SECURITY_CORE_BASE_URL}/api/v1/{settings.ENIGMA_CORE_SECURITY_LIST_PATH}'
+    if date:
+        url += f'?target_date={date}'
     response = requests.get(
         url, headers={'Authorization': f'Bearer {settings.ENIGMA_SECURITY_API_KEY}'}
     )
@@ -134,3 +89,65 @@ def _map_core_security_type_to_cartera(security_type_number):
         return security_type_map[security_type_number]
     except KeyError as e:
         raise InvalidSecurityTypeError from e
+
+
+@app.task(
+    name='update_all_securities_price_for_a_date',
+    routing_key=settings.SECURITIES_ROUTING_KEY,
+)
+def update_all_securities_price_for_a_date(date_str):
+
+    date = datetime.datetime.strptime(date_str, '%Y-%m-%d').date()
+    all_securities = fetch_security_list_from_core(date)
+    target_date = date
+    _update_security_and_price(all_securities, target_date)
+
+
+def _update_security_and_price(securities_from_response, target_date):
+    securities_data = [
+        _extract_security_data(security_from_response)
+        for security_from_response in securities_from_response
+    ]
+    security_objects = []
+    for item in securities_data:
+        unwanted_keys = ['live_last_price', 'live_close_price', 'yesterday_price']
+        security_objects.append(
+            Security(
+                **{key: item[key] for key in item.keys() if key not in unwanted_keys}
+            )
+        )
+    Security.objects.bulk_create(
+        security_objects,
+        update_conflicts=True,
+        unique_fields=[
+            'enigma_id',
+        ],
+        update_fields=[
+            'name',
+            'symbol',
+            'industry_code',
+            'security_type',
+            'symbol_12chars',
+        ],
+    )
+    price = Price()
+    close_price_mapping = {}
+    yesterday_price_mapping = {}
+    for security_data in securities_data:
+        if security_data['security_type'] != SecurityTypeChoices.OUT_OF_EXCHANGE_FUND:
+            if security_data['live_close_price'] is not None:
+                close_price_mapping[security_data['enigma_id']] = security_data[
+                    'live_close_price'
+                ]
+            if security_data['yesterday_price'] is not None:
+                yesterday_price_mapping[security_data['enigma_id']] = security_data[
+                    'yesterday_price'
+                ]
+    if close_price_mapping:
+        price.set_cache_close_price_of_multiple_securities_for_a_date(
+            date=target_date, security_price_mapping=close_price_mapping
+        )
+    if yesterday_price_mapping:
+        price.set_cache_yesterday_price_for_multiple_securities_for_a_date(
+            date=target_date, security_yesterday_price_mapping=yesterday_price_mapping
+        )
