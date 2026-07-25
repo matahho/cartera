@@ -1,5 +1,5 @@
-from bisect import bisect_left, bisect_right
 import logging
+from bisect import bisect_left, bisect_right
 from functools import cache
 from itertools import chain
 from operator import attrgetter
@@ -17,11 +17,11 @@ from actions.sales.models import Sale
 from actions.security_deposits.models import SecurityDeposit
 from actions.security_withdrawals.models import SecurityWithdrawal
 from balance.models import BalanceChange
-from portfolios.models.fiscal_year import PortfolioFiscalYear
 from portfolios.cash_flow_interval import (
     DateAccurateCashFlowInterval,
     DateTimeAccurateCashFlowInterval,
 )
+from portfolios.models.fiscal_year import PortfolioFiscalYear
 from portfolios.nav_calculator.concrete_calculators import (
     PortfolioNAVCalculator,
     PortfolioManagerNAVCalculator,
@@ -117,11 +117,19 @@ class CalculationContext:
     @cached_property
     def derivative_actions(self):
         if 'portfolio' in self.filter_kwargs:
-            filter_kwargs = {'re_portfolio': self._portfolio}
-        else:
-            filter_kwargs = self.filter_kwargs
+            options = [
+                sec
+                for sec in self.owned_securities
+                if sec.security_type in OPTION_TYPES
+            ]
+            return OptionQueryUtils.get_related_actions_for_a_portfolio(
+                portfolio=self._portfolio,
+                securities_with_trade_market=options,
+                target_datetime=self.target_datetime,
+            )
+
         common_filter = Q(
-            **filter_kwargs,
+            **self.filter_kwargs,
             datetime__lte=self.target_datetime,
             security_type__in=OPTION_TYPES,
         )

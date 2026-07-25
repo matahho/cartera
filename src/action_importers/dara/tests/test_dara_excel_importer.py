@@ -626,6 +626,44 @@ class TestDaraExcelImporter:
     @mock.patch(
         'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
     )
+    def test_noActionExists_importActionsUsingDaraimporter_queryOnSecurityCoverCommodityETFSymbolCorrectly(
+        self,
+        mocked_records,
+        mocked_empty_core_meetings_api,
+        dara_import_request,
+        ddn_securities,
+        broker,
+    ):
+        baker.make(
+            'securities.Security',
+            symbol='اطلس',
+            symbol_12chars='IRO1PNES0002',
+            industry_code=1,
+            security_type=SecurityTypeChoices.FUND,
+        )
+
+        the_security = Security.objects.get(symbol__exact='اطلس')
+        alternative_etf_symbol = 'گژاطلس'
+        mocked_records.return_value = [
+            {
+                'security_symbol': alternative_etf_symbol,
+                'security_deposit_volume': 50,
+                'total_paid': 500,
+                'asset_type': CSDAssetType.NORMAL,
+                'broker_name': broker.name,
+            }
+        ]
+
+        assert BaseAction.objects.count() == 0
+        DaraHandler(dara_import_request).execute()
+
+        assert BaseAction.objects.count() == 1
+        assert SecurityDeposit.objects.first().security == the_security
+
+    @pytest.mark.django_db()
+    @mock.patch(
+        'action_importers.dara.excel_importer.DaraExcelImporter._convert_file_to_json'
+    )
     def test_daraImporterIsCalled_writingOptionExistsInExcelReport_depositWithNegativeVolumeAdded(
         self,
         mocked_records,

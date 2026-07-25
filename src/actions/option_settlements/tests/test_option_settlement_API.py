@@ -1185,3 +1185,77 @@ class TestOptionSettlementAPI:
         assert response.status_code == status.HTTP_200_OK
         assert commissions_breakdown['settlement_commission_amount'] == 50
         assert commissions_breakdown['defaulted_penalty_amount'] == -10
+
+    @pytest.mark.django_db()
+    def test_settlementWithZeroVoluems_settlementAPICalled_errorRaised(
+        self,
+        api_client_with_auth_header,
+        single_portfolio,
+        call_security_1100,
+        determined_security,
+        snapshot,
+    ):
+        Buy.objects.create_manual(
+            security=call_security_1100,
+            portfolio=single_portfolio,
+            datetime=datetime.datetime(2023, 10, 10, 12, 0, 0),
+            inoperative_price=100,
+            volume=100,
+            total_value=100 * 100 * 1000,
+        )
+        assert OptionSettlement.objects.count() == 0
+
+        response = api_client_with_auth_header.post(
+            reverse(
+                'portfolios:option-settlements:long-settlements-list',
+                kwargs={'portfolio_uuid': single_portfolio.uuid},
+            ),
+            data={
+                'security_id': call_security_1100.enigma_id,
+                'underlying_asset_price': 1300,
+                'dismissed_volume': 0,
+                'cash_settlement_volume': 0,
+                'physical_settlement_volume': 0,
+                'datetime': datetime.datetime(2023, 10, 11, 12, 0, 0),
+            },
+        )
+        assert OptionSettlement.objects.count() == 0
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    @pytest.mark.django_db()
+    def test_settlementExists_updateVolumesAllToZeroUsingUpdateAPICall_errorRaised(
+        self,
+        api_client_with_auth_header,
+        single_portfolio,
+        call_security_1100,
+        determined_security,
+        snapshot,
+        long_call_settlement,
+    ):
+
+        assert OptionSettlement.objects.count() == 1
+        settlement = OptionSettlement.objects.first()
+
+        response = api_client_with_auth_header.patch(
+            reverse(
+                'portfolios:option-settlements:long-settlements-detail',
+                kwargs={
+                    'portfolio_uuid': single_portfolio.uuid,
+                    'uuid': long_call_settlement.uuid,
+                },
+            ),
+            data={
+                'underlying_asset_price': 800,
+                'dismissed_volume': 0,
+                'cash_settlement_volume': 0,
+                'physical_settlement_volume': 0,
+                'datetime': datetime.datetime(2023, 10, 11, 12, 0, 0),
+            },
+        )
+        assert OptionSettlement.objects.count() == 1
+        settlement.refresh_from_db()
+        assert settlement.cash_settlement_volume == 50
+        assert settlement.physical_settlement_volume == 50
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST

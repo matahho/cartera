@@ -38,11 +38,8 @@ class Withdrawal(BaseAction, BaseCashFlowAction):
     def _set_type(self):
         self.action_type = ActionTypeChoice.WITHDRAWAL
 
-    def get_total_value(self):
-        return self.redemption_nav_per_unit * self.redeemed_units * -1
-
     def get_net_cash_flow(self):
-        return self.get_total_value()
+        return self.redemption_nav_per_unit * self.redeemed_units * -1
 
     def save(self, *args, **kwargs):
         if self.broker_id is None:

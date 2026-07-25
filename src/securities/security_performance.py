@@ -73,10 +73,9 @@ class SecurityPerformance:
     def _get_sale_commission_rate(self):
         if hasattr(self, '_cached_commission_rate') and self._cached_commission_rate:
             return self._cached_commission_rate
-        commission_calculator = CommissionCalculatorWithCache()
         try:
             self._cached_commission_rate = (
-                commission_calculator.calculate_commission_absolute_rate(
+                CommissionCalculatorWithCache().calculate_commission_absolute_rate(
                     security_with_trade_market=self.security_with_trade_market,
                     action_type=ActionTypeChoice.SALE,
                     date=self.target_datetime.date(),

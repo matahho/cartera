@@ -8,10 +8,14 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import models, transaction
 from django.utils.dateparse import parse_date, parse_datetime
 
+from accounts.models import User
 from actions.models import ACTION_SUBCLASS_MAP, ActorChoice, BaseAction
 from brokers.models import Broker
 from brokers.repository import BrokerRepository
+from commissions.cashbacks.models import Cashback
 from portfolios.models import Portfolio
+from portfolios.models.fiscal_year import PortfolioFiscalYear
+from portfolios.models.portfolio import PortfolioAccess
 from portfolios.models.preferences import PortfolioPreferencesLog
 from receivables.models import Receivable
 from securities.models import Security
@@ -19,7 +23,7 @@ from securities.repository import SecurityRepository
 
 
 class Command(BaseCommand):
-    help = 'Export or restore all actions of a portfolio.'
+    help = 'Export or restore portfolio actions and related records.'
 
     def add_arguments(self, parser):
         subparsers = parser.add_subparsers(dest='action', required=True)
@@ -29,7 +33,6 @@ class Command(BaseCommand):
         export_parser.add_argument('--output', required=True)
 
         restore_parser = subparsers.add_parser('restore')
-        restore_parser.add_argument('--portfolio-id', required=True)
         restore_parser.add_argument('--input', required=True)
 
     def handle(self, *args, **options):
@@ -39,23 +42,24 @@ class Command(BaseCommand):
             )
             return
 
-        self._restore_from_path_with_side_effect(
-            options['portfolio_id'], options['input']
-        )
+        self._restore_from_path_with_side_effect(options['input'])
 
     def _export_to_path_with_side_effect(self, portfolio_id, output_path):
         portfolio = self._get_portfolio(portfolio_id)
         export_data = {
             'version': 1,
             'source_portfolio': {
-                'id': portfolio.id,
                 'uuid': str(portfolio.uuid),
                 'name': portfolio.name,
+                'portfolio_manager_enigma_id': portfolio.portfolio_manager_id,
             },
+            'portfolio_accesses': self._export_portfolio_accesses(portfolio),
             'actions': self._export_actions(portfolio),
             'portfolio_preferences_logs': self._export_portfolio_preferences_logs(
                 portfolio
             ),
+            'fiscal_years': self._export_fiscal_years(portfolio),
+            'cashbacks': self._export_cashbacks(portfolio),
         }
 
         with open(output_path, 'w') as output_file:
@@ -63,31 +67,49 @@ class Command(BaseCommand):
             output_file.write('\n')
 
         actions_count = len(export_data['actions'])
+        portfolio_accesses_count = len(export_data['portfolio_accesses'])
         portfolio_preferences_logs_count = len(
             export_data['portfolio_preferences_logs']
         )
+        fiscal_years_count = len(export_data['fiscal_years'])
+        cashbacks_count = len(export_data['cashbacks'])
         self.stdout.write(
             self.style.SUCCESS(
                 (
-                    f'Exported {actions_count} actions and '
-                    f'{portfolio_preferences_logs_count} portfolio preferences logs '
+                    f'Exported {actions_count} actions, '
+                    f'{portfolio_accesses_count} portfolio accesses, '
+                    f'{portfolio_preferences_logs_count} portfolio preferences logs, '
+                    f'{fiscal_years_count} fiscal years, and '
+                    f'{cashbacks_count} cashbacks '
                     f'to {output_path}'
                 )
             )
         )
 
     @transaction.atomic
-    def _restore_from_path_with_side_effect(self, portfolio_id, input_path):
-        portfolio = self._get_portfolio(portfolio_id)
-
+    def _restore_from_path_with_side_effect(self, input_path):
         with open(input_path) as input_file:
             import_data = json.load(input_file)
 
         if import_data.get('version') != 1:
             raise CommandError('Unsupported portfolio actions export version')
 
+        portfolio = self._restore_portfolio_with_side_effect(
+            import_data.get('source_portfolio')
+        )
+        portfolio_accesses = import_data.get('portfolio_accesses', [])
         actions = import_data.get('actions', [])
         portfolio_preferences_logs = import_data.get('portfolio_preferences_logs')
+        fiscal_years = import_data.get('fiscal_years')
+        cashbacks = import_data.get('cashbacks')
+
+        self._restore_portfolio_accesses_with_side_effect(portfolio, portfolio_accesses)
+
+        if fiscal_years is not None:
+            self._restore_fiscal_years_with_side_effect(portfolio, fiscal_years)
+
+        if cashbacks is not None:
+            self._restore_cashbacks_with_side_effect(portfolio, cashbacks)
 
         for action in self._sort_actions_for_restore(actions):
             self._restore_action_with_side_effect(portfolio, action)
@@ -100,13 +122,60 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(
                 (
-                    f'Restored {len(actions)} actions and '
+                    f'Restored {len(actions)} actions, '
+                    f'{len(portfolio_accesses)} portfolio accesses, '
                     f'{len(portfolio_preferences_logs or [])} portfolio preferences '
-                    f'logs '
+                    f'logs, {len(fiscal_years or [])} fiscal years, and '
+                    f'{len(cashbacks or [])} cashbacks '
                     f'into portfolio {portfolio.id}'
                 )
             )
         )
+
+    def _restore_portfolio_with_side_effect(self, source_portfolio):
+        try:
+            portfolio_uuid = source_portfolio['uuid']
+            portfolio_name = source_portfolio['name']
+            portfolio_manager_enigma_id = source_portfolio[
+                'portfolio_manager_enigma_id'
+            ]
+        except (KeyError, TypeError) as error:
+            raise CommandError(
+                'Export does not contain valid portfolio details'
+            ) from error
+
+        if Portfolio.objects.filter(uuid=portfolio_uuid).exists():
+            raise CommandError(f'Portfolio with uuid {portfolio_uuid} already exists')
+
+        portfolio_manager = self._get_or_create_user_with_side_effect(
+            portfolio_manager_enigma_id
+        )
+        return Portfolio.objects.create(
+            uuid=portfolio_uuid,
+            name=portfolio_name,
+            portfolio_manager=portfolio_manager,
+        )
+
+    def _restore_portfolio_accesses_with_side_effect(
+        self, portfolio, portfolio_accesses
+    ):
+        for portfolio_access in portfolio_accesses:
+            user = self._get_or_create_user_with_side_effect(
+                portfolio_access['user_enigma_id']
+            )
+            PortfolioAccess.objects.create(
+                portfolio=portfolio,
+                user=user,
+                has_view_access=portfolio_access['has_view_access'],
+                has_edit_access=portfolio_access['has_edit_access'],
+            )
+
+    def _get_or_create_user_with_side_effect(self, enigma_id):
+        user, _ = User.objects.get_or_create(
+            enigma_id=enigma_id,
+            defaults={'username': str(enigma_id)},
+        )
+        return user
 
     def _get_portfolio(self, portfolio_id):
         try:
@@ -124,6 +193,16 @@ class Command(BaseCommand):
         )
 
         return [self._serialize_action(action) for action in actions]
+
+    def _export_portfolio_accesses(self, portfolio):
+        return [
+            {
+                'user_enigma_id': portfolio_access.user_id,
+                'has_view_access': portfolio_access.has_view_access,
+                'has_edit_access': portfolio_access.has_edit_access,
+            }
+            for portfolio_access in portfolio.user_accesses.order_by('id')
+        ]
 
     def _serialize_action(self, action):
         subclass_action = action.get_subclass_related_instance()
@@ -167,6 +246,51 @@ class Command(BaseCommand):
             }
         }
 
+    def _export_fiscal_years(self, portfolio):
+        fiscal_years = PortfolioFiscalYear.objects.filter(portfolio=portfolio)
+        return [
+            self._serialize_fiscal_year(fiscal_year)
+            for fiscal_year in fiscal_years.order_by('start_date', 'id')
+        ]
+
+    def _serialize_fiscal_year(self, fiscal_year):
+        return {
+            'fields': {
+                'uuid': self._serialize_value(fiscal_year.uuid),
+                'portfolio': str(fiscal_year.portfolio.uuid),
+                'start_date': self._serialize_value(fiscal_year.start_date),
+                'end_date': self._serialize_value(fiscal_year.end_date),
+                'created': self._serialize_value(fiscal_year.created),
+                'modified': self._serialize_value(fiscal_year.modified),
+            }
+        }
+
+    def _export_cashbacks(self, portfolio):
+        cashbacks = Cashback.objects.filter(portfolio=portfolio).select_related(
+            'broker'
+        )
+        return [
+            self._serialize_cashback(cashback)
+            for cashback in cashbacks.order_by('start_date', 'id')
+        ]
+
+    def _serialize_cashback(self, cashback):
+        return {
+            'fields': {
+                'uuid': self._serialize_value(cashback.uuid),
+                'portfolio': str(cashback.portfolio.uuid),
+                'start_date': self._serialize_value(cashback.start_date),
+                'end_date': self._serialize_value(cashback.end_date),
+                'cashback_rate': self._serialize_value(cashback.cashback_rate),
+                'broker': self._serialize_related_model(
+                    cashback.broker,
+                    Cashback._meta.get_field('broker'),
+                ),
+                'created': self._serialize_value(cashback.created),
+                'modified': self._serialize_value(cashback.modified),
+            }
+        }
+
     def _restore_action_with_side_effect(self, portfolio, action):
         model_class = self._get_action_model(action)
         fields = self._get_exportable_fields(model_class)
@@ -180,18 +304,6 @@ class Command(BaseCommand):
             if field.name in action['fields']
         }
         values['portfolio'] = portfolio
-
-        existing_action = BaseAction.objects.filter(uuid=values['uuid']).first()
-        if existing_action is not None:
-            if existing_action.portfolio_id != portfolio.id:
-                raise CommandError(
-                    (
-                        'Action with uuid {uuid} already exists on portfolio {portfolio_id}'
-                    ).format(
-                        uuid=values['uuid'], portfolio_id=existing_action.portfolio_id
-                    )
-                )
-            existing_action.delete()
 
         actor = values.pop('actor', ActorChoice.MANUAL)
         restored_action = model_class(**values)
@@ -218,9 +330,40 @@ class Command(BaseCommand):
             return_rate_formula=fields['return_rate_formula'],
             default_broker=self._get_broker(fields['default_broker'], 'default_broker'),
         )
-        PortfolioPreferencesLog.objects.filter(
-            id=restored_portfolio_preferences_log.id
-        ).update(
+        self._restore_timestamps_with_side_effect(
+            restored_portfolio_preferences_log, fields
+        )
+
+    def _restore_fiscal_years_with_side_effect(self, portfolio, fiscal_years):
+        PortfolioFiscalYear.objects.filter(portfolio=portfolio).delete()
+
+        for fiscal_year in fiscal_years:
+            fields = fiscal_year['fields']
+            restored_fiscal_year = PortfolioFiscalYear.objects.create(
+                uuid=fields['uuid'],
+                portfolio=portfolio,
+                start_date=self._deserialize_value(fields['start_date']),
+                end_date=self._deserialize_value(fields['end_date']),
+            )
+            self._restore_timestamps_with_side_effect(restored_fiscal_year, fields)
+
+    def _restore_cashbacks_with_side_effect(self, portfolio, cashbacks):
+        Cashback.objects.filter(portfolio=portfolio).delete()
+
+        for cashback in cashbacks:
+            fields = cashback['fields']
+            restored_cashback = Cashback.objects.create(
+                uuid=fields['uuid'],
+                portfolio=portfolio,
+                start_date=self._deserialize_value(fields['start_date']),
+                end_date=self._deserialize_value(fields['end_date']),
+                cashback_rate=fields['cashback_rate'],
+                broker=self._get_broker(fields['broker'], 'broker'),
+            )
+            self._restore_timestamps_with_side_effect(restored_cashback, fields)
+
+    def _restore_timestamps_with_side_effect(self, model_instance, fields):
+        model_instance.__class__.objects.filter(id=model_instance.id).update(
             created=self._deserialize_value(fields['created']),
             modified=self._deserialize_value(fields['modified']),
         )
@@ -425,13 +568,13 @@ class Command(BaseCommand):
         if not isinstance(value, str):
             return value
 
-        parsed_datetime = parse_datetime(value)
-        if parsed_datetime is not None:
-            return parsed_datetime
-
         parsed_date = parse_date(value)
         if parsed_date is not None:
             return parsed_date
+
+        parsed_datetime = parse_datetime(value)
+        if parsed_datetime is not None:
+            return parsed_datetime
 
         return value
 
@@ -444,8 +587,8 @@ class Command(BaseCommand):
             'checkout_and_withdrawal',
         }
         if action['action_type'] in checkout_action_types:
-            return 1, action['fields']['datetime'], action['fields']['uuid']
-        return 0, action['fields']['datetime'], action['fields']['uuid']
+            return 1, action['fields']['datetime']
+        return 0, action['fields']['datetime']
 
     def _get_model_label(self, model_class):
         return f'{model_class._meta.app_label}.{model_class.__name__}'

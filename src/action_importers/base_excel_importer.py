@@ -40,6 +40,7 @@ class _CSDSecurityResolver:
     FARABOURSE_SYMBOL_FIRST_CHAR = 'ذ'
     BONUS_SHARE_SYMBOL_LAST_CHAR = 'ج'
     FARABOURSE_ETF_SYMBOL_FIRST_CHARS = 'ذژ'
+    FARABOURSE_COMMODITY_SYMBOL_FIRST_CHARS = 'گژ'
 
     def __init__(self):
         securities_map_by_id = SecurityRepository().get_security_cache_map_by_id()
@@ -53,6 +54,7 @@ class _CSDSecurityResolver:
         }
         securities_map_by_symbol.update(securities_map_by_symbol_12chars)
         self.preloaded_security_map = securities_map_by_symbol
+        self.symbol_aliases = SecuritySymbolAlias.objects.all()
 
     def get_security_by_symbol_12chars(self, symbol_12chars: str):
         security = self.preloaded_security_map.get(symbol_12chars)
@@ -76,6 +78,10 @@ class _CSDSecurityResolver:
             (symbol, DaraSecurityTypeChoices.SECURITY),
             (
                 self._remove_alternative_etf_symbol_first_chars(symbol),
+                DaraSecurityTypeChoices.FARABOURSE_ETF,
+            ),
+            (
+                self._remove_commodity_etf_symbol_first_chars(symbol),
                 DaraSecurityTypeChoices.FARABOURSE_ETF,
             ),
             (
@@ -104,16 +110,21 @@ class _CSDSecurityResolver:
 
     def _remove_farabourse_symbol_first_char(self, symbol):
         if symbol.startswith(self.FARABOURSE_SYMBOL_FIRST_CHAR):
-            return symbol.lstrip(self.FARABOURSE_SYMBOL_FIRST_CHAR)
+            return symbol[len(self.FARABOURSE_SYMBOL_FIRST_CHAR) :].lstrip()
         return symbol
 
     def _remove_alternative_etf_symbol_first_chars(self, symbol):
         if symbol.startswith(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS):
-            return symbol.lstrip(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS)
+            return symbol[len(self.FARABOURSE_ETF_SYMBOL_FIRST_CHARS) :].lstrip()
+        return symbol
+
+    def _remove_commodity_etf_symbol_first_chars(self, symbol):
+        if symbol.startswith(self.FARABOURSE_COMMODITY_SYMBOL_FIRST_CHARS):
+            return symbol[len(self.FARABOURSE_COMMODITY_SYMBOL_FIRST_CHARS) :].lstrip()
         return symbol
 
     def _lookup_special_cases(self, symbol):
-        for obj in SecuritySymbolAlias.objects.all():
+        for obj in self.symbol_aliases:
             symbol = symbol.replace(obj.text_to_replace, obj.replaced_text)
         return symbol
 
@@ -141,6 +152,7 @@ class _CSDSecurityResolver:
             )
         all_permutations = all_permutations.union(option_settlement_permutations)
         to_ret = set()
+        to_ret.add(symbol)
         for symbol in all_permutations:
             to_ret.add(self._lookup_special_cases(symbol))
         return to_ret

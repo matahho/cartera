@@ -34,6 +34,30 @@ class TestOptionSettlementModel:
             )
 
     @pytest.mark.django_db()
+    def test_optionSettlementExists_sumOfAllVolumeOfSettlementIsZero_integrityErrorRaised(
+        self, single_portfolio, determined_security, call_security_1100
+    ):
+
+        assert OptionSettlement.objects.count() == 0
+        with pytest.raises(IntegrityError):
+            OptionSettlement.objects.create_manual(
+                security=call_security_1100,
+                underlying_asset=determined_security,
+                strike_price=1000,
+                contract_size=1000,
+                underlying_asset_price=1200,
+                dismissed_volume=0,
+                cash_settlement_volume=0,
+                physical_settlement_volume=0,
+                defaulted_volume=0,
+                option_type=OptionTypeChoices.CALL,
+                portfolio=single_portfolio,
+                datetime=datetime.datetime(2023, 1, 2, 12, 0, 0),
+            )
+
+        assert OptionSettlement.objects.count() == 0
+
+    @pytest.mark.django_db()
     def test_portfolioHasCallOption_inTheMoneyLongCallSettled_correctChangesCreated(
         self, single_portfolio, determined_security, call_security_1100
     ):
